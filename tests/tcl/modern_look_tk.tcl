@@ -296,6 +296,66 @@ foreach t {modern-light modern-dark} {
     array unset c
 }
 
+puts "\ndepth: raised keys, panes as cards on a backdrop"
+foreach s {1 2 3} {
+    lassign [::modernLook::geometry $s] r b sz
+    set im [::modernLook::roundedImage $sz $sz $r #336699 #112233 0 $s #ff0000 [expr {2 * $s}]]
+    checkEq "scale $s: the bottom edge is the lip colour" \
+        [$im get [expr {$sz/2}] [expr {$sz - 1}]] {255 0 0}
+    checkEq "scale $s: above the lip it is the fill again" \
+        [$im get [expr {$sz/2}] [expr {$sz - 2 * $s - 1}]] {51 102 153}
+    checkEq "scale $s: the top edge is not changed" [$im get [expr {$sz/2}] 0] {17 34 51}
+    checkEq "scale $s: nor is the middle" [$im get [expr {$sz/2}] [expr {$sz/2}]] {51 102 153}
+    image delete $im
+}
+foreach s {1 2 3} {
+    lassign [::modernLook::cardGeometry $s] m mb rb cw ch
+    set cd [::modernLook::cardImage $cw $ch $m $mb $rb #336699 #112233 0.5]
+    checkEq "scale $s: card image size" [list [image width $cd] [image height $cd]] [list $cw $ch]
+    check "scale $s: the corner above the margin is empty" [$cd transparency get 0 0]
+    checkEq "scale $s: the top edge of the card is its line" [$cd get [expr {$cw/2}] 0] {17 34 51}
+    checkEq "scale $s: the inside is the fill" [$cd get [expr {$cw/2}] [expr {$ch/2}]] {51 102 153}
+    check "scale $s: the card's side margin holds no fill" \
+        [expr {[$cd transparency get 0 [expr {$ch/2}]] || [$cd get 0 [expr {$ch/2}]] eq "0 0 0"}]
+    set last [expr {$ch - 1}]
+    check "scale $s: the shadow is below the card (opaque, black)" \
+        [expr {![$cd transparency get [expr {$cw/2}] [expr {$ch - $mb}]] &&
+            [$cd get [expr {$cw/2}] [expr {$ch - $mb}]] eq "0 0 0"}]
+    check "scale $s: and fades out before the image ends" [$cd transparency get [expr {$cw/2}] $last]
+    image delete $cd
+}
+foreach t {modern-light modern-dark} {
+    array set c $::modernLook::palette($t)
+    check "$t: the backdrop is darker than the window" [expr {[lum $c(well)] < [lum $c(bg)]}]
+    check "$t: the lip is darker than the key" [expr {[lum $c(lip)] < [lum $c(raised)]}]
+    check "$t: the accent lip is darker than the accent" [expr {[lum $c(accentLip)] < [lum $c(accent)]}]
+    check "$t: the shadow is a fraction" [expr {$c(shadow) > 0 && $c(shadow) < 1}]
+    ttk::style theme use $t
+    checkEq "$t: the notebook stands on the backdrop" [ttk::style lookup TNotebook -background] $c(well)
+    checkEq "$t: so do the gutters between panes" \
+        [list [ttk::style lookup Sash -background] [ttk::style lookup TPanedwindow -background]] \
+        [list $c(well) $c(well)]
+    checkEq "$t: the pane is a card element" [lindex [ttk::style layout TNotebook] 0] Modern.client
+    destroy {*}[winfo children .]
+    ttk::notebook .nb
+    pack .nb -fill both -expand 1
+    ttk::frame .nb.p
+    .nb add .nb.p -text Pane
+    wm geometry . 300x200
+    update
+    lassign [::modernLook::cardGeometry [::modernLook::scale]] m mb rb cw ch
+    set sc [::modernLook::scale]
+    check "$t: the pane is inset by the card margins" \
+        [expr {[winfo x .nb.p] >= $m + $sc && [winfo width .nb] - [winfo x .nb.p] - [winfo width .nb.p] >= $m + $sc}] \
+        "x [winfo x .nb.p] w [winfo width .nb.p] of [winfo width .nb]"
+    check "$t: and clear of the shadow below" \
+        [expr {[winfo height .nb] - [winfo y .nb.p] - [winfo height .nb.p] >= $mb + $sc}] \
+        "y [winfo y .nb.p] h [winfo height .nb.p] of [winfo height .nb]"
+    destroy .nb
+    array unset c
+}
+ttk::style theme use $startTheme
+
 puts "\nweights: bold headings, a semibold slot, bold menus"
 set semi $other
 set ::modernLook::semiFonts [list "no such family"]
@@ -308,7 +368,8 @@ checkEq "the header font is bold" [font configure ModernHdr -weight] bold
 checkEq "no semibold family: the semibold slot is regular" [font configure ModernSemi -weight] normal
 checkEq "no semibold family: menus are bold" [font configure font_Menu -weight] bold
 checkEq "headings use ModernBold" [ttk::style lookup Heading -font] ModernBold
-checkEq "tab labels use the semibold slot" [ttk::style lookup TNotebook.Tab -font] ModernSemi
+checkEq "tab titles are bold, so the names of the windows have weight" \
+    [list [ttk::style lookup TNotebook.Tab -font] [font configure ModernTab -weight]] {ModernTab bold}
 ttk::style theme use $startTheme
 ::modernLook::onThemeChanged
 checkEq "leaving the theme: menus are as they were" [font configure font_Menu -weight] normal

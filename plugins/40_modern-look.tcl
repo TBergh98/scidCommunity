@@ -42,14 +42,16 @@ namespace eval ::modernLook {
     bg #f1f3f6  raised #ffffff  field #ffffff  line #d3d8e0  edge #808a9b
     text #1b2230  muted #465064  accent #2563d9  accentHover #1d4fb8
     accentText #ffffff  ring #2563d9  card #f4f6fa
-    tabIdle #e2e6ec  hover #e4eaf6  press #cfd9ee  disabledText #868e9c
+    tabIdle #e9ecf1  hover #e4eaf6  press #cfd9ee  disabledText #868e9c
+    well #d4dae4  lip #aab3c2  accentLip #1a469c  shadow 0.20
   }
   # after GitHub's dimmed dark: a lighter dark than a near-black one
   set palette(modern-dark) {
     bg #22272e  raised #2d333b  field #1c2128  line #373e47  edge #768390
     text #cdd9e5  muted #9aa7b5  accent #316dca  accentHover #265aa8
     accentText #ffffff  ring #539bf5  card #2a3038
-    tabIdle #2a3038  hover #373e47  press #444c56  disabledText #768390
+    tabIdle #272d35  hover #373e47  press #444c56  disabledText #768390
+    well #191d23  lip #14171c  accentLip #214f9c  shadow 0.45
   }
 
   # UI and fixed fonts, first installed one wins. Nothing is bundled.
@@ -92,9 +94,14 @@ namespace eval ::modernLook {
   # outlined with a line bw px wide. The shape is $cut px taller than the image
   # when $cut > 0, so the bottom edge is open: that makes a tab. Coverage comes
   # from the signed distance to the shape at each pixel centre.
-  proc roundedImage {w h r fill line {cut 0} {bw 1}} {
+  #
+  # With $lip (a colour) and $lipPx > 0 the bottom edge is thicker and darker,
+  # the way a raised key is: the pixels within lipPx of the bottom edge take
+  # the lip colour.
+  proc roundedImage {w h r fill line {cut 0} {bw 1} {lip ""} {lipPx 0}} {
     lassign [rgb $fill] fr fg fb
     lassign [rgb $line] lr lg lb
+    if {$lip ne ""} { lassign [rgb $lip] pr pg pb }
     set H [expr {$h + $cut}]
     set px {}
     for {set y 0} {$y < $h} {incr y} {
@@ -105,10 +112,71 @@ namespace eval ::modernLook {
             + min(max($qx, $qy), 0.0) - $r}]
         set outer [expr {min(1.0, max(0.0, 0.5 - $d))}]
         set inner [expr {min(1.0, max(0.0, 0.5 - ($d + $bw)))}]
-        lappend px [expr {int($lr + ($fr - $lr) * $inner + 0.5)}] \
-            [expr {int($lg + ($fg - $lg) * $inner + 0.5)}] \
-            [expr {int($lb + ($fb - $lb) * $inner + 0.5)}] \
-            [expr {int(255 * $outer + 0.5)}]
+        set cr [expr {$lr + ($fr - $lr) * $inner}]
+        set cg [expr {$lg + ($fg - $lg) * $inner}]
+        set cb [expr {$lb + ($fb - $lb) * $inner}]
+        if {$lip ne "" && $lipPx > 0} {
+          # the shape moved up by lipPx: what it no longer covers is the lip
+          set qy2 [expr {abs($y + 0.5 + $lipPx - $H / 2.0) - ($H / 2.0 - $r)}]
+          set d2 [expr {hypot(max($qx, 0.0), max($qy2, 0.0))
+              + min(max($qx, $qy2), 0.0) - $r}]
+          set a [expr {min(1.0, max(0.0, 0.5 + $d2))}]
+          set cr [expr {$cr + ($pr - $cr) * $a}]
+          set cg [expr {$cg + ($pg - $cg) * $a}]
+          set cb [expr {$cb + ($pb - $cb) * $a}]
+        }
+        lappend px [expr {int($cr + 0.5)}] [expr {int($cg + 0.5)}] \
+            [expr {int($cb + 0.5)}] [expr {int(255 * $outer + 0.5)}]
+      }
+    }
+    return [image create photo -format png \
+        -data [binary encode base64 [png $w $h $px]]]
+  }
+
+  # The client area of a notebook (a dock pane) as a card standing on the
+  # backdrop: a rectangle with square top corners (the tabs sit on them),
+  # rounded bottom corners of radius rb, a 1 px line, and a soft shadow that
+  # falls below it. It sits m px in from the left and right edges of the image
+  # and mb px above the bottom one; the margins hold the backdrop and the
+  # shadow, which is black with opacity $sh at its darkest.
+  proc cardImage {w h m mb rb fill line sh} {
+    lassign [rgb $fill] fr fg fb
+    lassign [rgb $line] lr lg lb
+    set x0 $m
+    set x1 [expr {$w - $m}]
+    set y1 [expr {$h - $mb}]
+    set cx [expr {($x0 + $x1) / 2.0}]
+    set cy [expr {$y1 / 2.0}]
+    set hx [expr {($x1 - $x0) / 2.0}]
+    set hy [expr {$y1 / 2.0}]
+    set drop [expr {$mb * 0.3}]
+    set blur [expr {$mb * 0.5}]
+    set px {}
+    for {set y 0} {$y < $h} {incr y} {
+      for {set x 0} {$x < $w} {incr x} {
+        # signed distance to the card, and to the card moved down by $drop
+        foreach {name dyy} [list d 0.0 ds $drop] {
+          set py [expr {$y + 0.5 - $dyy}]
+          set r [expr {$py > $cy ? $rb : 0.0}]
+          set qx [expr {abs($x + 0.5 - $cx) - ($hx - $r)}]
+          set qy [expr {abs($py - $cy) - ($hy - $r)}]
+          set $name [expr {hypot(max($qx, 0.0), max($qy, 0.0))
+              + min(max($qx, $qy), 0.0) - $r}]
+        }
+        set outer [expr {min(1.0, max(0.0, 0.5 - $d))}]
+        set inner [expr {min(1.0, max(0.0, 0.5 - ($d + 1)))}]
+        set fall [expr {$ds <= 0 ? 1.0 : max(0.0, 1.0 - $ds / $blur)}]
+        set shadow [expr {$sh * $fall * $fall}]
+        set alpha [expr {$outer + $shadow * (1.0 - $outer)}]
+        if {$alpha <= 0} {
+          lappend px 0 0 0 0
+          continue
+        }
+        set cr [expr {($lr + ($fr - $lr) * $inner) * $outer / $alpha}]
+        set cg [expr {($lg + ($fg - $lg) * $inner) * $outer / $alpha}]
+        set cb [expr {($lb + ($fb - $lb) * $inner) * $outer / $alpha}]
+        lappend px [expr {int($cr + 0.5)}] [expr {int($cg + 0.5)}] \
+            [expr {int($cb + 0.5)}] [expr {int(255 * $alpha + 0.5)}]
       }
     }
     return [image create photo -format png \
@@ -134,19 +202,38 @@ namespace eval ::modernLook {
     return [list $r $b [expr {2 * $b + 4 * $s}]]
   }
 
+  # Margins of the pane card (sides, bottom), its corner radius, and the
+  # size of the image: the corners are the part that does not stretch.
+  proc cardGeometry {s} {
+    set m [expr {3 * $s}]
+    set mb [expr {5 * $s}]
+    set rb [expr {6 * $s}]
+    # Tk tiles the stretchable middle of an image element; a big pane would
+    # take thousands of tiles a redraw if the middle were a few pixels, so the
+    # middle is 32 px.
+    return [list $m $mb $rb [expr {2 * ($m + $rb) + 32 * $s}] \
+        [expr {$s + $mb + $rb + 32 * $s}]]
+  }
+
   proc define {name} {
     variable palette
     foreach {k v} $palette($name) { set c($k) $v }
     set s [scale]
     lassign [geometry $s] r b sz
-    foreach {key fill line} [list \
-        bn $c(raised) $c(edge)   ba $c(hover) $c(edge) \
-        bp $c(press) $c(edge)    bd $c(bg) $c(line) \
-        bf $c(raised) $c(ring) \
-        an $c(accent) $c(accent) aa $c(accentHover) $c(accentHover) \
-        ad $c(raised) $c(line)] {
-      set img($key) [roundedImage $sz $sz $r $fill $line 0 $s]
+    # raised buttons carry a darker lip along the bottom edge; pressed and
+    # disabled ones are flat
+    foreach {key fill line lip} [list \
+        bn $c(raised) $c(edge) $c(lip)   ba $c(hover) $c(edge) $c(lip) \
+        bp $c(press) $c(edge) {}         bd $c(bg) $c(line) {} \
+        bf $c(raised) $c(ring) $c(lip) \
+        an $c(accent) $c(accent) $c(accentLip) \
+        aa $c(accentHover) $c(accentHover) $c(accentLip) \
+        ad $c(raised) $c(line) {}] {
+      set img($key) [roundedImage $sz $sz $r $fill $line 0 $s $lip [expr {2 * $s}]]
     }
+    # a dock pane as a card on the backdrop
+    lassign [cardGeometry $s] m mb rb cw ch
+    set img(cl) [cardImage $cw $ch $m $mb $rb $c(bg) $c(line) $c(shadow)]
     foreach {key fill} [list ti $c(tabIdle) th $c(hover) ts $c(bg)] {
       set img($key) [roundedImage [expr {$sz + 4 * $s}] [expr {$sz + 4 * $s}] \
           $r $fill $c(line) $r $s]
@@ -216,14 +303,21 @@ namespace eval ::modernLook {
       Notebook.padding -side top -children {
         Notebook.focus -side top -children {
           Notebook.label -side top -sticky {}}}}]
-    ttk::style configure TNotebook -background $c(bg) -bordercolor $c(line) \
-        -lightcolor $c(bg) -darkcolor $c(bg) -tabmargins [list [expr {4*$s}] \
+    # The pane under the tabs is a card standing on the backdrop (`well`).
+    lassign [cardGeometry $s] m mb rb cw ch
+    ttk::style element create Modern.client image $img(cl) \
+        -border [list [expr {$m + $rb}] $s [expr {$m + $rb}] [expr {$mb + $rb}]] \
+        -padding [list [expr {$m + $s}] $s [expr {$m + $s}] [expr {$mb + $s}]] \
+        -sticky nsew
+    ttk::style layout TNotebook {Modern.client -expand 1}
+    ttk::style configure TNotebook -background $c(well) -bordercolor $c(line) \
+        -lightcolor $c(well) -darkcolor $c(well) -tabmargins [list [expr {$m + 2*$s}] \
         [expr {4*$s}] 0 0]
-    ttk::style configure TNotebook.Tab -padding [list [expr {10*$s}] \
-        [expr {3*$s}] [expr {10*$s}] [expr {3*$s}]] -foreground $c(muted) -font ModernSemi
+    ttk::style configure TNotebook.Tab -padding [list [expr {12*$s}] \
+        [expr {4*$s}] [expr {12*$s}] [expr {4*$s}]] -foreground $c(muted) -font ModernTab
     ttk::style map TNotebook.Tab -foreground [list selected $c(text) \
-        active $c(text)] -padding [list selected [list [expr {10*$s}] \
-        [expr {5*$s}] [expr {10*$s}] [expr {3*$s}]]] \
+        active $c(text)] -padding [list selected [list [expr {12*$s}] \
+        [expr {6*$s}] [expr {12*$s}] [expr {4*$s}]]] \
         -expand [list selected [list 0 0 0 [expr {2*$s}]]]
 
     # Fields.
@@ -271,8 +365,10 @@ namespace eval ::modernLook {
     ttk::style configure TProgressbar -background $c(accent) \
         -troughcolor $c(raised) -bordercolor $c(line) \
         -lightcolor $c(accent) -darkcolor $c(accent)
-    ttk::style configure Sash -sashthickness [expr {5*$s}] -gripcount 0 \
-        -background $c(line) -lightcolor $c(line) -darkcolor $c(line)
+    # the gutter between panes is the backdrop
+    ttk::style configure Sash -sashthickness [expr {2*$s}] -gripcount 0 \
+        -background $c(well) -lightcolor $c(well) -darkcolor $c(well)
+    ttk::style configure TPanedwindow -background $c(well)
     ttk::style configure TSeparator -background $c(line)
 
     # Tree views (game list, tree window) and their headings.
@@ -376,11 +472,13 @@ namespace eval ::modernLook {
     if {"font_Regular" ni [font names]} return
     set base [font configure font_Regular]
     set size [dict get $base -size]
-    foreach n {ModernBold ModernSemi ModernHdr ModernResult ModernPad ModernRule} {
+    foreach n {ModernBold ModernSemi ModernTab ModernHdr ModernResult ModernPad ModernRule} {
       if {$n ni [font names]} { font create $n }
       font configure $n {*}$base
     }
     font configure ModernBold -weight bold
+    # tab titles: bold, so the names of the windows have weight
+    font configure ModernTab -weight bold
     font configure ModernResult -weight bold \
         -size [expr {$size < 0 ? $size - 7 : $size + 7}]
     # a thin blank line above and below the header, and a hairline under it
