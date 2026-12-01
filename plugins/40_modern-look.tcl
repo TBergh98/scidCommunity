@@ -42,7 +42,7 @@ namespace eval ::modernLook {
     bg #f1f3f6  raised #ffffff  field #ffffff  line #d3d8e0  edge #808a9b
     text #1b2230  muted #465064  accent #2563d9  accentHover #1d4fb8
     accentText #ffffff  ring #2563d9  card #f4f6fa
-    tabIdle #e9ecf1  hover #e4eaf6  press #cfd9ee  disabledText #868e9c
+    tabIdle #c9d0dc  hover #e4eaf6  press #cfd9ee  disabledText #868e9c
     well #d4dae4  lip #aab3c2  accentLip #1a469c  shadow 0.20
   }
   # after GitHub's dimmed dark: a lighter dark than a near-black one
@@ -50,7 +50,7 @@ namespace eval ::modernLook {
     bg #22272e  raised #2d333b  field #1c2128  line #373e47  edge #768390
     text #cdd9e5  muted #9aa7b5  accent #316dca  accentHover #265aa8
     accentText #ffffff  ring #539bf5  card #2a3038
-    tabIdle #272d35  hover #373e47  press #444c56  disabledText #768390
+    tabIdle #1d2228  hover #373e47  press #444c56  disabledText #768390
     well #191d23  lip #14171c  accentLip #214f9c  shadow 0.45
   }
 
@@ -98,10 +98,14 @@ namespace eval ::modernLook {
   # With $lip (a colour) and $lipPx > 0 the bottom edge is thicker and darker,
   # the way a raised key is: the pixels within lipPx of the bottom edge take
   # the lip colour.
-  proc roundedImage {w h r fill line {cut 0} {bw 1} {lip ""} {lipPx 0}} {
+  #
+  # With $top (a colour) and $topPx > 0 the topmost topPx rows take that
+  # colour, following the rounded corners: a bar along the top edge.
+  proc roundedImage {w h r fill line {cut 0} {bw 1} {lip ""} {lipPx 0} {top ""} {topPx 0}} {
     lassign [rgb $fill] fr fg fb
     lassign [rgb $line] lr lg lb
     if {$lip ne ""} { lassign [rgb $lip] pr pg pb }
+    if {$top ne ""} { lassign [rgb $top] tr tg tb }
     set H [expr {$h + $cut}]
     set px {}
     for {set y 0} {$y < $h} {incr y} {
@@ -124,6 +128,12 @@ namespace eval ::modernLook {
           set cr [expr {$cr + ($pr - $cr) * $a}]
           set cg [expr {$cg + ($pg - $cg) * $a}]
           set cb [expr {$cb + ($pb - $cb) * $a}]
+        }
+        if {$top ne "" && $topPx > 0} {
+          set a [expr {min(1.0, max(0.0, $topPx - $y))}]
+          set cr [expr {$cr + ($tr - $cr) * $a}]
+          set cg [expr {$cg + ($tg - $cg) * $a}]
+          set cb [expr {$cb + ($tb - $cb) * $a}]
         }
         lappend px [expr {int($cr + 0.5)}] [expr {int($cg + 0.5)}] \
             [expr {int($cb + 0.5)}] [expr {int(255 * $outer + 0.5)}]
@@ -234,9 +244,13 @@ namespace eval ::modernLook {
     # a dock pane as a card on the backdrop
     lassign [cardGeometry $s] m mb rb cw ch
     set img(cl) [cardImage $cw $ch $m $mb $rb $c(bg) $c(line) $c(shadow)]
-    foreach {key fill} [list ti $c(tabIdle) th $c(hover) ts $c(bg)] {
+    # The tab in front is the colour of the pane with an accent bar on top and
+    # stands taller than the others. The ones behind are darker than the pane
+    # and sunk: a dark band along their top edge.
+    foreach {key fill topc topPx} [list ti $c(tabIdle) $c(lip) [expr {2 * $s}] \
+        th $c(hover) $c(lip) [expr {2 * $s}] ts $c(bg) $c(ring) [expr {3 * $s}]] {
       set img($key) [roundedImage [expr {$sz + 4 * $s}] [expr {$sz + 4 * $s}] \
-          $r $fill $c(line) $r $s]
+          $r $fill $c(line) $r $s {} 0 $topc $topPx]
     }
 
     ttk::style theme create $name -parent clam
@@ -317,8 +331,8 @@ namespace eval ::modernLook {
         [expr {4*$s}] [expr {12*$s}] [expr {4*$s}]] -foreground $c(muted) -font ModernTab
     ttk::style map TNotebook.Tab -foreground [list selected $c(text) \
         active $c(text)] -padding [list selected [list [expr {12*$s}] \
-        [expr {6*$s}] [expr {12*$s}] [expr {4*$s}]]] \
-        -expand [list selected [list 0 0 0 [expr {2*$s}]]]
+        [expr {7*$s}] [expr {12*$s}] [expr {4*$s}]]] \
+        -expand [list selected [list [expr {2*$s}] [expr {3*$s}] [expr {2*$s}] [expr {2*$s}]]]
 
     # Fields.
     foreach w {TEntry TCombobox TSpinbox} {

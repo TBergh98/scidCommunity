@@ -309,6 +309,22 @@ foreach s {1 2 3} {
     image delete $im
 }
 foreach s {1 2 3} {
+    lassign [::modernLook::geometry $s] r b sz
+    set tb [::modernLook::roundedImage 40 40 $r #336699 #112233 $r $s {} 0 #00ff00 [expr {3 * $s}]]
+    checkEq "scale $s: the tab's top edge is the bar colour" [$tb get 20 0] {0 255 0}
+    checkEq "scale $s: the bar is [expr {3 * $s}] px" [$tb get 20 [expr {3 * $s - 1}]] {0 255 0}
+    checkEq "scale $s: below the bar it is the fill" [$tb get 20 [expr {3 * $s + 1}]] {51 102 153}
+    check "scale $s: the bar follows the rounded corner" [$tb transparency get 0 0]
+    image delete $tb
+}
+foreach t {modern-light modern-dark} {
+    array set c $::modernLook::palette($t)
+    check "$t: tabs behind are darker than the pane in front" [expr {[lum $c(tabIdle)] < [lum $c(bg)]}]
+    check "$t: and the bar on the front tab can be told from the pane (3:1)" \
+        [expr {[ratio $c(ring) $c(bg)] >= 3}] [ratio $c(ring) $c(bg)]
+    array unset c
+}
+foreach s {1 2 3} {
     lassign [::modernLook::cardGeometry $s] m mb rb cw ch
     set cd [::modernLook::cardImage $cw $ch $m $mb $rb #336699 #112233 0.5]
     checkEq "scale $s: card image size" [list [image width $cd] [image height $cd]] [list $cw $ch]
