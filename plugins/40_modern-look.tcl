@@ -41,14 +41,15 @@ namespace eval ::modernLook {
   set palette(modern-light) {
     bg #f1f3f6  raised #ffffff  field #ffffff  line #d3d8e0  edge #808a9b
     text #1b2230  muted #465064  accent #2563d9  accentHover #1d4fb8
-    accentText #ffffff  ring #2563d9  card #e6ebf3
+    accentText #ffffff  ring #2563d9  card #f4f6fa
     tabIdle #e2e6ec  hover #e4eaf6  press #cfd9ee  disabledText #868e9c
   }
+  # after GitHub's dimmed dark: a lighter dark than a near-black one
   set palette(modern-dark) {
-    bg #1e2128  raised #2d323c  field #15171c  line #343b48  edge #7a8497
-    text #eceff4  muted #b3bbc9  accent #2f6bdc  accentHover #2859b8
-    accentText #ffffff  ring #6ea0ff  card #272c36
-    tabIdle #262a32  hover #363c48  press #424a5c  disabledText #778092
+    bg #22272e  raised #2d333b  field #1c2128  line #373e47  edge #768390
+    text #cdd9e5  muted #9aa7b5  accent #316dca  accentHover #265aa8
+    accentText #ffffff  ring #539bf5  card #2a3038
+    tabIdle #2a3038  hover #373e47  press #444c56  disabledText #768390
   }
 
   # UI and fixed fonts, first installed one wins. Nothing is bundled.
@@ -375,11 +376,16 @@ namespace eval ::modernLook {
     if {"font_Regular" ni [font names]} return
     set base [font configure font_Regular]
     set size [dict get $base -size]
-    foreach n {ModernBold ModernSemi ModernHdr} {
+    foreach n {ModernBold ModernSemi ModernHdr ModernResult ModernPad ModernRule} {
       if {$n ni [font names]} { font create $n }
       font configure $n {*}$base
     }
     font configure ModernBold -weight bold
+    font configure ModernResult -weight bold \
+        -size [expr {$size < 0 ? $size - 7 : $size + 7}]
+    # a thin blank line above and below the header, and a hairline under it
+    font configure ModernPad -size [expr {$size < 0 ? -6 : 5}]
+    font configure ModernRule -size [expr {$size < 0 ? -2 : 1}]
     font configure ModernHdr -weight bold \
         -size [expr {$size < 0 ? $size - 3 : $size + 3}]
     set semi [firstInstalled $semiFonts]
@@ -412,11 +418,11 @@ namespace eval ::modernLook {
 
   ##############################################################################
   # PGN window header. Scid prints the PGN tags as lines of [Tag "value"]. Under
-  # a modern theme the header becomes what a reader wants: the players with
-  # their ratings and the result, then event, place, date and round, then the
-  # opening. The text still comes from the game (sc_game tags get, sc_eco), it
-  # just is not shown as markup. The short-header option and a click on the
-  # header (which toggles it) keep working: short is the first line alone.
+  # a modern theme the header becomes what a reader wants: the players facing
+  # each other across the result, their ratings, the event and the opening. The
+  # text still comes from the game (sc_game tags get, sc_eco), it just is not
+  # shown as markup. The short-header option and a click on the header (which
+  # toggles it) keep working: short leaves out the event and the opening.
   ##############################################################################
   proc ecoName {code} {
     if {$code eq "" || [catch {sc_eco summary [string range $code 0 2]} text]} {
@@ -437,24 +443,18 @@ namespace eval ::modernLook {
     return [string trim $v]
   }
 
-  # "Alpha (2750)" with the rating in its own tag, when there is one
-  proc playerParts {who elo} {
-    set parts [list [expr {$who eq "" ? "?" : $who}] mlName]
-    if {$elo ne "" && $elo != 0} { lappend parts " ($elo)" mlSub }
-    return $parts
-  }
-
-  proc headerParts {short} {
-    set white [tagValue White]
-    set black [tagValue Black]
-    set parts [concat [playerParts $white [tagValue WhiteElo]] \
-        [list "  \u2013  " mlSub] \
-        [playerParts $black [tagValue BlackElo]]]
+  # What the header shows, from the game: player names and ratings, result,
+  # the event line (event, place, date, round) and the opening.
+  proc headerData {} {
+    set d [dict create]
+    foreach {k tag} {white White black Black} {
+      set v [tagValue $tag]
+      dict set d $k [expr {$v eq "" ? "?" : $v}]
+      set elo [tagValue ${tag}Elo]
+      dict set d ${k}Elo [expr {$elo eq "" || $elo == 0 ? "" : $elo}]
+    }
     if {[catch {sc_game info result} res] || $res eq ""} { set res * }
-    lappend parts "    $res" mlRes
-    lappend parts "\n" mlName
-    if {$short} { return $parts }
-
+    dict set d result $res
     set meta {}
     foreach t {Event Site} {
       set v [tagValue $t]
@@ -464,55 +464,147 @@ namespace eval ::modernLook {
     if {$date ne "" && $date ne "????.??.??"} { lappend meta $date }
     set round [tagValue Round]
     if {$round ne "" && $round ne "?" && $round ne "-"} { lappend meta "round $round" }
-    if {[llength $meta]} {
-      lappend parts [join $meta "  \u00b7  "] mlMeta "\n" mlMeta
-    }
+    dict set d meta [join $meta "  \u00b7  "]
     set eco [tagValue ECO]
     if {$eco eq "" && [catch {sc_eco game} eco]} { set eco "" }
-    if {$eco ne ""} {
-      set name [ecoName $eco]
-      lappend parts [string range $eco 0 2] mlEco
-      if {$name ne ""} { lappend parts "  $name" mlMeta }
-      lappend parts "\n" mlMeta
-    }
-    return $parts
+    dict set d eco [string range $eco 0 2]
+    dict set d ecoName [expr {$eco eq "" ? "" : [ecoName $eco]}]
+    return $d
   }
+
+  # The header is laid out in space, not listed. Wide: the players face each
+  # other across the result (white's name ends at a right tab, the result is
+  # centred, black's name starts at a left tab), ratings under the names; the
+  # event and the opening centred below. Too narrow for that (a docked PGN pane
+  # is about 350 px): everything centred, one under the other. Tab stops are
+  # pixels, so the layout is redone when the window width changes.
+  proc headerLayout {d short width} {
+    set gap 28
+    set half [expr {$width / 2}]
+    set resW [font measure ModernResult [dict get $d result]]
+    set room [expr {$half - $resW / 2 - $gap}]
+    set nameW [expr {max([font measure ModernHdr [dict get $d white]],
+                         [font measure ModernHdr [dict get $d black]])}]
+    set wide [expr {$nameW <= $room - 12}]
+    set parts {}
+    lappend parts "\n" mlPad
+    if {$wide} {
+      set x1 [expr {$half - $resW / 2 - $gap}]
+      set xc $half
+      set x2 [expr {$half + $resW / 2 + $gap}]
+      lappend parts "\t" mlRow [dict get $d white] {mlRow mlName} "\t" mlRow \
+          [dict get $d result] {mlRow mlRes} "\t" mlRow \
+          [dict get $d black] {mlRow mlName} "\n" mlRow
+      if {[dict get $d whiteElo] ne "" || [dict get $d blackElo] ne ""} {
+        lappend parts "\t" mlRow [dict get $d whiteElo] {mlRow mlSub} "\t\t" mlRow \
+            [dict get $d blackElo] {mlRow mlSub} "\n" mlRow
+      }
+    } else {
+      set x1 0; set xc 0; set x2 0
+      lappend parts [dict get $d white] {mlCenter mlName}
+      if {[dict get $d whiteElo] ne ""} {
+        lappend parts "  ([dict get $d whiteElo])" {mlCenter mlSub}
+      }
+      lappend parts "\n" mlCenter [dict get $d result] {mlCenter mlRes} "\n" mlCenter \
+          [dict get $d black] {mlCenter mlName}
+      if {[dict get $d blackElo] ne ""} {
+        lappend parts "  ([dict get $d blackElo])" {mlCenter mlSub}
+      }
+      lappend parts "\n" mlCenter
+    }
+    if {!$short} {
+      if {[dict get $d meta] ne ""} {
+        lappend parts [dict get $d meta] {mlCenter mlMeta} "\n" mlCenter
+      }
+      if {[dict get $d eco] ne ""} {
+        lappend parts [dict get $d eco] {mlCenter mlEco}
+        if {[dict get $d ecoName] ne ""} {
+          lappend parts "  [dict get $d ecoName]" {mlCenter mlMeta}
+        }
+        lappend parts "\n" mlCenter
+      }
+    }
+    lappend parts "\n" mlPad " \n" mlRule
+    return [list $wide [list $x1 $xc $x2] $parts]
+  }
+
+  variable lastWidth 0
+  variable relayouts 0
 
   proc decoratePgn {} {
     variable themes
     variable palette
     variable pgnHeader
+    variable lastWidth
     set th [ttk::style theme use]
     set w .pgnWin.text
-    padPgn [expr {$th in $themes}]
+    # with the header band the text runs edge to edge and the moves get their
+    # own margin; without it, plain padding
+    padPgn [expr {$th in $themes}] $pgnHeader
     if {!$pgnHeader || $th ni $themes || ![winfo exists $w]} return
     set r [$w tag ranges tag]
     if {[llength $r] < 2} return
     lassign $r from to
     array set c $palette($th)
-    # the band is the whole header, newline included, so it runs edge to edge
-    $w tag configure mlBand -background $c(card) -lmargin1 12 -lmargin2 12 \
-        -rmargin 12 -spacing1 2 -spacing3 2
+    set width [expr {max([winfo width $w], 200)}]
+    set lastWidth $width
+    lassign [headerLayout [headerData] $::pgn::shortHeader $width] wide tabs parts
+
+    $w tag configure mlBand -background $c(card)
+    $w tag configure mlPad -font ModernPad
+    $w tag configure mlRule -font ModernRule -background $c(line)
+    # (narrow layout has no tab stops, and Tk refuses a stop at 0)
+    if {$wide} {
+      $w tag configure mlRow -tabs [list [lindex $tabs 0] right [lindex $tabs 1] center \
+          [lindex $tabs 2] left]
+    } else {
+      $w tag configure mlRow -tabs {}
+    }
+    $w tag configure mlCenter -justify center
     $w tag configure mlName -font ModernHdr -foreground $c(text)
-    $w tag configure mlSub -font ModernHdr -foreground $c(muted)
-    $w tag configure mlRes -font ModernHdr -foreground $c(ring)
+    $w tag configure mlSub -font ModernBold -foreground $c(muted)
+    $w tag configure mlRes -font ModernResult -foreground $c(ring)
     $w tag configure mlMeta -foreground $c(muted)
     $w tag configure mlEco -font ModernBold -foreground $c(text)
+    $w tag configure mlBody -lmargin1 14 -lmargin2 14 -rmargin 14
     $w tag lower mlBand
+
     set args {}
-    foreach {text tag} [headerParts $::pgn::shortHeader] {
-      lappend args $text [list tag mlBand $tag]
+    foreach {text tags} $parts {
+      lappend args $text [concat tag mlBand $tags]
     }
     $w configure -state normal
+    # Scid's player photos sit in the header; the band has no room for them
+    foreach {k name idx} [$w dump -image 1.0 $to] { $w delete $idx }
+    lassign [$w tag ranges tag] from to
     $w delete $from $to
     $w insert $from {*}$args
-    if {$::pgn::showPhoto && [image width photoB] != 0} {
-      # Scid put the black player's photo at the end of the first header line,
-      # inside what was just replaced
-      $w image create "$from lineend" -image photoB -padx 10 -pady 10
-    }
+    lassign [$w tag ranges tag] from to
+    $w tag remove mlBody 1.0 end
+    $w tag add mlBody $to end
     $w configure -state disabled
+    if {[string first ::modernLook::pgnResized [bind $w <Configure>]] < 0} {
+      bind $w <Configure> +[list ::modernLook::pgnResized %W %w]
+    }
     catch {::pgn::update_current_move}
+  }
+
+  # The window changed width: tab stops and the wide/narrow choice depend on it.
+  # Only the header is redrawn, not the game, and at most twice per refresh
+  # (a scroll bar appearing changes the width by itself).
+  proc pgnResized {w width} {
+    variable lastWidth
+    variable relayouts
+    if {abs($width - $lastWidth) < 4 || $relayouts >= 2} return
+    after cancel ::modernLook::relayoutPgn
+    after 120 ::modernLook::relayoutPgn
+  }
+
+  proc relayoutPgn {} {
+    variable relayouts
+    if {![winfo exists .pgnWin.text]} return
+    incr relayouts
+    if {[catch {decoratePgn} err]} { catch {puts stderr "modern-look: PGN header: $err"} }
   }
 
   proc wrapPgnRefresh {} {
@@ -521,24 +613,29 @@ namespace eval ::modernLook {
     rename ::pgn::Refresh ::modernLook::pgnRefreshOrig
     proc ::pgn::Refresh {{pgnNeedsUpdate 0}} {
       ::modernLook::pgnRefreshOrig $pgnNeedsUpdate
-      if {$pgnNeedsUpdate && [catch {::modernLook::decoratePgn} err]} {
-        catch {puts stderr "modern-look: PGN header: $err"}
+      if {$pgnNeedsUpdate} {
+        set ::modernLook::relayouts 0
+        if {[catch {::modernLook::decoratePgn} err]} {
+          catch {puts stderr "modern-look: PGN header: $err"}
+        }
       }
     }
   }
 
-  # The text starts 1 px from the window edge in Scid; a modern theme gives the
-  # PGN text room to breathe, and puts the original margins back on leaving.
+  # The text starts 1 px from the window edge in Scid. A modern theme either
+  # gives the PGN text room around it (header off) or lets the header band run
+  # edge to edge (header on); Scid's margins come back on leaving the theme.
   variable padSaved {}
-  proc padPgn {on} {
+  proc padPgn {on band} {
     variable padSaved
     set w .pgnWin.text
     if {![winfo exists $w]} return
     if {$on} {
       if {$padSaved eq ""} { set padSaved [list [$w cget -padx] [$w cget -pady]] }
-      $w configure -padx 10 -pady 6
+      if {$band} { $w configure -padx 0 -pady 0 } else { $w configure -padx 10 -pady 6 }
     } elseif {$padSaved ne ""} {
       $w configure -padx [lindex $padSaved 0] -pady [lindex $padSaved 1]
+      $w tag remove mlBody 1.0 end
       set padSaved ""
     }
   }

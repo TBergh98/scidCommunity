@@ -64,6 +64,7 @@ set ::pgnTag [dict create White "Carlsen, Magnus" Black "Caruana, Fabiano" \
 set ::pgnResult 1-0
 set ::ecoGame C68a
 set ::updates 0
+set ::refreshCalls 0
 proc sc_game {args} {
     switch -- [lindex $args 0] {
         tags { return [expr {[dict exists $::pgnTag [lindex $args 2]] ? [dict get $::pgnTag [lindex $args 2]] : ""}] }
@@ -83,6 +84,7 @@ image create photo photoW
 # as m_N, the result as a second "tag" range.
 proc ::pgn::update_current_move {} { incr ::updates }
 proc ::pgn::Refresh {{n 0}} {
+    incr ::refreshCalls
     if {!$n || ![winfo exists .pgnWin.text]} return
     set w .pgnWin.text
     $w configure -state normal
@@ -92,6 +94,9 @@ proc ::pgn::Refresh {{n 0}} {
         append hdr "\[$k \"$v\"\]\n"
     }
     $w insert end $hdr tag "\n" {} "1.e4" m_2 " " {} "e5" m_3 " " {} "1-0" tag
+    if {$::pgn::showPhoto} {
+        $w image create 1.end -image photoB
+    }
     $w configure -state disabled
 }
 toplevel .pgnWin
@@ -321,13 +326,17 @@ puts "\nthe PGN header"
 # the widget builders above clear the root window; the PGN window comes after
 destroy .pgnWin
 toplevel .pgnWin
-text .pgnWin.text -width 60 -height 20
-pack .pgnWin.text
-proc ::headerLines {} {
+text .pgnWin.text -width 120 -height 24
+pack .pgnWin.text -fill both -expand 1
+update
+# the header text as lines, tabs shown as |
+proc ::hdr {} {
     set w .pgnWin.text
     lassign [$w tag ranges tag] a b
-    return [split [string trimright [$w get $a $b] "\n"] "\n"]
+    return [lmap l [split [string trimright [$w get $a $b] "\n"] "\n"] \
+        {string trim [string map [list \t |] $l] " "}]
 }
+set meta "Sinquefield Cup  \u00b7  Saint Louis USA  \u00b7  2023.08.20  \u00b7  round 3"
 set padBefore [list [.pgnWin.text cget -padx] [.pgnWin.text cget -pady]]
 ttk::style theme use $startTheme
 ::pgn::Refresh 1
@@ -335,42 +344,101 @@ check "outside a modern theme Scid's lines are untouched" \
     [string match {\[Event "Sinquefield Cup"\]*} [.pgnWin.text get 1.0 end]]
 ttk::style theme use modern-light
 ::modernLook::onThemeChanged
-set lines [::headerLines]
 check "the tag lines are gone" [expr {![string match {*\[Event*} [.pgnWin.text get 1.0 end]]}]
-checkEq "line 1: players, ratings, result" [lindex $lines 0] \
-    "Carlsen, Magnus (2839)  \u2013  Caruana, Fabiano (2766)    1-0"
-checkEq "line 2: event, place, date, round" [lindex $lines 1] \
-    "Sinquefield Cup  \u00b7  Saint Louis USA  \u00b7  2023.08.20  \u00b7  round 3"
-checkEq "line 3: ECO and the opening, from the table" [lindex $lines 2] "C68  Spanish: 3...a6"
-checkEq "nothing else in the header" [llength $lines] 3
+
+puts "  wide window: the players face each other across the result"
+set lines [::hdr]
+checkEq "row 1: white | result | black" [lindex $lines 1] "|Carlsen, Magnus|1-0|Caruana, Fabiano"
+checkEq "row 2: the ratings under the names" [lindex $lines 2] "|2839||2766"
+checkEq "event, place, date, round on one centred line" [lindex $lines 3] $meta
+checkEq "ECO and the opening, from the table" [lindex $lines 4] "C68  Spanish: 3...a6"
+checkEq "blank pad above and below, a hairline at the foot" \
+    [list [lindex $lines 0] [lindex $lines 5] [lindex $lines 6] [llength $lines]] [list "" "" "" 7]
+lassign [.pgnWin.text tag cget mlRow -tabs] x1 al1 xc al2 x2 al3
+checkEq "white's name ends at a right tab, the result is centred, black's starts at a left tab" \
+    [list $al1 $al2 $al3] {right center left}
+check "the stops are in order around the middle" [expr {$x1 < $xc && $xc < $x2}] "$x1 $xc $x2"
+check "and the middle is the middle of the window" \
+    [expr {abs($xc - [winfo width .pgnWin.text] / 2) <= 1}] "$xc [winfo width .pgnWin.text]"
+checkEq "the event and the opening are centred" [.pgnWin.text tag cget mlCenter -justify] center
 check "the header keeps the 'tag' tag, so a click still toggles it" \
     [expr {[llength [.pgnWin.text tag ranges tag]] == 4}]
-check "and is one band from edge to edge" \
+checkEq "the band is the card colour of the theme" \
+    [.pgnWin.text tag cget mlBand -background] [dict get $::modernLook::palette(modern-light) card]
+check "the band covers the header from edge to edge: one range, same as 'tag'" \
     [expr {[.pgnWin.text tag ranges mlBand] eq [lrange [.pgnWin.text tag ranges tag] 0 1]}]
+checkEq "the hairline under the band is the line colour" \
+    [.pgnWin.text tag cget mlRule -background] [dict get $::modernLook::palette(modern-light) line]
 check "the moves keep their m_N tags (click to navigate)" \
     [expr {[llength [.pgnWin.text tag ranges m_2]] == 2 && [llength [.pgnWin.text tag ranges m_3]] == 2}]
 checkEq "the move text is intact" [.pgnWin.text get {m_2.first} {m_3.last}] "1.e4 e5"
-check "the result at the end is untouched" \
-    [expr {[.pgnWin.text get {tag.last - 3 chars} {tag.last}] eq " 1-0" || [.pgnWin.text get end-4c end-1c] eq "1-0"}]
+check "the result at the end is untouched" [expr {[.pgnWin.text get end-4c end-1c] eq "1-0"}]
 check "the current move is brought back into view" [expr {$::updates > 0}]
-checkEq "the players' names are in the name font" \
-    [.pgnWin.text tag cget mlName -font] ModernHdr
-checkEq "the band is the card colour of the theme" \
-    [.pgnWin.text tag cget mlBand -background] [dict get $::modernLook::palette(modern-light) card]
+checkEq "the text runs edge to edge" \
+    [list [.pgnWin.text cget -padx] [.pgnWin.text cget -pady]] {0 0}
+checkEq "the moves get their own side margins, from the end of the header" \
+    [list [lindex [.pgnWin.text tag ranges mlBody] 0] [.pgnWin.text tag cget mlBody -lmargin1]] \
+    [list [lindex [.pgnWin.text tag ranges tag] 1] 14]
+
+puts "  narrow window (a docked pane): centred, one under the other"
+.pgnWin.text configure -width 24
+update
+::pgn::Refresh 1
+set lines [::hdr]
+checkEq "the names stack around the result, ratings beside them" \
+    [lrange $lines 1 3] [list "Carlsen, Magnus  (2839)" "1-0" "Caruana, Fabiano  (2766)"]
+checkEq "then the event line and the opening" [lrange $lines 4 5] \
+    [list $meta "C68  Spanish: 3...a6"]
+
+puts "  the layout follows the window"
+.pgnWin.text configure -width 120
+update
+set calls $::refreshCalls
+::modernLook::relayoutPgn
+checkEq "wide again after a resize" [lindex [::hdr] 1] "|Carlsen, Magnus|1-0|Caruana, Fabiano"
+checkEq "a resize redraws the header only, not the game" $::refreshCalls $calls
+set ::modernLook::relayouts 0
+foreach a [after info] { after cancel $a }
+::modernLook::pgnResized .pgnWin.text 900
+checkEq "a resize by a lot is scheduled" [llength [after info]] 1
+foreach a [after info] { after cancel $a }
+::modernLook::pgnResized .pgnWin.text [expr {$::modernLook::lastWidth + 2}]
+checkEq "a resize by a pixel or two is not" [llength [after info]] 0
+set ::modernLook::relayouts 2
+::modernLook::pgnResized .pgnWin.text 900
+checkEq "and a header already redrawn twice for this game is left alone" [llength [after info]] 0
+set ::modernLook::relayouts 0
+
+puts "  short header, unknown names, photos"
 set ::pgn::shortHeader 1
 ::pgn::Refresh 1
-checkEq "short header: players and result only" [::headerLines] \
-    [list "Carlsen, Magnus (2839)  \u2013  Caruana, Fabiano (2766)    1-0"]
+checkEq "short: names, result and ratings; no event, no opening" [lrange [::hdr] 1 2] \
+    [list "|Carlsen, Magnus|1-0|Caruana, Fabiano" "|2839||2766"]
+check "short: nothing else" [expr {[llength [::hdr]] == 5}]
 set ::pgn::shortHeader 0
 set ::pgnTag [dict create White "" Black "Beta" WhiteElo 0 BlackElo "" Event "" Site "?" Date ????.??.?? Round ?]
 set ::pgnResult *
 set ::ecoGame {}
 ::pgn::Refresh 1
-checkEq "unknown player, no rating, unknown result" [::headerLines] [list "?  \u2013  Beta    *"]
+checkEq "unknown player, no rating, unknown result" [lrange [::hdr] 1 end-2] [list "|?|*|Beta"]
+set ::pgnTag [dict create White "Carlsen, Magnus" Black "Caruana, Fabiano" \
+    WhiteElo 2839 BlackElo 2766 Event "Sinquefield Cup" Site "Saint Louis USA" \
+    Date 2023.08.20 Round 3 ECO C68]
+set ::pgnResult 1-0
+set ::ecoGame C68a
+image create photo photoB -width 8 -height 8
+set ::pgn::showPhoto 1
+::pgn::Refresh 1
+checkEq "Scid's photo, which sat in the header, is gone" [.pgnWin.text dump -image 1.0 end] {}
+set ::pgn::showPhoto 0
+
+puts "  switching off"
 set ::modernLook::pgnHeader 0
 ::pgn::Refresh 1
 check "pgnHeader 0 gives Scid's own lines back" \
     [string match {\[Event*} [.pgnWin.text get 1.0 end]]
+checkEq "and plain padding" \
+    [list [.pgnWin.text cget -padx] [.pgnWin.text cget -pady]] {10 6}
 set ::modernLook::pgnHeader 1
 ::pgn::Refresh 1
 ttk::style theme use $startTheme
@@ -379,12 +447,7 @@ check "leaving the theme redraws the header as Scid's own lines" \
     [string match {\[Event*} [.pgnWin.text get 1.0 end]]
 checkEq "and the text margins are Scid's again" \
     [list [.pgnWin.text cget -padx] [.pgnWin.text cget -pady]] $padBefore
-ttk::style theme use modern-light
-::modernLook::onThemeChanged
-checkEq "under a modern theme the PGN text has room around it" \
-    [list [.pgnWin.text cget -padx] [.pgnWin.text cget -pady]] {10 6}
-ttk::style theme use $startTheme
-::modernLook::onThemeChanged
+check "and the moves lose the margin tag" [expr {[.pgnWin.text tag ranges mlBody] eq ""}]
 
 puts "\nthe dock tab menu"
 proc dockMenu {} {
