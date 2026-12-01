@@ -422,6 +422,11 @@ jobs:
       #   squares that cover each other. The harness plays the compositor and
       #   checks every menu returns to the geometry Tk posted it with.
       #
+      # tests/tcl/modern_look_tk.tcl
+      #   The modern-look plugin (plugins/40_modern-look.tcl): its two themes
+      #   build every widget class, leave the user's fonts and other themes
+      #   alone, and still match the names it takes from Scid's own code.
+      #
       # tests/tcl/search_presets_tk.tcl
       #   The Header search's Presets menu: rebuilding it twice, two names that
       #   used to share a submenu, and the Load and Delete entries a user clicks.
