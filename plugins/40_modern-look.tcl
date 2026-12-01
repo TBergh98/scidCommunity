@@ -11,9 +11,15 @@
 ### While one of its themes is active:
 ###   - buttons and dock tabs have rounded, anti-aliased corners (small PNGs
 ###     generated in memory), plus an Accent.TButton style for primary actions;
-###   - entries, scroll bars, tree headings, group boxes and sashes are flat;
+###   - entries, scroll bars, tree headings, group boxes and sashes are flat,
+###     with borders on anything you operate at 3:1 contrast or better;
+###   - headings, group titles and the accent button are bold, tab labels
+###     semibold where the platform has such a family, menus semibold or bold;
 ###   - the UI font is the first installed one of a short list (the user's own
 ###     font settings are saved untouched and put back on leaving the theme);
+###   - the PGN window shows the game's players, ratings, result, event, date
+###     and opening as a header band instead of [Tag "value"] lines
+###     (::modernLook::pgnHeader 0 turns that off);
 ###   - the right-click menu of a dock tab gets arrows on its "Move to" entries.
 ###
 ### To try it, copy this file into the plugins folder of the user folder (see
@@ -26,17 +32,23 @@ namespace eval ::modernLook {
   variable themes {modern-light modern-dark}
 
   # Surfaces go from the window (bg) to the raised parts; "field" is the part
-  # the user types into.
+  # the user types into. Two kinds of line: "line" is decoration (panes, tab
+  # outlines, separators) and "edge" is the border of something you operate
+  # (buttons, entries, check boxes), which has to reach 3:1 against the surface
+  # it sits on. "ring" is the focus colour, "card" the PGN header band.
+  # tests/tcl/modern_look_tk.tcl computes the contrast of every pair.
   variable palette
   set palette(modern-light) {
-    bg #f4f5f7  raised #e8eaee  field #ffffff  line #c5cbd5  text #1d2330
-    muted #5d6676  accent #2d6cdf  accentHover #2459b8  accentText #ffffff
-    tabIdle #e3e6eb  hover #dbe2ee  press #c9d3e6  disabledText #9aa1ad
+    bg #f1f3f6  raised #ffffff  field #ffffff  line #d3d8e0  edge #808a9b
+    text #1b2230  muted #465064  accent #2563d9  accentHover #1d4fb8
+    accentText #ffffff  ring #2563d9  card #e6ebf3
+    tabIdle #e2e6ec  hover #e4eaf6  press #cfd9ee  disabledText #868e9c
   }
   set palette(modern-dark) {
-    bg #1f2229  raised #2b2f38  field #16181d  line #3c4350  text #e6e9ef
-    muted #9aa3b2  accent #4f8cf0  accentHover #3f7ae0  accentText #ffffff
-    tabIdle #272a32  hover #343a46  press #404859  disabledText #6b7280
+    bg #1e2128  raised #2d323c  field #15171c  line #343b48  edge #7a8497
+    text #eceff4  muted #b3bbc9  accent #2f6bdc  accentHover #2859b8
+    accentText #ffffff  ring #6ea0ff  card #272c36
+    tabIdle #262a32  hover #363c48  press #424a5c  disabledText #778092
   }
 
   # UI and fixed fonts, first installed one wins. Nothing is bundled.
@@ -45,8 +57,10 @@ namespace eval ::modernLook {
   variable fixedFonts {{Cascadia Mono} Consolas {SF Mono} Menlo
     {JetBrains Mono} {DejaVu Sans Mono}}
 
+  variable semiFonts {{Segoe UI Semibold}}
   variable savedFonts {}
-  variable orig_tk_popup 0
+  # set to 0 to keep Scid's own PGN header lines under a modern theme
+  variable pgnHeader 1
 
   ##############################################################################
   # Rounded shapes. Tk 8.6 photo images take only whole-pixel transparency from
@@ -125,9 +139,9 @@ namespace eval ::modernLook {
     set s [scale]
     lassign [geometry $s] r b sz
     foreach {key fill line} [list \
-        bn $c(raised) $c(line)   ba $c(hover) $c(line) \
-        bp $c(press) $c(line)    bd $c(bg) $c(line) \
-        bf $c(raised) $c(accent) \
+        bn $c(raised) $c(edge)   ba $c(hover) $c(edge) \
+        bp $c(press) $c(edge)    bd $c(bg) $c(line) \
+        bf $c(raised) $c(ring) \
         an $c(accent) $c(accent) aa $c(accentHover) $c(accentHover) \
         ad $c(raised) $c(line)] {
       set img($key) [roundedImage $sz $sz $r $fill $line 0 $s]
@@ -154,7 +168,7 @@ namespace eval ::modernLook {
         -bordercolor $c(line) -darkcolor $c(line) -lightcolor $c(line) \
         -troughcolor $c(raised) -fieldbackground $c(field) \
         -selectbackground $c(accent) -selectforeground $c(accentText) \
-        -insertcolor $c(text) -focuscolor $c(accent) -arrowcolor $c(muted)
+        -insertcolor $c(text) -focuscolor $c(ring) -arrowcolor $c(muted)
     ttk::style map . -foreground [list disabled $c(disabledText)] \
         -background [list disabled $c(bg) active $c(bg)] \
         -selectbackground [list !focus $c(accent)] \
@@ -172,7 +186,7 @@ namespace eval ::modernLook {
         Button.padding -sticky nswe -children {Button.label -sticky nswe}}]
     }
     ttk::style configure TButton -anchor center -width -9 -padding {10 4}
-    ttk::style configure Accent.TButton -foreground $c(accentText) \
+    ttk::style configure Accent.TButton -font ModernBold -foreground $c(accentText) \
         -anchor center -width -9 -padding {10 4}
     ttk::style map Accent.TButton -foreground [list disabled $c(muted)]
     ttk::style layout TMenubutton [list Modern.button -sticky nswe -children {
@@ -186,7 +200,7 @@ namespace eval ::modernLook {
         -bordercolor $c(bg) -lightcolor $c(bg) -darkcolor $c(bg)
     ttk::style map Toolbutton \
         -background [list pressed $c(press) selected $c(press) active $c(hover)] \
-        -bordercolor [list pressed $c(line) selected $c(line) active $c(hover)] \
+        -bordercolor [list pressed $c(edge) selected $c(edge) active $c(edge)] \
         -lightcolor [list pressed $c(press) selected $c(press) active $c(hover)] \
         -darkcolor [list pressed $c(press) selected $c(press) active $c(hover)] \
         -relief [list disabled flat selected flat pressed flat active flat]
@@ -205,7 +219,7 @@ namespace eval ::modernLook {
         -lightcolor $c(bg) -darkcolor $c(bg) -tabmargins [list [expr {4*$s}] \
         [expr {4*$s}] 0 0]
     ttk::style configure TNotebook.Tab -padding [list [expr {10*$s}] \
-        [expr {3*$s}] [expr {10*$s}] [expr {3*$s}]] -foreground $c(muted)
+        [expr {3*$s}] [expr {10*$s}] [expr {3*$s}]] -foreground $c(muted) -font ModernSemi
     ttk::style map TNotebook.Tab -foreground [list selected $c(text) \
         active $c(text)] -padding [list selected [list [expr {10*$s}] \
         [expr {5*$s}] [expr {10*$s}] [expr {3*$s}]]] \
@@ -214,9 +228,9 @@ namespace eval ::modernLook {
     # Fields.
     foreach w {TEntry TCombobox TSpinbox} {
       ttk::style configure $w -fieldbackground $c(field) -foreground $c(text) \
-          -bordercolor $c(line) -lightcolor $c(field) -darkcolor $c(field) \
+          -bordercolor $c(edge) -lightcolor $c(field) -darkcolor $c(field) \
           -padding {3 1} -insertcolor $c(text)
-      ttk::style map $w -bordercolor [list focus $c(accent)] \
+      ttk::style map $w -bordercolor [list focus $c(ring)] \
           -lightcolor [list focus $c(field)] -darkcolor [list focus $c(field)]
     }
     ttk::style configure TCombobox -arrowcolor $c(muted) -background $c(raised)
@@ -228,13 +242,13 @@ namespace eval ::modernLook {
         -selectforeground [list readonly $c(text)]
     ttk::style configure TSpinbox -background $c(raised) -arrowcolor $c(muted)
     ttk::style map TSpinbox -background [list active $c(hover) pressed $c(press)]
-    ttk::style configure ComboboxPopdownFrame -bordercolor $c(line)
+    ttk::style configure ComboboxPopdownFrame -bordercolor $c(edge)
 
     # Check and radio buttons: flat box, accent fill when on.
     foreach w {TCheckbutton TRadiobutton} {
       ttk::style configure $w -indicatorbackground $c(field) \
-          -indicatorforeground $c(accentText) -upperbordercolor $c(line) \
-          -lowerbordercolor $c(line) -indicatormargin {1 1 4 1} -padding 2
+          -indicatorforeground $c(accentText) -upperbordercolor $c(edge) \
+          -lowerbordercolor $c(edge) -indicatormargin {1 1 4 1} -padding 2
       ttk::style map $w \
           -indicatorbackground [list disabled $c(bg) pressed $c(press) \
               selected $c(accent) alternate $c(accent)] \
@@ -267,7 +281,7 @@ namespace eval ::modernLook {
     ttk::style map Treeview -background [list disabled $c(bg) \
         selected $c(accent)] -foreground [list disabled $c(disabledText) \
         selected $c(accentText)]
-    ttk::style configure Heading -background $c(raised) -foreground $c(muted) \
+    ttk::style configure Heading -font ModernBold -background $c(raised) -foreground $c(muted) \
         -relief flat -padding {6 4} -bordercolor $c(line) -lightcolor $c(raised) \
         -darkcolor $c(raised)
     ttk::style map Heading -background [list active $c(hover)] \
@@ -276,7 +290,7 @@ namespace eval ::modernLook {
     # Group boxes: a thin line and a quiet title instead of the raised frame.
     ttk::style configure TLabelframe -borderwidth 1 -relief solid \
         -bordercolor $c(line) -lightcolor $c(bg) -darkcolor $c(bg)
-    ttk::style configure TLabelframe.Label -foreground $c(muted)
+    ttk::style configure TLabelframe.Label -font ModernBold -foreground $c(muted)
     ttk::style configure Card.TFrame -background $c(raised) \
         -relief solid -borderwidth 1 -bordercolor $c(line)
     ttk::style configure Card.TLabel -background $c(raised)
@@ -339,7 +353,37 @@ namespace eval ::modernLook {
       if {$want ne "" && [isStock $was $isFixed]} {
         font configure $f -family $want
       }
+      # menus: semibold where the platform has such a family, bold elsewhere
+      if {$f eq "font_Menu" && [isStock $was 0]} {
+        set semi [firstInstalled $::modernLook::semiFonts]
+        if {$semi ne ""} {
+          font configure $f -family $semi
+        } else {
+          font configure $f -weight bold
+        }
+      }
     }
+    updateDerivedFonts
+  }
+
+  # Fonts the styles name (ModernBold, ModernSemi) and the PGN header uses
+  # (ModernHdr), derived from the UI font so they follow its family and size.
+  # Tk has only normal and bold; "semibold" exists only as a family of its own
+  # (Segoe UI Semibold on Windows), so without one the semibold slot is regular.
+  proc updateDerivedFonts {} {
+    variable semiFonts
+    if {"font_Regular" ni [font names]} return
+    set base [font configure font_Regular]
+    set size [dict get $base -size]
+    foreach n {ModernBold ModernSemi ModernHdr} {
+      if {$n ni [font names]} { font create $n }
+      font configure $n {*}$base
+    }
+    font configure ModernBold -weight bold
+    font configure ModernHdr -weight bold \
+        -size [expr {$size < 0 ? $size - 3 : $size + 3}]
+    set semi [firstInstalled $semiFonts]
+    if {$semi ne ""} { font configure ModernSemi -family $semi }
   }
 
   proc restoreFonts {} {
@@ -352,7 +396,151 @@ namespace eval ::modernLook {
 
   proc onThemeChanged {} {
     variable themes
-    if {[ttk::style theme use] in $themes} { applyFonts } else { restoreFonts }
+    if {[ttk::style theme use] in $themes} {
+      applyFonts
+      # configure_style, which runs first, puts the regular font back on the
+      # headings of whichever theme is current
+      ttk::style configure Heading -font ModernBold
+    } else {
+      restoreFonts
+    }
+    # the PGN header is drawn with the theme's colours, or Scid's own
+    if {[info commands ::pgn::Refresh] ne "" && [winfo exists .pgnWin]} {
+      catch {::pgn::Refresh 1}
+    }
+  }
+
+  ##############################################################################
+  # PGN window header. Scid prints the PGN tags as lines of [Tag "value"]. Under
+  # a modern theme the header becomes what a reader wants: the players with
+  # their ratings and the result, then event, place, date and round, then the
+  # opening. The text still comes from the game (sc_game tags get, sc_eco), it
+  # just is not shown as markup. The short-header option and a click on the
+  # header (which toggles it) keep working: short is the first line alone.
+  ##############################################################################
+  proc ecoName {code} {
+    if {$code eq "" || [catch {sc_eco summary [string range $code 0 2]} text]} {
+      return ""
+    }
+    # an ECO tag may be C68 while the table lists C68a, C68b ...: take the first.
+    # [^]]* and not a lazy .*?, because Tcl makes a whole expression greedy when
+    # its first quantifier is.
+    set re [format {(?:^|<br>)%s\w*\s*<tab>\[([^]]*)\]} $code]
+    if {[regexp -- $re $text -> name]} {
+      return $name
+    }
+    return ""
+  }
+
+  proc tagValue {name} {
+    if {[catch {sc_game tags get $name} v]} { return "" }
+    return [string trim $v]
+  }
+
+  # "Alpha (2750)" with the rating in its own tag, when there is one
+  proc playerParts {who elo} {
+    set parts [list [expr {$who eq "" ? "?" : $who}] mlName]
+    if {$elo ne "" && $elo != 0} { lappend parts " ($elo)" mlSub }
+    return $parts
+  }
+
+  proc headerParts {short} {
+    set white [tagValue White]
+    set black [tagValue Black]
+    set parts [concat [playerParts $white [tagValue WhiteElo]] \
+        [list "  \u2013  " mlSub] \
+        [playerParts $black [tagValue BlackElo]]]
+    if {[catch {sc_game info result} res] || $res eq ""} { set res * }
+    lappend parts "    $res" mlRes
+    lappend parts "\n" mlName
+    if {$short} { return $parts }
+
+    set meta {}
+    foreach t {Event Site} {
+      set v [tagValue $t]
+      if {$v ne "" && $v ne "?"} { lappend meta $v }
+    }
+    set date [tagValue Date]
+    if {$date ne "" && $date ne "????.??.??"} { lappend meta $date }
+    set round [tagValue Round]
+    if {$round ne "" && $round ne "?" && $round ne "-"} { lappend meta "round $round" }
+    if {[llength $meta]} {
+      lappend parts [join $meta "  \u00b7  "] mlMeta "\n" mlMeta
+    }
+    set eco [tagValue ECO]
+    if {$eco eq "" && [catch {sc_eco game} eco]} { set eco "" }
+    if {$eco ne ""} {
+      set name [ecoName $eco]
+      lappend parts [string range $eco 0 2] mlEco
+      if {$name ne ""} { lappend parts "  $name" mlMeta }
+      lappend parts "\n" mlMeta
+    }
+    return $parts
+  }
+
+  proc decoratePgn {} {
+    variable themes
+    variable palette
+    variable pgnHeader
+    set th [ttk::style theme use]
+    set w .pgnWin.text
+    padPgn [expr {$th in $themes}]
+    if {!$pgnHeader || $th ni $themes || ![winfo exists $w]} return
+    set r [$w tag ranges tag]
+    if {[llength $r] < 2} return
+    lassign $r from to
+    array set c $palette($th)
+    # the band is the whole header, newline included, so it runs edge to edge
+    $w tag configure mlBand -background $c(card) -lmargin1 12 -lmargin2 12 \
+        -rmargin 12 -spacing1 2 -spacing3 2
+    $w tag configure mlName -font ModernHdr -foreground $c(text)
+    $w tag configure mlSub -font ModernHdr -foreground $c(muted)
+    $w tag configure mlRes -font ModernHdr -foreground $c(ring)
+    $w tag configure mlMeta -foreground $c(muted)
+    $w tag configure mlEco -font ModernBold -foreground $c(text)
+    $w tag lower mlBand
+    set args {}
+    foreach {text tag} [headerParts $::pgn::shortHeader] {
+      lappend args $text [list tag mlBand $tag]
+    }
+    $w configure -state normal
+    $w delete $from $to
+    $w insert $from {*}$args
+    if {$::pgn::showPhoto && [image width photoB] != 0} {
+      # Scid put the black player's photo at the end of the first header line,
+      # inside what was just replaced
+      $w image create "$from lineend" -image photoB -padx 10 -pady 10
+    }
+    $w configure -state disabled
+    catch {::pgn::update_current_move}
+  }
+
+  proc wrapPgnRefresh {} {
+    if {[info commands ::pgn::Refresh] eq "" ||
+        [info commands ::modernLook::pgnRefreshOrig] ne ""} return
+    rename ::pgn::Refresh ::modernLook::pgnRefreshOrig
+    proc ::pgn::Refresh {{pgnNeedsUpdate 0}} {
+      ::modernLook::pgnRefreshOrig $pgnNeedsUpdate
+      if {$pgnNeedsUpdate && [catch {::modernLook::decoratePgn} err]} {
+        catch {puts stderr "modern-look: PGN header: $err"}
+      }
+    }
+  }
+
+  # The text starts 1 px from the window edge in Scid; a modern theme gives the
+  # PGN text room to breathe, and puts the original margins back on leaving.
+  variable padSaved {}
+  proc padPgn {on} {
+    variable padSaved
+    set w .pgnWin.text
+    if {![winfo exists $w]} return
+    if {$on} {
+      if {$padSaved eq ""} { set padSaved [list [$w cget -padx] [$w cget -pady]] }
+      $w configure -padx 10 -pady 6
+    } elseif {$padSaved ne ""} {
+      $w configure -padx [lindex $padSaved 0] -pady [lindex $padSaved 1]
+      set padSaved ""
+    }
   }
 
   ##############################################################################
@@ -382,10 +570,12 @@ namespace eval ::modernLook {
 
   proc install {} {
     variable themes
+    updateDerivedFonts
     foreach t $themes {
       if {$t ni [ttk::style theme names]} { define $t }
     }
     bind . <<ThemeChanged>> +::modernLook::onThemeChanged
+    wrapPgnRefresh
     if {[info commands ::tk_popup] ne "" && [info commands ::modernLook::tk_popup_orig] eq ""} {
       rename ::tk_popup ::modernLook::tk_popup_orig
       proc ::tk_popup {menu args} {

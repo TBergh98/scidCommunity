@@ -43,7 +43,7 @@ set ::configuredMenus 0
 proc configure_menus {} { incr ::configuredMenus }
 set sysUI [font actual TkDefaultFont -family]
 set sysFixed [font actual TkFixedFont -family]
-foreach {name size} {font_Regular 10 font_Bold 10 font_Small 8 font_Fixed 9} {
+foreach {name size} {font_Regular 10 font_Bold 10 font_Small 8 font_Menu 10 font_Fixed 9} {
     font create $name -family $sysUI -size $size
 }
 font configure font_Fixed -family $sysFixed
@@ -54,10 +54,54 @@ set ::popped {}
 rename tk_popup ::tk_popup_real
 proc tk_popup {menu args} { lappend ::popped [list $menu {*}$args] }
 
+# --- stand-ins for the PGN window and what it reads from the game ------------
+namespace eval ::pgn {}
+set ::pgn::shortHeader 0
+set ::pgn::showPhoto 0
+set ::pgnTag [dict create White "Carlsen, Magnus" Black "Caruana, Fabiano" \
+    WhiteElo 2839 BlackElo 2766 Event "Sinquefield Cup" Site "Saint Louis USA" \
+    Date 2023.08.20 Round 3 ECO C68]
+set ::pgnResult 1-0
+set ::ecoGame C68a
+set ::updates 0
+proc sc_game {args} {
+    switch -- [lindex $args 0] {
+        tags { return [expr {[dict exists $::pgnTag [lindex $args 2]] ? [dict get $::pgnTag [lindex $args 2]] : ""}] }
+        info { return $::pgnResult }
+    }
+}
+proc sc_eco {args} {
+    switch -- [lindex $args 0] {
+        game { return $::ecoGame }
+        summary { return "C68a <tab>\[Spanish: 3...a6\]<blue>x</blue><br>C68b <tab>\[Spanish: 4.Bc4\]" }
+    }
+}
+image create photo photoB
+image create photo photoW
+# The real Refresh asks C++ for markup and htext turns it into text with tags;
+# this one writes what that produces: the header inside a "tag" range, the moves
+# as m_N, the result as a second "tag" range.
+proc ::pgn::update_current_move {} { incr ::updates }
+proc ::pgn::Refresh {{n 0}} {
+    if {!$n || ![winfo exists .pgnWin.text]} return
+    set w .pgnWin.text
+    $w configure -state normal
+    $w delete 1.0 end
+    set hdr {}
+    foreach {k v} {Event "Sinquefield Cup" Site "Saint Louis USA" Date 2023.08.20 Round 3 White "Carlsen, Magnus" Black "Caruana, Fabiano" Result 1-0} {
+        append hdr "\[$k \"$v\"\]\n"
+    }
+    $w insert end $hdr tag "\n" {} "1.e4" m_2 " " {} "e5" m_3 " " {} "1-0" tag
+    $w configure -state disabled
+}
+toplevel .pgnWin
+text .pgnWin.text -width 60 -height 20
+pack .pgnWin.text
+
 set before [ttk::style theme names]
 set startTheme [ttk::style theme use]
 set beforeFonts {}
-foreach f {font_Regular font_Bold font_Small font_Fixed} {
+foreach f {font_Regular font_Bold font_Small font_Menu font_Fixed} {
     lappend beforeFonts $f [font configure $f]
 }
 
@@ -72,7 +116,7 @@ checkEq "the Theme menu is rebuilt once" $::menuThemesRefreshed 1
 checkEq "the current theme is not switched" [ttk::style theme use] $startTheme
 checkEq "a saved theme that is not ours is left alone" $::configuredMenus 0
 check "fonts are untouched while no modern theme is on" \
-    [expr {[lmap f {font_Regular font_Bold font_Small font_Fixed} \
+    [expr {[lmap f {font_Regular font_Bold font_Small font_Menu font_Fixed} \
         {list $f [font configure $f]}] eq [lmap {f o} $beforeFonts {list $f $o}]}]
 
 puts "\nimage geometry: a button image needs a stretchable middle"
@@ -179,7 +223,7 @@ checkEq "weights are not touched" [font configure font_Bold -weight] bold
 ttk::style theme use $startTheme
 ::modernLook::onThemeChanged
 set after {}
-foreach f {font_Regular font_Bold font_Small font_Fixed} {
+foreach f {font_Regular font_Bold font_Small font_Menu font_Fixed} {
     lappend after $f [font configure $f]
 }
 checkEq "leaving the theme puts every font back exactly" $after $beforeFonts
@@ -205,6 +249,140 @@ ttk::style theme use modern-dark
 ::modernLook::onThemeChanged
 checkEq "with none of the listed fonts installed nothing changes" \
     [font configure font_Regular -family] $sysUI
+ttk::style theme use $startTheme
+::modernLook::onThemeChanged
+
+puts "\ncontrast: text 4.5:1, the border of anything you operate 3:1 (WCAG 2.1)"
+proc lum {hex} {
+    scan $hex "#%2x%2x%2x" r g b
+    set l 0.0
+    foreach c [list $r $g $b] k {0.2126 0.7152 0.0722} {
+        set c [expr {$c / 255.0}]
+        set c [expr {$c <= 0.03928 ? $c / 12.92 : pow(($c + 0.055) / 1.055, 2.4)}]
+        set l [expr {$l + $k * $c}]
+    }
+    return $l
+}
+proc ratio {a b} {
+    set la [lum $a]; set lb [lum $b]
+    if {$la < $lb} { lassign [list $la $lb] lb la }
+    return [expr {($la + 0.05) / ($lb + 0.05)}]
+}
+foreach t {modern-light modern-dark} {
+    array set c $::modernLook::palette($t)
+    foreach {label a b min} {
+        "text on the window" text bg 7
+        "muted text on the window" muted bg 4.5
+        "muted text on an idle tab" muted tabIdle 4.5
+        "muted text on a field" muted field 4.5
+        "muted text on the header band" muted card 4.5
+        "text on the header band" text card 7
+        "result colour on the header band" ring card 3
+        "button text on the accent button" accentText accent 4.5
+        "button text on the hovered accent button" accentText accentHover 4.5
+        "button border on the window" edge bg 3
+        "entry border on a field" edge field 3
+        "focus ring on the window" ring bg 3
+        "disabled text on the window" disabledText bg 2.5
+    } {
+        set r [ratio $c($a) $c($b)]
+        check [format "%s: %s %.2f:1 (min %s)" $t $label $r $min] [expr {$r >= $min}]
+    }
+    array unset c
+}
+
+puts "\nweights: bold headings, a semibold slot, bold menus"
+set semi $other
+set ::modernLook::semiFonts [list "no such family"]
+set ::modernLook::uiFonts [list $other]
+ttk::style theme use modern-light
+::modernLook::onThemeChanged
+checkEq "ModernBold is bold" [font configure ModernBold -weight] bold
+checkEq "the header font is the UI size plus 3" [font configure ModernHdr -size] 13
+checkEq "the header font is bold" [font configure ModernHdr -weight] bold
+checkEq "no semibold family: the semibold slot is regular" [font configure ModernSemi -weight] normal
+checkEq "no semibold family: menus are bold" [font configure font_Menu -weight] bold
+checkEq "headings use ModernBold" [ttk::style lookup Heading -font] ModernBold
+checkEq "tab labels use the semibold slot" [ttk::style lookup TNotebook.Tab -font] ModernSemi
+ttk::style theme use $startTheme
+::modernLook::onThemeChanged
+checkEq "leaving the theme: menus are as they were" [font configure font_Menu -weight] normal
+set ::modernLook::semiFonts [list $other]
+set ::modernLook::uiFonts [list "no such font"]
+ttk::style theme use modern-light
+::modernLook::onThemeChanged
+checkEq "a semibold family is used for the slot" [font configure ModernSemi -family] $other
+checkEq "and for the menus, which stay regular weight" \
+    [list [font configure font_Menu -family] [font configure font_Menu -weight]] [list $other normal]
+ttk::style theme use $startTheme
+::modernLook::onThemeChanged
+
+puts "\nthe PGN header"
+# the widget builders above clear the root window; the PGN window comes after
+destroy .pgnWin
+toplevel .pgnWin
+text .pgnWin.text -width 60 -height 20
+pack .pgnWin.text
+proc ::headerLines {} {
+    set w .pgnWin.text
+    lassign [$w tag ranges tag] a b
+    return [split [string trimright [$w get $a $b] "\n"] "\n"]
+}
+set padBefore [list [.pgnWin.text cget -padx] [.pgnWin.text cget -pady]]
+ttk::style theme use $startTheme
+::pgn::Refresh 1
+check "outside a modern theme Scid's lines are untouched" \
+    [string match {\[Event "Sinquefield Cup"\]*} [.pgnWin.text get 1.0 end]]
+ttk::style theme use modern-light
+::modernLook::onThemeChanged
+set lines [::headerLines]
+check "the tag lines are gone" [expr {![string match {*\[Event*} [.pgnWin.text get 1.0 end]]}]
+checkEq "line 1: players, ratings, result" [lindex $lines 0] \
+    "Carlsen, Magnus (2839)  \u2013  Caruana, Fabiano (2766)    1-0"
+checkEq "line 2: event, place, date, round" [lindex $lines 1] \
+    "Sinquefield Cup  \u00b7  Saint Louis USA  \u00b7  2023.08.20  \u00b7  round 3"
+checkEq "line 3: ECO and the opening, from the table" [lindex $lines 2] "C68  Spanish: 3...a6"
+checkEq "nothing else in the header" [llength $lines] 3
+check "the header keeps the 'tag' tag, so a click still toggles it" \
+    [expr {[llength [.pgnWin.text tag ranges tag]] == 4}]
+check "and is one band from edge to edge" \
+    [expr {[.pgnWin.text tag ranges mlBand] eq [lrange [.pgnWin.text tag ranges tag] 0 1]}]
+check "the moves keep their m_N tags (click to navigate)" \
+    [expr {[llength [.pgnWin.text tag ranges m_2]] == 2 && [llength [.pgnWin.text tag ranges m_3]] == 2}]
+checkEq "the move text is intact" [.pgnWin.text get {m_2.first} {m_3.last}] "1.e4 e5"
+check "the result at the end is untouched" \
+    [expr {[.pgnWin.text get {tag.last - 3 chars} {tag.last}] eq " 1-0" || [.pgnWin.text get end-4c end-1c] eq "1-0"}]
+check "the current move is brought back into view" [expr {$::updates > 0}]
+checkEq "the players' names are in the name font" \
+    [.pgnWin.text tag cget mlName -font] ModernHdr
+checkEq "the band is the card colour of the theme" \
+    [.pgnWin.text tag cget mlBand -background] [dict get $::modernLook::palette(modern-light) card]
+set ::pgn::shortHeader 1
+::pgn::Refresh 1
+checkEq "short header: players and result only" [::headerLines] \
+    [list "Carlsen, Magnus (2839)  \u2013  Caruana, Fabiano (2766)    1-0"]
+set ::pgn::shortHeader 0
+set ::pgnTag [dict create White "" Black "Beta" WhiteElo 0 BlackElo "" Event "" Site "?" Date ????.??.?? Round ?]
+set ::pgnResult *
+set ::ecoGame {}
+::pgn::Refresh 1
+checkEq "unknown player, no rating, unknown result" [::headerLines] [list "?  \u2013  Beta    *"]
+set ::modernLook::pgnHeader 0
+::pgn::Refresh 1
+check "pgnHeader 0 gives Scid's own lines back" \
+    [string match {\[Event*} [.pgnWin.text get 1.0 end]]
+set ::modernLook::pgnHeader 1
+::pgn::Refresh 1
+ttk::style theme use $startTheme
+::modernLook::onThemeChanged
+check "leaving the theme redraws the header as Scid's own lines" \
+    [string match {\[Event*} [.pgnWin.text get 1.0 end]]
+checkEq "and the text margins are Scid's again" \
+    [list [.pgnWin.text cget -padx] [.pgnWin.text cget -pady]] $padBefore
+ttk::style theme use modern-light
+::modernLook::onThemeChanged
+checkEq "under a modern theme the PGN text has room around it" \
+    [list [.pgnWin.text cget -padx] [.pgnWin.text cget -pady]] {10 6}
 ttk::style theme use $startTheme
 ::modernLook::onThemeChanged
 
@@ -272,6 +450,16 @@ foreach {label text pattern} [list \
     "the fonts are font_Regular, font_Bold, font_Small, font_Fixed" $start {font_Regular} \
 ] {
     check $label [regexp -- $pattern $text]
+}
+set pgnSrc [fileText {tcl windows pgn.tcl}]
+foreach {label pattern} {
+    "the PGN window is refreshed by ::pgn::Refresh" {proc Refresh \{ \{pgnNeedsUpdate 0\} \}}
+    "which asks for the short header option" {-short \$::pgn::shortHeader}
+    "and draws it through htext" {::htext::display \.pgnWin\.text \$pgnStr}
+    "a click on the 'tag' range toggles the short header" {\$w\.text tag bind tag <ButtonRelease-1>}
+    "the current move is moved by ::pgn::update_current_move" {proc update_current_move \{\}}
+} {
+    check $label [regexp -- $pattern $pgnSrc]
 }
 check "font_Fixed is made from the Fixed option" [regexp {font_\$name} $start]
 check "a dark theme name keeps the word dark that board.tcl looks for" \
