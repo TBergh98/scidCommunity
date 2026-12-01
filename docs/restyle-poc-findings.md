@@ -3,7 +3,7 @@
 `plugins/40_modern-look.tcl` adds two themes, `modern-light` and
 `modern-dark`, to Options > Theme. It is a plugin on purpose: it changes no
 file of the application, a user who never picks the theme sees nothing, and
-deleting the file removes it. `tests/tcl/modern_look_tk.tcl` (207 checks, in
+deleting the file removes it. `tests/tcl/modern_look_tk.tcl` (223 checks, in
 CI under Xvfb) covers it.
 
 This page is the log of what came up while building it, written as rules:
@@ -258,6 +258,12 @@ pressed or not. All three are `ttk::style`, so a plugin can change them.
 - **Raised keys.** A button image can carry a lip: the 2 px along its bottom
   edge are a darker colour (`lip`, `accentLip`). Pressed and disabled buttons
   have none, so a press reads as the key going down.
+- **The tab in front.** It is the colour of the pane, taller than the others
+  (it grows up and to the sides), has a 3 px accent bar on top and bold
+  full-contrast text. The tabs behind are darker than the pane, with a dark
+  band along their top edge so they look sunk, and muted text. With two
+  windows in one dock pane (Notation / Comment Editor) the front one is
+  unmistakable at a glance.
 - **Tab titles.** Bold (`ModernTab`, same size as the UI font so the labels
   do not get wider than the docked panes can take) with more padding.
 
@@ -283,6 +289,6 @@ ratio does not). With a 32 px middle it is 5.3 s against 5.0 s without cards.
 The rule for any large image element: make the middle big, not the image
 small.
 
-Tests: 207 checks (`depth: ...` section: lip pixels at scales 1-3, card
+Tests: 223 checks (`depth: ...` section: lip pixels at scales 1-3, card
 pixels and shadow, palette relations, the pane inset by the card margins in
 both themes). Not checked: Windows, macOS, Tcl 9.0, HiDPI hardware.
