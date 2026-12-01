@@ -336,7 +336,7 @@ proc ::hdr {} {
     return [lmap l [split [string trimright [$w get $a $b] "\n"] "\n"] \
         {string trim [string map [list \t |] $l] " "}]
 }
-set meta "Sinquefield Cup  \u00b7  Saint Louis USA  \u00b7  2023.08.20  \u00b7  round 3"
+set meta "Sinquefield Cup  \u00b7  Saint Louis USA  \u00b7  2023.08.20  \u00b7  Round 3"
 set padBefore [list [.pgnWin.text cget -padx] [.pgnWin.text cget -pady]]
 ttk::style theme use $startTheme
 ::pgn::Refresh 1

@@ -463,7 +463,7 @@ namespace eval ::modernLook {
     set date [tagValue Date]
     if {$date ne "" && $date ne "????.??.??"} { lappend meta $date }
     set round [tagValue Round]
-    if {$round ne "" && $round ne "?" && $round ne "-"} { lappend meta "round $round" }
+    if {$round ne "" && $round ne "?" && $round ne "-"} { lappend meta "Round $round" }
     dict set d meta [join $meta "  \u00b7  "]
     set eco [tagValue ECO]
     if {$eco eq "" && [catch {sc_eco game} eco]} { set eco "" }
