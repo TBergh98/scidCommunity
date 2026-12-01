@@ -1,0 +1,143 @@
+# Restyle proof of concept: what it taught
+
+`plugins/40_modern-look.tcl` adds two themes, `modern-light` and
+`modern-dark`, to Options > Theme. It is a plugin on purpose: it changes no
+file of the application, a user who never picks the theme sees nothing, and
+deleting the file removes it. `tests/tcl/modern_look_tk.tcl` (78 checks, in
+CI under Xvfb) covers it.
+
+This page is the log of what came up while building it, written as rules:
+"if we want X, the risk is Y, do Z".
+
+## How it was checked, and what it was not
+
+- Built on `origin/github` (`5c912dc`), which is behind upstream: the
+  session could not reach `whelanh/scidCommunity`. Re-check on a fresh base.
+- Linux, Xvfb, Tcl/Tk 8.6.15 built from source **without Xft**. So: no
+  anti-aliased fonts, and a glyph the core fonts lack is drawn as `\uXXXX`
+  (the arrows of the dock menu, and the `↻` already in the stock
+  Engine toolbar, look like that here; on a Tk with Xft they are real glyphs,
+  but this was **not seen**). Font choice (`applyFonts`) is therefore tested
+  with stand-in fonts only.
+- **Not tested**: Windows, macOS, Tcl 9.0, real HiDPI hardware, the Omarchy
+  auto theme together with a saved modern theme.
+- Screenshots and timings come from a throw-away driver (a plugin that opens
+  windows and runs `import -window root`); it is not in the branch.
+
+## Risk map
+
+### Low risk: anything that is only `ttk::style`
+
+Colours, padding, flat fields and headings, scroll bars, sashes, tab colours,
+tree selection. All of it lives inside a theme, applies to every window at
+once and is undone by choosing another theme. 78 checks build every ttk class
+Scid uses (button, accent button, toolbutton, menubutton, entry, combobox,
+spinbox, check, radio, scale, progress, scrollbar, separator, labelframe,
+treeview, panedwindow, notebook) in both themes without an error.
+
+- A saved `lookTheme` of ours is applied at start (the plugin runs after
+  `start.tcl` first tried it): checked in the real app, dark icons included.
+- `registerDarkTheme` is all it takes to get the light-on-dark toolbar icons.
+- Name coupling: `board.tcl:3231` looks for the word "dark" in the theme name.
+  `modern-dark` happens to satisfy it; the harness checks this.
+
+### Medium risk, worth it: rounded corners (image elements)
+
+Buttons and dock tabs are PNGs generated in memory (pure Tcl, a `zlib`
+compressed RGBA image, so no asset and no licence question). Three traps, all
+hit here:
+
+1. **An image must be larger than two borders.** `-border {7 7 7 7}` on a
+   14 px image leaves no stretchable middle and Tk draws nothing: only the
+   four corner dots showed. `::modernLook::geometry` guards it; the harness
+   checks the size and the centre pixel at three scales.
+2. **An image element's padding defaults to its border.** Left alone, the 7 px
+   border became 7 px of padding on every side: dialogs grew 10 to 17 %
+   (Header Search 648x657 to 656x727, Material 578 to 678 wide). With
+   `-padding 0` and the padding put in the style instead:
+
+   | Dialog (96 dpi, Xvfb fonts) | stock `sand` | `modern-light` |
+   | --- | --- | --- |
+   | Header Search | 648 x 657 | 652 x 654 |
+   | Board Search | 501 x 301 | 493 x 295 |
+   | Material | 578 x 502 | 562 x 468 |
+   | Game Finder | 526 x 427 | 567 x 418 |
+   | Maintenance | 539 x 279 | 519 x 253 |
+
+   Game Finder is 8 % wider; the cause was not looked for. Absolute numbers
+   depend on the fonts; the point is that sizes must be re-measured after any
+   padding change.
+3. **Switching to a theme with image elements costs time per live button.**
+   About 6 ms each, with 1 image or 5 in the element (measured both ways),
+   so it is not the number of images. In the real app: 74 live buttons, 225
+   ms; with the two search dialogs open (160), 0.9 to 1 s. Switching back to
+   `sand` is 60 to 100 ms. Building 400 buttons: 331 ms against 49 ms.
+   Treeview redraw is not affected (200 scrolls of 20 000 rows: 293 ms
+   against 281). Startup: defining both themes takes 80 ms; the app already
+   has `::deferredThemes` for image themes, which would remove that for
+   people who never choose it. Not measured on Windows.
+
+Also: the button is 19 px high with `{10 3}` against 29 for `clam`; `{10 4}`
+was used. Corners are generated at an integer scale (`round(tk scaling / 1.33)`),
+so 200 % is crisp, 150 % is approximate, and a DPI change after start leaves
+stale images.
+
+### Low risk: fonts, with one rule
+
+Live `font_*` objects are changed and the saved ones are put back on leaving
+the theme; nothing reaches `options.dat`. Rule: only a **stock** family is
+replaced (`InitDefaultFonts` in `tcl/options.tcl`), because the options file
+cannot tell a user's choice from a default. A user who set Calibri keeps
+Calibri. Fonts are looked up by name, never bundled (licence, size).
+
+### Low to medium risk: the dock tab menu
+
+The arrows on "Move to ..." are added on the way to `tk_popup` (one global
+wrapper that passes everything else through), so `::docking` is untouched.
+It depends on the command strings of `::docking::manage_rightclick_`; the
+harness fails if they change. Anything beyond that is **not low risk**:
+
+- A drag-over **drop overlay** (drop zones at the four edges, as in VS Code)
+  is the change that would make docking feel modern. It means new logic in
+  `::docking::manage_motion_`, in the layout save and restore, and in a shared
+  module. Medium to high risk, needs the maintainer first, and
+  `layout_windows.tcl` already runs in CI to catch regressions.
+- A **custom popup window** instead of the Tk menu: high risk. Focus, grab
+  and placement differ per platform, and `tcl/hyprland-menus.tcl` exists
+  because Tk menu windows already misbehave under a floating Hyprland.
+- Title bars of undocked windows belong to the window manager. No Tk answer.
+
+### Things that stay out of reach of a theme
+
+- **Hard-coded colours**: 38 literals in 33 files under `tcl/`, plus the
+  comment editor, which stays beige in `modern-dark` (seen in the dark
+  screenshot). Each needs its own change, in the code, one by one.
+- **Menus** take colours from the option database (done through
+  `styleOption`), not shapes: on Windows and macOS the menu bar is native.
+  Nothing here was tested on those.
+- **Text and canvas widgets** (PGN, comment editor, board) ignore ttk
+  styles.
+- **Cards** (a framed, raised group) exist as `Card.TFrame` / `Card.TLabel`
+  but nothing uses them yet; using them means touching each window's code.
+
+## If this goes upstream
+
+- The maintainer wants a Discussion first for anything that is not a bug.
+  Screenshots with captions (before and after, light and dark, a dialog at
+  800x480).
+- Translations: this adds no strings. A restyle that changes labels or adds
+  headings needs keys in all catalogues; German and Russian make tabs and
+  buttons wider (8 tabs with such titles: notebook 794 px with `clam`, 830
+  with `modern-light`).
+- `plugins/README.md` says there is no stable plugin API. The plugin depends
+  on `registerDarkTheme`, `styleOption`, `configure_menus`,
+  `menuUpdateThemes`, the `font_*` names, `.ctxtMenu` and the commands of the
+  dock menu. The harness reads the real sources and fails if any of them
+  moves.
+- Plugin files are sourced as UTF-8, a test file with `source` is not. Both
+  are kept ASCII (`\uXXXX` escapes), and a check fails on any byte above 127.
+- Inside braces Tcl does not turn `↑` into the arrow; a list or quotes
+  does. The first draft of the menu code had this bug.
+- Tk 9: only `zlib`, `binary encode base64`, `lmap`, `tailcall` and the
+  usual ttk calls are used; CI's Tcl 9.0 run is the check, none was done
+  here.
