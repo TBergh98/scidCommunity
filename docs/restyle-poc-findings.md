@@ -3,7 +3,7 @@
 `plugins/40_modern-look.tcl` adds two themes, `modern-light` and
 `modern-dark`, to Options > Theme. It is a plugin on purpose: it changes no
 file of the application, a user who never picks the theme sees nothing, and
-deleting the file removes it. `tests/tcl/modern_look_tk.tcl` (139 checks, in
+deleting the file removes it. `tests/tcl/modern_look_tk.tcl` (156 checks, in
 CI under Xvfb) covers it.
 
 This page is the log of what came up while building it, written as rules:
@@ -180,12 +180,30 @@ weight), a one-line change in `settings` if wanted.
 ### A PGN header that reads the game (ChessBase-like)
 
 Scid prints the tags as `[Event "..."]` lines. Under a modern theme the header
-is replaced after every `::pgn::Refresh 1` by a band: players with ratings and
-the result (large, result in the accent colour), then event, place, date and
-round, then the ECO code and the opening name. The data comes from
-`sc_game tags get` and `sc_eco`; nothing new is computed. Short header (the
-existing option, or a click on the header) shows the first line only. Set
-`::modernLook::pgnHeader` to 0 to get Scid's lines back.
+is replaced after every `::pgn::Refresh 1` by a band that is laid out in
+space instead of listed:
+
+- **Wide window**: the players face each other across the result. White's
+  name ends at a right tab stop, the result (large, accent colour) is
+  centred, black's name starts at a left tab stop; the ratings sit under the
+  names; the event line (event, place, date, round) and the opening (ECO code
+  and name) are centred below. Tab stops are pixels from the window width,
+  so they are recomputed on resize (only the header is redrawn, at most twice
+  per refresh, never the game).
+- **Narrow window** (a docked PGN pane, about 350 px): the names do not fit
+  on either side of the result, so everything is centred and stacked: white,
+  result, black, event line, opening. Decided by measuring the names.
+- The band runs edge to edge (the text widget's own padding is 0, the moves
+  get side margins from a tag), with a thin blank line above and below and a
+  one-pixel hairline under it, so it reads as the head of the window and not
+  as a box dropped into it. The band colour is the window colour nudged,
+  not a contrasting panel.
+- Short header (the existing option, or a click on the header) leaves out the
+  event line and the opening. `::modernLook::pgnHeader 0` gives Scid's lines
+  back (with plain 10 px padding).
+
+It is text, not widgets: an embedded frame would need its width kept equal to
+the text's by hand, and it would stop being selectable and clickable.
 
 Why it is feasible as a plugin: `::htext::display` puts the header in the
 first range of the text tag `tag`, so it can be replaced without touching the
@@ -202,10 +220,9 @@ unaffected. Costs and limits:
   ECO tag is not necessarily the name of the game's variation. Parsing markup
   is the weak point; a real `sc_eco` subcommand returning the name would fix it
   and is a C++ change.
-- Player photos: Scid inserts the second one inside the header; the plugin
-  re-inserts it at the end of line 1. Checked only with photos off.
-- A docked PGN pane (about 350 px) wraps the first line onto two. Undocked or
-  wide it fits on one.
+- Player photos: Scid puts them in the header; the band has no room for them,
+  so while it is on they are not shown (the option is untouched). Showing
+  them in the band is possible and not done.
 - The PGN viewer windows (`::pgnviewer`) are not covered.
 - The comment colour in the dark theme is Scid's own PGN comment green and is
   hard to read on the dark background; it is a user option (Colors menu), not
@@ -214,3 +231,11 @@ unaffected. Costs and limits:
   keeps the old colours: `configure_menus` only updates `.menu`.
 - Tcl regexp: a lazy quantifier is made greedy if the first quantifier of the
   expression is greedy. The ECO regexp uses `[^]]*` for that reason.
+
+### Dark palette
+
+The first dark theme was near black (window `#1f2229`, fields `#16181d`). It
+is now after GitHub's "dimmed" dark: window `#22272e`, raised `#2d333b`, fields
+`#1c2128`, text `#cdd9e5`, accent `#316dca` / `#539bf5`. Every pair still
+passes the contrast limits (text 10.5:1, control borders 3.9:1, white on the
+accent button 5.0:1).
