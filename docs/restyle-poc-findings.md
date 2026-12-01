@@ -3,7 +3,7 @@
 `plugins/40_modern-look.tcl` adds two themes, `modern-light` and
 `modern-dark`, to Options > Theme. It is a plugin on purpose: it changes no
 file of the application, a user who never picks the theme sees nothing, and
-deleting the file removes it. `tests/tcl/modern_look_tk.tcl` (156 checks, in
+deleting the file removes it. `tests/tcl/modern_look_tk.tcl` (207 checks, in
 CI under Xvfb) covers it.
 
 This page is the log of what came up while building it, written as rules:
@@ -239,3 +239,50 @@ is now after GitHub's "dimmed" dark: window `#22272e`, raised `#2d333b`, fields
 `#1c2128`, text `#cdd9e5`, accent `#316dca` / `#539bf5`. Every pair still
 passes the contrast limits (text 10.5:1, control borders 3.9:1, white on the
 accent button 5.0:1).
+
+## Third round: depth
+
+The flat look came from three things: panes were drawn on the same colour as
+the window, the lines between them were hairlines, and a key looked the same
+pressed or not. All three are `ttk::style`, so a plugin can change them.
+
+- **Panes as cards on a backdrop.** The new palette entry `well` is the
+  colour of the backdrop (darker than `bg` in both themes). Every dock pane is
+  a notebook, so its client area is now an image element (`Modern.client`): a
+  1 px line, square top corners (the tabs sit on them), rounded bottom
+  corners and a soft shadow below, generated at run time like the buttons.
+  The margins that hold the backdrop and the shadow are the element's
+  padding, so the pane's contents are inset by exactly that much. The sashes
+  and `TPanedwindow` use `well`, so the gutter between two panes is the
+  backdrop too. Preferences-style notebooks in dialogs get the same card.
+- **Raised keys.** A button image can carry a lip: the 2 px along its bottom
+  edge are a darker colour (`lip`, `accentLip`). Pressed and disabled buttons
+  have none, so a press reads as the key going down.
+- **Tab titles.** Bold (`ModernTab`, same size as the UI font so the labels
+  do not get wider than the docked panes can take) with more padding.
+
+### What a plugin cannot do
+
+- **The title bar of an undocked window belongs to the window manager** (or
+  Windows, or macOS). Tk can ask for a title, not draw it. Redrawing it means
+  `overrideredirect` plus a hand-made title bar, move/resize/snap/maximise
+  logic and per-platform behaviour: high risk, not attempted.
+- **Drop shadows of top-level windows** are the compositor's. Windows 11 and
+  most Linux compositors already draw them; X without a compositor draws none
+  and Tk cannot add one.
+- **Inside a window** depth is possible, as above, but it is a cost: each
+  card is a nine-patch the size of the pane.
+
+### Measured: the cost of a card, and a trap
+
+Tk tiles the stretchable middle of an image element. With a 4 px middle (what
+the buttons use) a 500 px pane took thousands of tiles per redraw: switching
+to the theme went from 5.0 s to 10.9 s in the same Xvfb session (software
+rendering, 74 buttons live; the absolute numbers belong to that machine, the
+ratio does not). With a 32 px middle it is 5.3 s against 5.0 s without cards.
+The rule for any large image element: make the middle big, not the image
+small.
+
+Tests: 207 checks (`depth: ...` section: lip pixels at scales 1-3, card
+pixels and shadow, palette relations, the pane inset by the card margins in
+both themes). Not checked: Windows, macOS, Tcl 9.0, HiDPI hardware.
