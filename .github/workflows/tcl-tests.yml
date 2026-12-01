@@ -377,6 +377,12 @@ jobs:
       - name: Menus under Hyprland
         run: xvfb-run -a wish tests/tcl/hyprland_menus_tk.tcl
 
+      # The modern-look plugin (plugins/40_modern-look.tcl): its two themes
+      # build every widget class, leave the user's fonts and other themes
+      # alone, and still match the names it takes from Scid's own code.
+      - name: Modern look plugin
+        run: xvfb-run -a wish tests/tcl/modern_look_tk.tcl
+
       # The Header search's Presets menu: rebuilding it twice, two names that
       # used to share a submenu, and the Load and Delete entries a user clicks.
       - name: Search presets menu
