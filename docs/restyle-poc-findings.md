@@ -3,7 +3,7 @@
 `plugins/40_modern-look.tcl` adds two themes, `modern-light` and
 `modern-dark`, to Options > Theme. It is a plugin on purpose: it changes no
 file of the application, a user who never picks the theme sees nothing, and
-deleting the file removes it. `tests/tcl/modern_look_tk.tcl` (78 checks, in
+deleting the file removes it. `tests/tcl/modern_look_tk.tcl` (139 checks, in
 CI under Xvfb) covers it.
 
 This page is the log of what came up while building it, written as rules:
@@ -13,12 +13,13 @@ This page is the log of what came up while building it, written as rules:
 
 - Built on `origin/github` (`5c912dc`), which is behind upstream: the
   session could not reach `whelanh/scidCommunity`. Re-check on a fresh base.
-- Linux, Xvfb, Tcl/Tk 8.6.15 built from source **without Xft**. So: no
-  anti-aliased fonts, and a glyph the core fonts lack is drawn as `\uXXXX`
-  (the arrows of the dock menu, and the `↻` already in the stock
-  Engine toolbar, look like that here; on a Tk with Xft they are real glyphs,
-  but this was **not seen**). Font choice (`applyFonts`) is therefore tested
-  with stand-in fonts only.
+- Linux, Xvfb. The first round of screenshots used a Tcl/Tk 8.6.15 built from
+  source **without Xft**: bitmap fonts, no anti-aliasing, a "stair-step" look
+  that is not what the plugin does and not what Windows shows. Later ones use
+  conda-forge's `tk-8.6.13-xft` package (Tcl/Tk with Xft, relinked into Scid),
+  with Inter as the UI font. The fonts still are not Segoe UI, so letter
+  shapes and widths differ from Windows; the font *choice* code is tested with
+  stand-in fonts.
 - **Not tested**: Windows, macOS, Tcl 9.0, real HiDPI hardware, the Omarchy
   auto theme together with a saved modern theme.
 - Screenshots and timings come from a throw-away driver (a plugin that opens
@@ -141,3 +142,75 @@ harness fails if they change. Anything beyond that is **not low risk**:
 - Tk 9: only `zlib`, `binary encode base64`, `lmap`, `tailcall` and the
   usual ttk calls are used; CI's Tcl 9.0 run is the check, none was done
   here.
+
+## Second round: contrast, weight, the main window, the PGN header
+
+### The main window barely changes, and that is structural
+
+A theme restyles ttk widgets. The main window is a canvas (the board), text
+widgets (game info, PGN, comment), a tree view (game list) and a few toolbars:
+the first three do not read ttk styles. What `modern-light` visibly changes
+there is the tab strip, the toolbar buttons, the game list header and
+selection, and the palette around the board. Anything more (the PGN header
+below, a row style for the game list, a restyled game info panel) is code in
+the window itself, one window at a time.
+
+### Contrast, measured
+
+WCAG 2.1: text 4.5:1, the border of a control 3:1 against what it sits on.
+First palette, light: body text 14:1 (fine), but button face against window
+1.10:1, entry against window 1.09:1, control border 1.49:1; dark: white on the
+accent button 3.3:1. That is the "low contrast" feel, and it is not the text.
+Fixed with two kinds of line: `line` (decoration) and `edge` (anything you
+operate, 3.1 to 4.8:1 now), a darker accent for filled buttons (white on it
+4.9 to 5.4:1) and a separate `ring` for focus and for accent-coloured text.
+The harness computes every pair for both themes and fails below the limits.
+
+### Weight
+
+Tk fonts are normal or bold. Semibold exists only as a family of its own
+(Segoe UI Semibold on Windows), so: headings, group titles and the accent
+button are bold; tab labels use a semibold slot that is regular where no such
+family is installed; menus use semibold where it exists and bold elsewhere.
+**On Windows the menu bar and menus are drawn by the system and may ignore
+`font_Menu`; not tested.** Bold was not applied to the general button text on
+purpose (the whole UI turns heavy; the Xft screenshots read fine at regular
+weight), a one-line change in `settings` if wanted.
+
+### A PGN header that reads the game (ChessBase-like)
+
+Scid prints the tags as `[Event "..."]` lines. Under a modern theme the header
+is replaced after every `::pgn::Refresh 1` by a band: players with ratings and
+the result (large, result in the accent colour), then event, place, date and
+round, then the ECO code and the opening name. The data comes from
+`sc_game tags get` and `sc_eco`; nothing new is computed. Short header (the
+existing option, or a click on the header) shows the first line only. Set
+`::modernLook::pgnHeader` to 0 to get Scid's lines back.
+
+Why it is feasible as a plugin: `::htext::display` puts the header in the
+first range of the text tag `tag`, so it can be replaced without touching the
+moves, whose `m_N` tags (click to navigate, current-move highlight) are
+unaffected. Costs and limits:
+
+- It wraps `::pgn::Refresh` (rename + new proc), the most fragile kind of
+  plugin hook. Two things it relies on that no test can check without the C++
+  side: the header is the first `tag` range, and `sc_game pgn -format color`
+  still returns it as `<tag>...</tag>`. Seen working in the real app; the
+  harness uses a stand-in for the markup.
+- The opening name is cut out of `sc_eco summary` markup
+  (`C68a <tab>[Name]`): the first entry for the code, which for a 3-letter
+  ECO tag is not necessarily the name of the game's variation. Parsing markup
+  is the weak point; a real `sc_eco` subcommand returning the name would fix it
+  and is a C++ change.
+- Player photos: Scid inserts the second one inside the header; the plugin
+  re-inserts it at the end of line 1. Checked only with photos off.
+- A docked PGN pane (about 350 px) wraps the first line onto two. Undocked or
+  wide it fits on one.
+- The PGN viewer windows (`::pgnviewer`) are not covered.
+- The comment colour in the dark theme is Scid's own PGN comment green and is
+  hard to read on the dark background; it is a user option (Colors menu), not
+  a theme matter.
+- The menu bar of a secondary window (the PGN window's File/Display/Colors)
+  keeps the old colours: `configure_menus` only updates `.menu`.
+- Tcl regexp: a lazy quantifier is made greedy if the first quantifier of the
+  expression is greedy. The ECO regexp uses `[^]]*` for that reason.
