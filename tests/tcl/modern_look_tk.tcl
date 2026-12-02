@@ -31,6 +31,7 @@ set root [file normalize [file join [file dirname [info script]] .. ..]]
 
 # --- stand-ins for start.tcl / menus.tcl -------------------------------------
 set ::darkThemes {}
+set ::highcolor #b0d0e0
 proc registerDarkTheme {name} { lappend ::darkThemes $name }
 set ::themeOptions {}
 proc styleOption {theme pattern value} {
@@ -289,6 +290,15 @@ foreach t {modern-light modern-dark} {
         "entry border on a field" edge field 3
         "focus ring on the window" ring bg 3
         "disabled text on the window" disabledText bg 2.5
+        "PGN comment on a field" comment field 4.4
+        "PGN NAG on a field" nag field 3
+        "red book move on a field" bookRed field 4.5
+        "green book move on a field" bookGreen field 4.4
+        "blue book move on a field" bookBlue field 4.5
+        "book header on a field" bookHdr field 4.5
+        "engine best line on a field" pvBest field 4.5
+        "stored engine score on a field" evalScore field 4.5
+        "pane outline on the backdrop" cardLine well 1.5
     } {
         set r [ratio $c($a) $c($b)]
         check [format "%s: %s %.2f:1 (min %s)" $t $label $r $min] [expr {$r >= $min}]
@@ -372,7 +382,7 @@ foreach t {modern-light modern-dark} {
 }
 ttk::style theme use $startTheme
 
-puts "\nweights: bold headings, a semibold slot, bold menus"
+puts "\nweights: bold headings, a semibold slot, regular menus"
 set semi $other
 set ::modernLook::semiFonts [list "no such family"]
 set ::modernLook::uiFonts [list $other]
@@ -382,7 +392,7 @@ checkEq "ModernBold is bold" [font configure ModernBold -weight] bold
 checkEq "the header font is the UI size plus 3" [font configure ModernHdr -size] 13
 checkEq "the header font is bold" [font configure ModernHdr -weight] bold
 checkEq "no semibold family: the semibold slot is regular" [font configure ModernSemi -weight] normal
-checkEq "no semibold family: menus are bold" [font configure font_Menu -weight] bold
+checkEq "menus stay regular, like the system's menu bar" [font configure font_Menu -weight] normal
 checkEq "headings use ModernBold" [ttk::style lookup Heading -font] ModernBold
 checkEq "tab titles are bold, so the names of the windows have weight" \
     [list [ttk::style lookup TNotebook.Tab -font] [font configure ModernTab -weight]] {ModernTab bold}
@@ -394,8 +404,8 @@ set ::modernLook::uiFonts [list "no such font"]
 ttk::style theme use modern-light
 ::modernLook::onThemeChanged
 checkEq "a semibold family is used for the slot" [font configure ModernSemi -family] $other
-checkEq "and for the menus, which stay regular weight" \
-    [list [font configure font_Menu -family] [font configure font_Menu -weight]] [list $other normal]
+check "but not for the menus, which stay regular" \
+    [expr {[font configure font_Menu -family] ne $other && [font configure font_Menu -weight] eq "normal"}]
 ttk::style theme use $startTheme
 ::modernLook::onThemeChanged
 
@@ -516,6 +526,7 @@ check "pgnHeader 0 gives Scid's own lines back" \
     [string match {\[Event*} [.pgnWin.text get 1.0 end]]
 checkEq "and plain padding" \
     [list [.pgnWin.text cget -padx] [.pgnWin.text cget -pady]] {10 6}
+checkEq "and some line spacing" [.pgnWin.text cget -spacing2] 3
 set ::modernLook::pgnHeader 1
 ::pgn::Refresh 1
 ttk::style theme use $startTheme
@@ -524,6 +535,7 @@ check "leaving the theme redraws the header as Scid's own lines" \
     [string match {\[Event*} [.pgnWin.text get 1.0 end]]
 checkEq "and the text margins are Scid's again" \
     [list [.pgnWin.text cget -padx] [.pgnWin.text cget -pady]] $padBefore
+checkEq "and the line spacing too" [.pgnWin.text cget -spacing2] 0
 check "and the moves lose the margin tag" [expr {[.pgnWin.text tag ranges mlBody] eq ""}]
 
 puts "\nthe dock tab menu"
@@ -567,6 +579,279 @@ tk_popup .other 1 2
 checkEq "another menu is not decorated" [.other entrycget 0 -label] "Move to top"
 checkEq "and still reaches the real tk_popup" [lindex $::popped 0] {.other 1 2}
 
+puts "\nPGN and book colours follow the theme"
+set ::resets 0
+namespace eval ::pgn { proc ResetColors {} { incr ::resets } }
+array set ::pgnColor {Comment #008b00 Nag #cf6403}
+ttk::style theme use modern-dark
+::modernLook::onThemeChanged
+checkEq "modern-dark: Scid's default comment colour becomes the dark one" \
+    [list $::pgnColor(Comment) $::pgnColor(Nag)] \
+    [list [dict get $::modernLook::palette(modern-dark) comment] [dict get $::modernLook::palette(modern-dark) nag]]
+check "and the PGN views are told" [expr {$::resets == 1}]
+ttk::style theme use $startTheme
+::modernLook::onThemeChanged
+checkEq "another theme: Scid's defaults come back" \
+    [list $::pgnColor(Comment) $::pgnColor(Nag)] [list #008b00 #cf6403]
+ttk::style theme use modern-light
+::modernLook::onThemeChanged
+checkEq "modern-light: a darker comment green" $::pgnColor(Comment) \
+    [dict get $::modernLook::palette(modern-light) comment]
+ttk::style theme use modern-dark
+::modernLook::onThemeChanged
+checkEq "and from there straight to the dark one" $::pgnColor(Comment) \
+    [dict get $::modernLook::palette(modern-dark) comment]
+checkEq "the text cursor is the text colour (classic text widgets copy '.')" \
+    [ttk::style lookup . -insertbackground] [dict get $::modernLook::palette(modern-dark) text]
+set ::pgnColor(Comment) #123456
+ttk::style theme use modern-dark
+::modernLook::onThemeChanged
+checkEq "a colour the user picked is left alone" $::pgnColor(Comment) #123456
+destroy {*}[winfo children .]
+toplevel .bookWin
+ttk::frame .bookWin.main
+frame .bookWin.1
+text .bookWin.1.booktext
+.bookWin.1.booktext tag configure obrBlue -foreground blue3
+::modernLook::decorateBook
+checkEq "modern-dark: blue book moves take the readable blue" \
+    [.bookWin.1.booktext tag cget obrBlue -foreground] [dict get $::modernLook::palette(modern-dark) bookBlue]
+checkEq "the book's side panel has a margin" [.bookWin.main cget -padding] {10 8}
+checkEq "book rows have a pixel of air" [.bookWin.1.booktext cget -spacing1] 1
+checkEq "the next move is marked with a dark blue, not the board highlight" \
+    [.bookWin.1.booktext tag cget nextmove -background] [dict get $::modernLook::palette(modern-dark) bookNext]
+array set c $::modernLook::palette(modern-dark)
+foreach k {text bookRed bookGreen bookBlue} {
+    set r [ratio $c($k) $c(bookNext)]
+    check [format "modern-dark: %s on the next-move mark %.2f:1 (min 4.5)" $k $r] [expr {$r >= 4.5}]
+}
+array unset c
+ttk::style theme use $startTheme
+::modernLook::onThemeChanged
+checkEq "another theme: Scid's blue" [.bookWin.1.booktext tag cget obrBlue -foreground] #0000cd
+checkEq "and no margin" [.bookWin.main cget -padding] 0
+checkEq "and the board highlight marks the next move again" [.bookWin.1.booktext tag cget nextmove -background] $::highcolor
+destroy .bookWin
+proc ::applyThemeStyle {style w} { $w configure -background [ttk::style lookup $style -background] }
+ttk::style theme use modern-dark
+frame .pv1
+foreach w {.engineWin1 .pv1.engineWin2} {
+    frame $w; frame $w.display; frame $w.stored_eval
+    text $w.display.pv_lines; text $w.stored_eval.text
+    $w.display.pv_lines tag configure blue -foreground DodgerBlue3
+    $w.stored_eval.text tag configure score -foreground blue
+}
+::modernLook::decorateEngine
+foreach w {.engineWin1 .pv1.engineWin2} {
+    checkEq "modern-dark: $w best line takes the readable blue"         [$w.display.pv_lines tag cget blue -foreground] [dict get $::modernLook::palette(modern-dark) pvBest]
+    checkEq "modern-dark: $w stored score takes the readable blue"         [$w.stored_eval.text tag cget score -foreground] [dict get $::modernLook::palette(modern-dark) evalScore]
+}
+checkEq "the stored-evaluation pane takes the theme's field"     [.engineWin1.stored_eval.text cget -background] [ttk::style lookup Treeview -background]
+ttk::style theme use $startTheme
+::modernLook::onThemeChanged
+checkEq "another theme: Scid's DodgerBlue3" [.engineWin1.display.pv_lines tag cget blue -foreground] #1874cd
+checkEq "and Scid's blue score" [.engineWin1.stored_eval.text tag cget score -foreground] #0000ff
+destroy .engineWin1 .pv1
+rename ::applyThemeStyle {}
+
+puts "\nthe wrapper keeps Scid's proc in its namespace and passes the arguments on"
+namespace eval ::fakeNs { proc cmd {a b} { return "[namespace current] $a $b" } }
+proc ::fakeHook {args} { set ::hookArgs $args }
+::modernLook::wrap ::fakeNs::cmd ::fakeHook
+checkEq "the original still runs in its own namespace" [::fakeNs::cmd 1 2] "::fakeNs 1 2"
+checkEq "the hook gets the same arguments" $::hookArgs {1 2}
+::modernLook::wrap ::fakeNs::cmd ::fakeHook
+checkEq "a second wrap does nothing" [info commands ::fakeNs::cmd__modernLook__modernLook] ""
+namespace delete ::fakeNs
+
+puts "\ndark-only colours on a field: tree, htext, 4.5:1"
+array set c $::modernLook::palette(modern-dark)
+foreach k [lsort [array names c {[ht]?_*}]] {
+    set r [ratio $c($k) $c(field)]
+    check [format "modern-dark: %s on a field %.2f:1 (min 4.5)" $k $r] [expr {$r >= 4.5}]
+}
+array unset c
+foreach k {ht_blue ht_darkblue ht_green ht_cyan ht_maroon ht_red tr_bluefg tr_greenfg tr_redfg} {
+    check "both palettes have $k" [expr {[dict exists $::modernLook::palette(modern-light) $k]
+        && [dict exists $::modernLook::palette(modern-dark) $k]}]
+}
+
+puts "\ntree and htext follow the theme"
+namespace eval ::htext { variable headingColor #990000 }
+ttk::style theme use modern-dark
+frame .treeWin1; frame .treeWin1.f; text .treeWin1.f.tl
+.treeWin1.f.tl tag configure bluefg -foreground DodgerBlue3
+text .ht
+::modernLook::decorateTree
+::modernLook::htextColours .ht
+array set c $::modernLook::palette(modern-dark)
+checkEq "modern-dark: the tree's blue line" [.treeWin1.f.tl tag cget bluefg -foreground] $c(tr_bluefg)
+checkEq "modern-dark: the tree's green moves" [.treeWin1.f.tl tag cget greenfg -foreground] $c(tr_greenfg)
+checkEq "tree rows have a pixel of air" [.treeWin1.f.tl cget -spacing1] 1
+checkEq "modern-dark: htext blue" [.ht tag cget blue -foreground] $c(ht_blue)
+checkEq "modern-dark: htext headings are the readable red" [.ht tag cget h2 -foreground] $c(ht_maroon)
+checkEq "modern-dark: htext menu names" [.ht tag cget menu -foreground] $c(ht_cyan)
+array unset c
+ttk::style theme use $startTheme
+::modernLook::decorateTree
+::modernLook::htextColours .ht
+checkEq "another theme: Scid's tree blue" [.treeWin1.f.tl tag cget bluefg -foreground] #1874cd
+checkEq "and no extra spacing" [.treeWin1.f.tl cget -spacing1] 0
+checkEq "and Scid's htext heading colour" [.ht tag cget h2 -foreground] #990000
+checkEq "and Scid's htext blue" [.ht tag cget blue -foreground] #3a5fcd
+destroy .treeWin1 .ht
+
+puts "\nthe board's bookmark and game keys: in the board pane's top corners"
+set ::windowsOS 1
+set ::resized 0
+proc ::resizeMainBoard {} { incr ::resized }
+proc ::redrawToolbar {args} {
+    grid .main.tb -row 0 -column 0
+    pack .main.tb.bkm .main.tb.gprev .main.tb.gnext -side left
+}
+foreach i {tb_bkm tb_gprev tb_gnext} { image create photo ::icon::$i -width 16 -height 16 }
+foreach i {tb_nav_bkm tb_nav_gprev tb_nav_gnext} { image create photo ::icon::$i -width 24 -height 24 }
+frame .main; frame .main.board; canvas .main.board.bd
+grid .main.board.bd -row 6 -column 3 -rowspan 8 -columnspan 8
+frame .main.tb
+foreach b {bkm gprev gnext} { ttk::button .main.tb.$b }
+::redrawToolbar
+::modernLook::wrap ::redrawToolbar ::modernLook::navToolbar
+ttk::style theme use modern-dark
+::modernLook::decorateNav
+set l .main.board.mlBkm
+set r .main.board.mlGame
+array set pi [place info $l]
+checkEq "bookmarks: top-left corner of the pane" [list $pi(-relx) $pi(-anchor)] {0 nw}
+array set pi [place info $r]
+checkEq "previous/next game: top-right corner" [list $pi(-relx) $pi(-anchor)] {1 ne}
+array unset pi
+checkEq "the keys carry the tb_nav_* icons" [list [$l cget -image] [$r.gprev cget -image] \
+    [$r.gnext cget -image]] {::icon::tb_nav_bkm ::icon::tb_nav_gprev ::icon::tb_nav_gnext}
+image delete ::icon::tb_nav_bkm
+checkEq "or Scid's toolbar icon where one is missing" [::modernLook::navImage bkm] ::icon::tb_bkm
+foreach i {bkm gprev gnext} {
+    foreach d {icons_light icons_dark} {
+        set f [file join $root img $d tb_nav_$i.png]
+        set ok [expr {[file exists $f] && ![catch {image create photo -file $f} im]}]
+        check "img/$d/tb_nav_$i.png is 24x24, from img/icons_src/tb_nav_$i.svg" \
+            [expr {$ok && [image width $im] == 24 && [image height $im] == 24
+                && [file exists [file join $root img icons_src tb_nav_$i.svg]]}]
+        if {$ok} { image delete $im }
+    }
+}
+checkEq "previous and next side by side, previous first" \
+    [list [pack slaves $r] [dict get [pack info $r.gprev] -side]] \
+    [list [list $r.gprev $r.gnext] left]
+set side [expr {max([winfo reqwidth $l], [winfo reqwidth $r])}]
+check "columns as wide as the wider corner on both sides keep the board clear and centred" \
+    [expr {[grid columnconfigure .main.board 0 -minsize] >= $side
+        && [grid columnconfigure .main.board 0 -minsize] == [grid columnconfigure .main.board 13 -minsize]}]
+checkEq "the strip above the board loses the three buttons" [pack slaves .main.tb] ""
+checkEq "and, empty, goes away" [winfo manager .main.tb] ""
+::redrawToolbar
+checkEq "a toolbar redraw does not bring them back" [pack slaves .main.tb] ""
+update
+check "the board is resized for the new layout" [expr {$::resized > 0}]
+ttk::style theme use $startTheme
+::modernLook::decorateNav
+checkEq "another theme: no keys in the corners" [list [winfo manager $l] [winfo manager $r]] {{} {}}
+checkEq "no spare columns" [list [grid columnconfigure .main.board 0 -minsize] \
+    [grid columnconfigure .main.board 13 -minsize]] {0 0}
+checkEq "and the strip has its buttons back" [llength [pack slaves .main.tb]] 3
+destroy .main
+rename ::redrawToolbar {}
+rename ::redrawToolbar__modernLook {}
+rename ::resizeMainBoard {}
+namespace delete ::pgn
+unset ::pgnColor
+
+puts "\ntranslucent arrows: Scid's arrow, drawn into an image"
+# the pixels of a PNG: {w h rows}, 4 bytes a pixel after each row's filter byte
+proc pngPixels {png} {
+    binary scan $png @16II w h
+    set at 8
+    set idat ""
+    while {$at < [string length $png]} {
+        binary scan $png @${at}Ia4 len type
+        if {$type eq "IDAT"} { append idat [string range $png [expr {$at + 8}] [expr {$at + 7 + $len}]] }
+        incr at [expr {12 + $len}]
+    }
+    return [list $w $h [zlib decompress $idat]]
+}
+proc alphaAt {pix ox oy x y} {
+    lassign $pix w h raw
+    set x [expr {$x - $ox}]
+    set y [expr {$y - $oy}]
+    if {$x < 0 || $y < 0 || $x >= $w || $y >= $h} { return 0 }
+    binary scan [string range $raw [expr {$y * (1 + 4 * $w) + 1 + 4 * $x + 3}] end] cu a
+    return $a
+}
+# a lichess arrow from 10,20 to 100,20, body 4 wide: head 16 wide, 12 long
+set pts [::modernLook::arrowShape 10 20 100 20 4]
+checkEq "it starts at the tip, then the barb, the neck" \
+    [lmap v [lrange $pts 0 5] { format %.1f $v }] {100.0 20.0 88.0 12.0 88.0 18.0}
+checkEq "and ends at the other neck, the other barb" \
+    [lmap v [lrange $pts end-3 end] { format %.1f $v }] {88.0 22.0 88.0 28.0}
+lassign [::modernLook::polygonPng [list $pts] {255 0 0} 0.6] png ox oy
+set pix [pngPixels $png]
+checkEq "the colour Scid asked for at opacity 0.6 on the body" [alphaAt $pix $ox $oy 50 20] 153
+checkEq "the body is 4 wide" [list [alphaAt $pix $ox $oy 50 21] [alphaAt $pix $ox $oy 50 23]] {153 0}
+checkEq "the head is 16 wide, a triangle with no neck" \
+    [list [alphaAt $pix $ox $oy 89 25] [alphaAt $pix $ox $oy 89 29] [alphaAt $pix $ox $oy 86 24]] {153 0 0}
+checkEq "and ends at the tip" [list [alphaAt $pix $ox $oy 95 20] [alphaAt $pix $ox $oy 101 20]] {153 0}
+lassign [::modernLook::polygonPng [list [::modernLook::arrowShape 50 50 200 50 20]] {255 0 0} 0.6] png ox oy
+set pix [pngPixels $png]
+checkEq "the tail is round: past the start on the axis, not at the corners" \
+    [list [alphaAt $pix $ox $oy 41 50] [alphaAt $pix $ox $oy 40 40] [alphaAt $pix $ox $oy 40 59]] {153 0 0}
+set pts [::modernLook::arrowShape 0 0 10 0 4]
+checkEq "a short arrow keeps its head: the barbs at the start, not behind it" \
+    [lmap v [lrange $pts 2 3] { format %.1f $v }] {0.0 -8.0}
+lassign [::modernLook::polygonPng [list {0 0 10 0 10 10 0 10} {3 3 7 3 7 7 3 7}] {0 0 0} 1.0] png ox oy
+set pix [pngPixels $png]
+checkEq "polygons fill even-odd: one inside another is a hole" \
+    [list [alphaAt $pix $ox $oy 1 5] [alphaAt $pix $ox $oy 5 5]] {255 0}
+
+namespace eval ::board::mark {
+    # what Scid's DrawArrowEx does, on squares 40 px wide
+    proc DrawArrowEx {w from to color thickness arrowshape tag} {
+        $w.bd delete $tag
+        set x0 [expr {($from % 8) * 40 + 20}]; set y0 [expr {(7 - $from / 8) * 40 + 20}]
+        set x1 [expr {($to % 8) * 40 + 20}]; set y1 [expr {(7 - $to / 8) * 40 + 20}]
+        set t [expr {40 * $thickness}]
+        $w.bd create line $x0 $y0 $x1 $y1 -fill $color -arrow last -width $t \
+            -arrowshape [lmap e $arrowshape { expr {$e * $t} }] -tag [list mark arrows $tag]
+    }
+}
+::modernLook::wrapArrows
+frame .ab; canvas .ab.bd -width 320 -height 320 -highlightthickness 0; pack .ab.bd; pack .ab
+# square e3 (20): what the board binds a click to
+.ab.bd create rectangle 160 200 200 240 -fill #f0d9b5 -tags {sq20 p20}
+set ::clicked 0
+.ab.bd bind p20 <ButtonPress-1> { incr ::clicked }
+ttk::style theme use modern-light
+::board::mark::DrawArrowEx .ab 8 31 green 0.1 {3.3 3.3 1.0} mark8:31
+set it [.ab.bd find withtag mark8:31]
+checkEq "under a modern theme the arrow is an image" [.ab.bd type $it] image
+checkEq "tagged like Scid's, so marks, hiding and raising still find it" \
+    [lsort [.ab.bd gettags $it]] [lsort {mark arrows mark8:31}]
+lassign [.ab.bd bbox $it] bx0 by0 bx1 by1
+check "e3 is inside the arrow's rectangle, off its line" \
+    [expr {$bx0 < 165 && $by0 < 205 && $bx1 > 195 && $by1 > 235}]
+update
+event generate .ab.bd <Motion> -x 165 -y 235
+event generate .ab.bd <ButtonPress-1> -x 165 -y 235
+event generate .ab.bd <ButtonRelease-1> -x 165 -y 235
+update
+checkEq "a click there still reaches the square (the next Alt+drag arrow)" $::clicked 1
+::board::mark::DrawArrowEx .ab 8 31 green 0.1 {3.3 3.3 1.0} mark8:31
+checkEq "drawn again it replaces itself" [llength [.ab.bd find withtag mark8:31]] 1
+ttk::style theme use $startTheme
+::board::mark::DrawArrowEx .ab 8 31 green 0.1 {3.3 3.3 1.0} mark8:31
+checkEq "another theme: Scid's own line" [.ab.bd type [.ab.bd find withtag mark8:31]] line
+destroy .ab
+namespace delete ::board
+
 puts "\nwhat the plugin takes from Scid's own code is still there"
 # There is no plugin API: the plugin leans on these names, so a rename in the
 # application has to break this test and not the user's look.
@@ -588,6 +873,51 @@ foreach {label text pattern} [list \
     "its Undock entry runs ::win::undockWindow" $win {-command "::win::undockWindow \$wnd \$noteb"} \
     "its Close entry runs ::win::closeWindow" $win {-command "::win::closeWindow \$wnd"} \
     "the fonts are font_Regular, font_Bold, font_Small, font_Fixed" $start {font_Regular} \
+] {
+    check $label [regexp -- $pattern $text]
+}
+set bookSrc [fileText {tcl windows book.tcl}]
+foreach {label pattern} {
+    "the book window is made by ::book::open" {proc open \{\} \{}
+    "its move colours are the obrRed/obrGreen/obrBlue/obrHeader tags" {tag configure obrBlue -foreground blue3}
+    "its side panel is the ttk::frame $w.main" {ttk::frame \$w\.main}
+    "PGN colours are Scid's defaults in options.tcl" {set pgnColor\(Comment\) \{#008b00\}}
+} {
+    check $label [regexp -- $pattern [expr {[string match PGN* $label] ? [fileText {tcl options.tcl}] : $bookSrc}]]
+}
+set engSrc [fileText {tcl windows engine.tcl}]
+foreach {label pattern} {
+    "the engine window is made by ::enginewin::Open" {proc ::enginewin::Open \{ \{id ""\}}
+    "as .engineWinN, or .pvN.engineWinN in a PGN viewer" {set w \.pv\$pgnviewer\.engineWin\$id}
+    "its best line is the 'blue' tag of $w.display.pv_lines" {\$pv_lines tag configure blue -foreground DodgerBlue3}
+    "made in $w.display" {createDisplayFrame \$id \$w\.display}
+    "its stored scores are the 'score' tag of a classic text" {\$frame\.text tag configure score -font font_Bold -foreground "blue"}
+    "made in $w.stored_eval" {createStoredEvalFrame \$id \$w\.stored_eval}
+} {
+    check $label [regexp -- $pattern $engSrc]
+}
+set treeSrc [fileText {tcl windows tree.tcl}]
+set htSrc [fileText {tcl htext.tcl}]
+set mainSrc [fileText {tcl main.tcl}]
+set boardSrc [fileText {tcl board.tcl}]
+foreach {label text pattern} [list \
+    "the tree window is made by ::tree::make" $treeSrc {proc ::tree::make \{ \{ baseNumber -1 \} \{locked 0\} \}} \
+    "as .treeWinN with its lines in the text \$w.f.tl" $treeSrc {set w \.treeWin\$baseNumber} \
+    "coloured by the bluefg/greenfg/redfg tags" $treeSrc {\$w\.f\.tl tag configure greenfg -foreground SeaGreen} \
+    "htext recolours on a theme change in ::htext::configureColors" $htSrc {proc ::htext::configureColors \{w\}} \
+    "which knows its widgets as ::htext::updates" $htSrc {set ::htext::updates\(\$w\)} \
+    "htext headings take ::htext::headingColor" $htSrc {tag configure h2 -font font_H2 -foreground \$::htext::headingColor} \
+    "the strip's buttons are .main.tb.bkm/gprev/gnext" $mainSrc {ttk::button \.main\.tb\.gprev -image tb_gprev} \
+    "its bookmark menu is .main.tb.bkm.menu" $mainSrc {menu \.main\.tb\.bkm\.menu} \
+    "redrawToolbar packs them again" $mainSrc {pack \.main\.tb\.bkm \.main\.tb\.gprev \.main\.tb\.gnext} \
+    "the game keys run ::game::LoadNextPrev" $mainSrc {::game::LoadNextPrev previous} \
+    "the board is resized by resizeMainBoard" $mainSrc {proc resizeMainBoard \{\}} \
+    "the board canvas starts at row 6, column 3 of the board's grid" $boardSrc {grid \$w\.bd -row \[expr \$startrow \+1\] -column 3} \
+    "the rank labels are column 2, the eval bar column 12" $boardSrc {grid \$w\.score -row 6 -column 12} \
+    "every arrow goes through ::board::mark::DrawArrowEx" $boardSrc {proc ::board::mark::DrawArrowEx \{w from to color thickness arrowshape tag\}} \
+    "tagged mark, arrows and its own tag" $boardSrc {-tag \[list mark arrows \$tag\]} \
+    "GetBox gives a square's box, size and centre" $boardSrc {proc ::board::mark::GetBox \{pathName square} \
+    "the per-theme icons are ::icon::<name>" [fileText {tcl start.tcl}] {image create photo ::icon::\$iname} \
 ] {
     check $label [regexp -- $pattern $text]
 }

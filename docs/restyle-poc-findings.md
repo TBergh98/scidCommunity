@@ -292,3 +292,51 @@ small.
 Tests: 223 checks (`depth: ...` section: lip pixels at scales 1-3, card
 pixels and shadow, palette relations, the pane inset by the card margins in
 both themes). Not checked: Windows, macOS, Tcl 9.0, HiDPI hardware.
+
+## Fourth round: windows that paint their own colours
+
+A ttk theme reaches only ttk widgets. Many Scid windows draw with classic
+`text`/`canvas` widgets and fixed colour names chosen for a white page
+(`DodgerBlue3`, `blue`, `gray20`, `SeaGreen`...), so on the dark theme they
+fall below 3:1 or disappear. A classic `text` created without `ttk_text` or
+`applyThemeStyle` also keeps the system white background. The plugin fixes
+these by wrapping the proc that builds the window (`::modernLook::wrap`, which
+keeps the original in its own namespace) and re-colouring on every theme
+change; outside the modern themes Scid's own colours come back.
+
+Done so far (tested in `tests/tcl/modern_look_tk.tcl`):
+
+- **Engine window**: best line, depth rules, stored scores; the stored
+  evaluations pane takes the theme's field instead of staying white.
+- **htext** (help, Game Info, crosstable, player info, reports, ECO): the
+  colour tags and headings that `::htext::configureColors` does not already
+  handle.
+- **Tree window**: its line colours, and the book window's pixel of air
+  between rows.
+- **Board window**: the bookmark and previous/next game buttons (16 px, black
+  on the dark theme because they use `img/buttons` instead of the per-theme
+  `::icon::` set) become keys in a card left of the board, level with its top
+  edge. The card is a column of the board's own grid, so
+  `::board::resizeAuto` counts it; an empty column as wide on the right keeps
+  the board centred.
+
+Still open, by likely impact on a training layout (all checked in the source,
+none fixed):
+
+1. **Game list** (`tcl/windows/gamelist.tcl:810`): current row `steelBlue`,
+   sort arrows `DodgerBlue3`.
+2. **Graphs** (`tcl/tools/graphs.tcl:364, 552, 1028, 1326...`): fixed
+   `lightYellow`/`white` backgrounds, a light block on the dark theme.
+3. **Filter statistics** (`tcl/windows/stats.tcl:262`), **player finder** and
+   **tournament finder** (`pfinder.tcl:49-52`, `tourney.tcl:56-61`), **file
+   finder** (`tcl/file/finder.tcl:55-61`): fixed blues, greens,
+   `firebrick3`, `lightSteelBlue` headings.
+4. **Opening trainer and tactics** (`tcl/tools/opening.tcl:478-481, 699`;
+   `tcl/tools/tactics.tcl:277, 335`): `green/yellow/red/white/linen` labels,
+   a `text` forced white.
+5. **Progress bars** drawn on `-bg white` canvases (maint, spellchk, import,
+   board and material search, optable, misc): short-lived, low priority.
+6. **Classic `text` widgets that never take the theme** (lichess_eval,
+   lichess_puzzles, CQL query, ICCF/LSS messages, maint): white blocks.
+7. **htext highlight backgrounds** (`bgYellow`, `bgLightBlue`...) and the
+   link hover (yellow): left as they are, rare.

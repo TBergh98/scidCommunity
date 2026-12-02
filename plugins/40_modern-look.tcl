@@ -14,7 +14,9 @@
 ###   - entries, scroll bars, tree headings, group boxes and sashes are flat,
 ###     with borders on anything you operate at 3:1 contrast or better;
 ###   - headings, group titles and the accent button are bold, tab labels
-###     semibold where the platform has such a family, menus semibold or bold;
+###     semibold where the platform has such a family, menus regular;
+###   - the PGN and book text get a little line spacing, and colours (comments,
+###     NAGs, book moves) that stay readable on the theme's page;
 ###   - the UI font is the first installed one of a short list (the user's own
 ###     font settings are saved untouched and put back on leaving the theme);
 ###   - the PGN window shows the game's players, ratings, result, event, date
@@ -36,23 +38,44 @@ namespace eval ::modernLook {
   # outlines, separators) and "edge" is the border of something you operate
   # (buttons, entries, check boxes), which has to reach 3:1 against the surface
   # it sits on. "ring" is the focus colour, "card" the PGN header band.
+  # "cardLine" outlines the panes and tabs against the backdrop ("well"): it
+  # has to be darker than the backdrop in light, lighter in dark, or the panes
+  # melt into it. comment/nag replace Scid's default PGN colours, book* the
+  # colours of the book window's moves, pv*/evalScore the engine window's,
+  # ht_<tag> the htext tags (help, game info, crosstable...), tr_<tag> the
+  # tree window's; the light ones are Scid's own.
   # tests/tcl/modern_look_tk.tcl computes the contrast of every pair.
   variable palette
   set palette(modern-light) {
-    bg #f1f3f6  raised #ffffff  field #ffffff  line #d3d8e0  edge #808a9b
-    text #1b2230  muted #465064  accent #2563d9  accentHover #1d4fb8
-    accentText #ffffff  ring #2563d9  card #f4f6fa
-    tabIdle #c9d0dc  hover #e4eaf6  press #cfd9ee  disabledText #868e9c
-    well #d4dae4  lip #aab3c2  accentLip #1a469c  shadow 0.20
+    bg #fbfcfd  raised #ffffff  field #ffffff  line #d5dbe3  edge #7d8799
+    text #1b2230  muted #4a5468  accent #2563d9  accentHover #1d4fb8
+    accentText #ffffff  ring #2563d9  card #f3f6fa
+    tabIdle #cfd7e2  hover #e4eaf6  press #cfd9ee  disabledText #868e9c
+    well #dce3ec  cardLine #a3adbc  lip #aab3c2  accentLip #1a469c  shadow 0.18
+    comment #1a7f37  nag #cf6403
+    bookRed #cd0000  bookGreen #008b00  bookBlue #0000cd  bookHdr #666666
+    pvBest #1874cd  pvRule #bebebe  evalScore #0000ff
+    ht_blue #3a5fcd  ht_darkblue #1874cd  ht_green #008000  ht_cyan #007000
+    ht_maroon #990000  ht_red #ff0000
+    tr_bluefg #1874cd  tr_greenfg #2e8b57  tr_redfg #ff0000
   }
-  # after GitHub's dimmed dark: a lighter dark than a near-black one
+  # GitHub-like: a slate blue, lighter than a near-black dark
   set palette(modern-dark) {
-    bg #22272e  raised #2d333b  field #1c2128  line #373e47  edge #768390
-    text #cdd9e5  muted #9aa7b5  accent #316dca  accentHover #265aa8
-    accentText #ffffff  ring #539bf5  card #2a3038
-    tabIdle #1d2228  hover #373e47  press #444c56  disabledText #768390
-    well #191d23  lip #14171c  accentLip #214f9c  shadow 0.45
+    bg #2c384b  raised #35445b  field #253144  line #425169  edge #93a1b7
+    text #e8eef6  muted #b3c0d1  accent #3572d6  accentHover #2b62bd
+    accentText #ffffff  ring #74bcff  card #324057
+    tabIdle #222b3a  hover #3b4b64  press #465a7a  disabledText #8896ab
+    well #1a2230  cardLine #5c6e8a  lip #151b26  accentLip #23539f  shadow 0.50
+    comment #86e09a  nag #f4aa5c
+    bookRed #ffa198  bookGreen #86e09a  bookBlue #85c0ff  bookHdr #b3c0d1
+    bookNext #2d4872
+    pvBest #85c0ff  pvRule #8896ab  evalScore #85c0ff
+    ht_blue #85c0ff  ht_darkblue #85c0ff  ht_green #86e09a  ht_cyan #86e09a
+    ht_maroon #ffa198  ht_red #ffa198
+    tr_bluefg #85c0ff  tr_greenfg #86e09a  tr_redfg #ffa198
   }
+  # Scid's own PGN colours (tcl/options.tcl), put back outside these themes
+  variable scidPgn {comment #008b00 nag #cf6403}
 
   # UI and fixed fonts, first installed one wins. Nothing is bundled.
   variable uiFonts {{Segoe UI Variable Text} {Segoe UI} {SF Pro Text} Inter
@@ -243,14 +266,14 @@ namespace eval ::modernLook {
     }
     # a dock pane as a card on the backdrop
     lassign [cardGeometry $s] m mb rb cw ch
-    set img(cl) [cardImage $cw $ch $m $mb $rb $c(bg) $c(line) $c(shadow)]
+    set img(cl) [cardImage $cw $ch $m $mb $rb $c(bg) $c(cardLine) $c(shadow)]
     # The tab in front is the colour of the pane with an accent bar on top and
     # stands taller than the others. The ones behind are darker than the pane
     # and sunk: a dark band along their top edge.
     foreach {key fill topc topPx} [list ti $c(tabIdle) $c(lip) [expr {2 * $s}] \
         th $c(hover) $c(lip) [expr {2 * $s}] ts $c(bg) $c(ring) [expr {3 * $s}]] {
       set img($key) [roundedImage [expr {$sz + 4 * $s}] [expr {$sz + 4 * $s}] \
-          $r $fill $c(line) $r $s {} 0 $topc $topPx]
+          $r $fill $c(cardLine) $r $s {} 0 $topc $topPx]
     }
 
     ttk::style theme create $name -parent clam
@@ -270,7 +293,10 @@ namespace eval ::modernLook {
         -bordercolor $c(line) -darkcolor $c(line) -lightcolor $c(line) \
         -troughcolor $c(raised) -fieldbackground $c(field) \
         -selectbackground $c(accent) -selectforeground $c(accentText) \
-        -insertcolor $c(text) -focuscolor $c(ring) -arrowcolor $c(muted)
+        -insertcolor $c(text) -focuscolor $c(ring) -arrowcolor $c(muted) \
+        -insertbackground $c(text)
+    # (ttk ignores -insertbackground; applyThemeStyle copies it onto the
+    # classic text widgets, whose cursor would be black on a dark page)
     ttk::style map . -foreground [list disabled $c(disabledText)] \
         -background [list disabled $c(bg) active $c(bg)] \
         -selectbackground [list !focus $c(accent)] \
@@ -326,13 +352,15 @@ namespace eval ::modernLook {
     ttk::style layout TNotebook {Modern.client -expand 1}
     ttk::style configure TNotebook -background $c(well) -bordercolor $c(line) \
         -lightcolor $c(well) -darkcolor $c(well) -tabmargins [list [expr {$m + 2*$s}] \
-        [expr {4*$s}] 0 0]
+        $s 0 0]
+    # Tight vertically: the panes under the tabs get the height. The tab in
+    # front still stands 4 px taller than the ones behind.
     ttk::style configure TNotebook.Tab -padding [list [expr {12*$s}] \
-        [expr {4*$s}] [expr {12*$s}] [expr {4*$s}]] -foreground $c(muted) -font ModernTab
+        [expr {2*$s}] [expr {12*$s}] [expr {2*$s}]] -foreground $c(muted) -font ModernTab
     ttk::style map TNotebook.Tab -foreground [list selected $c(text) \
         active $c(text)] -padding [list selected [list [expr {12*$s}] \
-        [expr {7*$s}] [expr {12*$s}] [expr {4*$s}]]] \
-        -expand [list selected [list [expr {2*$s}] [expr {3*$s}] [expr {2*$s}] [expr {2*$s}]]]
+        [expr {4*$s}] [expr {12*$s}] [expr {2*$s}]]] \
+        -expand [list selected [list [expr {2*$s}] [expr {2*$s}] [expr {2*$s}] [expr {2*$s}]]]
 
     # Fields.
     foreach w {TEntry TCombobox TSpinbox} {
@@ -379,8 +407,8 @@ namespace eval ::modernLook {
     ttk::style configure TProgressbar -background $c(accent) \
         -troughcolor $c(raised) -bordercolor $c(line) \
         -lightcolor $c(accent) -darkcolor $c(accent)
-    # the gutter between panes is the backdrop
-    ttk::style configure Sash -sashthickness [expr {2*$s}] -gripcount 0 \
+    # the gutter between panes is the backdrop, wide enough to grab for a resize
+    ttk::style configure Sash -sashthickness [expr {6*$s}] -gripcount 0 \
         -background $c(well) -lightcolor $c(well) -darkcolor $c(well)
     ttk::style configure TPanedwindow -background $c(well)
     ttk::style configure TSeparator -background $c(line)
@@ -405,6 +433,9 @@ namespace eval ::modernLook {
     ttk::style configure Card.TFrame -background $c(raised) \
         -relief solid -borderwidth 1 -bordercolor $c(line)
     ttk::style configure Card.TLabel -background $c(raised)
+    # the keys in the board pane's corners (decorateNav): a small key, an icon
+    ttk::style configure ModernNav.TButton -width 0 \
+        -padding [list [expr {4*$s}] [expr {2*$s}]]
 
     # Menus and the text-like widgets that ttk does not style: Scid applies
     # these as X resources when the theme is chosen (see configure_style).
@@ -420,6 +451,8 @@ namespace eval ::modernLook {
     ::styleOption $name *Text.highlightBackground $c(line)
     ::styleOption $name *Text.highlightColor $c(accent)
     ::styleOption $name *Text.borderWidth 0
+    ::styleOption $name *Text.insertBackground $c(text)
+    ::styleOption $name *Entry.insertBackground $c(text)
   }
 
   ##############################################################################
@@ -461,17 +494,10 @@ namespace eval ::modernLook {
       set was [dict get $savedFonts $f -family]
       set isFixed [expr {$f eq "font_Fixed"}]
       set want [expr {$isFixed ? $fixed : $ui}]
+      # menus keep a regular weight: the menu bar is drawn by the system in
+      # its regular font, and the entries below it should match
       if {$want ne "" && [isStock $was $isFixed]} {
         font configure $f -family $want
-      }
-      # menus: semibold where the platform has such a family, bold elsewhere
-      if {$f eq "font_Menu" && [isStock $was 0]} {
-        set semi [firstInstalled $::modernLook::semiFonts]
-        if {$semi ne ""} {
-          font configure $f -family $semi
-        } else {
-          font configure $f -weight bold
-        }
       }
     }
     updateDerivedFonts
@@ -512,6 +538,380 @@ namespace eval ::modernLook {
     set savedFonts {}
   }
 
+  # Scid's default comment and NAG colours are made for a white page: on the
+  # dark theme the comment green cannot be read. A colour still at Scid's
+  # default (or at another modern theme's) becomes the active theme's; one the
+  # user picked is left alone. Leaving the modern themes puts Scid's back, so
+  # a value saved to options.dat while in modern-dark is undone the same way.
+  proc pgnColours {} {
+    variable themes
+    variable palette
+    variable scidPgn
+    if {![info exists ::pgnColor(Comment)]} return
+    set th [ttk::style theme use]
+    set changed 0
+    foreach {slot key} {Comment comment Nag nag} {
+      set known [list [dict get $scidPgn $key] {*}[lmap t $themes {dict get $palette($t) $key}]]
+      set cur [string tolower $::pgnColor($slot)]
+      if {$cur ni $known} continue
+      set want [dict get [expr {$th in $themes ? $palette($th) : $scidPgn}] $key]
+      if {$cur ne $want} {
+        set ::pgnColor($slot) $want
+        set changed 1
+      }
+    }
+    if {$changed} { catch {::pgn::ResetColors} }
+  }
+
+  # The book window colours its moves with fixed red3/green4/blue3, which
+  # vanish on a dark page; the panel with the book choosers and the buttons
+  # sits flush on the window edge. Outside the modern themes Scid's own values
+  # (the modern-light ones) come back.
+  proc decorateBook {args} {
+    variable themes
+    variable palette
+    set w .bookWin
+    if {![winfo exists $w]} return
+    set th [ttk::style theme use]
+    set mine [expr {$th in $themes}]
+    array set c $palette([expr {$mine ? $th : "modern-light"}])
+    for {set b 1} {$b <= 3} {incr b} {
+      set t $w.$b.booktext
+      if {![winfo exists $t]} continue
+      foreach {tag key} {obrRed bookRed obrGreen bookGreen obrBlue bookBlue obrHeader bookHdr} {
+        $t tag configure $tag -foreground $c($key)
+      }
+      # the game's next move is marked with the board's highlight colour, a
+      # light blue the dark theme's light move colours vanish on
+      set next [expr {$mine && [info exists c(bookNext)] ? $c(bookNext) : $::highcolor}]
+      $t tag configure nextmove -background $next
+      # one pixel above and below each row: the columns of figures separate
+      $t configure -spacing1 [expr {$mine ? 1 : 0}] -spacing3 [expr {$mine ? 1 : 0}]
+    }
+    catch {$w.main configure -padding [expr {$mine ? {10 8} : 0}]}
+  }
+
+  # Run hook (with the same arguments) after Scid's cmd. The original keeps its
+  # namespace: a proc renamed into another namespace resolves its names there.
+  proc wrap {cmd hook} {
+    set orig ${cmd}__modernLook
+    if {[info commands $cmd] eq "" || [info commands $orig] ne ""} return
+    rename $cmd $orig
+    proc $cmd {args} [format {
+      set r [%s {*}$args]
+      catch {%s {*}$args}
+      return $r
+    } [list $orig] [list $hook]]
+  }
+
+  # The engine window draws its best line DodgerBlue3, its depth rules grey
+  # and the stored scores pure blue: the blues vanish on a dark page. The
+  # stored-evaluation pane is a classic text widget that never took the theme,
+  # so under the dark theme it stayed a white block.
+  proc decorateEngine {args} {
+    variable themes
+    variable palette
+    set th [ttk::style theme use]
+    set mine [expr {$th in $themes}]
+    array set c $palette([expr {$mine ? $th : "modern-light"}])
+    set wins [lsearch -all -inline [winfo children .] .engineWin*]
+    foreach pv [lsearch -all -inline [winfo children .] .pv*] {
+      lappend wins {*}[lsearch -all -inline [winfo children $pv] $pv.engineWin*]
+    }
+    foreach w $wins {
+      if {[winfo exists $w.display.pv_lines]} {
+        $w.display.pv_lines tag configure blue -foreground $c(pvBest)
+        $w.display.pv_lines tag configure gray -foreground $c(pvRule)
+      }
+      set t $w.stored_eval.text
+      if {![winfo exists $t]} continue
+      $t tag configure score -foreground $c(evalScore)
+      # applyThemeStyle also binds <<ThemeChanged>>, as ttk_text does
+      if {$mine} { ::applyThemeStyle Treeview $t }
+    }
+  }
+
+  # The tree window colours its lines DodgerBlue3/SeaGreen/red, too dark on
+  # the dark page; its rows get the book's pixel of air.
+  proc decorateTree {args} {
+    variable themes
+    variable palette
+    set mine [expr {[ttk::style theme use] in $themes}]
+    array set c $palette([expr {$mine ? [ttk::style theme use] : "modern-light"}])
+    foreach w [lsearch -all -inline [winfo children .] .treeWin*] {
+      set t $w.f.tl
+      if {![winfo exists $t]} continue
+      foreach k [array names c tr_*] {
+        $t tag configure [string range $k 3 end] -foreground $c($k)
+      }
+      $t configure -spacing1 [expr {$mine ? 1 : 0}] -spacing3 [expr {$mine ? 1 : 0}]
+    }
+  }
+
+  # htext (help, Game Info, crosstable, player info...) colours its tags for a
+  # white page; Scid's configureColors already fixes grey, black and links on a
+  # dark one, this does the rest. Runs after it, for each widget, on every
+  # theme change.
+  proc htextColours {w args} {
+    variable themes
+    variable palette
+    if {![winfo exists $w]} return
+    set mine [expr {[ttk::style theme use] in $themes}]
+    array set c $palette([expr {$mine ? [ttk::style theme use] : "modern-light"}])
+    foreach k [array names c ht_*] {
+      $w tag configure [string range $k 3 end] -foreground $c($k)
+    }
+    $w tag configure menu -foreground $c(ht_cyan)
+    set head [expr {$mine ? $c(ht_maroon) : $::htext::headingColor}]
+    foreach tag {h1 h2 h3 h4 h5 term} { $w tag configure $tag -foreground $head }
+  }
+
+  ##############################################################################
+  # Board window: the bookmark and previous/next game buttons are a strip above
+  # the board that costs a row of height. Under a modern theme they become
+  # keys in the board pane's top corners: bookmarks top left, previous and
+  # next game side by side top right. Their icons are the 24 px tb_nav_* ones
+  # (img/icons_src), or Scid's 16 px toolbar ones where those are missing. They are placed
+  # over the pane; columns 0 and 13 of the board's grid, as wide as the wider
+  # corner, keep the board from running under them and keep it centred.
+  ##############################################################################
+  proc decorateNav {args} {
+    variable themes
+    set b .main.board
+    if {![winfo exists $b.bd]} return
+    set mine [expr {[ttk::style theme use] in $themes}]
+    set l $b.mlBkm
+    set r $b.mlGame
+    if {$mine && ![winfo exists $l]} {
+      ttk::button $l -image [navImage bkm] -style ModernNav.TButton \
+          -command [list ::modernLook::navBookmarks $l]
+      catch {::utils::tooltip::Set $l [::toolbarHelp FileBookmarks]}
+      ttk::frame $r
+      foreach {k dir help} {gprev previous GamePrev gnext next GameNext} {
+        ttk::button $r.$k -image [navImage $k] -style ModernNav.TButton \
+            -command [list ::game::LoadNextPrev $dir]
+        pack $r.$k -side left -padx 1
+        catch {::utils::tooltip::Set $r.$k [::toolbarHelp $help]}
+      }
+    }
+    set s [scale]
+    if {$mine} {
+      place $l -in $b -x [expr {4*$s}] -y [expr {4*$s}] -anchor nw
+      place $r -in $b -relx 1 -x [expr {-4*$s}] -y [expr {4*$s}] -anchor ne
+      set side [expr {max([winfo reqwidth $l], [winfo reqwidth $r]) + 8*$s}]
+      foreach col {0 13} { grid columnconfigure $b $col -minsize $side }
+    } elseif {[winfo exists $l]} {
+      place forget $l
+      place forget $r
+      foreach col {0 13} { grid columnconfigure $b $col -minsize 0 }
+    }
+    # the strip loses (or gets back) the three buttons
+    if {[winfo exists .main.tb.gnext] && $::windowsOS} {
+      if {$mine} { navToolbar } elseif {[winfo manager .main.tb.gnext] eq ""} {
+        catch {::redrawToolbar}
+      }
+    }
+    after idle {catch resizeMainBoard}
+  }
+
+  # ::icon:: images follow the theme (start.tcl loads icons_light or icons_dark)
+  proc navImage {k} {
+    expr {"::icon::tb_nav_$k" in [image names] ? "::icon::tb_nav_$k" : "::icon::tb_$k"}
+  }
+
+  # after ::redrawToolbar: the strip keeps its other buttons, or goes away
+  proc navToolbar {args} {
+    variable themes
+    if {[ttk::style theme use] ni $themes || ![winfo exists .main.board.mlBkm]} return
+    pack forget .main.tb.bkm .main.tb.gprev .main.tb.gnext
+    if {[pack slaves .main.tb] eq ""} { grid remove .main.tb }
+  }
+
+  proc navBookmarks {btn} {
+    set m .main.tb.bkm.menu
+    if {![winfo exists $m]} { set m .menubookmarks }
+    if {![winfo exists $m]} return
+    tk_popup $m [expr {[winfo rootx $btn] + [winfo width $btn]}] [winfo rooty $btn]
+  }
+
+  ##############################################################################
+  # Translucent arrows. Scid draws each arrow as a canvas line (its colour,
+  # width, head and end points); under a modern theme that line is replaced by
+  # a lichess-shaped arrow in Scid's colour and end points at opacity 0.6. A Tk 8.6
+  # canvas cannot draw transparent lines, so the shape is drawn into a photo
+  # image with an alpha channel.
+  #
+  # The image is disabled: the canvas sends a click to the topmost item under
+  # the pointer, and it hit-tests an image by its whole rectangle, transparent
+  # pixels included. An enabled arrow image would swallow the clicks meant for
+  # the squares under it (Alt+drag to draw the next arrow, moves, marks).
+  ##############################################################################
+
+  # Every arrow (marks, last move, engine, Woodpecker) is drawn by DrawArrowEx.
+  # It is renamed within its namespace so its unqualified calls still resolve.
+  proc wrapArrows {} {
+    if {[info commands ::board::mark::DrawArrowEx] eq ""
+        || [info commands ::board::mark::DrawArrowEx__modernLook] ne ""} return
+    rename ::board::mark::DrawArrowEx ::board::mark::DrawArrowEx__modernLook
+    proc ::board::mark::DrawArrowEx {args} { tailcall ::modernLook::arrow {*}$args }
+  }
+
+  proc arrow {w from to color thickness arrowshape tag} {
+    variable themes
+    ::board::mark::DrawArrowEx__modernLook $w $from $to $color $thickness $arrowshape $tag
+    if {[ttk::style theme use] in $themes} { catch {translucent $w.bd $tag} }
+  }
+
+  variable arrowCache {}
+
+  proc translucent {c tag} {
+    variable arrowCache
+    set line [$c find withtag $tag]
+    if {[llength $line] != 1 || [$c type $line] ne "line"} return
+    set key [list [$c coords $line] [$c itemcget $line -width] \
+        [$c itemcget $line -arrowshape] [$c itemcget $line -fill]]
+    # drawing one takes 10-100 ms: the same arrow again comes from the cache
+    if {![dict exists $arrowCache $key]} {
+      if {[dict size $arrowCache] > 200} { set arrowCache {} }
+      lassign $key coords width shape fill
+      lassign [winfo rgb $c $fill] r g b
+      # Scid's mark is 0.1 of a square wide, lichess's 10/64: every arrow
+      # grows by that ratio and keeps its width relative to the others
+      dict set arrowCache $key [polygonPng [list [arrowShape {*}$coords [expr {$width * 1.5625}]]] \
+          [list [expr {$r >> 8}] [expr {$g >> 8}] [expr {$b >> 8}]] 0.6]
+    }
+    lassign [dict get $arrowCache $key] png ox oy
+    # one image per board and arrow: redrawing an arrow reuses its image
+    set img ::modernLook::arrow$c/$tag
+    image create photo $img -format png -data [binary encode base64 $png]
+    set tags [$c gettags $line]
+    $c delete $line
+    $c create image $ox $oy -anchor nw -image $img -tags $tags -state disabled
+  }
+
+  # The outline of a lichess arrow (chessground's marker "M0,0 V4 L3,2 Z" on a
+  # round-capped line) from x0,y0 to the tip at x1,y1, body width w: a
+  # triangular head 4w wide and 3w long, no neck, a round tail.
+  proc arrowShape {x0 y0 x1 y1 w} {
+    set len [expr {hypot($x1 - $x0, $y1 - $y0)}]
+    set ux [expr {($x1 - $x0) / $len}]
+    set uy [expr {($y1 - $y0) / $len}]
+    set h [expr {$w / 2.0}]
+    # a short arrow (neighbouring occupied squares) keeps its whole head
+    set hl [expr {min(3.0 * $w, $len)}]
+    set bx [expr {$x1 - $hl * $ux}]
+    set by [expr {$y1 - $hl * $uy}]
+    set out [concat $x1 $y1 [aside $bx $by $ux $uy [expr {-2*$w}]] \
+        [aside $bx $by $ux $uy -$h]]
+    # the round tail, from one side round the back to the other
+    for {set i -6} {$i <= 6} {incr i} {
+      set t [expr {$i * acos(-1) / 12}]
+      lappend out {*}[aside [expr {$x0 - $h*cos($t)*$ux}] \
+          [expr {$y0 - $h*cos($t)*$uy}] $ux $uy [expr {$h*sin($t)}]]
+    }
+    return [concat $out [aside $bx $by $ux $uy $h] [aside $bx $by $ux $uy [expr {2*$w}]]]
+  }
+
+  # the point d to the side of x,y, square to the direction ux,uy
+  proc aside {x y ux uy d} {
+    list [expr {$x - $d*$uy}] [expr {$y + $d*$ux}]
+  }
+
+  # where the row y crosses the edges {ax ay bx by ...}, sorted
+  proc crossings {edges y} {
+    set xs {}
+    foreach {ax ay bx by} $edges {
+      if {($ay <= $y && $y < $by) || ($by <= $y && $y < $ay)} {
+        lappend xs [expr {$ax + ($bx - $ax) * ($y - $ay) / double($by - $ay)}]
+      }
+    }
+    return [lsort -real $xs]
+  }
+
+  # PNG of the polygons (lists of x y, filled even-odd) filled with rgb (bytes) at opacity alpha, anti-aliased. Returns
+  # the PNG and the coordinates of its top-left corner.
+  #
+  # Row by row: a pixel more than 2 px from where this row and the ones a pixel
+  # above and below cross an edge is wholly in or out; only the pixels near
+  # the edges get the distance to the nearest edge, which is the slow part.
+  proc polygonPng {polys rgb alpha} {
+    set edges {}
+    set xs {}
+    set ys {}
+    foreach p $polys {
+      foreach {ax ay} $p {bx by} [concat [lrange $p 2 end] [lrange $p 0 1]] {
+        lappend edges $ax $ay $bx $by
+        lappend xs $ax
+        lappend ys $ay
+      }
+    }
+    set left [expr {int(floor([tcl::mathfunc::min {*}$xs])) - 2}]
+    set top [expr {int(floor([tcl::mathfunc::min {*}$ys])) - 2}]
+    set w [expr {int(ceil([tcl::mathfunc::max {*}$xs])) + 2 - $left}]
+    set h [expr {int(ceil([tcl::mathfunc::max {*}$ys])) + 2 - $top}]
+    lassign $rgb cr cg cb
+    set full [binary format cccc $cr $cg $cb [expr {int(255 * $alpha + 0.5)}]]
+    set none \0\0\0\0
+    set raw ""
+    for {set j 0} {$j < $h} {incr j} {
+      set y [expr {$top + $j + 0.5}]
+      set here [crossings $edges $y]
+      # pixel columns near an edge, as merged ranges
+      set near {}
+      foreach yy [list [expr {$y - 1}] $y [expr {$y + 1}]] {
+        foreach x [crossings $edges $yy] {
+          lappend near [list [expr {max(0, int(floor($x)) - 2 - $left)}] \
+              [expr {min($w - 1, int(floor($x)) + 2 - $left)}]]
+        }
+      }
+      set ranges {}
+      foreach r [lsort -integer -index 0 $near] {
+        if {[llength $ranges] && [lindex $ranges end 1] >= [lindex $r 0] - 1} {
+          lset ranges end 1 [expr {max([lindex $ranges end 1], [lindex $r 1])}]
+        } else {
+          lappend ranges $r
+        }
+      }
+      # the edges that can be within 2 px of this row
+      set close {}
+      foreach {ax ay bx by} $edges {
+        if {min($ay, $by) - 2 <= $y && $y <= max($ay, $by) + 2} { lappend close $ax $ay $bx $by }
+      }
+      set row ""
+      set i 0
+      lappend ranges [list $w $w]
+      foreach r $ranges {
+        lassign $r i0 i1
+        if {$i0 > $i} {
+          # a run with no edge in it: in or out as a whole
+          set x [expr {$left + $i + 0.5}]
+          set n 0
+          foreach c $here { if {$c < $x} { incr n } }
+          append row [string repeat [expr {$n % 2 ? $full : $none}] [expr {$i0 - $i}]]
+        }
+        if {$i0 >= $w} break
+        for {set i $i0} {$i <= $i1} {incr i} {
+          set x [expr {$left + $i + 0.5}]
+          set d 1e9
+          foreach {ax ay bx by} $close {
+            set ex [expr {$bx - $ax}]
+            set ey [expr {$by - $ay}]
+            set t [expr {min(1.0, max(0.0, (($x - $ax) * $ex + ($y - $ay) * $ey)
+                / max(1e-12, $ex * $ex + $ey * $ey)))}]
+            set d [expr {min($d, hypot($x - $ax - $t * $ex, $y - $ay - $t * $ey))}]
+          }
+          set n 0
+          foreach c $here { if {$c < $x} { incr n } }
+          set cov [expr {$n % 2 ? min(1.0, 0.5 + $d) : max(0.0, 0.5 - $d)}]
+          append row [binary format cccc $cr $cg $cb [expr {int(255 * $alpha * $cov + 0.5)}]]
+        }
+      }
+      append raw \0 $row
+    }
+    set png "\x89PNG\r\n\x1a\n[chunk IHDR [binary format IIccccc $w $h 8 6 0 0 0]][chunk IDAT [zlib compress $raw]][chunk IEND {}]"
+    return [list $png $left $top]
+  }
+
   proc onThemeChanged {} {
     variable themes
     if {[ttk::style theme use] in $themes} {
@@ -521,6 +921,14 @@ namespace eval ::modernLook {
       ttk::style configure Heading -font ModernBold
     } else {
       restoreFonts
+    }
+    catch {pgnColours}
+    catch {decorateBook}
+    catch {decorateEngine}
+    catch {decorateTree}
+    catch {decorateNav}
+    if {[array exists ::htext::updates]} {
+      foreach w [array names ::htext::updates] { catch {htextColours $w} }
     }
     # the PGN header is drawn with the theme's colours, or Scid's own
     if {[info commands ::pgn::Refresh] ne "" && [winfo exists .pgnWin]} {
@@ -742,11 +1150,15 @@ namespace eval ::modernLook {
     variable padSaved
     set w .pgnWin.text
     if {![winfo exists $w]} return
+    set opts {-padx -pady -spacing1 -spacing2 -spacing3}
     if {$on} {
-      if {$padSaved eq ""} { set padSaved [list [$w cget -padx] [$w cget -pady]] }
+      if {$padSaved eq ""} { set padSaved [lmap o $opts {$w cget $o}] }
       if {$band} { $w configure -padx 0 -pady 0 } else { $w configure -padx 10 -pady 6 }
+      # a little air between lines (wrapped ones too): the moves and comments
+      # read more easily, at the cost of a few lines in a small pane
+      $w configure -spacing1 2 -spacing2 3 -spacing3 2
     } elseif {$padSaved ne ""} {
-      $w configure -padx [lindex $padSaved 0] -pady [lindex $padSaved 1]
+      foreach o $opts v $padSaved { $w configure $o $v }
       $w tag remove mlBody 1.0 end
       set padSaved ""
     }
@@ -785,6 +1197,12 @@ namespace eval ::modernLook {
     }
     bind . <<ThemeChanged>> +::modernLook::onThemeChanged
     wrapPgnRefresh
+    wrap ::book::open ::modernLook::decorateBook
+    wrap ::enginewin::Open ::modernLook::decorateEngine
+    wrap ::tree::make ::modernLook::decorateTree
+    wrap ::htext::configureColors ::modernLook::htextColours
+    wrap ::redrawToolbar ::modernLook::navToolbar
+    wrapArrows
     if {[info commands ::tk_popup] ne "" && [info commands ::modernLook::tk_popup_orig] eq ""} {
       rename ::tk_popup ::modernLook::tk_popup_orig
       proc ::tk_popup {menu args} {
