@@ -29,6 +29,12 @@ proc checkEq {label got want} {
 
 set root [file normalize [file join [file dirname [info script]] .. ..]]
 
+# "--tab-probe SCALING": the themes are defined once, at the scaling they are
+# loaded with, so the dock tab icon is measured in a child process per scaling
+# (see "dock tab icons" below); the child prints its results and exits.
+set tabProbe [expr {[lindex $argv 0] eq "--tab-probe"}]
+if {$tabProbe} { tk scaling [lindex $argv 1] }
+
 # --- stand-ins for start.tcl / menus.tcl -------------------------------------
 set ::darkThemes {}
 set ::highcolor #b0d0e0
@@ -113,6 +119,57 @@ foreach f {font_Regular font_Bold font_Small font_Menu font_Fixed} {
 
 source [file join $root plugins 40_modern-look.tcl]
 
+# ::docking::identify_tab_ takes a click as one on the tab's icon (close or
+# menu) when it falls in the first 4 + 16 px of the tab. Every pixel of the
+# icon, as the theme draws it, has to be in there, for the tab in front and
+# the ones behind. The icon is where the tab's label element starts
+# (-compound left); the real identify_tab_ is lifted out of win.tcl.
+proc tabProbe {} {
+    set fd [open [file join $::root tcl utils win.tcl] rb]
+    set src [read $fd]; close $fd
+    regexp {proc ::docking::identify_tab_ .*?\n\}\n} $src p
+    namespace eval ::docking {}
+    eval $p
+    image create photo probeIcon -width 16 -height 16
+    foreach t {modern-light modern-dark} {
+        ttk::style theme use $t
+        destroy .probe
+        ttk::notebook .probe
+        foreach n {1 2 3} {
+            ttk::frame .probe.f$n
+            .probe add .probe.f$n -text [string repeat Tab $n] -image probeIcon -compound left
+        }
+        pack .probe -fill both -expand 1
+        foreach sel {0 1} {
+            .probe select $sel
+            update
+            foreach tab {0 1 2} {
+                # a row through the middle of the label, the first x of the tab
+                # and of its label
+                set y -1; set left -1; set label -1
+                for {set yy 0} {$yy < 80 && $label < 0} {incr yy} {
+                    for {set x 0} {$x < [winfo width .probe]} {incr x} {
+                        if {[.probe identify tab $x $yy] ne $tab} continue
+                        if {$left < 0} { set left $x }
+                        if {[string match *label [.probe identify element $x $yy]]} {
+                            set y $yy; set label $x; break
+                        }
+                    }
+                    if {$label < 0} { set left -1 }
+                }
+                set missed 0
+                for {set x $label} {$x < $label + 16} {incr x} {
+                    lassign [::docking::identify_tab_ .probe $x $y] hit isIcon
+                    if {$hit ne $tab || !$isIcon} { incr missed }
+                }
+                puts [list probe $t [::modernLook::scale] $sel $tab \
+                    [expr {$label - $left}] $missed]
+            }
+        }
+    }
+}
+if {$tabProbe} { tabProbe; exit }
+
 puts "\nthe themes are added and nothing else changes"
 checkEq "two themes added" \
     [lsort [lmap t [ttk::style theme names] {expr {$t in $before ? [continue] : $t}}]] \
@@ -192,8 +249,8 @@ foreach t {modern-light modern-dark} {
         [expr {[winfo reqwidth .f.w1] > [font measure font_Regular OK]}]
     check "$t: no widget asks for zero size" \
         [expr {[lsearch -exact [lmap w $made {expr {[winfo reqwidth $w] > 0 && [winfo reqheight $w] > 0}}] 0] < 0}]
-    check "$t: the tab has the plugin's padding" \
-        [expr {[lindex [ttk::style lookup TNotebook.Tab -padding] 0] >= 8}] \
+    check "$t: the tab has the plugin's padding on the right" \
+        [expr {[lindex [ttk::style lookup TNotebook.Tab -padding] 2] >= 8}] \
         [ttk::style lookup TNotebook.Tab -padding]
     # the selected tab is joined to the pane: it grows over the pane's top line
     checkEq "$t: the selected tab overlaps the pane" \
@@ -205,6 +262,20 @@ foreach t {modern-light modern-dark} {
     checkEq "$t: field colour is the palette's field" \
         [ttk::style lookup TEntry -fieldbackground] \
         [dict get $::modernLook::palette($t) field]
+}
+
+puts "\ndock tab icons: the whole icon is in the zone identify_tab_ takes as the icon"
+# 1.3333 is 96 dpi (100 %), 2.0 is 150 %, 2.6667 is 200 %, 4.0 is 300 %
+foreach scaling {1.3333 2.0 2.6667 4.0} {
+    set out ""
+    catch {exec [info nameofexecutable] [info script] --tab-probe $scaling} out
+    set rows [lsearch -all -inline -index 0 [split $out \n] probe]
+    checkEq "scaling $scaling: 2 themes x 2 selections x 3 tabs measured" [llength $rows] 12
+    foreach row $rows {
+        lassign $row - t s sel tab offset missed
+        checkEq "scaling $scaling (scale $s) $t, tab $sel in front: tab $tab's icon\
+            ($offset px in) is all in the zone" $missed 0
+    }
 }
 
 puts "\nfonts follow the theme and come back"
