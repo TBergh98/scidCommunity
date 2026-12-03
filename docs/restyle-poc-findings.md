@@ -259,13 +259,21 @@ pressed or not. All three are `ttk::style`, so a plugin can change them.
   edge are a darker colour (`lip`, `accentLip`). Pressed and disabled buttons
   have none, so a press reads as the key going down.
 - **The tab in front.** It is the colour of the pane, taller than the others
-  (it grows up and to the sides), has a 3 px accent bar on top and bold
+  (it grows up, not to the sides: see the close icon below), has a 3 px
+  accent bar on top and bold
   full-contrast text. The tabs behind are darker than the pane, with a dark
   band along their top edge so they look sunk, and muted text. With two
   windows in one dock pane (Notation / Comment Editor) the front one is
   unmistakable at a glance.
 - **Tab titles.** Bold (`ModernTab`, same size as the UI font so the labels
   do not get wider than the docked panes can take) with more padding.
+- **The close icon of a dock tab.** `::docking::identify_tab_` takes the
+  first 20 px of a tab (4 + the 16 px icon, neither scaled) as the icon. A
+  12*scale px left padding put most of the icon outside that, and the front
+  tab growing 2*scale px to the left moved it further. The left padding is
+  now 2 px, unscaled, and the front tab does not grow sideways: the icon
+  starts 3 px in at every scale. Cost: a tab with text and no icon (the
+  Board tab, tabs in dialogs) has its text close to its left edge.
 
 ### What a plugin cannot do
 

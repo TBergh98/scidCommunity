@@ -87,6 +87,8 @@ namespace eval ::modernLook {
   variable savedFonts {}
   # set to 0 to keep Scid's own PGN header lines under a modern theme
   variable pgnHeader 1
+  # left padding of a tab in pixels, not scaled (see settings)
+  variable tabPadLeft 2
 
   ##############################################################################
   # Rounded shapes. Tk 8.6 photo images take only whole-pixel transparency from
@@ -355,12 +357,19 @@ namespace eval ::modernLook {
         $s 0 0]
     # Tight vertically: the panes under the tabs get the height. The tab in
     # front still stands 4 px taller than the ones behind.
-    ttk::style configure TNotebook.Tab -padding [list [expr {12*$s}] \
+    # The left side is tight on purpose: ::docking::identify_tab_ takes the
+    # first 20 px of a tab (4 + the 16 px icon, neither scaled) as the close
+    # or menu icon. With tabPadLeft px, plus the 1 px focus element, the icon
+    # sits wholly inside that at every scale; for the same reason the tab in
+    # front grows up and down but not to the sides (that moved its icon
+    # right by 2*s px).
+    variable tabPadLeft
+    ttk::style configure TNotebook.Tab -padding [list $tabPadLeft \
         [expr {2*$s}] [expr {12*$s}] [expr {2*$s}]] -foreground $c(muted) -font ModernTab
     ttk::style map TNotebook.Tab -foreground [list selected $c(text) \
-        active $c(text)] -padding [list selected [list [expr {12*$s}] \
+        active $c(text)] -padding [list selected [list $tabPadLeft \
         [expr {4*$s}] [expr {12*$s}] [expr {2*$s}]]] \
-        -expand [list selected [list [expr {2*$s}] [expr {2*$s}] [expr {2*$s}] [expr {2*$s}]]]
+        -expand [list selected [list 0 [expr {2*$s}] 0 [expr {2*$s}]]]
 
     # Fields.
     foreach w {TEntry TCombobox TSpinbox} {
