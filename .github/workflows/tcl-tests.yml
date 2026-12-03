@@ -337,6 +337,12 @@ jobs:
       - name: Comment Info Bar and palette
         run: xvfb-run -a wish tests/tcl/comment_infobar_tk.tcl
 
+      # Ctrl+E goes to the comment (opens or shows the editor, never closes
+      # it), Ctrl+E inside the comment does nothing, and Esc stores it and
+      # gives the focus back. Docked and undocked.
+      - name: Comment editor focus keys
+        run: xvfb-run -a wish tests/tcl/comment_focus_tk.tcl
+
       # The repetition banner must not grab or take focus, and a second one
       # replaces the first rather than stacking.
       - name: Repetition notice
