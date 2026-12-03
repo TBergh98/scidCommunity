@@ -13,6 +13,7 @@
 tcl-harnesses	tclsh	tests/tcl/startup_order.tcl	Startup source order	
 tcl-harnesses	tclsh	tests/tcl/subcommand_prefix.tcl	Subcommand abbreviations	
 tcl-harnesses	tclsh	tests/tcl/xfcc_eval.tcl	ICCF/LSS evaluate pass	
+tcl-harnesses	tclsh	tests/tcl/enginebench.tcl	Engine Speed Lab	
 tcl-harnesses	tclsh	tests/tcl/review_toolbar.tcl	Review toolbar icons	
 tcl-harnesses	tclsh	tests/tcl/comment_facts.tcl	Comment facts	
 tcl-harnesses	tclsh	tests/tcl/comment_colors.tcl	Comment colours	
