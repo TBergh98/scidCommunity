@@ -640,6 +640,39 @@ namespace eval ::modernLook {
     }
   }
 
+  # The material difference sits in the player bar on a classic canvas. Tk
+  # does not send <<ThemeChanged>> to it, so it keeps the colours of the theme
+  # it was made under (a light box under the dark theme), framed by the
+  # canvas's 1 px highlight ring. Under a modern theme it takes the bar's
+  # colour and loses the ring; Scid picks the pieces' colour (white under a
+  # "dark" theme) only when it redraws them, so they are redrawn.
+  proc decorateMaterial {args} {
+    variable themes
+    variable materialOrig
+    set mine [expr {[ttk::style theme use] in $themes}]
+    if {![array exists ::board::_size]} return
+    foreach b [array names ::board::_size] {
+      set touched 0
+      foreach s {W B} {
+        set c $b.player$s.materialDiff
+        if {![winfo exists $c]} continue
+        if {$mine} {
+          if {![info exists materialOrig($c)]} {
+            set materialOrig($c) [list [$c cget -background] [$c cget -highlightthickness]]
+          }
+          $c configure -highlightthickness 0 \
+              -background [ttk::style lookup fieldbg.TLabel -background]
+        } elseif {[info exists materialOrig($c)]} {
+          lassign $materialOrig($c) bg hl
+          $c configure -background $bg -highlightthickness $hl
+          unset materialOrig($c)
+        } else continue
+        set touched 1
+      }
+      if {$touched} { catch {::board::material $b} }
+    }
+  }
+
   # The tree window colours its lines DodgerBlue3/SeaGreen/red, too dark on
   # the dark page; its rows get the book's pixel of air.
   proc decorateTree {args} {
@@ -936,6 +969,7 @@ namespace eval ::modernLook {
     catch {decorateEngine}
     catch {decorateTree}
     catch {decorateNav}
+    catch {decorateMaterial}
     if {[array exists ::htext::updates]} {
       foreach w [array names ::htext::updates] { catch {htextColours $w} }
     }

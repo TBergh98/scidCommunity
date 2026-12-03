@@ -837,6 +837,41 @@ rename ::resizeMainBoard {}
 namespace delete ::pgn
 unset ::pgnColor
 
+puts "\nthe material difference blends with the player bar"
+# Tk sends <<ThemeChanged>> to ttk widgets only: Scid's material canvases keep
+# the colours of the theme they were made under
+namespace eval ::board {}
+set ::board::_size(.mb) 40
+set ::matRedrawn 0
+proc ::board::material {w} { incr ::matRedrawn }
+frame .mb
+foreach s {W B} {
+    ttk::frame .mb.player$s -style fieldbg.TLabel
+    canvas .mb.player$s.materialDiff -height 20 -width 0 -background #F4E1C6
+}
+set c .mb.playerW.materialDiff
+set hl0 [$c cget -highlightthickness]
+ttk::style theme use modern-dark
+::modernLook::decorateMaterial
+checkEq "modern-dark: the canvas takes the bar's colour" \
+    [$c cget -background] [ttk::style lookup fieldbg.TLabel -background]
+checkEq "and has no highlight ring" [.mb.playerB.materialDiff cget -highlightthickness] 0
+check "the pieces are redrawn in the theme's colour" [expr {$::matRedrawn == 1}]
+ttk::style theme use modern-light
+::modernLook::decorateMaterial
+checkEq "modern-light: the bar's colour too" \
+    [$c cget -background] [ttk::style lookup fieldbg.TLabel -background]
+ttk::style theme use $startTheme
+::modernLook::decorateMaterial
+checkEq "another theme: Scid's colour and ring come back" \
+    [list [$c cget -background] [$c cget -highlightthickness]] [list #F4E1C6 $hl0]
+set ::matRedrawn 0
+::modernLook::decorateMaterial
+checkEq "and nothing is redrawn again" $::matRedrawn 0
+destroy .mb
+namespace delete ::board
+unset ::matRedrawn
+
 puts "\ntranslucent arrows: Scid's arrow, drawn into an image"
 # the pixels of a PNG: {w h rows}, 4 bytes a pixel after each row's filter byte
 proc pngPixels {png} {
@@ -988,6 +1023,9 @@ foreach {label text pattern} [list \
     "every arrow goes through ::board::mark::DrawArrowEx" $boardSrc {proc ::board::mark::DrawArrowEx \{w from to color thickness arrowshape tag\}} \
     "tagged mark, arrows and its own tag" $boardSrc {-tag \[list mark arrows \$tag\]} \
     "GetBox gives a square's box, size and centre" $boardSrc {proc ::board::mark::GetBox \{pathName square} \
+    "the material difference is the classic canvas \$w.playerW.materialDiff" $boardSrc {ttk_canvas \$w\.playerW\.materialDiff} \
+    "redrawn by ::board::material, white pieces under a 'dark' theme" $boardSrc {if \{\[string first "dark" \[ttk::style theme use\]\] != -1\} \{ set col w \}} \
+    "boards are the names of ::board::_size" $boardSrc {set ::board::_size\(\$w\)} \
     "the per-theme icons are ::icon::<name>" [fileText {tcl start.tcl}] {image create photo ::icon::\$iname} \
 ] {
     check $label [regexp -- $pattern $text]
