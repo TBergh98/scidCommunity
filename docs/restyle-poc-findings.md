@@ -323,10 +323,12 @@ Done so far (tested in `tests/tcl/modern_look_tk.tcl`):
   between rows.
 - **Board window**: the bookmark and previous/next game buttons (16 px, black
   on the dark theme because they use `img/buttons` instead of the per-theme
-  `::icon::` set) become keys in a card left of the board, level with its top
-  edge. The card is a column of the board's own grid, so
-  `::board::resizeAuto` counts it; an empty column as wide on the right keeps
-  the board centred.
+  `::icon::` set) become 24 px keys just above the board, in row 2 of its
+  grid: bookmarks at its left edge, previous and next at its right edge, and
+  Scid's strip goes away. A first version put them in side columns:
+  `::board::resizeAuto` subtracts every column, so in a pane narrower than
+  tall the board lost about 140 px that the classic themes keep. A row costs
+  height instead, the strip's own row given back.
 
 Still open, by likely impact on a training layout (all checked in the source,
 none fixed):
