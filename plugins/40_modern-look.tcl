@@ -799,10 +799,12 @@ namespace eval ::modernLook {
   proc arrow {w from to color thickness arrowshape tag} {
     variable themes
     variable varArrow
+    variable palette
     set alpha 0.6
-    set mine [expr {[ttk::style theme use] in $themes}]
+    set th [ttk::style theme use]
+    set mine [expr {$th in $themes}]
     if {$mine && [set rank [varRank $w $from $to $color $tag]] >= 0} {
-      set color $varArrow(color)
+      set color [dict get $palette($th) accent]
       set thickness [expr {$thickness * max($varArrow(minWidth),
           1.0 - $varArrow(widthStep) * $rank)}]
       set alpha [expr {max($varArrow(minAlpha), $varArrow(alpha) - $varArrow(alphaStep) * $rank)}]
@@ -814,12 +816,12 @@ namespace eval ::modernLook {
   # The move arrows (Show variation arrows): ::move::showVarArrows marks the
   # next move #0000ff and each variation #00aaff, in the order of the PGN, and
   # the board redraws its marks in that order (resize, flip). Under a modern
-  # theme they are one blue; the next move is the widest and most opaque, each
+  # theme they take its accent; the next move is the widest and most opaque, each
   # variation after it thinner and fainter, down to a floor that still reads
   # on both square colours. The width is a share of Scid's 0.1 of a square.
   variable varArrow
   array set varArrow {
-    color #1f6feb  alpha 0.8  alphaStep 0.15  minAlpha 0.4
+    alpha 0.8  alphaStep 0.15  minAlpha 0.4
     widthStep 0.25  minWidth 0.5
   }
 

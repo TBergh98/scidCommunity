@@ -982,8 +982,15 @@ check "each variation is thinner than the one before, down to a floor" \
         && [lindex $ws 2] == [lindex $ws 3]}] $ws
 checkEq "opacity 0.8, 0.65, 0.5, then the 0.4 floor" \
     [lmap a $as { format %.2f $a }] {0.80 0.65 0.50 0.40}
-set c1 [lmap v [winfo rgb .ab.bd $::modernLook::varArrow(color)] { expr {$v >> 8} }]
-checkEq "all in one blue" [lsort -unique $rgbs] [list $c1]
+proc accentRgb {th} {
+    lmap v [winfo rgb .ab.bd [dict get $::modernLook::palette($th) accent]] { expr {$v >> 8} }
+}
+checkEq "all in the theme's accent" [lsort -unique $rgbs] [list [accentRgb modern-light]]
+ttk::style theme use modern-dark
+set ::modernLook::arrowCache {}
+::board::mark::DrawArrowEx .ab 9 25 #00aaff 0.1 {3.3 3.3 1.0} mark9:25
+checkEq "under modern-dark, the dark accent" $::drawnRgb [accentRgb modern-dark]
+ttk::style theme use modern-light
 # a redraw (resize, flip) goes through the same list, in the same order
 ::board::mark::DrawArrowEx .ab 10 26 #00aaff 0.1 {3.3 3.3 1.0} mark10:26
 checkEq "redrawn, a variation keeps its rank" [arrowLook 10 26] [lindex $looks 2]
