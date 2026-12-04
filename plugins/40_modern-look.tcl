@@ -800,18 +800,57 @@ namespace eval ::modernLook {
 
   proc arrow {w from to color thickness arrowshape tag} {
     variable themes
+    variable varArrow
+    set alpha 0.6
+    set mine [expr {[ttk::style theme use] in $themes}]
+    if {$mine && [set rank [varRank $w $from $to $color $tag]] >= 0} {
+      set color $varArrow(color)
+      set thickness [expr {$thickness * max($varArrow(minWidth),
+          1.0 - $varArrow(widthStep) * $rank)}]
+      set alpha [expr {max($varArrow(minAlpha), $varArrow(alpha) - $varArrow(alphaStep) * $rank)}]
+    }
     ::board::mark::DrawArrowEx__modernLook $w $from $to $color $thickness $arrowshape $tag
-    if {[ttk::style theme use] in $themes} { catch {translucent $w.bd $tag} }
+    if {$mine} { catch {translucent $w.bd $tag $alpha} }
+  }
+
+  # The move arrows (Show variation arrows): ::move::showVarArrows marks the
+  # next move #0000ff and each variation #00aaff, in the order of the PGN, and
+  # the board redraws its marks in that order (resize, flip). Under a modern
+  # theme they are one blue; the next move is the widest and most opaque, each
+  # variation after it thinner and fainter, down to a floor that still reads
+  # on both square colours. The width is a share of Scid's 0.1 of a square.
+  variable varArrow
+  array set varArrow {
+    color #1f6feb  alpha 0.8  alphaStep 0.15  minAlpha 0.4
+    widthStep 0.25  minWidth 0.5
+  }
+
+  # 0 for the next move, 1.. for the variations in PGN order, -1 for any
+  # other arrow. Marks are tagged mark<from>:<to>, engine and last-move
+  # arrows are not (the third engine's line is #0000ff too); the user's marks
+  # are named colours, never these two.
+  proc varRank {w from to color tag} {
+    if {$tag ne "mark$from:$to"} { return -1 }
+    if {$color eq "#0000ff"} { return 0 }
+    if {$color ne "#00aaff" || ![info exists ::board::_mark($w)]} { return -1 }
+    set rank 0
+    foreach m $::board::_mark($w) {
+      if {[lindex $m 0] ne "arrow" || [lindex $m 3] ne "#00aaff"} continue
+      incr rank
+      if {[lindex $m 1] == $from && [lindex $m 2] == $to} { return $rank }
+    }
+    # ::board::mark::add draws an arrow before it lists it: the next one
+    return [incr rank]
   }
 
   variable arrowCache {}
 
-  proc translucent {c tag} {
+  proc translucent {c tag {alpha 0.6}} {
     variable arrowCache
     set line [$c find withtag $tag]
     if {[llength $line] != 1 || [$c type $line] ne "line"} return
     set key [list [$c coords $line] [$c itemcget $line -width] \
-        [$c itemcget $line -arrowshape] [$c itemcget $line -fill]]
+        [$c itemcget $line -arrowshape] [$c itemcget $line -fill] $alpha]
     # drawing one takes 10-100 ms: the same arrow again comes from the cache
     if {![dict exists $arrowCache $key]} {
       if {[dict size $arrowCache] > 200} { set arrowCache {} }
@@ -820,7 +859,7 @@ namespace eval ::modernLook {
       # Scid's mark is 0.1 of a square wide, lichess's 10/64: every arrow
       # grows by that ratio and keeps its width relative to the others
       dict set arrowCache $key [polygonPng [list [arrowShape {*}$coords [expr {$width * 1.5625}]]] \
-          [list [expr {$r >> 8}] [expr {$g >> 8}] [expr {$b >> 8}]] 0.6]
+          [list [expr {$r >> 8}] [expr {$g >> 8}] [expr {$b >> 8}]] $alpha]
     }
     lassign [dict get $arrowCache $key] png ox oy
     # one image per board and arrow: redrawing an arrow reuses its image
