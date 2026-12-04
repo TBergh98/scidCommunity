@@ -127,7 +127,7 @@ source [file join $root plugins 40_modern-look.tcl]
 proc tabProbe {} {
     set fd [open [file join $::root tcl utils win.tcl] rb]
     set src [read $fd]; close $fd
-    regexp {proc ::docking::identify_tab_ .*?\n\}\n} $src p
+    regexp {proc ::docking::identify_tab_ .*?\r?\n\}\r?\n} $src p
     namespace eval ::docking {}
     eval $p
     image create photo probeIcon -width 16 -height 16
