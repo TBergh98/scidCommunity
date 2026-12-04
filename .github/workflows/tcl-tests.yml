@@ -343,6 +343,10 @@ jobs:
       - name: Comment editor focus keys
         run: xvfb-run -a wish tests/tcl/comment_focus_tk.tcl
 
+      # Each symbol button of the Comment Editor stores the NAG it shows.
+      - name: Comment editor symbol buttons
+        run: xvfb-run -a wish tests/tcl/comment_nag_buttons_tk.tcl
+
       # The repetition banner must not grab or take focus, and a second one
       # replaces the first rather than stacking.
       - name: Repetition notice
