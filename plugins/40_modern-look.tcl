@@ -442,7 +442,7 @@ namespace eval ::modernLook {
     ttk::style configure Card.TFrame -background $c(raised) \
         -relief solid -borderwidth 1 -bordercolor $c(line)
     ttk::style configure Card.TLabel -background $c(raised)
-    # the keys in the board pane's corners (decorateNav): a small key, an icon
+    # the keys above the board (decorateNav): a small key, an icon
     ttk::style configure ModernNav.TButton -width 0 \
         -padding [list [expr {4*$s}] [expr {2*$s}]]
 
@@ -711,11 +711,10 @@ namespace eval ::modernLook {
   ##############################################################################
   # Board window: the bookmark and previous/next game buttons are a strip above
   # the board that costs a row of height. Under a modern theme they become
-  # keys in the board pane's top corners: bookmarks top left, previous and
-  # next game side by side top right. Their icons are the 24 px tb_nav_* ones
-  # (img/icons_src), or Scid's 16 px toolbar ones where those are missing. They are placed
-  # over the pane; columns 0 and 13 of the board's grid, as wide as the wider
-  # corner, keep the board from running under them and keep it centred.
+  # keys just above the board: bookmarks at its left edge, previous and next
+  # game side by side at its right edge, with no strip drawn around them.
+  # Their icons are the 24 px tb_nav_* ones (img/icons_src), or Scid's 16 px
+  # toolbar ones where those are missing.
   ##############################################################################
   proc decorateNav {args} {
     variable themes
@@ -738,14 +737,13 @@ namespace eval ::modernLook {
     }
     set s [scale]
     if {$mine} {
-      place $l -in $b -x [expr {4*$s}] -y [expr {4*$s}] -anchor nw
-      place $r -in $b -relx 1 -x [expr {-4*$s}] -y [expr {4*$s}] -anchor ne
-      set side [expr {max([winfo reqwidth $l], [winfo reqwidth $r]) + 8*$s}]
-      foreach col {0 13} { grid columnconfigure $b $col -minsize $side }
+      # row 2 is free, above the top player bar (row 3); spanning the
+      # board's columns 3-10, the keys line up with its edges and take no
+      # width that resizeAuto would take from the squares
+      grid $l -in $b -row 2 -column 3 -columnspan 8 -sticky w -pady [list 0 [expr {2*$s}]]
+      grid $r -in $b -row 2 -column 3 -columnspan 8 -sticky e -pady [list 0 [expr {2*$s}]]
     } elseif {[winfo exists $l]} {
-      place forget $l
-      place forget $r
-      foreach col {0 13} { grid columnconfigure $b $col -minsize 0 }
+      grid forget $l $r
     }
     # the strip loses (or gets back) the three buttons
     if {[winfo exists .main.tb.gnext] && $::windowsOS} {

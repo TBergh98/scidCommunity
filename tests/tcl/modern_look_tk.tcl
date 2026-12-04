@@ -772,7 +772,7 @@ checkEq "and Scid's htext heading colour" [.ht tag cget h2 -foreground] #990000
 checkEq "and Scid's htext blue" [.ht tag cget blue -foreground] #3a5fcd
 destroy .treeWin1 .ht
 
-puts "\nthe board's bookmark and game keys: in the board pane's top corners"
+puts "\nthe board's bookmark and game keys: above the board, at its edges"
 set ::windowsOS 1
 set ::resized 0
 proc ::resizeMainBoard {} { incr ::resized }
@@ -792,11 +792,13 @@ ttk::style theme use modern-dark
 ::modernLook::decorateNav
 set l .main.board.mlBkm
 set r .main.board.mlGame
-array set pi [place info $l]
-checkEq "bookmarks: top-left corner of the pane" [list $pi(-relx) $pi(-anchor)] {0 nw}
-array set pi [place info $r]
-checkEq "previous/next game: top-right corner" [list $pi(-relx) $pi(-anchor)] {1 ne}
-array unset pi
+array set gi [grid info $l]
+checkEq "bookmarks: above the board, at its left edge" \
+    [list $gi(-row) $gi(-column) $gi(-columnspan) $gi(-sticky)] {2 3 8 w}
+array set gi [grid info $r]
+checkEq "previous/next game: above the board, at its right edge" \
+    [list $gi(-row) $gi(-column) $gi(-columnspan) $gi(-sticky)] {2 3 8 e}
+array unset gi
 checkEq "the keys carry the tb_nav_* icons" [list [$l cget -image] [$r.gprev cget -image] \
     [$r.gnext cget -image]] {::icon::tb_nav_bkm ::icon::tb_nav_gprev ::icon::tb_nav_gnext}
 image delete ::icon::tb_nav_bkm
@@ -814,10 +816,8 @@ foreach i {bkm gprev gnext} {
 checkEq "previous and next side by side, previous first" \
     [list [pack slaves $r] [dict get [pack info $r.gprev] -side]] \
     [list [list $r.gprev $r.gnext] left]
-set side [expr {max([winfo reqwidth $l], [winfo reqwidth $r])}]
-check "columns as wide as the wider corner on both sides keep the board clear and centred" \
-    [expr {[grid columnconfigure .main.board 0 -minsize] >= $side
-        && [grid columnconfigure .main.board 0 -minsize] == [grid columnconfigure .main.board 13 -minsize]}]
+checkEq "no side columns take width from the board" [list [grid columnconfigure .main.board 0 -minsize] \
+    [grid columnconfigure .main.board 13 -minsize]] {0 0}
 checkEq "the strip above the board loses the three buttons" [pack slaves .main.tb] ""
 checkEq "and, empty, goes away" [winfo manager .main.tb] ""
 ::redrawToolbar
@@ -826,9 +826,7 @@ update
 check "the board is resized for the new layout" [expr {$::resized > 0}]
 ttk::style theme use $startTheme
 ::modernLook::decorateNav
-checkEq "another theme: no keys in the corners" [list [winfo manager $l] [winfo manager $r]] {{} {}}
-checkEq "no spare columns" [list [grid columnconfigure .main.board 0 -minsize] \
-    [grid columnconfigure .main.board 13 -minsize]] {0 0}
+checkEq "another theme: no keys above the board" [list [winfo manager $l] [winfo manager $r]] {{} {}}
 checkEq "and the strip has its buttons back" [llength [pack slaves .main.tb]] 3
 destroy .main
 rename ::redrawToolbar {}
