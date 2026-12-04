@@ -952,6 +952,53 @@ update
 checkEq "a click there still reaches the square (the next Alt+drag arrow)" $::clicked 1
 ::board::mark::DrawArrowEx .ab 8 31 green 0.1 {3.3 3.3 1.0} mark8:31
 checkEq "drawn again it replaces itself" [llength [.ab.bd find withtag mark8:31]] 1
+
+puts "  the move arrows: one blue, the next move widest, variations by PGN order"
+# the opacity an arrow is drawn with, as the plugin hands it to polygonPng
+proc arrowLook {from to} {
+    set ::modernLook::arrowCache {}
+    set ::drawnAlpha {}
+    ::board::mark::DrawArrowEx .ab $from $to [set ::arrowCol($from)] 0.1 {3.3 3.3 1.0} mark$from:$to
+    set img [.ab.bd itemcget mark$from:$to -image]
+    return [list [image width $img] $::drawnAlpha]
+}
+trace add execution ::modernLook::polygonPng enter {apply {{cmd op} {
+    set ::drawnAlpha [lindex $cmd 3]
+    set ::drawnRgb [lindex $cmd 2]
+}}}
+# as ::move::showVarArrows leaves them: next move a2-a4, then b2-b4, c2-c4, d2-d4
+set ::board::_mark(.ab) {}
+set looks {}
+set rgbs {}
+foreach {f t col} {8 24 #0000ff 9 25 #00aaff 10 26 #00aaff 11 27 #00aaff} {
+    # ::board::mark::add draws the arrow, then lists it
+    set ::arrowCol($f) $col
+    lappend looks [arrowLook $f $t]
+    lappend rgbs $::drawnRgb
+    lappend ::board::_mark(.ab) [list arrow $f $t $col]
+}
+set ws [lmap l $looks { lindex $l 0 }]
+set as [lmap l $looks { lindex $l 1 }]
+check "each variation is thinner than the one before, down to a floor" \
+    [expr {[lindex $ws 0] > [lindex $ws 1] && [lindex $ws 1] > [lindex $ws 2]
+        && [lindex $ws 2] == [lindex $ws 3]}] $ws
+checkEq "opacity 0.8, 0.65, 0.5, then the 0.4 floor" \
+    [lmap a $as { format %.2f $a }] {0.80 0.65 0.50 0.40}
+set c1 [lmap v [winfo rgb .ab.bd $::modernLook::varArrow(color)] { expr {$v >> 8} }]
+checkEq "all in one blue" [lsort -unique $rgbs] [list $c1]
+# a redraw (resize, flip) goes through the same list, in the same order
+::board::mark::DrawArrowEx .ab 10 26 #00aaff 0.1 {3.3 3.3 1.0} mark10:26
+checkEq "redrawn, a variation keeps its rank" [arrowLook 10 26] [lindex $looks 2]
+set ::modernLook::arrowCache {}
+::board::mark::DrawArrowEx .ab 8 24 #0000ff 0.1 {3.3 3.3 1.0} bestmove1
+checkEq "an arrow in the same blue not tagged as a mark (engine) keeps Scid's blue and 0.6" \
+    [list $::drawnRgb $::drawnAlpha] {{0 0 255} 0.6}
+set ::arrowCol(12) blue
+checkEq "a mark of the user's keeps Scid's colour and 0.6" \
+    [list [arrowLook 12 28] $::drawnRgb] [list [list [lindex $ws 0] 0.6] {0 0 255}]
+.ab.bd delete arrows
+trace remove execution ::modernLook::polygonPng enter [lindex [trace info execution ::modernLook::polygonPng] 0 1]
+unset ::board::_mark(.ab) ::arrowCol
 ttk::style theme use $startTheme
 ::board::mark::DrawArrowEx .ab 8 31 green 0.1 {3.3 3.3 1.0} mark8:31
 checkEq "another theme: Scid's own line" [.ab.bd type [.ab.bd find withtag mark8:31]] line
@@ -1026,6 +1073,10 @@ foreach {label text pattern} [list \
     "the material difference is the classic canvas \$w.playerW.materialDiff" $boardSrc {ttk_canvas \$w\.playerW\.materialDiff} \
     "redrawn by ::board::material, white pieces under a 'dark' theme" $boardSrc {if \{\[string first "dark" \[ttk::style theme use\]\] != -1\} \{ set col w \}} \
     "boards are the names of ::board::_size" $boardSrc {set ::board::_size\(\$w\)} \
+    "the next move's arrow is a #0000ff mark" [fileText {tcl move.tcl}] {::board::mark::add "\.main\.board" "arrow" \$sq_start \$sq_end "#0000ff"} \
+    "the variations' arrows are #00aaff marks, in sc_var list order" [fileText {tcl move.tcl}] {set varList \[sc_var list UCI\].*"#00aaff"} \
+    "a mark arrow is drawn, then listed in ::board::_mark" $boardSrc {eval \$drawingScript \$board.*if \{\$new\} \{ lappend ::board::_mark} \
+    "tagged mark<from>:<to>" $boardSrc {0\.1 \{3\.3 3\.3 1\.0\} "mark\$\{from\}:\$\{to\}"} \
     "the per-theme icons are ::icon::<name>" [fileText {tcl start.tcl}] {image create photo ::icon::\$iname} \
 ] {
     check $label [regexp -- $pattern $text]
