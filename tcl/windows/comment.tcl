@@ -1008,7 +1008,6 @@ proc ::windows::commenteditor::createWin { {focus_if_exists 1} } {
 			? ? PoorMove
 			?? ?? Blunder
 		} {
-			+-- +-- WhiteCrushing
 			+- +- WhiteDecisiveAdvantage
 			+/- +/- WhiteClearAdvantage
 			+= += WhiteSlightAdvantage
@@ -1016,7 +1015,6 @@ proc ::windows::commenteditor::createWin { {focus_if_exists 1} } {
 			=+ =+ BlackSlightAdvantage
 			-/+ -/+ BlackClearAdvantage
 			-+ -+ BlackDecisiveAdvantage
-			--+ --+ BlackCrushing
 			~ ~ Unclear
 		} {
 			N N Novelty
