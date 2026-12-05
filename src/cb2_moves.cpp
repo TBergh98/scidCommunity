@@ -240,6 +240,13 @@ uint16_t encodePieceWord(const SetupPiece& p) {
 	return uint16_t((p.black ? blackPawns : whitePawns) + file * 6 + rank - 1);
 }
 
+uint16_t encodeCastle960(unsigned position, bool black, bool kingside) {
+	if (position >= 960)
+		return 0;
+	return uint16_t(kFirstCastle960 + 4 * position + (black ? 2 : 0) +
+	                (kingside ? 1 : 0));
+}
+
 bool decodePieceWord(uint16_t word, SetupPiece& out) {
 	constexpr Piece order[] = {Piece::King, Piece::Queen, Piece::Knight,
 	                           Piece::Bishop, Piece::Rook};
@@ -325,8 +332,8 @@ char pieceChar(Piece p, bool black) {
 	return black ? char(c - 'A' + 'a') : c;
 }
 
-/// The back rank of Chess960 start position @p n (Scharnagl's numbering;
-/// 518 is the standard position).
+} // namespace
+
 std::array<Piece, 8> chess960Rank(unsigned n) {
 	std::array<Piece, 8> r;
 	std::array<bool, 8> used{};
@@ -359,6 +366,8 @@ std::array<Piece, 8> chess960Rank(unsigned n) {
 	return r;
 }
 
+namespace {
+
 std::string boardFen(const std::array<char, 64>& board) {
 	std::string fen;
 	for (int rank = 7; rank >= 0; --rank) {
@@ -383,6 +392,13 @@ std::string boardFen(const std::array<char, 64>& board) {
 }
 
 } // namespace
+
+int chess960Number(const std::array<Piece, 8>& rank) {
+	for (unsigned n = 0; n < 960; ++n)
+		if (chess960Rank(n) == rank)
+			return int(n);
+	return -1;
+}
 
 std::string startFen(const Start& s) {
 	std::array<char, 64> board{};

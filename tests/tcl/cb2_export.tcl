@@ -8,8 +8,8 @@
 # Imports three PGN games into a new SCID5 database, exports the filter
 # with sc_base export ... 2CBH, imports the result into another SCID5
 # database with the ChessBase reader and compares the games. Checks the
-# counts the command returns (written games, skipped Chess960 game, lost
-# tags and colours), that an existing database is never overwritten, the
+# counts the command returns (written games, lost tags and colours, a
+# Chess960 set-up written and read back), that an existing database is never overwritten, the
 # export of the current game, the export of a folder of databases, and
 # that Stop removes the partial files.
 # The byte layout is covered by gtest/test_cb2_writer.cpp.
@@ -85,20 +85,29 @@ writeFile $stem.pgn {[Event "Test"]
 [FEN "bqnb1rkr/pp3ppp/3ppn2/2p5/5P2/P2P4/NPP1P1PP/BQ1BNRKR w HFhf - 0 9"]
 
 10. Nb3 *
+
+[Event "Fischer random"]
+[White "E"]
+[Black "F"]
+[Result "1-0"]
+[Variant "chess960"]
+[SetUp "1"]
+[FEN "bqnnrkrb/pppppppp/8/8/8/8/PPPPPPPP/BQNNRKRB w GEge - 0 1"]
+
+1. Ne3 Ne6 2. Nd3 Nd6 3. O-O-O O-O 1-0
 }
 
 set src [sc_base create SCID5 ${stem}_src]
 lassign [sc_base import $src $stem.pgn] count msg
-check "the source database holds the three games" [expr {$count == 3}] "$count $msg"
+check "the source database holds the four games" [expr {$count == 4}] "$count $msg"
 sc_base switch $src
 
 # The filter, into a new 2CBH database.
 set res [sc_base export filter 2CBH $stem.2cbh]
 lassign $res written warnings losses
-check "two games are written" [expr {$written == 2}] $res
-check "the Chess960 game is skipped and named" [string match "Game 3: Chess960*" $warnings] $warnings
-check "the Chess960 game is counted" [expr {[dict get $losses chess960] == 1}] $losses
-check "the Opening tag is counted as lost" [expr {[dict get $losses tags] >= 1}] $losses
+check "all four games are written" [expr {$written == 4 && $warnings eq ""}] $res
+check "no Chess960 game is skipped" [expr {[dict get $losses chess960] == 0}] $losses
+check "the Opening tag alone is counted as lost" [expr {[dict get $losses tags] == 1}] $losses
 check "the blue arrow is counted as lost" [expr {[dict get $losses colours] == 1}] $losses
 check "all six files are written" [expr {[cbFiles $stem.2cbh] eq $exts}] [cbFiles $stem.2cbh]
 
@@ -110,9 +119,12 @@ check "the existing database is untouched" [expr {[file size $stem.2cbh] == $siz
 # Read back with the ChessBase reader.
 set back [sc_base create SCID5 ${stem}_back]
 lassign [sc_base import $back $stem.2cbh] count msg
-check "both games read back" [expr {$count == 2}] "$count $msg"
+check "all four games read back" [expr {$count == 4}] "$count $msg"
 sc_base switch $src
 set before2 [pgnOf 2]
+set before3 [pgnOf 3]
+set before4 [pgnOf 4]
+set fen4 [sc_pos fen]
 sc_base switch $back
 set after1 [pgnOf 1]
 check "the tags read back" [expr {[sc_game tags get White] eq "Doe, John"
@@ -123,6 +135,13 @@ foreach part {"1.e4 \{Open game.\} 1...e5 ( 1...c5 \$1 \{Sicilian\} ) 2.Nf3" "\[
 }
 check "game 1 keeps its evaluation NAG" [regexp {Nf3 (\$14|\+=)} $after1] $after1
 check "the set-up game reads back unchanged" [expr {[pgnOf 2] eq $before2}] "[pgnOf 2] <> $before2"
+check "the Chess960 set-up reads back unchanged" [expr {[pgnOf 3] eq $before3}] "[pgnOf 3] <> $before3"
+set after4 [pgnOf 4]
+check "the Chess960 game reads back unchanged, castling included" \
+    [expr {$after4 eq $before4 && [string first "3.O-O-O O-O" $after4] >= 0}] "$after4 <> $before4"
+check "the Chess960 game keeps its start position" \
+    [expr {[sc_pos fen] eq $fen4 && [sc_game variant] eq "chess960"}] \
+    "[sc_pos fen] [sc_game variant]"
 sc_base close $back
 
 # The current game alone.
@@ -159,7 +178,7 @@ importLogWindow .ipgnWin title
 set res [exportBaseToFile .ipgnWin $src ${stem}_gui.2cbh]
 set log [.ipgnWin.text get 1.0 end]
 check "the window exports the filter of the chosen database" \
-    [expr {$res eq {0 0} && [string match "<ExportingTo> [file tail ${stem}_gui.2cbh]...\n<Exported> 2 <games>.\n<ExportLeftOut 1 0 1>\n<ImportErrorsWarnings>\nGame 3: Chess960 game\n*" $log]}] "$res $log"
+    [expr {$res eq {0 0} && [string match "<ExportingTo> [file tail ${stem}_gui.2cbh]...\n<Exported> 4 <games>.\n<ExportLeftOut 1 0 1>\n\n*" $log]}] "$res $log"
 check "the current database is the same after" [expr {[sc_base current] == $other}]
 set res [exportBaseToFile .ipgnWin $src ${stem}_gui.2cbh]
 check "the window reports an existing database as an error" \
@@ -200,7 +219,7 @@ check "the current database is put back after a folder export" \
     [expr {[sc_base current] == $before}]
 set back [sc_base create SCID5 ${stem}_folderback]
 lassign [sc_base import $back [file join $out sub b.2cbh]] n
-check "the exported database reads back with its games" [expr {$n == 2}] $n
+check "the exported database reads back with its games" [expr {$n == 4}] $n
 sc_base close $back
 importFolderRun $root $out 0 1
 set log [.ipgnWin.text get 1.0 end]

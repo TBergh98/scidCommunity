@@ -159,19 +159,119 @@ TEST(Test_CB2Writer, a_game_the_reader_would_refuse_is_skipped) {
 	EXPECT_EQ(w.count(), 1u);
 }
 
-TEST(Test_CB2Writer, chess960_games_are_skipped) {
+TEST(Test_CB2Writer, chess960_games_read_back_as_written) {
+	const std::vector<std::string> pgns = {
+	    // start position 3 (BQNNRKRB: king f1, rooks e1 and g1), castling
+	    // on both wings
+	    "[White \"A\"]\n[Black \"B\"]\n[Result \"*\"]\n"
+	    "[FEN \"bqnnrkrb/pppppppp/8/8/8/8/PPPPPPPP/BQNNRKRB w GEge - 0 1\"]\n"
+	    "[SetUp \"1\"]\n\n"
+	    "1.Ne3 Ne6 2.Nd3 Nd6 3.O-O-O O-O *\n",
+	    // a set-up from that start, castling with the outermost rooks
+	    "[White \"A\"]\n[Black \"B\"]\n[Result \"*\"]\n"
+	    "[FEN \"bq2rkrb/pppppppp/3nn3/8/8/3NN3/PPPPPPPP/BQ2RKRB w GEge - 0 3\"]\n"
+	    "[SetUp \"1\"]\n\n"
+	    "3.O-O O-O-O 4.Nc5 *\n",
+	};
+	cb2::Writer::Losses losses;
+	const auto back = roundTrip(pgns, &losses);
+	ASSERT_EQ(back.size(), pgns.size());
+	for (size_t i = 0; i < pgns.size(); ++i)
+		EXPECT_EQ(back[i], expected(pgns[i])) << "game " << i;
+	EXPECT_EQ(losses.chess960, 0u);
+}
+
+TEST(Test_CB2Writer, chess960_records_are_written_as_chessbase_writes_them) {
+	TempDir dir;
+	const auto path = dir.file("x.2cbh");
+	cb2::Writer w;
+	std::string why;
+	ASSERT_EQ(w.open(path, why), OK) << why;
+	Game start, setup;
+	parse("[Variant \"Chess960\"]\n"
+	      "[FEN \"bqnnrkrb/pppppppp/8/8/8/8/PPPPPPPP/BQNNRKRB w GEge - 0 1\"]\n"
+	      "[SetUp \"1\"]\n\n1.Ne3 Ne6 2.O-O *\n",
+	      start);
+	parse("[FEN \"bq2rkrb/pppppppp/3nn3/8/8/3NN3/PPPPPPPP/BQ2RKRB w GEge - 0 3\"]\n"
+	      "[SetUp \"1\"]\n\n3.O-O *\n",
+	      setup);
+	ASSERT_EQ(w.add(start), nullptr);
+	ASSERT_EQ(w.add(setup), nullptr);
+	EXPECT_EQ(w.losses().tags, 0u); // the Variant tag is in the moves
+	ASSERT_EQ(w.close(why), OK) << why;
+
+	cb2::Database db;
+	ASSERT_EQ(db.open(path, why), OK) << why;
+	ASSERT_EQ(db.count(), 2u);
+	auto moves = [&](uint32_t id, cb2::MoveRecord& mr) {
+		cb2::Frame f;
+		ASSERT_EQ(cb2::readFrame(db.moves, db.record(id).movesOffset(), f),
+		          nullptr);
+		EXPECT_EQ(f.tag, 2); // the Chess960 variant
+		ASSERT_EQ(mr.parse(f.tag, f.content), nullptr);
+	};
+	// The start position by its number, in the moves and in the ECO field,
+	// with the unorthodox flag; castling in the words of position 3.
+	cb2::MoveRecord mr;
+	moves(1, mr);
+	cb2::Start s;
+	ASSERT_EQ(mr.readStart(s), nullptr);
+	EXPECT_EQ(s.kind, cb2::Start::Chess960);
+	EXPECT_EQ(s.chess960, 3u);
+	ASSERT_EQ(mr.size(), 4u);
+	EXPECT_EQ(mr.word(2), 0xb12d + 4 * 3 + 1); // white O-O
+	EXPECT_EQ(db.record(1).eco(), 64576 + 3);
+	EXPECT_EQ(cb2::le_u32(db.record(1).bytes(), 0x84), 0x08000000u);
+	// A set-up: the word 1000, then the position; castling in the words of
+	// the first start position with the king and the rooks on its files.
+	moves(2, mr);
+	ASSERT_EQ(mr.readStart(s), nullptr);
+	EXPECT_EQ(s.kind, cb2::Start::Setup);
+	EXPECT_TRUE(s.setupChess960);
+	EXPECT_EQ(s.moveNumber, 3u);
+	unsigned origin = 0;
+	while (cb2::chess960Rank(origin)[5] != cb2::Piece::King ||
+	       cb2::chess960Rank(origin)[4] != cb2::Piece::Rook ||
+	       cb2::chess960Rank(origin)[6] != cb2::Piece::Rook)
+		++origin;
+	EXPECT_LE(origin, 3u);
+	EXPECT_EQ(mr.word(0), 0xb12d + 4 * origin + 1);
+	EXPECT_EQ(db.record(2).eco(), 0);
+}
+
+TEST(Test_CB2Writer, chess960_castling_with_an_inner_rook_is_skipped) {
+	// White may castle O-O with the g1 rook although the h1 rook stands
+	// further out: the reader would castle with h1.
 	TempDir dir;
 	cb2::Writer w;
 	std::string why;
-	ASSERT_EQ(w.open(dir.file("x.2cbh"), why), OK);
+	ASSERT_EQ(w.open(dir.file("x.2cbh"), why), OK) << why;
 	Game g;
-	parse("[Variant \"chess960\"]\n"
-	      "[FEN \"bbqnnrkr/pppppppp/8/8/8/8/PPPPPPPP/BBQNNRKR w HFhf - 0 1\"]\n"
-	      "[SetUp \"1\"]\n\n1.e4 *\n",
-	      g);
+	parse("[FEN \"4k3/8/8/8/8/8/8/4K1RR w G - 0 1\"]\n[SetUp \"1\"]\n\n1.Kd2 *\n", g);
 	EXPECT_NE(w.add(g), nullptr);
 	EXPECT_EQ(w.losses().chess960, 1u);
+	EXPECT_EQ(w.count(), 0u);
 	EXPECT_EQ(w.close(why), OK) << why;
+}
+
+TEST(Test_CB2Moves, chess960_numbers_and_castling_words) {
+	for (unsigned n = 0; n < 960; ++n)
+		ASSERT_EQ(cb2::chess960Number(cb2::chess960Rank(n)), int(n)) << n;
+	using P = cb2::Piece;
+	EXPECT_EQ(cb2::chess960Number({P::King, P::King, P::Rook, P::Rook, P::Queen,
+	                               P::Bishop, P::Bishop, P::Knight}),
+	          -1);
+	for (unsigned n : {0u, 3u, 959u})
+		for (bool black : {false, true})
+			for (bool kingside : {false, true}) {
+				const auto w = cb2::encodeCastle960(n, black, kingside);
+				const auto m = cb2::decodeMove(w);
+				EXPECT_EQ(m.kind, cb2::MoveWord::Castle) << w;
+				EXPECT_EQ(m.black, black) << w;
+				EXPECT_EQ(m.kingside, kingside) << w;
+			}
+	EXPECT_EQ(cb2::encodeCastle960(959, true, true), 0xc02c);
+	EXPECT_EQ(cb2::encodeCastle960(960, false, false), 0);
 }
 
 TEST(Test_CB2Writer, each_name_is_written_once) {

@@ -21,9 +21,11 @@
 #include "date.h"
 #include "game.h"
 #include "misc.h"
+#include <algorithm>
 #include <array>
 #include <chrono>
 #include <cstdlib>
+#include <cstring>
 #include <filesystem>
 #include <thread>
 
@@ -321,14 +323,18 @@ Piece cbPiece(pieceT type) {
 	return Piece::Pawn;
 }
 
-/// The word of move @p sm, played from @p pos.
-uint16_t moveWord(const Position& pos, const simpleMoveT& sm) {
+/// The word of move @p sm, played from @p pos. Castling in a Chess960 game
+/// takes the words of start position @p castle960.
+uint16_t moveWord(const Position& pos, const simpleMoveT& sm, int castle960) {
 	MoveWord m;
 	if (sm.isNullMove()) {
 		m.kind = MoveWord::Null;
 	} else if (sm.isCastle()) {
+		const bool black = pos.GetToMove() == BLACK;
+		if (castle960 >= 0)
+			return encodeCastle960(unsigned(castle960), black, sm.isCastle() > 0);
 		m.kind = MoveWord::Castle;
-		m.black = pos.GetToMove() == BLACK;
+		m.black = black;
 		m.kingside = sm.isCastle() > 0;
 	} else {
 		const auto p = pos.GetPiece(sm.from);
@@ -362,6 +368,8 @@ struct Tree {
 		const moveT* lineStart = nullptr; ///< A variation's first move only.
 	};
 	std::vector<Node> nodes{Node{}};
+	/// Chess960: the start position whose castling words the moves use.
+	int castle960 = -1;
 
 	uint32_t add(uint32_t parent, const Node& n) {
 		const auto id = uint32_t(nodes.size());
@@ -383,7 +391,7 @@ struct Tree {
 			return "variations nested too deeply";
 		for (auto m = start->next; m && !m->endMarker(); m = m->next) {
 			Node n;
-			n.word = moveWord(pos, m->moveData);
+			n.word = moveWord(pos, m->moveData, castle960);
 			if (!n.word)
 				return "a move ChessBase cannot store";
 			n.move = m;
@@ -486,10 +494,13 @@ struct Tree {
 };
 
 /// The start section of a set-up game: the move number, the side to move
-/// and castling rights, the en passant file, the pieces.
+/// and castling rights, the en passant file, the pieces. A Chess960 set-up
+/// begins with the word 1000.
 std::string setupWords(const Position& pos) {
 	std::string out;
 	put(out, kStartPosition, 2);
+	if (pos.isChess960())
+		put(out, 1000, 2);
 	put(out, pos.GetFullMoveCount(), 2);
 	const unsigned castling = (pos.GetCastling(WHITE, QSIDE) ? 1 : 0) |
 	                          (pos.GetCastling(WHITE, KSIDE) ? 2 : 0) |
@@ -512,6 +523,71 @@ std::string setupWords(const Position& pos) {
 	for (auto w : pieces)
 		put(out, w, 2);
 	return out;
+}
+
+/// Whether a Variant tag of @p value names Chess960, which the moves record.
+bool chess960Tag(std::string value) {
+	for (auto& c : value)
+		c = char(std::tolower(static_cast<unsigned char>(c)));
+	return value.find("960") != std::string::npos ||
+	       value.find("fischerandom") != std::string::npos;
+}
+
+/// The Chess960 start position (0-959) that @p pos is, or -1.
+int chess960Start(const Position& pos) {
+	if (pos.GetToMove() != WHITE || pos.GetEPTarget() != NULL_SQUARE ||
+	    pos.GetFullMoveCount() != 1 || !pos.GetCastling(WHITE, KSIDE) ||
+	    !pos.GetCastling(WHITE, QSIDE) || !pos.GetCastling(BLACK, KSIDE) ||
+	    !pos.GetCastling(BLACK, QSIDE))
+		return -1;
+	std::array<Piece, 8> rank;
+	for (squareT f = 0; f < 8; ++f) {
+		const auto w = pos.GetPiece(f);
+		if (w == EMPTY || piece_Color(w) != WHITE || piece_Type(w) == PAWN ||
+		    pos.GetPiece(f + 56) != piece_Make(BLACK, piece_Type(w)) ||
+		    pos.GetPiece(f + 8) != WP || pos.GetPiece(f + 48) != BP)
+			return -1;
+		for (squareT sq = f + 16; sq < 48; sq += 8)
+			if (pos.GetPiece(sq) != EMPTY)
+				return -1;
+		rank[f] = cbPiece(piece_Type(w));
+	}
+	return chess960Number(rank);
+}
+
+/// For a Chess960 set-up @p pos: the start position whose king and castling
+/// rooks stand where the castling rights of @p pos need them, the one whose
+/// castling words the game uses. -1 when none does, or when a right castles
+/// with a rook that is not the outermost on its wing, the one the reader
+/// takes (Scid's FEN then names the rook's file).
+int chess960Origin(const Position& pos) {
+	char fen[256];
+	pos.PrintFEN(fen);
+	const char* rights = std::strchr(fen, ' ');
+	if (!rights || std::strspn(rights + 3, "KQkq-") != std::strcspn(rights + 3, " "))
+		return -1;
+	std::vector<std::pair<int, Piece>> needs; // file, piece
+	for (colorT c : {WHITE, BLACK}) {
+		const auto ksq = pos.GetKingSquare(c);
+		const auto rook = piece_Make(c, ROOK);
+		for (bool kingside : {false, true}) {
+			if (!pos.GetCastling(c, kingside ? KSIDE : QSIDE))
+				continue;
+			int f = kingside ? 7 : 0; // the outermost rook
+			while (f != square_Fyle(ksq) &&
+			       pos.GetPiece(square_Make(fyleT(f), square_Rank(ksq))) != rook)
+				f += kingside ? -1 : 1;
+			needs.emplace_back(square_Fyle(ksq), Piece::King);
+			needs.emplace_back(f, Piece::Rook);
+		}
+	}
+	for (unsigned n = 0; n < 960; ++n) {
+		const auto rank = chess960Rank(n);
+		if (std::all_of(needs.begin(), needs.end(),
+		                [&](auto& fp) { return rank[fp.first] == fp.second; }))
+			return int(n);
+	}
+	return -1;
 }
 
 std::filesystem::path fsPath(const std::string& utf8) {
@@ -611,21 +687,34 @@ const char* Writer::add(const Game& game) {
 	const bool setup = game.HasNonStandardStart(fen);
 	if (setup && start.ReadFromFEN(fen) != OK)
 		return "start position not valid";
-	if (start.isChess960()) {
-		++losses_.chess960;
-		return "Chess960 game";
-	}
+	// A Chess960 game from start position 518 is an ordinary game, since
+	// Scid reads a FEN whose castling needs no Chess960 rule as standard.
+	const bool chess960 = start.isChess960();
+	const int position960 = chess960 ? chess960Start(start) : -1;
 	Tree tree;
+	if (chess960) {
+		tree.castle960 = position960 >= 0 ? position960 : chess960Origin(start);
+		if (tree.castle960 < 0) {
+			++losses_.chess960;
+			return "Chess960 castling ChessBase cannot store";
+		}
+	}
 	if (auto why = tree.addLine(0, game.movetree(), start, 0))
 		return why;
 	if (auto why = tree.limits())
 		return why;
 
 	// moves
-	std::string moves = setup ? setupWords(start) : std::string();
+	std::string moves;
+	if (position960 >= 0) {
+		put(moves, kStartPosition, 2);
+		put(moves, unsigned(position960), 2);
+	} else if (setup) {
+		moves = setupWords(start);
+	}
 	moves += tree.words();
 	const auto movesOffset = moves_.size;
-	if (append(moves_, frame(1, moves)) != OK)
+	if (append(moves_, frame(chess960 ? 2 : 1, moves)) != OK)
 		return "cannot write the .2cbg file";
 
 	// annotations
@@ -706,14 +795,20 @@ const char* Writer::add(const Game& game) {
 	putAt(r, 0x5c, uint16_t(sub > 0 && sub < 32768 ? sub : 0), 2);
 	putAt(r, 0x60, game.GetWhiteElo(), 2);
 	putAt(r, 0x70, game.GetBlackElo(), 2);
-	if (const auto eco = game.GetEco(); eco != ECO_None)
+	if (position960 >= 0) {
+		// the start position in the ECO field, and the unorthodox flag
+		putAt(r, 0x80, 64576 + position960, 2);
+		putAt(r, 0x84, 0x08000000, 4);
+	} else if (const auto eco = game.GetEco(); eco != ECO_None) {
 		putAt(r, 0x80, ((eco - 1) / 131 + 1) * 128, 2);
+	}
 	putAt(r, 0x8a, (tree.mainLinePlies() + 1) / 2, 2);
 	putAt(r, 0xbc, cbDate(game.GetDate()), 4);
 	headers_.insert(headers_.end(), r.begin(), r.end());
 
 	for (const auto& tag : game.GetExtraTags())
-		if (tag.first != "Annotator" && tag.first != "SetUp")
+		if (tag.first != "Annotator" && tag.first != "SetUp" &&
+		    !(tag.first == "Variant" && chess960Tag(tag.second)))
 			++losses_.tags;
 	++nGames_;
 	return nullptr;

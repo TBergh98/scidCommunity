@@ -22,7 +22,13 @@
  * Written, as the reader in codec_cb2.cpp reads them back:
  *  - players, annotator, event, site, event date, date, round and
  *    sub-round, result, Elo ratings, the basic ECO code;
- *  - moves and variations, from the standard position or a set-up one;
+ *  - moves and variations, from the standard position, a set-up one or a
+ *    Chess960 one: the variant in the move record's tag, the start
+ *    position's number in the record and in the ECO field (with the
+ *    unorthodox flag), castling in the four words of that position; a
+ *    Chess960 set-up is the word 1000 and the set-up, castling in the words
+ *    of the first start position with the king and rooks on its files
+ *    (which ChessBase uses there is not known; the reader ignores it);
  *  - comments after a move and before a variation's first move, in
  *    UTF-8 for any language;
  *  - NAGs in ChessBase's three slots: the move (1-9, 22, 23), the
@@ -32,9 +38,9 @@
  *    evaluation profile (without its depths); other `[%...]` commands
  *    stay in the text.
  * Lost, and counted in Writer::Losses: other tags, a NAG whose slot is
- * taken, squares and arrows of other colours. Chess960 games are skipped.
- * shortcut: Chess960 needs its castling words and start record; add them
- * when a user asks.
+ * taken, squares and arrows of other colours. Skipped: a Chess960 game
+ * whose castling uses a rook that is not the outermost on its wing (the
+ * reader would castle with the outer one), or that no start position has.
  *
  * Bytes of a header record that the reader does not use are 0, which
  * ChessBase 26 accepts; the game list then shows no flags for
@@ -62,7 +68,7 @@ public:
 		uint64_t tags = 0;    ///< Tags other than the ones written.
 		uint64_t nags = 0;    ///< NAGs whose slot was taken or out of range.
 		uint64_t colours = 0; ///< Squares and arrows of other colours.
-		uint64_t chess960 = 0; ///< Chess960 games, skipped.
+		uint64_t chess960 = 0; ///< Chess960 games skipped (see above).
 	};
 
 	Writer() = default;
