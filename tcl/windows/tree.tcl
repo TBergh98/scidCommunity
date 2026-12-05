@@ -176,12 +176,15 @@ proc ::tree::make { { baseNumber -1 } {locked 0} } {
   dialogbutton $w.buttons.stop -textvar ::tr(Stop)
   dialogbutton $w.buttons.close -textvar ::tr(Close) -command "::tree::closeTree $baseNumber"
 
+  # The packer serves the widgets in packing order, so in a narrow window the
+  # one packed last is cut first. Pack Close, Stop and the depth selector
+  # first: the checkbuttons on the left are the ones to give way.
+  packbuttons right $w.buttons.close $w.buttons.stop
+  pack $w.buttons.depth -side right -padx "0 3" -pady 2
+  pack $w.buttons.depthlabel -side right -padx "15 3" -pady 2
   pack $w.buttons.best $w.buttons.graph $w.buttons.bStartStop $w.buttons.allgames $w.buttons.training \
       $w.buttons.annotations \
       -side left -padx 3 -pady 2
-  pack $w.buttons.depthlabel -side left -padx "15 3" -pady 2
-  pack $w.buttons.depth -side left -padx "0 3" -pady 2
-  packbuttons right $w.buttons.close $w.buttons.stop
   $w.buttons.stop configure -state disabled
 
   wm minsize $w 40 5
