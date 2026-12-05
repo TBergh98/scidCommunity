@@ -1418,6 +1418,7 @@ windows/comment.tcl
 windows/eco.tcl
 windows/engine.tcl
 windows/stats.tcl
+windows/tree_columns.tcl
 windows/tree.tcl
 windows/crosstab.tcl
 windows/pfinder.tcl
