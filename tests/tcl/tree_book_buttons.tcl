@@ -2,23 +2,29 @@
 # Copyright (C) 2026 Tommaso Bergamasco
 # SPDX-License-Identifier: GPL-2.0-or-later
 #
-# tree_book_buttons.tcl -- the Tree buttons that close or stop the window stay
-# visible when the window is small.
+# tree_book_buttons.tcl -- the Tree and Book buttons that close or stop the
+# window stay visible when the window is small.
 #
 #   xvfb-run -a ./scidCommunity tests/tcl/tree_book_buttons.tcl
 #
 # Runs through the app binary: it sources tcl/start.tcl and opens the real
-# Tree window. The Tk packer gives space in the order the widgets were packed,
-# so in a window that is too small the widget packed last is the first to lose
-# its space. The Tree bar packed Close and Stop last, so a narrow window cut
+# Tree and Book windows. The Tk packer gives space in the order the widgets
+# were packed, so in a window that is too small the widget packed last is the
+# first to lose its space. The Tree bar packed Close and Stop last and the
+# Book panel packed Close and Help after the comboboxes, so a small window cut
 # exactly the buttons that must stay (whelanh/scidCommunity#606).
 #
-# The window is shrunk with "wm geometry" (undocked) or by shrinking the main
+# Each window is shrunk with "wm geometry" (undocked) or by shrinking the main
 # window (docked), under three themes. A button counts as visible when it is
-# mapped and has the whole size it asks for: Close, Stop and the depth spinbox
-# must be. The checkbuttons are allowed to give way and are not checked: this
-# test pins the order of priority. It also pins that a window of normal size
-# keeps the order of the controls in the bar, left to right.
+# mapped and has the whole size it asks for.
+#
+#   Tree  Close, Stop and the depth spinbox must be visible.
+#   Book  Close and Help must be visible.
+#
+# The widgets that are allowed to give way (the checkbuttons, the comboboxes)
+# are not checked: this test pins the order of priority. It also pins that a
+# window of normal size keeps the order of its controls, left to right in the
+# Tree bar and top to bottom in the Book panel.
 
 set fails 0
 set checks 0
@@ -110,6 +116,8 @@ set treeWinPath .treeWin$base
 set treeFrame .fdocktreeWin$base
 set treeKeep {close stop depth}
 set treeOrder {best graph bStartStop allgames training annotations depthlabel depth stop close}
+set bookKeep {close help}
+set bookOrder {combo1 combo2 combo3 countf alpha showother help close}
 set themes {default clam sand}
 
 foreach theme $themes {
@@ -140,6 +148,29 @@ foreach theme $themes {
     settle
     checkVisible "$theme, Tree docked, main window 800x500" [under $bar $treeKeep]
     ::tree::closeTree $base
+    settle
+
+    # ---- Book, undocked ---------------------------------------------------
+    ::book::open
+    settle
+    undock .fdockbookWin
+    wm geometry .fdockbookWin 300x700
+    settle
+    checkOrder "$theme, Book undocked 300x700" y [under .bookWin.main $bookOrder]
+    wm geometry .fdockbookWin 300x230
+    settle
+    checkVisible "$theme, Book undocked 300x230" [under .bookWin.main $bookKeep]
+    ::win::closeWindow .fdockbookWin
+    settle
+
+    # ---- Book, docked in a small main window ------------------------------
+    ::book::open
+    settle
+    dock .fdockbookWin
+    wm geometry . 800x500
+    settle
+    checkVisible "$theme, Book docked, main window 800x500" [under .bookWin.main $bookKeep]
+    ::win::closeWindow .fdockbookWin
     settle
 }
 

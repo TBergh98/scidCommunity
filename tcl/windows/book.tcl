@@ -165,6 +165,15 @@ namespace eval book {
       catch { $combo current $idx }
     }
 
+    # The packer serves the widgets in packing order, so in a short window the
+    # one packed last is cut first. Pack Close and Help before the controls
+    # above them: those are the ones to give way.
+    ttk::button $w.main.close -text $::tr(Close) -command "::win::closeWindow $w"
+    ttk::button $w.main.help -text $::tr(Help) -command {helpWindow Book}
+
+    pack $w.main.close -side bottom -pady 3 -fill x
+    pack $w.main.help -side bottom -pady 3 -fill x
+
     pack $w.main.combo1 -side top -pady 5 -fill x
     pack $w.main.combo2 -side top -pady 5 -fill x
     pack $w.main.combo3 -side top -pady 5 -fill x
@@ -184,12 +193,6 @@ namespace eval book {
 
     pack $w.main.alpha -side top -anchor w -pady 2
     pack $w.main.showother -side top -anchor w -pady 2
-
-    ttk::button $w.main.close -text $::tr(Close) -command "::win::closeWindow $w"
-    ttk::button $w.main.help -text $::tr(Help) -command {helpWindow Book}
-
-    pack $w.main.close -side bottom -pady 3 -fill x
-    pack $w.main.help -side bottom -pady 3 -fill x
 
     # book display panels
     ttk::frame $w.1
