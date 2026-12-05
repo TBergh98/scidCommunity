@@ -145,6 +145,7 @@ the ported layout through modules that carry the provenance line:
 | annotation type codes | `cb2_annotations` |
 | header record offsets | the layout of `v2/record.rs`, as the reader uses it |
 | `encodeMove()`, `encodePieceWord()` in `cb2_moves.cpp` | **derived**: they invert the ported move-decoding table (a sorted lookup over the decoded words, plus the null move and castling). v1.0.3 has the same inverse as `movetable::encode`, used only by its test-only database writer (`fixture.rs`); ours is written separately but the table is the ported one |
+| Chess960: `encodeCastle960()`, `chess960Number()` in `cb2_moves.cpp`, the start record and the ECO field in `cb2_writer.cpp` | **derived**: they invert what the ported reader decodes (the castling words `b12d + 4n`, `v2/moves.rs`'s start section with a position number or the word 1000) and the ECO field's position `64576 + n` of `game/fields.rs`. The unorthodox flag (`0x08000000`) is from the Morphy description of the format (a reference, no text copied). Which position's castling words a Chess960 set-up uses is our own choice: neither source says |
 
 Not taken from oschess-cb-bridge, and not available in v1.0.3 (it neither reads
 nor writes them): the name and game index files `.2lcd` and `.2lgd`, how player
