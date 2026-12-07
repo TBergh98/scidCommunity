@@ -170,3 +170,9 @@ namespace eval ::accuracy {
         return [expr {($weightedMean + $harmonicMean) / 2.0}]
     }
 }
+
+# CI probe for the mutation workflow; never merged.
+proc ::accuracy::ciProbe {x} {
+    if {$x > 1} { return 1 }
+    return 0
+}
