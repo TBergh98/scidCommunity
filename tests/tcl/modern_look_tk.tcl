@@ -329,6 +329,25 @@ checkEq "with none of the listed fonts installed nothing changes" \
 ttk::style theme use $startTheme
 ::modernLook::onThemeChanged
 
+# The tick of a check entry is a colour the theme gives (Windows: black by
+# default). The option database cannot drop modern-dark's, so leaving for a
+# theme without its own puts that theme's text colour back.
+array set dark $::modernLook::palette(modern-dark)
+checkEq "modern-dark gives menu ticks its text colour" \
+    [lindex [lsearch -inline -index 1 \
+        [lsearch -all -inline -index 0 $::themeOptions modern-dark] *Menu.selectColor] 2] \
+    $dark(text)
+toplevel .tickTest
+option add *Menu.selectColor $dark(text) interactive
+ttk::style theme use clam
+::modernLook::onThemeChanged
+menu .tickTest.m
+checkEq "leaving it, a new menu ticks in the theme's text colour" \
+    [.tickTest.m cget -selectcolor] [ttk::style lookup . -foreground]
+destroy .tickTest
+ttk::style theme use $startTheme
+::modernLook::onThemeChanged
+
 puts "\ncontrast: text 4.5:1, the border of anything you operate 3:1 (WCAG 2.1)"
 proc lum {hex} {
     scan $hex "#%2x%2x%2x" r g b

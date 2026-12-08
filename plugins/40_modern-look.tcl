@@ -450,6 +450,10 @@ namespace eval ::modernLook {
     # these as X resources when the theme is chosen (see configure_style).
     ::styleOption $name *Menu.activeBackground $c(accent)
     ::styleOption $name *Menu.activeForeground $c(accentText)
+    # the tick of a check or radio entry: on Windows it is SystemMenuText (black)
+    # unless a theme says otherwise. The submenu arrow cannot be set: Windows
+    # draws it itself, in the system menu text colour.
+    ::styleOption $name *Menu.selectColor $c(text)
     ::styleOption $name *Menu.relief flat
     ::styleOption $name *Menu.borderWidth 1
     ::styleOption $name *Text.selectBackground $c(accent)
@@ -993,6 +997,19 @@ namespace eval ::modernLook {
     return [list $png $left $top]
   }
 
+  # The option database cannot drop our *Menu.selectColor: a theme without one
+  # of its own would keep the modern tick colour (white ticks on a light menu
+  # after leaving modern-dark). Put the theme's text colour back, as start.tcl
+  # does on X11, and repaint the menus that exist.
+  proc menuTickReset {} {
+    set th [ttk::style theme use]
+    foreach e $::themeOptions {
+      if {[lindex $e 0] eq $th && [string match -nocase *Menu.selectColor [lindex $e 1]]} return
+    }
+    option add *Menu.selectColor [ttk::style lookup . -foreground] interactive
+    catch configure_menus
+  }
+
   proc onThemeChanged {} {
     variable themes
     if {[ttk::style theme use] in $themes} {
@@ -1002,6 +1019,7 @@ namespace eval ::modernLook {
       ttk::style configure Heading -font ModernBold
     } else {
       restoreFonts
+      menuTickReset
     }
     catch {pgnColours}
     catch {decorateBook}
