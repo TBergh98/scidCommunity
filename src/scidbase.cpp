@@ -1672,18 +1672,19 @@ errorT scidBaseT::compact(const Progress& progress) {
 			oldSC.emplace_back(sortCache.first, refCount);
 	}
 
-	// 8) Remove the old database
+	// 8) Replace the old database: rename() replaces each existing file in
+	// one step, so every file name always holds the old or the new file.
+	// The index file (filenames[0]) goes last; on failure the files not yet
+	// renamed are left with the __COMPACT__ suffix.
 	Close();
-	for (auto const& fname : filenames) {
-		if (!std::filesystem::remove(fname))
+	for (size_t i = filenames.size(); i-- > 0;) {
+		std::error_code ec;
+		std::filesystem::rename(tmp_filenames[i], filenames[i], ec);
+		if (ec)
 			return ERROR_CompactRemove;
 	}
 
-	// 9) Success: rename the files and open the new database
-	auto ec = std::error_code{};
-	for (size_t i = 0, n = filenames.size(); !ec && i < n; i++) {
-		std::filesystem::rename(tmp_filenames[i], filenames[i], ec);
-	}
+	// 9) Success: open the new database
 	errorT res = openHelper(dbtype, FMODE_Both,
 	                        (const char*)filenames[0].u8string().c_str());
 

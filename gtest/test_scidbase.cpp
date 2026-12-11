@@ -1031,3 +1031,55 @@ TEST_F(Test_Scidbase, compactPgnHonorsTagOrder) {
 
 	std::filesystem::remove(path);
 }
+
+// Compaction renames each compacted file over the original one: the database
+// keeps its file names, loses its deleted games and no __COMPACT__ file is
+// left behind.
+TEST_F(Test_Scidbase, compactReplacesTheDatabaseFiles) {
+	const auto dir =
+	    std::filesystem::temp_directory_path() / "scid_compact_replace";
+	auto listDir = [&]() {
+		std::vector<std::string> res;
+		for (auto const& e : std::filesystem::directory_iterator(dir))
+			res.push_back(e.path().filename().string());
+		std::sort(res.begin(), res.end());
+		return res;
+	};
+
+	for (const char* type : {"SCID4", "SCID5"}) {
+		SCOPED_TRACE(type);
+		std::filesystem::remove_all(dir);
+		std::filesystem::create_directory(dir);
+		const auto path = (dir / "base").string();
+		{
+			scidBaseT dbase;
+			ASSERT_EQ(OK, dbase.open(type, FMODE_Create, path.c_str()));
+			for (const char* white : {"alice", "bob", "carol"}) {
+				const auto pgn = std::string("[White \"") + white +
+				                 "\"]\n\n1. e4 e5 1-0\n";
+				Game game;
+				PgnParseLog parseLog;
+				ASSERT_TRUE(
+				    pgnParseGame(pgn.c_str(), pgn.size(), game, parseLog));
+				ASSERT_EQ(OK, dbase.saveGame(&game));
+			}
+			ASSERT_EQ(OK, dbase.setFlag(true, 1u << IndexEntry::IDX_FLAG_DELETE,
+			                            1));
+			const auto filesBefore = listDir();
+
+			ASSERT_EQ(OK, dbase.compact(Progress()));
+			EXPECT_EQ(2u, dbase.numGames());
+			EXPECT_EQ(filesBefore, listDir());
+		}
+
+		scidBaseT reopened;
+		ASSERT_EQ(OK, reopened.open(type, FMODE_ReadOnly, path.c_str()));
+		ASSERT_EQ(2u, reopened.numGames());
+		const auto* nb = reopened.getNameBase();
+		EXPECT_STREQ("alice", nb->GetName(NAME_PLAYER,
+		                                  reopened.getIndexEntry(0)->GetWhite()));
+		EXPECT_STREQ("carol", nb->GetName(NAME_PLAYER,
+		                                  reopened.getIndexEntry(1)->GetWhite()));
+	}
+	std::filesystem::remove_all(dir);
+}
