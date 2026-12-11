@@ -1646,7 +1646,8 @@ errorT scidBaseT::compact(const Progress& progress) {
 	if (err_Header != OK || err_AddGame != OK || err_UserCancel ||
 	    err_NbWrite != OK || err_Close != OK) {
 		for (auto const& fname : tmp_filenames) {
-			std::filesystem::remove(fname);
+			std::error_code ec;
+			std::filesystem::remove(fname, ec);
 		}
 		if (err_Header != OK)
 			return err_Header;
