@@ -131,6 +131,8 @@ menuText M WindowsTree "棋局树" 0 {显示/隐藏棋局树窗口}
 menuText M WindowsBook "开局库窗口" 0 {打开/关闭开局库窗口}
 menuText M WindowsCorrChess "通讯窗口" 0 {打开/关闭通讯窗口}
 menuText M WindowsGraph "分析图表" 0 {打开显示着法时间和评估的图表窗口}
+menuText M WindowsWebInterface "网页界面" 0 {启动 Web 界面并在 Web 浏览器中打开它（它为您的基本文件夹和最近使用的数据库提供服务）}
+menuText M WindowsWebStop "停止网页界面" 1 {停止网络界面}
 menuText M WindowsPresentationBoard "演示板" 0 {打开/关闭主板后面的仅板窗口，用于投影仪或第二个屏幕}
 menuText M WindowsPresentationFreeze "冻结演示板" 0 {停止/恢复演示板，这样就可以在观众看不到的情况下导航游戏}
 translate M PresentationFrozen {冻结 - 演示板不跟随}
@@ -198,9 +200,6 @@ menuText M ToolsCtgConvert "将 CTG 转换为 OBR..." 0 {将 ChessBase CTG 书�
 menuText M ToolsRapidAnnotate "从分数图注释" 0 {将引擎得分图的评价和注释写入当前游戏（Ctrl+Shift+A）}
 menuText M ToolsDownloadTWIC "下载TWIC对局" 0 {下载最新的《本周国际象棋》(TWIC)对局}
 menuText M ToolsConnectHardware "连接硬件" 0
-menuText M ToolsConnectHardwareConfigure "配置..." 0
-menuText M ToolsConnectHardwareNovagCitrineConnect "连接Novag Citrine" 8 {将Novag Citrine与Scid连接}
-menuText M ToolsConnectHardwareInputEngineConnect "连接输入引擎" 8 {将输入引擎（例如DGT棋盘）与Scid连接}
 
 menuText M ToolsPInfo "棋手信息"  0 \
   {打开/更新棋手信息窗口}
@@ -230,6 +229,9 @@ menuText M ToolsImportOne "导入一个PGN对局..." 0 \
 menuText M ToolsImportFile "从PGN文件导入对局..." 7 {从PGN文件导入对局}
 menuText M ToolsImportExportFolder "导入/导出数据库文件夹..." 0 \
   {将文件夹中的每个 PGN 和 ChessBase 文件转换为 Scid 数据库，或将每个 Scid 数据库转换为 ChessBase}
+menuText M DbImportLumbra "导入 Lumbra Gigabase" 7 {将 Lumbra 的 Gigabase 导入新的或开放的数据库，跳过已有的游戏}
+menuText M DbImportAjedrezCorr "进口阿杰德雷斯信件" 8 {将 Ajedrez Data 对应游戏下载到新的或打开的数据库中，跳过已有的游戏}
+menuText M DbImportAjedrezOTB "进口阿杰德雷兹 OTB" 16 {将 Ajedrez 数据场外游戏下载到新的或开放的数据库中，跳过已有的游戏}
 menuText M FileImportRTF "导入 RTF 游戏..." 0 \
   {从 scidCommunity 创建的 RTF 文件导入游戏}
 menuText M ToolsStartEngine1 "启动引擎1" 13  {启动引擎1}
@@ -292,6 +294,7 @@ menuText M OptionsRepetitionDialog "弹出对话框" 0 {显示必须关闭的模
 translate M RepetitionTwice {2倍重复}
 translate M RepetitionThreefold {抽奖 - 3 次重复}
 menuText M OptionsMovesSpace "在着法编号后添加空格" 0 {在着法编号后添加空格}
+menuText M OptionsMovesEngineMoveNumbers "在引擎窗口中移动数字" 0 {在引擎窗口的线条上显示移动编号}
 menuText M OptionsMovesLichess "Lichess/ChessBase注释格式" 0 {使用Lichess/ChessBase格式的格子标记和箭头}
 menuText M OptionsMovesKey "键盘自动完成" 0 \
   {开启/关闭键盘着法自动完成}
@@ -310,6 +313,7 @@ menuText M OptionsResources "资源..." 0 {选择资源文件和文件夹}
 menuText M OptionsWindowsDock "停靠窗口" 0 {停靠窗口（需要重启）}
 menuText M OptionsWindowsSaveLayout "保存布局" 0 {保存布局}
 menuText M OptionsWindowsRestoreLayout "恢复布局" 0 {恢复布局}
+menuText M OptionsResetGeometry "重置窗口几何形状" 0 "Forget every saved window position and size, and put the open windows back to the size their contents need"
 menuText M OptionsLayoutDefault "1（默认）" 0
 menuText M OptionsWindowsShowGameInfo "显示对局信息" 0 {显示对局信息}
 menuText M OptionsWindowsAutoLoadLayout "自动加载第一个布局" 0 {启动时自动加载第一个布局}
@@ -867,6 +871,36 @@ translate M StartPos {Start position}
 translate M Total {总计}
 translate M readonly {read-only}
 
+# Import a game collection (Database > Import Lumbra Gigabase, Import Ajedrez ...):
+translate M DbDlBusy {已导入游戏合集。请等待它完成。}
+translate M DbDlTarget {将游戏放入：}
+translate M DbDlNewBase {一个新的数据库}
+translate M DbDlNoDuplicates {开放数据库已有的游戏（相同的玩家、日期、结果和动作）将被跳过，因此稍后再次导入仅添加新游戏。}
+translate M DbDlNewBaseTitle {命名新数据库}
+translate M DbDlBaseOpen {数据库 %s 已打开。关闭它，或选择其他名称。}
+translate M DbDlConfirm {%d 文件，总共 %s 将被下载并解压。解压后，游戏在导入时需要几倍的可用磁盘空间。继续？}
+translate M DbDlDownloading {正在下载 %s： %s 的 %s}
+translate M DbDlDownloadingNoSize {正在下载%s：%s}
+translate M DbDlUnpacking {拆开包装 %s...}
+translate M DbDlFailed {%s 无法下载：
+%s}
+translate M DbDlUnreachable {无法访问服务器，或者服务器不再有该文件。}
+translate M DbDlIncomplete {在整个文件到达之前下载就停止了。}
+translate M DbDlNoDownloader {下载需要curl，或者Tcl tls包。}
+translate M DbDlNo7z {解压 .7z 文件需要 7-Zip（7zz、7z 或 7za）或 bsdtar。安装其中之一，或自行解压缩文件并选择其中的 .pgn 或 .si5 文件。}
+translate M DbDlUnpackFailed {%s 无法解压：
+%s}
+translate M DbDlNoGames {在 %s 中找不到 PGN 文件或 Scid 数据库。}
+translate M DbDlNeedPgn {这个文件是一个Scid数据库，只能成为一个新的数据库。要将游戏添加到开放数据库，请下载 PGN 文件之一。}
+translate M DbDlExists {%s 已存在。为新数据库选择另一个名称。}
+translate M DbDlLumbraBrowser {Lumbra 的 Gigabase 只能从其网页下载，该网页现在将在您的浏览器中打开。}
+translate M DbDlLumbraNew {对于新数据库，请下载“Lumbra's Gigabase OTB, si5 - Scid 5.0”（或“Online”）或 PGN 文件之一。}
+translate M DbDlLumbraUpdate {要使数据库保持最新，请下载 PGN 文件，例如“OTB 部分 %d”。数据库已有的游戏将被跳过。}
+translate M DbDlLumbraThenChoose {下载完成后，您将选择下载的文件。}
+translate M DbDlLumbraWaiting {下载完成后单击“确定”，然后选择下载的文件。}
+translate M DbDlLumbraFiles {Lumbra 的 Gigabase 文件}
+translate M DbDlChooseFile {选择下载的 Lumbra 的 Gigabase 文件}
+
 # Import games (skip duplicates):
 translate M ImportInto {导入到：}
 translate M ImportStripComments {删除导入游戏的评论}
@@ -886,6 +920,10 @@ translate M ErrNotOpen {This is not an open database.}
 translate M ErrReadOnly {This database is read-only; it cannot be altered.}
 translate M ErrSearchInterrupted {Search was interrupted; results are incomplete.}
 translate M ErrNoClockComments {在此游戏中未找到 [%clk] 时钟注释。    通过注释窗口 (Ctrl+E) 添加时钟时间以使用此功能。}
+translate M WebInterfaceMissing {Web 界面 (scid-web) 不是此安装的一部分。 5.1.4.88版本以后随发布包一起提供。}
+translate M WebInterfaceFailed {Web 界面无法启动：}
+translate M WebInterfaceOpenBases {在 scidCommunity 中打开的数据库在 Web 界面中以只读方式打开。要从浏览器保存游戏，请先关闭此处的数据库。\n\n在 Web 界面停止之前，无法在此处打开在浏览器中打开的数据库。}
+translate M WebInterfaceOpenBasesWin {在 scidCommunity 中打开的数据库无法在 Web 界面中打开。要在浏览器中使用数据库，请先在此处将其关闭。\n\n在 Web 界面停止之前，无法在此处打开在浏览器中打开的数据库。}
 translate M ErrFileInUse {错误：该文件已被使用。请关闭使用此数据库的任何其他应用程序。}
 
 # Drag and drop
@@ -1002,6 +1040,7 @@ translate M TreeFindStalePos {当前局面与带评注的树状局面不再匹�
 translate M TreeTitleRow \
 {Move                          ECO       Frequency    Score  AvElo Perf avLen AvYear %Draws     %赢}
 translate M TreeTotal {总计}
+translate M TreeWindowTitle {树}
 translate M DoYouWantToSaveFirst {Do you want to save first}
 translate M AddToMask {Add to Mask}
 translate M RemoveFromMask {Remove from Mask}
@@ -1185,6 +1224,7 @@ translate M ReviewVarLines {要写入的变化}
 translate M ReviewVarCp {变化差距 (cp)}
 translate M ReviewMoveWait {等待复盘深度}
 translate M ReviewMovetime {时间上限 (ms)}
+translate M ReviewCloudAdopted {%s from the cloud}
 translate M ReviewCloudEval {Cloud pre-pass}
 translate M ReviewEstimatedRating {表现评分（本局）}
 translate M ReviewOpeningMoves {开局动作}
@@ -1198,14 +1238,17 @@ translate M ReviewWriting {正在写入分析…}
 translate M ReviewCoachSettings {教练设置…}
 translate M ReviewCoachNoModel {教练点评已开启，但尚未配置模型。请打开分析设置，点击“教练设置…”选择服务商和模型。}
 translate M ReviewCoachKept {分析已取消：保留了 %s / %s 条教练点评。}
+translate M ReviewCoachFailed {教练散文：%s的%s答案失败； %s带着散文回来了。第一次失败是：%s}
 translate M ReviewCoachDiscarded {分析已完成，但教练点评被丢弃：模型写作期间打开了另一盘棋。}
 translate M ReviewCoachSummaryLabel {概括}
 translate M ReviewCoachLevelLabel {等级}
 translate M ReviewCoachOpeningLabel {开幕}
+translate M ReviewCoachOpeningPhase {开幕阶段}
+translate M ReviewCoachMiddlegamePhase {中局阶段}
+translate M ReviewCoachEndgamePhase {残局阶段}
 translate M ReviewCoachPhase {移动 %d-%d - 精度 W %.1f%% B %.1f%%，ACPL W %d B %d。}
 translate M ReviewReportMarker {游戏回顾}
 translate M ReviewReportSide {%s：%s%% 准确度，ACPL %d}
-translate M ReviewReportLabels {%s 标签：%s}
 translate M ReviewReportKeyMoments {关键时刻：%s}
 translate M ReviewReportPhases {阶段：%s}
 translate M ReviewReportPhase {%s 移动 %d-%d (%s %.1f / %s %.1f)}
@@ -1260,6 +1303,8 @@ translate M EngineProtocol {Communication protocol}
 translate M EngineNotation {Notation of the moves}
 translate M EngineFlipEvaluation {Flip evaluation perspective}
 translate M EngineShowLog {Show communication log}
+translate M EboardGuideReplay {电子板：引导重播}
+translate M EboardGuideReplayTip {一旦你完成了棋盘上的动作，就可以继续游戏的下一步}
 translate M EngineNetworkd {Accept remote connections}
 translate M EngineSelect {Select the current engine}
 translate M EngineAddLocal {Add a local engine}
@@ -1636,7 +1681,7 @@ translate M DBSelectSet {观点}
 translate M DBSelectSetUse {搜索此视图}
 translate M DBSelectSetClose {近景}
 translate M MergedListTitle {合并游戏列表}
-translate M MergedViewTitle {View %s}
+translate M MergedViewTitle {查看%s}
 translate M MergedPrev {上一页}
 translate M MergedNext {下一页}
 translate M MergedStatus {%s 数据库、%s 游戏；显示 %s}
@@ -1666,6 +1711,7 @@ translate M SearchResultGone {此结果所属的对局已不在该数据库中�
 translate M FilterAnd {AND（限制过滤器）}
 translate M FilterOr {或（添加到过滤器）}
 translate M FilterIgnore {忽略（重置过滤器）}
+translate M FilterInvert {倒置}
 translate M SearchType {搜索类型：}
 translate M SearchBoardExact {精确位置（所有棋子都在同一个方格上）}
 translate M SearchBoardPawns {棋子（相同材质，所有棋子都在同一方格上）}
@@ -2033,6 +2079,7 @@ translate M SoundsAnnounceNew {宣布新举措}
 translate M SoundsMoveSoundOnly {仅移动声音（禁用公告）}
 translate M SoundsAnnounceForward {前进一步时宣布动作}
 translate M SoundsAnnounceBack {撤回或后退一步时发出通知}
+translate M SoundsAnnotationCues {注释的声音提示（！！、！、！？、？！、？、？）和前进时的评论}
 translate M SoundsSoundDisabled {Scid 在启动时找不到 Snack 音频包；\n声音被禁用。}
 
 # Upgrading databases:
@@ -2313,24 +2360,8 @@ translate M CCDlgLoginName  {登录名：}
 translate M CCDlgPassword   {密码：}
 translate M CCDlgShowPassword {显示密码}
 
-# Connect Hardware dialogs
-translate M ExtHWConfigConnection {配置外部硬件}
-translate M ExtHWPort {港口}
-translate M ExtHWEngineCmd {发动机指令}
-translate M ExtHWEngineParam {发动机参数}
-translate M ExtHWShowButton {显示按钮}
-translate M ExtHWHardware {硬件}
-translate M ExtHWNovag {诺瓦格黄水晶}
-translate M ExtHWInputEngine {输入引擎}
-translate M ExtHWNoBoard {无板}
-translate M NovagReferee {裁判}
-
-# Input Engine dialogs
-translate M IEConsole {输入引擎控制台}
-translate M IESending {发送的动作}
-translate M IESynchronise {同步}
+# Rotate the board (board context menu)
 translate M IERotate  {旋转}
-translate M IEUnableToStart {无法启动输入引擎：}
 
 translate M Board {木板}
 translate M showGameInfo {显示游戏信息}
@@ -2366,6 +2397,7 @@ translate M NoSavedLayout {No saved layout yet: keeping this arrangement. Option
 translate M ConfirmStripGames {从 %d 个选定的游戏中删除注释？}
 
 translate M ConvertNullMove {将空动作转换为评论}
+translate M ExportNagComments {将符号 Lichess 忽略（更好的移动，更差的移动...）作为注释}
 translate M SetupBoard {设置板}
 translate M Rotate {旋转}
 translate M SwitchColors {切换颜色}
@@ -2424,6 +2456,8 @@ translate M Ambiguous {模糊的}
 #Preferences Dialog
 translate M OptionsToolbar "工具栏"
 translate M OptionsBoard "棋盘"
+translate M OptionsAnalysis {分析}
+translate M OptionsEvalBarRange {评估栏范围}
 translate M OptionsBoardSize "板尺寸"
 translate M OptionsBoardPieces "作品风格"
 translate M OptionsInternationalization "国际化"
@@ -2585,6 +2619,41 @@ translate M CQLUnreadableGames {%d 局棋无法读取}
 
 # A refused annotation symbol on a full move (addNag says so in the info line).
 translate M NagLimitReached {This move already carries the maximum number of annotation symbols}
+
+translate M StackTitle {编辑堆栈}
+translate M StackEdit {编辑堆栈}
+translate M StackChain {链}
+translate M StackWholeChain {应用于全链条}
+translate M StackEvaluates {评估为}
+translate M StackStep {步}
+translate M StackOperator {操作员}
+translate M StackGroup {团体}
+translate M StackUngroup {取消分组}
+translate M StackGroupNeeds {组包含同一列表中的步骤；它们位于不同的括号内。首先取消它们的分组。}
+translate M StackMatchInverted {匹配倒置}
+translate M StackNegate {求反堆栈}
+translate M StackApply {应用并重新运行}
+translate M StackInvert {倒置}
+translate M StackInvertHint {上述结果的补集}
+translate M StackRemoved {%s 游戏已删除}
+translate M StackRemovedOne {1 场比赛}
+translate M StackRemove {消除}
+translate M StackNone {没有任何内容适用于整个链条。}
+translate M StackNothing {没有什么可以重新运行。}
+translate M StackFreeTip {无需重新运行：提示之前的步骤已经存在于 %s 数据库中。}
+translate M StackRerun {重新运行 %s 的 %s 介入 %s 数据库。}
+translate M StackReplaying {重新应用堆栈}
+translate M StackReplayingBase {将堆栈重新应用到 %s}
+translate M StackReapplying {重新应用步骤 %s 的 %s: %s}
+translate M StackEarlier {… %s 早些时候}
+translate M StackInvertLine {反转整个结果}
+translate M StackRemoveLine {然后删除 %s 游戏}
+translate M StackRemoveLineOne {然后删除 1 场比赛}
+translate M StackHeader {标题搜索}
+translate M StackPosition {位置}
+translate M StackCQL {CQL}
+translate M StackTags {标签}
+translate M MergedRemoveFromFilter {从过滤器中取出}
 }
 # end of english.tcl
 

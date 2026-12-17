@@ -236,6 +236,54 @@ checkEq "in order of play" [list [dict get [lindex $keys 0] ply] [dict get [lind
 checkEq "the move number of a Black ply" [::reviewreport::moveNumber 20] {10...}
 checkEq "and of a White ply" [::reviewreport::moveNumber 9] {5.}
 
+# Material travels with a moment but does not rank one: the swing does. Two
+# candidates from the same won position: 900 -> 600 costs 6.4 points (an
+# inaccuracy) and 900 -> 400 costs 15.1 (a mistake), so the bigger swing is
+# kept, and the figure the material walk measured rides along with it.
+proc mvMoney {ply side cls before after loss san money} {
+    return [dict create ply $ply side $side classification $cls \
+        eval_before_white $before eval_after_white $after cp_loss $loss san $san \
+        material_handed $money]
+}
+set moneyMoves [list \
+    [mvMoney 2  white inaccuracy 900 600 300 e4e5 500] \
+    [mvMoney 20 white mistake 900 400 500 e4d5 500]]
+set moneyKeys [::reviewreport::keyMoments $moneyMoves 5]
+checkEq "both labelled moves are candidates, whatever they handed over" \
+    [llength $moneyKeys] 2
+set moneyOne [::reviewreport::keyMoments $moneyMoves 1]
+checkEq "and the bigger swing is the one kept" \
+    [dict get [lindex $moneyOne 0] ply] 20
+checkEq "with the material figure travelling beside it" \
+    [dict get [lindex [::reviewreport::keyMoments $moneyMoves 5] 1] material_handed] 500
+checkEq "a move with no material figure at all is ranked the same way" \
+    [dict get [lindex $keys 0] material_handed] ""
+
+# The ranking reads the one measure: a proved win that fell to +8.00 (4.99
+# points on the curve with the raw score; the verdict pass would hand it the
+# capped 4.93) must not outrank a level blunder.
+set collapseMoves [list \
+    [mv 10 white inaccuracy 9165 800 1000 Qh5] \
+    [mv 20 black blunder 0 -300 400 Nf6]]
+# keyMoments returns the chosen moments in game order, so the ranking is read
+# through `max 1`: which one is kept when only one can be.
+set collapseKeys [::reviewreport::keyMoments $collapseMoves 1]
+checkEq "a proved win fallen to +8.00 does not outrank a level blunder" \
+    [dict get [lindex $collapseKeys 0] ply] 20
+# Both are candidates - each label says the move deviated - but the one that
+# moved the game by 25 points is kept ahead of the one that moved it by 5.
+checkEq "both deviating moves are candidates" \
+    [llength [::reviewreport::keyMoments $collapseMoves 2]] 2
+# The same swing with different centipawn figures ranks the same: the term that
+# used to separate them is gone, because it was the same severity twice.
+set twinMoves [list \
+    [mv 10 white mistake 0 -200 200 a3] \
+    [mv 20 white mistake 0 -200 900 a6]]
+set twinScores {}
+foreach k [::reviewreport::keyMoments $twinMoves 5] { lappend twinScores [dict get $k score] }
+checkEq "two moments of the same size score the same" \
+    [expr {[lindex $twinScores 0] == [lindex $twinScores 1]}] 1
+
 puts "\nphases"
 
 # The opening boundary is three signals, whichever fires first: Smyrnov's test
@@ -420,6 +468,24 @@ check "ten majors-and-minors is over" [::reviewreport::openingOver $tenFen]
 checkEq "and eleven is the count" [::reviewreport::majorsMinors $elevenFen] 11
 check "eleven is not" [expr {![::reviewreport::openingOver $elevenFen]}]
 
+# Which signal ended the opening, and the number that crossed: the coach's FACTS
+# names it, so a reader can check the boundary against the board instead of
+# taking a move number on trust. The order is the one the test has always
+# applied, and "" is "still an opening".
+checkEq "a position still in the opening names no signal" \
+    [::reviewreport::openingBoundary $openingFen] ""
+checkEq "the material signal carries the count it fell to" \
+    [::reviewreport::openingBoundary $tenFen] {signal pieces value 10}
+checkEq "Smyrnov's test is its own signal" \
+    [dict get [::reviewreport::openingBoundary $smyrnovFen] signal] smyrnov
+checkEq "and mixedness carries the score that crossed 150" \
+    [dict get [::reviewreport::openingBoundary $sharpFen] signal] mixedness
+check "its value is above the threshold, not the threshold itself" \
+    [expr {[dict get [::reviewreport::openingBoundary $sharpFen] value] > 150}] \
+    [::reviewreport::openingBoundary $sharpFen]
+checkEq "at exactly 150 there is no boundary" \
+    [::reviewreport::openingBoundary $mixed150Fen] ""
+
 # The boundary the report writes: the first ply whose position is over, less
 # one. `openingTo` is the ply the opening phase ends on.
 proc phaseMoves {default total overrides} {
@@ -556,12 +622,18 @@ check "a rating line for each side" \
     [regexp -all -inline {performance rating[^\n]*} $text]
 check "the accuracy+ACPL estimate is gone, not beside it" \
     [expr {[string first "estimated Elo" $text] < 0}]
-# The number is a row of the calibration table at its own resolution, never a
-# fit output with decimals and never a band.
-set ratings [regexp -all -inline {≈([0-9]+)} $text]
-set ratings [lmap {_ r} $ratings { set r }]
-check "every rating is the table's bin grid, with no decimals and no band" \
-    [expr {[llength $ratings] == 2 && [join [lmap r $ratings { expr {$r % $::perfrating::BIN} }]] eq "0 0"}]
+# One figure for one player: the number the header prints is that side's own
+# accuracy+ACPL estimate, which is what the coach's level band reads. A report
+# that printed the calibration table's number beside a level named from the
+# curve showed "≈2400" and "club player" for the same player in one review.
+set wsum [::reviewreport::sideSummary $moves white]
+set bsum [::reviewreport::sideSummary $moves black]
+set printed [lmap {_ r} [regexp -all -inline {≈([0-9]+)} $text] { string trim $r }]
+checkEq "the header prints the estimate for each side's own figures" \
+    $printed [list [dict get $wsum rating] [dict get $bsum rating]]
+checkEq "and that is that side's accuracy+ACPL estimate, not a table row" \
+    [dict get $wsum rating] \
+    [::reviewreport::estimateElo [dict get $wsum accuracy] [dict get $wsum acpl]]
 check "the block carries no band" [expr {[string first "±" $text] < 0}]
 
 # Nothing derived from the internal statistic reaches the reader: no loss
@@ -659,7 +731,7 @@ proc ::tr {tag} {
         ReviewReportMarker     { return "Revisión de la partida" }
         ReviewReportSide       { return "%s: %s%% de precisión, ACPL %d" }
         ReviewEstimatedRating  { return "valoración de rendimiento (de esta partida)" }
-        ReviewReportLabels     { return "Etiquetas de %s: %s" }
+        moves                  { return "jugadas" }
         ReviewReportKeyMoments { return "Momentos clave: %s" }
         ReviewReportPhases     { return "Fases: %s" }
         ReviewReportPhase      { return "%s: jugadas %d-%d (%s %.1f / %s %.1f)" }
@@ -677,6 +749,10 @@ check "the marker follows the language" \
 check "the tally uses the label words the scoresheet uses" \
     [expr {[string first "Buena" $spanish] >= 0 \
         && [string first "Error grave" $spanish] >= 0}]
+# The line counts what was played, so it says so in the catalogue's own word for
+# moves - not a review-only "labels" that has to be translated a second time.
+check "the tally is of moves, in the reader's word for them" \
+    [expr {[string first "Blancas jugadas:" $spanish] >= 0}] $spanish
 check "and the key moments and phases are translated" \
     [expr {[string first "Momentos clave" $spanish] >= 0 \
         && [string first "apertura: jugadas" $spanish] >= 0}]
@@ -684,6 +760,41 @@ checkEq "a block written before the language changed is still stripped" \
     [::reviewreport::stripHeader "A note.\n$text"] "A note."
 checkEq "and one written in the new language" \
     [::reviewreport::stripHeader "A note.\n$spanish"] "A note."
+
+puts "\nthe catalogues this session never loaded"
+
+# ::translations holds English and the window's own language and nothing else,
+# so after a restart in another language an earlier block's marker is spelled in
+# a catalogue the table no longer carries. A language still in ::langSourceFile
+# has never been sourced: its marker is read from its own file.
+set ::scidTclDir [file join $root tcl]
+set ::languages {E D}
+array set ::langSourceFile {E english.tcl D deutsch.tcl}
+array set ::langEncoding {E utf-8 D utf-8}
+check "a catalogue this session never sourced contributes its marker" \
+    [expr {"Spielrezension" in [::reviewreport::markers]}]
+checkEq "and a block written with it is stripped, not left beside the new one" \
+    [::reviewreport::stripHeader "Mein Kommentar.\n\[Spielrezension\]\n  White: 90% accuracy"] \
+    "Mein Kommentar."
+# A strip must never fail over one odd key: a key no catalogue defines answers
+# empty rather than an error or the key itself.
+checkEq "a key no catalogue defines is empty, not an error" \
+    [::reviewreport::catalogueWord D NoSuchReviewKey] ""
+
+# English is loaded in every session, so it answers from the table and never
+# pays for a read - even with its file out of reach.
+set ::translations(E,ReviewReportMarker) "Loaded English marker"
+unset ::langSourceFile(E)
+checkEq "a loaded language answers from the table, not the file" \
+    [::reviewreport::catalogueWord E ReviewReportMarker] "Loaded English marker"
+# The file read is a session cost, not a review cost: the cached word is still
+# answered after the catalogue stops being reachable, and only a key not asked
+# for before falls back to empty.
+unset ::langSourceFile(D)
+checkEq "a word already read is answered from the cache" \
+    [::reviewreport::catalogueWord D ReviewReportMarker] "Spielrezension"
+checkEq "and a key it had not read falls back to empty" \
+    [::reviewreport::catalogueWord D ReviewCoachEndgamePhase] ""
 
 puts "\n$checks checks, $fails failures"
 exit [expr {$fails ? 1 : 0}]

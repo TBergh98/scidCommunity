@@ -166,6 +166,8 @@ menuText K WindowsTree "Finestra de l'Arbre d'Obertures" 6 {Obre/tanca la finest
 menuText K WindowsBook "Finestra de Llibres d'Obertures" 0 {Obrir/Tancar la finestra de Llibres d'Obertures (Book)}
 menuText K WindowsCorrChess "Finestra d'Escacs Postal" 0 {Obrir/Tancar la Finestra d'Escacs Postal}
 menuText K WindowsGraph "Gràfic d'anàlisi" 0 {Obriu la finestra Gràfic amb els temps i les avaluacions dels moviments}
+menuText K WindowsWebInterface "Interfície web" 0 {Inicieu la interfície web i obriu-la al vostre navegador web (són la vostra carpeta de bases i bases de dades utilitzades recentment)}
+menuText K WindowsWebStop "Atura la interfície web" 1 {Atureu la interfície web}
 menuText K WindowsPresentationBoard "Tauler de presentació" 0 {Obre/tanca una finestra només de pissarra que segueix la placa principal, per a un projector o una segona pantalla}
 menuText K WindowsPresentationFreeze "Tauler de presentació de congelació" 0 {Atura/reprèn el tauler de presentació, de manera que es pugui navegar pel joc sense que el públic el vegi}
 translate K PresentationFrozen {Congelat: el tauler de presentació no segueix}
@@ -235,9 +237,6 @@ menuText K ToolsCtgConvert "Convertir CTG a OBR..." 0 {Converteix un llibre Ches
 menuText K ToolsRapidAnnotate "Anotar a partir del gràfic de puntuació" 0 {Escriu les avaluacions i anotacions del gràfic de puntuació del motor al joc actual (Ctrl+Maj+A)}
 menuText K ToolsDownloadTWIC "Descarrega partides TWIC" 0 {Descarrega les partides més recents The Week In Chess (TWIC)}
 menuText K ToolsConnectHardware "Connectar maquinari" 0 {Connectar maquinari extern}
-menuText K ToolsConnectHardwareConfigure "Configuració" 1 {Configuració}
-menuText K ToolsConnectHardwareNovagCitrineConnect "Connectar Novag" 0 {Connectar Novag}
-menuText K ToolsConnectHardwareInputEngineConnect "Connectar dispositiu d'entrada" 0 {Connectar dispositiu d'entrada (com el de DGT) a Scid}
 
 menuText K ToolsPInfo "Informació del Jugador" 16 \
   {Obrir/actualitzar la finestra d'Informació del Jugador}
@@ -271,6 +270,9 @@ menuText K ToolsImportFile "Importar un arxiu de partides PGN..." 2 \
   {Importa partides de un arxiu PGN}
 menuText K ToolsImportExportFolder "Importa/exporta una carpeta de bases de dades..." 0 \
   {Converteix cada fitxer PGN i ChessBase d'una carpeta en una base de dades Scid, o cada base de dades Scid en una de ChessBase}
+menuText K DbImportLumbra "Importa Lumbra Gigabase" 7 {Importeu la Gigabase de Lumbra a una base de dades nova o oberta, saltant els jocs que ja té}
+menuText K DbImportAjedrezCorr "Import Ajedrez Correspondència" 8 {Baixeu els jocs de correspondència de dades d'Ajedrez a una base de dades nova o oberta, saltant-vos els jocs que ja té}
+menuText K DbImportAjedrezOTB "Importa Ajedrez OTB" 16 {Baixeu els jocs de taula d'Ajedrez Data en una base de dades nova o oberta, saltant els jocs que ja té}
 menuText K FileImportRTF "Importa el joc RTF..." 0 \
   {Importa un joc des d'un fitxer RTF creat per scidCommunity}
 menuText K ToolsStartEngine1 "Iniciar motor 1" 0  {Iniciar motor 1}
@@ -333,6 +335,7 @@ menuText K OptionsRepetitionDialog "Diàleg emergent" 0 {Mostra un diàleg modal
 translate K RepetitionTwice {Repetició doble}
 translate K RepetitionThreefold {Sorteig - Repetició de 3 plecs}
 menuText K OptionsMovesSpace "Afegir espai després del número de jugada" 0 {Afegir espai després del número de jugada}  
+menuText K OptionsMovesEngineMoveNumbers "Mou els números a la finestra del motor" 0 {Mostra els números de moviment a les línies de la finestra del motor}
 menuText K OptionsMovesLichess "Format Lichess/ChessBase per a anotacions" 0 {Utilitzeu el format Lichess/ChessBase per als marcadors quadrats i les fletxes}
 menuText K OptionsMovesKey "Teclat Intel·ligent" 0 \
 {Activa/desactiva la funció d'autocompletat intel·ligent de jugades amb teclat}
@@ -351,6 +354,7 @@ menuText K OptionsResources "Recursos..." 0 {Tria carpetes i fitxers de recursos
 menuText K OptionsWindowsDock "Bloqueja finestres" 0 {Bloqueja i agrupa finestres}
 menuText K OptionsWindowsSaveLayout "Desar disposició" 0 {Desar disposició}
 menuText K OptionsWindowsRestoreLayout "Restaurar disposició" 0 {Restaurar disposició}
+menuText K OptionsResetGeometry "Restableix la geometria de la finestra" 0 "Forget every saved window position and size, and put the open windows back to the size their contents need"
 menuText K OptionsLayoutDefault "1 (per defecte)" 0
 menuText K OptionsWindowsShowGameInfo "Mostrar informació de la partida" 0 {Mostrar informació de la partida}
 menuText K OptionsWindowsAutoLoadLayout "Auto carregar primera disposició" 0 {Autocarregar primera disposició en començar}
@@ -912,6 +916,36 @@ translate K StartPos {Posició inicial}
 translate K Total {Total}
 translate K readonly {només de lectura}
 
+# Import a game collection (Database > Import Lumbra Gigabase, Import Ajedrez ...):
+translate K DbDlBusy {Ja s'està important una col·lecció de jocs. Si us plau, espereu que acabi.}
+translate K DbDlTarget {Posa els jocs a:}
+translate K DbDlNewBase {Una nova base de dades}
+translate K DbDlNoDuplicates {Els jocs que ja té una base de dades oberta (els mateixos jugadors, la data, el resultat i els moviments) s'ometen, de manera que tornar a importar més tard només afegeixen els jocs nous.}
+translate K DbDlNewBaseTitle {Anomena la nova base de dades}
+translate K DbDlBaseOpen {La base de dades %s està obert. Tanqueu-lo o trieu un altre nom.}
+translate K DbDlConfirm {%d fitxers, %s en total, es baixaran i es descomprimiran. Desempaquetats, els jocs necessiten diverses vegades més espai lliure en disc mentre s'importen. Continuar?}
+translate K DbDlDownloading {Descàrrega %s: %s de %s}
+translate K DbDlDownloadingNoSize {Descàrrega %s: %s}
+translate K DbDlUnpacking {Desembalatge %s...}
+translate K DbDlFailed {%s no s'ha pogut descarregar:
+%s}
+translate K DbDlUnreachable {No s'ha pogut accedir al servidor o ja no té el fitxer.}
+translate K DbDlIncomplete {La descàrrega es va aturar abans que arribés tot el fitxer.}
+translate K DbDlNoDownloader {La descàrrega necessita curl o el paquet Tcl tls.}
+translate K DbDlNo7z {Per desempaquetar un fitxer .7z cal 7-Zip (7zz, 7z o 7za) o bsdtar. Instal·leu-ne un o desempaqueteu el fitxer vosaltres mateixos i trieu el fitxer .pgn o .si5 que hi ha dins.}
+translate K DbDlUnpackFailed {%s no s'ha pogut desempaquetar:
+%s}
+translate K DbDlNoGames {No s'ha trobat cap fitxer PGN ni base de dades Scid a %s.}
+translate K DbDlNeedPgn {Aquest fitxer és una base de dades Scid, que només es pot convertir en una base de dades nova. Per afegir jocs a una base de dades oberta, baixa un dels fitxers PGN.}
+translate K DbDlExists {%s ja existeix. Trieu un altre nom per a la nova base de dades.}
+translate K DbDlLumbraBrowser {La Gigabase de Lumbra només es pot descarregar des de la seva pàgina web, que ara s'obrirà al vostre navegador.}
+translate K DbDlLumbraNew {Per obtenir una base de dades nova, descarregueu "Lumbra's Gigabase OTB, si5 - Scid 5.0" (o "Online"), o un dels fitxers PGN.}
+translate K DbDlLumbraUpdate {Per actualitzar la base de dades, descarregueu un fitxer PGN com ara "OTB parcial %d". Els jocs que ja té la base de dades es salten.}
+translate K DbDlLumbraThenChoose {Quan hagi acabat la descàrrega, triareu el fitxer descarregat.}
+translate K DbDlLumbraWaiting {Feu clic a D'acord quan s'hagi acabat la descàrrega i, a continuació, trieu el fitxer descarregat.}
+translate K DbDlLumbraFiles {Fitxers Gigabase de Lumbra}
+translate K DbDlChooseFile {Trieu el fitxer Gigabase de Lumbra descarregat}
+
 # Import games (skip duplicates):
 translate K ImportInto {Importa a:}
 translate K ImportStripComments {Elimina els comentaris dels jocs importats}
@@ -931,6 +965,10 @@ translate K ErrNotOpen {La base de dades no está oberta.}
 translate K ErrReadOnly {Aquesta base de dades es només de lectura; no pot ser modificada.}
 translate K ErrSearchInterrupted {Recerca aturada; els resultats den ser incomplets.}
 translate K ErrNoClockComments {No s'han trobat comentaris de rellotge [%clk] en aquest joc.    Afegiu hores de rellotge mitjançant la finestra de comentaris (Ctrl+E) per utilitzar aquesta funció.}
+translate K WebInterfaceMissing {La interfície web (scid-web) no forma part d'aquesta instal·lació. Ve amb els paquets de llançament posteriors a la versió 5.1.4.88.}
+translate K WebInterfaceFailed {La interfície web no s'ha pogut iniciar:}
+translate K WebInterfaceOpenBases {Les bases de dades obertes a scidCommunity s'obren només de lectura a la interfície web. Per desar jocs des del navegador, tanqueu primer la base de dades aquí.\n\nUna base de dades oberta al navegador no es pot obrir aquí fins que la interfície web s'aturi.}
+translate K WebInterfaceOpenBasesWin {Les bases de dades obertes a scidCommunity no es poden obrir a la interfície web. Per utilitzar-ne un al navegador, tanqueu-lo aquí primer.\n\nLa base de dades oberta al navegador no es pot obrir aquí fins que la interfície web s'aturi.}
 translate K ErrFileInUse {Error: el fitxer ja està en ús. Tanqueu qualsevol altra aplicació que utilitzi aquesta base de dades.}
 
 # Drag and drop
@@ -1050,6 +1088,7 @@ translate K TreeFindStalePos {La posició actual ja no coincideix amb la posici�
 translate K TreeTitleRow \
 {Movim.                        ECO       Freqüencia   Puntu. EloPm Perf avLen AnyPm %Taules      %Guanyar}
 translate K TreeTotal {TOTAL}
+translate K TreeWindowTitle {Arbre}
 translate K DoYouWantToSaveFirst {Vols desar-ho abans}
 translate K AddToMask {Afegir a màscara}
 translate K RemoveFromMask {Elimina des de la màscara}
@@ -1233,6 +1272,7 @@ translate K ReviewVarLines {Variants a escriure}
 translate K ReviewVarCp {Marge de variants (cp)}
 translate K ReviewMoveWait {Espera la profunditat de la revisió}
 translate K ReviewMovetime {Límit de temps (ms)}
+translate K ReviewCloudAdopted {%s from the cloud}
 translate K ReviewCloudEval {Cloud pre-pass}
 translate K ReviewEstimatedRating {valoració de rendiment (d'aquesta partida)}
 translate K ReviewOpeningMoves {Moviments d'obertura}
@@ -1246,14 +1286,17 @@ translate K ReviewWriting {S'està escrivint l'anàlisi...}
 translate K ReviewCoachSettings {Configuració de l'entrenador...}
 translate K ReviewCoachNoModel {El text de l'entrenador està activat, però no hi ha cap model configurat. Obriu la configuració de l'anàlisi i premeu Configuració de l'entrenador... per triar un proveïdor i un model.}
 translate K ReviewCoachKept {Anàlisi cancel·lada: s'han conservat %s de %s notes de l'entrenador.}
+translate K ReviewCoachFailed {Prosa de l'entrenador: %s de %s les respostes van fallar; %s va tornar amb prosa. El primer fracàs va ser: %s}
 translate K ReviewCoachDiscarded {L'anàlisi està completa, però el text de l'entrenador s'ha descartat: s'ha obert una altra partida mentre el model escrivia.}
 translate K ReviewCoachSummaryLabel {Resum}
 translate K ReviewCoachLevelLabel {Nivell}
 translate K ReviewCoachOpeningLabel {Obertura}
+translate K ReviewCoachOpeningPhase {Fase d'obertura}
+translate K ReviewCoachMiddlegamePhase {Fase del mig joc}
+translate K ReviewCoachEndgamePhase {Fase final del joc}
 translate K ReviewCoachPhase {moviments %d-%d - precisió W %.1f%% B %.1f%%, ACPL W %d B %d.}
 translate K ReviewReportMarker {Revisió del joc}
 translate K ReviewReportSide {%s: %s%% de precisió, ACPL %d}
-translate K ReviewReportLabels {%s etiquetes: %s}
 translate K ReviewReportKeyMoments {Moments clau: %s}
 translate K ReviewReportPhases {Fases: %s}
 translate K ReviewReportPhase {%s mou %d-%d (%s %.1f / %s %.1f)}
@@ -1308,6 +1351,8 @@ translate K EngineProtocol {Protocol de comunicació}
 translate K EngineNotation {Anotació de les jugades}
 translate K EngineFlipEvaluation {Inverteix perspectiva d'avaluació}
 translate K EngineShowLog {Mostra històric de comunicacions}
+translate K EboardGuideReplay {E-board: reproducció guiada}
+translate K EboardGuideReplayTip {Un cop hagis fet el moviment, el tauler s'il·lumina, passa al següent moviment del joc}
 translate K EngineNetworkd {Accepta connexions remotes}
 translate K EngineSelect {Selecciona el motor actual}
 translate K EngineAddLocal {Afegeix motor local}
@@ -1693,7 +1738,7 @@ translate K DBSelectSet {Veure}
 translate K DBSelectSetUse {Cerca en aquesta vista}
 translate K DBSelectSetClose {Vista tancada}
 translate K MergedListTitle {Llista de jocs combinada}
-translate K MergedViewTitle {View %s}
+translate K MergedViewTitle {Veure %s}
 translate K MergedPrev {Pàgina anterior}
 translate K MergedNext {Pàgina següent}
 translate K MergedStatus {%s bases de dades, %s jocs; mostrant %s}
@@ -1723,6 +1768,7 @@ translate K SearchResultGone {La partida d'on prové aquest resultat ja no és e
 translate K FilterAnd {Y (Restringir filtre)}
 translate K FilterOr {O (Afegir al filtre)}
 translate K FilterIgnore {IGNORAR (Posar a zero el filtre)}
+translate K FilterInvert {Invertir}
 translate K SearchType {Tipus de recerca:}
 translate K SearchBoardExact {Posició exacta (totes les peces a les mateixes caselles)}
 translate K SearchBoardPawns {Peons (igual material, tots els peons a les mateixes caselles)}
@@ -2094,6 +2140,7 @@ translate K SoundsAnnounceNew {Anunciar noves jugades quan estiguin fetes}
 translate K SoundsMoveSoundOnly {Mou només el so (desactiva els anuncis)}
 translate K SoundsAnnounceForward {Anunciar jugades quan avancem una jugada}
 translate K SoundsAnnounceBack {Anunciar jugada quan rectifiquem o retrocedim una jugada}
+translate K SoundsAnnotationCues {Indicis sonors per a anotacions (!!, !, !?, ?!, ?, ??) i comentaris en avançar}
 translate K SoundsSoundDisabled {L'Scid no ha pogut trobar el paquet d'àudio Snack al inicialitzar;\nEl so està desactivat.}
 
 # Upgrading databases:
@@ -2379,24 +2426,8 @@ translate K CCDlgLoginName  {Nom del perfil:}
 translate K CCDlgPassword   {Contrasenya:}
 translate K CCDlgShowPassword {Mostra contrasenya}
 
-# Connect Hardware dialogs
-translate K ExtHWConfigConnection {Configurar maquinari extern}
-translate K ExtHWPort {Port}
-translate K ExtHWEngineCmd {Línia d'ordres del motor}
-translate K ExtHWEngineParam {Paràmetre del motor}
-translate K ExtHWShowButton {Mostrar botó}
-translate K ExtHWHardware {Maquinari}
-translate K ExtHWNovag {Novag Citrine}
-translate K ExtHWInputEngine {Motor d'entrada}
-translate K ExtHWNoBoard {Sense escaquer}
-translate K NovagReferee {Àrbitre}
-
-# Input Engine dialogs
-translate K IEConsole {Consola d'entrada del motor}
-translate K IESending {Jugades enviades per}
-translate K IESynchronise {Sincronitzar}
+# Rotate the board (board context menu)
 translate K IERotate  {Rotar}
-translate K IEUnableToStart {Impossible començar amb el motor d'entrada:}
 
 translate K Board {Escaquer}
 translate K showGameInfo {Mostrar informació de la partida}
@@ -2432,6 +2463,7 @@ translate K NoSavedLayout {No saved layout yet: keeping this arrangement. Option
 translate K ConfirmStripGames {Eliminar les anotacions de %d jocs seleccionats?}
 
 translate K ConvertNullMove {Converteix jugades nul·les en comentaris}
+translate K ExportNagComments {Escriu els símbols Lichess ignorats (millor moviment, pitjor moviment...) com a comentaris}
 translate K SetupBoard {Configura posició}
 translate K Rotate {Gira}
 translate K SwitchColors {Canvia colors}
@@ -2490,6 +2522,8 @@ translate K Ambiguous {Ambigu}
 #Preferences Dialog
 translate K OptionsToolbar "Barra d'eines de la finestra principal"
 translate K OptionsBoard "Escaquer"
+translate K OptionsAnalysis {Anàlisi}
+translate K OptionsEvalBarRange {Interval de la barra d'avaluació}
 translate K OptionsBoardSize "Tamany de l'escaquer"
 translate K OptionsBoardPieces "Estil de peces"
 translate K OptionsInternationalization "Localització"
@@ -2651,6 +2685,41 @@ translate K CQLUnreadableGames {%d partida/es no s'han pogut llegir}
 
 # A refused annotation symbol on a full move (addNag says so in the info line).
 translate K NagLimitReached {This move already carries the maximum number of annotation symbols}
+
+translate K StackTitle {Edita la pila}
+translate K StackEdit {Edita la pila}
+translate K StackChain {Cadena}
+translate K StackWholeChain {Aplicat a tota la cadena}
+translate K StackEvaluates {S'avalua com}
+translate K StackStep {Pas}
+translate K StackOperator {Operador}
+translate K StackGroup {Grup}
+translate K StackUngroup {Desagrupar}
+translate K StackGroupNeeds {El grup embolcalla els passos que es troben a la mateixa llista; aquests estan dins de diferents claudàtors. Desagrupeu-los primer.}
+translate K StackMatchInverted {Partit invertit}
+translate K StackNegate {Nega la pila}
+translate K StackApply {Aplicar i tornar a executar}
+translate K StackInvert {Invertir}
+translate K StackInvertHint {complement del resultat anterior}
+translate K StackRemoved {%s jocs eliminats}
+translate K StackRemovedOne {1 joc}
+translate K StackRemove {Eliminar}
+translate K StackNone {No s'aplica res a tota la cadena.}
+translate K StackNothing {Res per tornar a executar.}
+translate K StackFreeTip {Res per tornar a executar: els passos abans de la punta ja hi són, a les bases de dades %s.}
+translate K StackRerun {Torna a executar %s dels %s passos a les bases de dades %s.}
+translate K StackReplaying {Tornant a aplicar la pila}
+translate K StackReplayingBase {Tornant a aplicar la pila a %s}
+translate K StackReapplying {Tornant a aplicar el pas %s de %s: %s}
+translate K StackEarlier {… %s abans}
+translate K StackInvertLine {invertir tot aquest resultat}
+translate K StackRemoveLine {després treure %s jocs}
+translate K StackRemoveLineOne {després elimina 1 joc}
+translate K StackHeader {Cerca de capçaleres}
+translate K StackPosition {Posició}
+translate K StackCQL {CQL}
+translate K StackTags {Etiquetes}
+translate K MergedRemoveFromFilter {Eliminar del filtre}
 }
 # end of english.tcl
 

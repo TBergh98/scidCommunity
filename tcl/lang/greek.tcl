@@ -182,6 +182,8 @@ menuText G WindowsTree "Παράθυρο δένδρου" 0 {Άνοιγμα/κλ�
 menuText G WindowsBook "Παράθυρο βιβλίου" 0 {Άνοιγμα/κλείσιμο του παραθύρου του βιβλίου}
 menuText G WindowsCorrChess "Παράθυρο αλληλογραφίας" 0 {Άνοιγμα/κλείσιμο του παραθύρου αλληλογραφίας}
 menuText G WindowsGraph "Γράφημα ανάλυσης" 0 {Ανοίξτε το παράθυρο Γράφημα με τους χρόνους και τις αξιολογήσεις των κινήσεων}
+menuText G WindowsWebInterface "Διασύνδεση Ιστού" 0 {Ξεκινήστε τη διεπαφή Ιστού και ανοίξτε την στο πρόγραμμα περιήγησής σας (εξυπηρετεί τον φάκελο βάσεων και τις βάσεις δεδομένων που χρησιμοποιήσατε πρόσφατα)}
+menuText G WindowsWebStop "Διακοπή της διεπαφής Ιστού" 1 {Διακόψτε τη διεπαφή ιστού}
 menuText G WindowsPresentationBoard "Συμβούλιο παρουσίασης" 0 {Ανοίξτε/κλείστε ένα παράθυρο μόνο για πλακέτα που ακολουθεί την κύρια πλακέτα, για προβολέα ή δεύτερη οθόνη}
 menuText G WindowsPresentationFreeze "Πίνακας παρουσίασης Freeze" 0 {Διακοπή/συνέχιση του πίνακα παρουσίασης, ώστε το παιχνίδι να μπορεί να πλοηγηθεί χωρίς να το δει το κοινό}
 translate G PresentationFrozen {Frozen - ο πίνακας παρουσίασης δεν ακολουθεί}
@@ -249,9 +251,6 @@ menuText G ToolsCtgConvert "Μετατροπή CTG σε OBR..." 0 {Μετατρ�
 menuText G ToolsRapidAnnotate "Σχολιασμός από το γράφημα βαθμολογίας" 0 {Γράψτε τις αξιολογήσεις και τους σχολιασμούς του γραφήματος βαθμολογίας του κινητήρα στο τρέχον παιχνίδι (Ctrl+Shift+A)}
 menuText G ToolsDownloadTWIC "Λήψη παιχνιδιών TWIC" 0 {Λήψη των τελευταίων παιχνιδιών The Week In Chess (TWIC)}
 menuText G ToolsConnectHardware "Σύνδεση περιφερειακού" 8 {Συνδέστε εξωτερικό περιφερειακό}
-menuText G ToolsConnectHardwareConfigure "Ρύθμιση..." 0 {Ρυθμίστε εξωτερικό περιφερειακό και συνδέσεις}
-menuText G ToolsConnectHardwareNovagCitrineConnect "Σύνδεση με Novag Citrine" 8 {Συνδέστε Novag Citrine με το Scid}
-menuText G ToolsConnectHardwareInputEngineConnect "Σύνδεση μηχανής εισόδου δεδομένων" 8 {Συνδέστε μηχανή εισόδου (π.χ. DGT board) με το Scid}
 
 menuText G ToolsPInfo "Πληροφορίες παίκτη"  0 \
   {Άνοιγμα/ενημέρωση του παραθύρου πληροφοριών παίκτη}
@@ -284,6 +283,9 @@ menuText G ToolsImportOne "Εισαγωγή παρτίδας PGN..." 0 \
 menuText G ToolsImportFile "Εισαγωγή αρχείου παρτίδων PGN..." 7 {Εισάγετε παρτίδες από ένα αρχείο PGN}
 menuText G ToolsImportExportFolder "Εισαγωγή/Εξαγωγή φακέλου βάσεων δεδομένων..." 0 \
   {Μετατρέψτε κάθε αρχείο PGN και ChessBase σε έναν φάκελο σε βάση δεδομένων Scid ή κάθε βάση δεδομένων Scid σε ChessBase}
+menuText G DbImportLumbra "Εισαγωγή Lumbra Gigabase" 7 {Εισαγάγετε το Gigabase της Lumbra σε μια νέα ή μια ανοιχτή βάση δεδομένων, παρακάμπτοντας παιχνίδια που έχει ήδη}
+menuText G DbImportAjedrezCorr "Εισαγωγή αλληλογραφίας Ajedrez" 8 {Πραγματοποιήστε λήψη των παιχνιδιών αλληλογραφίας Ajedrez Data σε μια νέα ή μια ανοιχτή βάση δεδομένων, παρακάμπτοντας παιχνίδια που έχει ήδη}
+menuText G DbImportAjedrezOTB "Εισαγωγή Ajedrez OTB" 16 {Κάντε λήψη των παιχνιδιών Ajedrez Data over-the-board σε μια νέα ή μια ανοιχτή βάση δεδομένων, παρακάμπτοντας παιχνίδια που έχει ήδη}
 menuText G FileImportRTF "Εισαγωγή παιχνιδιού RTF..." 0 \
   {Εισαγάγετε ένα παιχνίδι από ένα αρχείο RTF που δημιουργήθηκε από το scidCommunity}
 menuText G ToolsStartEngine1 "Εκκίνηση μηχανής 1" 13  {Εκκινήστε την μηχανή 1}
@@ -346,6 +348,7 @@ menuText G OptionsRepetitionDialog "Αναδυόμενο παράθυρο δια
 translate G RepetitionTwice {2 φορές επανάληψη}
 translate G RepetitionThreefold {Σχέδιο - 3 φορές Επανάληψη}
 menuText G OptionsMovesSpace "Προσθήκη διαστημάτων μετά τον αριθμό της κίνησης" 0 {Προσθήκη διαστήματος μετά τον αριθμό της κίνησης}  
+menuText G OptionsMovesEngineMoveNumbers "Μετακίνηση αριθμών στο παράθυρο του κινητήρα" 0 {Εμφάνιση αριθμών κίνησης στις γραμμές του παραθύρου του κινητήρα}
 menuText G OptionsMovesLichess "Μορφή Lichess/ChessBase για σχολιασμούς" 0 {Χρησιμοποιήστε τη μορφή Lichess/ChessBase για τετράγωνους δείκτες και βέλη}
 menuText G OptionsMovesKey "Ολοκλήρωση πληκτρολογίου" 0 \
   {Ενεργοποίηση/απενεργοποίηση της αυτόματης ολοκλήρωσης κινήσεων μέσω πληκτρολογίου}
@@ -364,6 +367,7 @@ menuText G OptionsResources "Πόροι..." 0 {Επιλέξτε αρχεία π�
 menuText G OptionsWindowsDock "Προσκόληση παραθύρων" 0 {Προσκολήστε τα παράθυρα (χρειάζεται επανεκκίνηση)}
 menuText G OptionsWindowsSaveLayout "Αποθήκευση διάταξης" 0 {Αποθηκεύστε την διάταξη των παραθύρων}
 menuText G OptionsWindowsRestoreLayout "Αποκατάσταση διάταξης" 0 {Αποκαταστήστε προηγούμενη διάταξη παραθύρων}
+menuText G OptionsResetGeometry "Επαναφορά γεωμετρίας παραθύρου" 0 "Forget every saved window position and size, and put the open windows back to the size their contents need"
 menuText G OptionsLayoutDefault "1 (προεπιλογή)" 0
 menuText G OptionsWindowsShowGameInfo "Εμφάνιση πληροφοριών παρτίδας" 0 {Εμφανίστε τις πληροφορίες για την παρτίδα}
 menuText G OptionsWindowsAutoLoadLayout "Αυτόματη φόρτωση της πρώτης διάταξης" 0 {Αυτόματη φόρτωση κατά την εκκίνηση της πρώτης διάταξης}
@@ -921,6 +925,36 @@ translate G StartPos {Εναρκτήρια θέση}
 translate G Total {Σύνολο}
 translate G readonly {μόνο για ανάγνωση}
 
+# Import a game collection (Database > Import Lumbra Gigabase, Import Ajedrez ...):
+translate G DbDlBusy {Γίνεται ήδη εισαγωγή μιας συλλογής παιχνιδιών. Περιμένετε να τελειώσει.}
+translate G DbDlTarget {Βάλτε τα παιχνίδια:}
+translate G DbDlNewBase {Μια νέα βάση δεδομένων}
+translate G DbDlNoDuplicates {Τα παιχνίδια που έχει ήδη μια ανοιχτή βάση δεδομένων (ίδιοι παίκτες, ημερομηνία, αποτέλεσμα και κινήσεις) παραλείπονται, επομένως η εισαγωγή ξανά αργότερα προσθέτει μόνο τα νέα παιχνίδια.}
+translate G DbDlNewBaseTitle {Ονομάστε τη νέα βάση δεδομένων}
+translate G DbDlBaseOpen {Η βάση δεδομένων %s είναι ανοιχτή. Κλείστε το ή επιλέξτε άλλο όνομα.}
+translate G DbDlConfirm {Τα αρχεία %d, %s συνολικά, θα ληφθούν και θα αποσυμπιεστούν. Χωρίς συσκευασία, τα παιχνίδια χρειάζονται πολλαπλάσιο ελεύθερο χώρο στο δίσκο κατά την εισαγωγή τους. Συνεχίζω;}
+translate G DbDlDownloading {Λήψη %s: %s από %s}
+translate G DbDlDownloadingNoSize {Λήψη %s: %s}
+translate G DbDlUnpacking {Αποσυσκευασία %s...}
+translate G DbDlFailed {Δεν ήταν δυνατή η λήψη του %s:
+%s}
+translate G DbDlUnreachable {Δεν ήταν δυνατή η πρόσβαση στον διακομιστή ή δεν έχει πλέον το αρχείο.}
+translate G DbDlIncomplete {Η λήψη σταμάτησε πριν φτάσει ολόκληρο το αρχείο.}
+translate G DbDlNoDownloader {Η λήψη χρειάζεται curl ή το πακέτο Tcl tls.}
+translate G DbDlNo7z {Η αποσυσκευασία ενός αρχείου .7z χρειάζεται 7-Zip (7zz, 7z ή 7za) ή bsdtar. Εγκαταστήστε ένα από αυτά ή αποσυσκευάστε το αρχείο μόνοι σας και επιλέξτε το αρχείο .pgn ή .si5 μέσα σε αυτό.}
+translate G DbDlUnpackFailed {Δεν ήταν δυνατή η αποσυσκευασία του %s:
+%s}
+translate G DbDlNoGames {Δεν βρέθηκε αρχείο PGN ή βάση δεδομένων Scid στο %s.}
+translate G DbDlNeedPgn {Αυτό το αρχείο είναι μια βάση δεδομένων Scid, η οποία μπορεί να γίνει μόνο μια νέα βάση δεδομένων. Για να προσθέσετε παιχνίδια σε μια ανοιχτή βάση δεδομένων, κάντε λήψη ενός από τα αρχεία PGN.}
+translate G DbDlExists {%s υπάρχει ήδη. Επιλέξτε άλλο όνομα για τη νέα βάση δεδομένων.}
+translate G DbDlLumbraBrowser {Το Lumbra's Gigabase μπορεί να ληφθεί μόνο από την ιστοσελίδα του, η οποία θα ανοίξει τώρα στο πρόγραμμα περιήγησής σας.}
+translate G DbDlLumbraNew {Για μια νέα βάση δεδομένων, πραγματοποιήστε λήψη του "Lombra's Gigabase OTB, si5 - Scid 5.0" (ή "Online") ή ενός από τα αρχεία PGN.}
+translate G DbDlLumbraUpdate {Για να ενημερώσετε τη βάση δεδομένων, πραγματοποιήστε λήψη ενός αρχείου PGN όπως "OTB partal %d". Τα παιχνίδια που έχει ήδη η βάση δεδομένων παραλείπονται.}
+translate G DbDlLumbraThenChoose {Όταν ολοκληρωθεί η λήψη, θα επιλέξετε το ληφθέν αρχείο.}
+translate G DbDlLumbraWaiting {Κάντε κλικ στο OK όταν ολοκληρωθεί η λήψη και, στη συνέχεια, επιλέξτε το ληφθέν αρχείο.}
+translate G DbDlLumbraFiles {Τα αρχεία Gigabase της Lumbra}
+translate G DbDlChooseFile {Επιλέξτε το ληφθέν αρχείο Gigabase της Lumbra}
+
 # Import games (skip duplicates):
 translate G ImportInto {Εισαγωγή σε:}
 translate G ImportStripComments {Διαγραφή σχολίων από εισαγόμενα παιχνίδια}
@@ -940,6 +974,10 @@ translate G ErrNotOpen {Αυτή η βάση δεδομένων δεν είνα�
 translate G ErrReadOnly {Αυτή η βάση δεδομένων είναι μόνον για ανάγνωση. Δεν μπορεί να αντικατασταθεί.}
 translate G ErrSearchInterrupted {Η αναζήτηση διακόπηκε. Τα αποτελέσματα δεν είναι πλήρη.}
 translate G ErrNoClockComments {Δεν βρέθηκαν [%clk] σχόλια ρολογιού σε αυτό το παιχνίδι.    Προσθέστε ώρες ρολογιού μέσω του παραθύρου σχολίων (Ctrl+E) για να χρησιμοποιήσετε αυτήν τη δυνατότητα.}
+translate G WebInterfaceMissing {Η διεπαφή ιστού (scid-web) δεν αποτελεί μέρος αυτής της εγκατάστασης. Έρχεται με τα πακέτα κυκλοφορίας μετά την έκδοση 5.1.4.88.}
+translate G WebInterfaceFailed {Η διεπαφή ιστού δεν μπόρεσε να ξεκινήσει:}
+translate G WebInterfaceOpenBases {Οι βάσεις δεδομένων ανοίγουν στο scidCommunity ανοίγουν μόνο για ανάγνωση στη διεπαφή ιστού. Για να αποθηκεύσετε παιχνίδια από το πρόγραμμα περιήγησης, κλείστε πρώτα τη βάση δεδομένων εδώ.\n\nΜια βάση δεδομένων που ανοίγει στο πρόγραμμα περιήγησης δεν μπορεί να ανοίξει εδώ μέχρι να σταματήσει η διεπαφή ιστού.}
+translate G WebInterfaceOpenBasesWin {Οι βάσεις δεδομένων που ανοίγουν στο scidCommunity δεν μπορούν να ανοίξουν στη διεπαφή ιστού. Για να χρησιμοποιήσετε ένα στο πρόγραμμα περιήγησης, κλείστε το πρώτα εδώ.\n\nΜια βάση δεδομένων που ανοίγει στο πρόγραμμα περιήγησης δεν μπορεί να ανοίξει εδώ μέχρι να σταματήσει η διεπαφή ιστού.}
 translate G ErrFileInUse {Σφάλμα: το αρχείο χρησιμοποιείται ήδη. Κλείστε οποιαδήποτε άλλη εφαρμογή χρησιμοποιώντας αυτήν τη βάση δεδομένων.}
 
 # Drag and drop
@@ -1056,6 +1094,7 @@ translate G TreeFindStalePos {Η τρέχουσα θέση δεν ταιριάζ
 translate G TreeTitleRow \
 {Move                          ECO       Frequency    Score  AvElo Perf avLen AvYear %Draws     %Νίκη}
 translate G TreeTotal {ΣΥΝΟΛΟ}
+translate G TreeWindowTitle {Δέντρο}
 translate G DoYouWantToSaveFirst {Θέλετε να αποθηκεύσετε πρώτα;}
 translate G AddToMask {Προσθήκη στην μάσκα}
 translate G RemoveFromMask {Απομάκρυνση από την μάσκα}
@@ -1239,6 +1278,7 @@ translate G ReviewVarLines {Παραλλαγές προς εγγραφή}
 translate G ReviewVarCp {Περιθώριο παραλλαγών (cp)}
 translate G ReviewMoveWait {Αναμονή για το βάθος ελέγχου}
 translate G ReviewMovetime {Όριο χρόνου (ms)}
+translate G ReviewCloudAdopted {%s from the cloud}
 translate G ReviewCloudEval {Cloud pre-pass}
 translate G ReviewEstimatedRating {αξιολόγηση απόδοσης (από αυτή την παρτίδα)}
 translate G ReviewOpeningMoves {Κινήσεις ανοίγματος}
@@ -1252,14 +1292,17 @@ translate G ReviewWriting {Σύνταξη ανάλυσης...}
 translate G ReviewCoachSettings {Ρυθμίσεις προπονητή...}
 translate G ReviewCoachNoModel {Το κείμενο προπονητή είναι ενεργό, αλλά δεν έχει ρυθμιστεί μοντέλο. Ανοίξτε τις ρυθμίσεις ανάλυσης και πατήστε Ρυθμίσεις προπονητή... για να επιλέξετε πάροχο και μοντέλο.}
 translate G ReviewCoachKept {Η ανάλυση ακυρώθηκε: κρατήθηκαν %s από %s σημειώσεις προπονητή.}
+translate G ReviewCoachFailed {Προπονητής πεζογραφίας: %s από %s απαντήσεις απέτυχαν. Ο %s επέστρεψε με πρόζα. Η πρώτη αποτυχία ήταν: %s}
 translate G ReviewCoachDiscarded {Η ανάλυση ολοκληρώθηκε, αλλά το κείμενο προπονητή απορρίφθηκε: άνοιξε άλλη παρτίδα όσο έγραφε το μοντέλο.}
 translate G ReviewCoachSummaryLabel {Περίληψη}
 translate G ReviewCoachLevelLabel {Επίπεδο}
 translate G ReviewCoachOpeningLabel {Ανοιγμα}
+translate G ReviewCoachOpeningPhase {Φάση ανοίγματος}
+translate G ReviewCoachMiddlegamePhase {Φάση μεσαίου παιχνιδιού}
+translate G ReviewCoachEndgamePhase {Τελική φάση}
 translate G ReviewCoachPhase {μετακινείται %d-%d - ακρίβεια W %.1f%% B %.1f%%, ACPL W %d B %d.}
 translate G ReviewReportMarker {Κριτική παιχνιδιού}
 translate G ReviewReportSide {%s: %s%% ακρίβεια, ACPL %d}
-translate G ReviewReportLabels {%s ετικέτες: %s}
 translate G ReviewReportKeyMoments {Βασικές στιγμές: %s}
 translate G ReviewReportPhases {Φάσεις: %s}
 translate G ReviewReportPhase {Το %s μετακινεί %d-%d (%s %.1f / %s %.1f)}
@@ -1314,6 +1357,8 @@ translate G EngineProtocol {Πρωτόκολλο επικοινωνίας}
 translate G EngineNotation {Σημείωση των κινήσεων}
 translate G EngineFlipEvaluation {Αναποδογυρίστε την προοπτική αξιολόγησης}
 translate G EngineShowLog {Εμφάνιση αρχείου καταγραφής επικοινωνίας}
+translate G EboardGuideReplay {E-board: καθοδηγούμενη επανάληψη}
+translate G EboardGuideReplayTip {Μόλις κάνετε την κίνηση τα φώτα του πίνακα, προχωρήστε στην επόμενη κίνηση του παιχνιδιού}
 translate G EngineNetworkd {Αποδεχτείτε τις απομακρυσμένες συνδέσεις}
 translate G EngineSelect {Επιλέξτε τον τρέχοντα κινητήρα}
 translate G EngineAddLocal {Προσθέστε έναν τοπικό κινητήρα}
@@ -1697,7 +1742,7 @@ translate G DBSelectSet {Θέα}
 translate G DBSelectSetUse {Αναζητείστε αυτήν την προβολή}
 translate G DBSelectSetClose {Κοντινή προβολή}
 translate G MergedListTitle {Συγχωνευμένη λίστα παιχνιδιών}
-translate G MergedViewTitle {View %s}
+translate G MergedViewTitle {Προβολή %s}
 translate G MergedPrev {Προηγούμενη σελίδα}
 translate G MergedNext {Επόμενη σελίδα}
 translate G MergedStatus {%s βάσεις δεδομένων, %s παιχνίδια. εμφανίζει %s}
@@ -1727,6 +1772,7 @@ translate G SearchResultGone {Η παρτίδα από την οποία προ�
 translate G FilterAnd {AND (Περιορισμός φίλτρου)}
 translate G FilterOr {OR (Προσθήκη στο φίλτρο)}
 translate G FilterIgnore {IGNORE (Επαναφορά φίλτρου)}
+translate G FilterInvert {Αντιστρέφω}
 translate G SearchType {Ειδος αναζήτησης:}
 translate G SearchBoardExact {Ακριβής θέση (όλα τα κομμάτια στα ίδια τετράγωνα)}
 translate G SearchBoardPawns {Πιόνια (ίδιο υλικό, όλα τα πιόνια στα ίδια τετράγωνα)}
@@ -2099,6 +2145,7 @@ translate G SoundsAnnounceNew {Αναγγελία των νέων κινήσεω
 translate G SoundsMoveSoundOnly {Μετακίνηση μόνο ήχου (απενεργοποίηση ανακοινώσεων)}
 translate G SoundsAnnounceForward {Αναγγελία όταν πρόκειται για μια κίνηση προς τα εμπρός}
 translate G SoundsAnnounceBack {Αναγγελία όταν πρόκειται για αναδρομή ή για κίνηση προς τα πίσω}
+translate G SoundsAnnotationCues {Ηχητικά στοιχεία για σχολιασμούς (!!, !, !?, ?!, ?, ??) και σχόλια όταν προχωράτε μπροστά}
 translate G SoundsSoundDisabled {Η Scid δεν μπόρεσε να βρει το πακέτο ήχου Snack κατά την εκκίνηση.\nΟ ήχος είναι απενεργοποιημένος.}
 
 # Upgrading databases:
@@ -2384,24 +2431,8 @@ translate G CCDlgLoginName  {Όνομα σύνδεσης:}
 translate G CCDlgPassword   {Κωδικός:}
 translate G CCDlgShowPassword {Εμφάνιση κωδικού πρόσβασης}
 
-# Connect Hardware dialogs
-translate G ExtHWConfigConnection {Προσαρμογή εξωτερικών συσκευών}
-translate G ExtHWPort {Θύρα}
-translate G ExtHWEngineCmd {Εντολή μηχανής}
-translate G ExtHWEngineParam {Παράμετροι μηχανής}
-translate G ExtHWShowButton {Εμφάνιση κουμπιού}
-translate G ExtHWHardware {Συσκευές}
-translate G ExtHWNovag {Novag Citrine}
-translate G ExtHWInputEngine {Μηχανής εισόδου}
-translate G ExtHWNoBoard {No board}
-translate G NovagReferee {Διαιτητής}
-
-# Input Engine dialogs
-translate G IEConsole {Κονσόλα εισόδου μηχανής}
-translate G IESending {Κινήσεις που εστάλησαν για}
-translate G IESynchronise {Συγχρονισμός}
+# Rotate the board (board context menu)
 translate G IERotate  {Περιστροφή}
-translate G IEUnableToStart {Αδυναμία εκκίνησης της μηχανής εισόδου:}
 
 translate G Board {Σκακιέρα}
 translate G showGameInfo {Εμφάνιση πληροφοριών παρτίδας}
@@ -2437,6 +2468,7 @@ translate G NoSavedLayout {No saved layout yet: keeping this arrangement. Option
 translate G ConfirmStripGames {Αφαίρεση σχολιασμών από %d επιλεγμένα παιχνίδια;}
 
 translate G ConvertNullMove {Μετατροπή μηδενικών κινήσεων σε σχόλια}
+translate G ExportNagComments {Γράψτε τα σύμβολα Lichess αγνοεί (καλύτερη κίνηση, χειρότερη κίνηση...) ως σχόλια}
 translate G SetupBoard {Πίνακας εγκατάστασης}
 translate G Rotate {Γυρίζω}
 translate G SwitchColors {Εναλλαγή χρωμάτων}
@@ -2495,6 +2527,8 @@ translate G Ambiguous {Ασαφής}
 #Preferences Dialog
 translate G OptionsToolbar "Γραμμή εργαλειών"
 translate G OptionsBoard "Σκακιέρα"
+translate G OptionsAnalysis {Ανάλυση}
+translate G OptionsEvalBarRange {Εύρος ράβδων αξιολόγησης}
 translate G OptionsBoardSize "Μέγεθος"
 translate G OptionsBoardPieces "Είδος κομματιών"
 translate G OptionsInternationalization "Διεθνοποίηση"
@@ -2656,6 +2690,41 @@ translate G CQLUnreadableGames {%d παρτίδες δεν ήταν δυνατό
 
 # A refused annotation symbol on a full move (addNag says so in the info line).
 translate G NagLimitReached {This move already carries the maximum number of annotation symbols}
+
+translate G StackTitle {Επεξεργασία στοίβας}
+translate G StackEdit {Επεξεργασία στοίβας}
+translate G StackChain {Αλυσίδα}
+translate G StackWholeChain {Εφαρμόζεται σε όλη την αλυσίδα}
+translate G StackEvaluates {Αξιολογεί ως}
+translate G StackStep {Βήμα}
+translate G StackOperator {Χειριστής}
+translate G StackGroup {Ομάδα}
+translate G StackUngroup {Κατάργηση ομαδοποίησης}
+translate G StackGroupNeeds {Η ομάδα αναδιπλώνει τα βήματα που βρίσκονται στην ίδια λίστα. αυτά βρίσκονται μέσα σε διαφορετικές αγκύλες. Καταργήστε τα πρώτα.}
+translate G StackMatchInverted {Ταίριασμα ανεστραμμένο}
+translate G StackNegate {Αρνήστε τη στοίβα}
+translate G StackApply {Κάντε αίτηση και εκτελέστε ξανά}
+translate G StackInvert {Αντιστρέφω}
+translate G StackInvertHint {συμπλήρωμα του παραπάνω αποτελέσματος}
+translate G StackRemoved {%s παιχνίδια καταργήθηκαν}
+translate G StackRemovedOne {1 παιχνίδι}
+translate G StackRemove {Αφαιρώ}
+translate G StackNone {Τίποτα δεν εφαρμόζεται σε όλη την αλυσίδα.}
+translate G StackNothing {Δεν υπάρχει τίποτα για επανάληψη.}
+translate G StackFreeTip {Δεν υπάρχει τίποτα για επανάληψη: τα βήματα πριν από τη συμβουλή είναι ήδη εκεί, σε βάσεις δεδομένων %s.}
+translate G StackRerun {επανεκτελείται %s του %s μπαίνει μέσα %s βάσεις δεδομένων.}
+translate G StackReplaying {Εφαρμογή εκ νέου της στοίβας}
+translate G StackReplayingBase {Εκ νέου εφαρμογή της στοίβας σε %s}
+translate G StackReapplying {Εκ νέου εφαρμογή του βήματος %s από %s: %s}
+translate G StackEarlier {… %s νωρίτερα}
+translate G StackInvertLine {αντιστρέψτε ολόκληρο το αποτέλεσμα}
+translate G StackRemoveLine {στη συνέχεια αφαιρέστε τα παιχνίδια %s}
+translate G StackRemoveLineOne {στη συνέχεια αφαιρέστε 1 παιχνίδι}
+translate G StackHeader {Αναζήτηση κεφαλίδας}
+translate G StackPosition {Θέση}
+translate G StackCQL {CQL}
+translate G StackTags {Ετικέτες}
+translate G MergedRemoveFromFilter {Αφαίρεση από το φίλτρο}
 }
 # end of english.tcl
 

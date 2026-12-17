@@ -28,12 +28,15 @@
 # [Game review] so a second pass replaces it rather than stacking another one.
 
 namespace eval ::reviewreport {
-    variable CLASS_WEIGHT
-    array set CLASS_WEIGHT {
-        brilliant 9 miss 8 great 7 blunder 6 mistake 4 inaccuracy 1.5
-    }
     variable PIECE_VALUE
     array set PIECE_VALUE {p 1 n 3 b 3 r 5 q 9 k 0}
+    # The labels a key moment can carry: every word the ladder gives a move that
+    # deviated from the norm. `best`, `excellent` and `good` are what a normal
+    # move earns, and `book`/`forced` are not judgements at all - the ladder had
+    # nothing to weigh. This is the floor: a labelled deviation, whatever its size.
+    variable KEY_MOMENT_LABELS {inaccuracy mistake blunder miss brilliant great}
+    # Catalogue words read out of a file this session, keyed "$lang|$key".
+    variable CATALOGUE_CACHE {}
 }
 
 # Load the two pure modules the report shares with the label ladder.
@@ -43,18 +46,9 @@ if {[llength [info commands ::accuracy::winPercent]] == 0} {
         if {[file exists $f]} { catch { source -encoding utf-8 $f } ; break }
     }
 }
-# The performance rating's table and lookup: the report prints the number, the
-# module owns the calibration.
-if {[llength [info commands ::perfrating::estimate]] == 0} {
-    set dirs {}
-    if {[info exists ::scidTclDir]} {
-        lappend dirs [file join $::scidTclDir tools perf_rating.tcl]
-    }
-    lappend dirs [file join [file dirname [info script]] perf_rating.tcl]
-    foreach f $dirs {
-        if {[file exists $f]} { catch { source -encoding utf-8 $f } ; break }
-    }
-}
+# tcl/tools/perf_rating.tcl is not loaded here: its table is the calibration
+# study's result and no longer what the report prints (see `rating` in
+# ::reviewreport::sideSummary). Its own harness loads it.
 if {[llength [info commands ::chessboard::fromFen]] == 0} {
     foreach f [list [file join $::scidTclDir utils chessboard.tcl] \
                    [file join [file dirname [info script]] .. utils chessboard.tcl]] {
@@ -152,14 +146,29 @@ proc ::reviewreport::estimateElo {accuracy acpl} {
     return [expr {round(max(300, min(2900, $fromAcpl + $adjust * 0.2)))}]
 }
 
-# Key moments: the biggest swings, weighted by how costly the label is, with
-# chosen moments at least four plies apart.
+# Key moments: the moves that changed the game's result-chance most, in either
+# direction. The measure is the size of the swing - the winning chances before the
+# move against the chances after it - and nothing else.
+#
+# The label travels with the moment because the report prints it and the coach
+# describes it; it does not rank. A brilliant find that swung the game thirty
+# points and a blunder that cost thirty are the same kind of moment, and the word
+# is how the reader is told which is which. Nor does a move's material figure
+# rank: it is a fact about the board, and a move that gave away a rook in a game
+# whose result could not change did not shape that result.
+#
+# A move is a candidate when the ladder called it something other than best,
+# excellent or good: an error, a missed win or a find (inaccuracy, mistake,
+# blunder, miss, brilliant, great). Its size then decides the order. `book` and
+# `forced` are not in the set: the ladder had nothing to weigh there.
+
 proc ::reviewreport::keyMoments {moves {max 5}} {
-    variable CLASS_WEIGHT
+    variable KEY_MOMENT_LABELS
     set cands {}
     foreach m $moves {
-        set cls [dict get $m classification]
-        if {![info exists CLASS_WEIGHT($cls)]} { continue }
+        set cls ""
+        catch { set cls [dict get $m classification] }
+        if {[lsearch -exact $KEY_MOMENT_LABELS $cls] < 0} { continue }
         set ply [dict get $m ply]
         set side [dict get $m side]
         set eb [expr {[dict get $m eval_before_white] ne "" ? [dict get $m eval_before_white] : 0}]
@@ -168,11 +177,16 @@ proc ::reviewreport::keyMoments {moves {max 5}} {
         set wpA [winPct $ea]
         set delta [expr {abs($wpB - $wpA)}]
         set loss [dict get $m cp_loss]
+        # "" stays "": the line could not show the exchanges settle, which is
+        # not the same as nothing given away.
+        set handed ""
+        catch { set handed [dict get $m material_handed] }
         set san ""
         catch { set san [dict get $m san] }
-        set score [expr {min(600, $loss) + 60 * $CLASS_WEIGHT($cls) + 2 * $delta}]
+        set score $delta
         lappend cands [dict create ply $ply side $side san $san \
-            classification $cls cp_loss $loss win_pct_delta $delta score $score]
+            classification $cls cp_loss $loss win_pct_delta $delta \
+            material_handed $handed score $score]
     }
     set sorted [lsort -command {apply {{a b} {
         set sa [dict get $a score] ; set sb [dict get $b score]
@@ -375,11 +389,31 @@ proc ::reviewreport::mixedness {fen} {
     return $acc
 }
 
-# The opening is over on the first of the three signals to fire.
+# The opening is over on the first of the three signals to fire. Kept as a
+# boolean for the callers that only ask whether the phase ended; the signal
+# itself is answerable, because the coach's FACTS names which one it was.
 proc ::reviewreport::openingOver {fen} {
-    return [expr {[majorsMinors $fen] <= 10 ||
-                  [smyrnovOver $fen] ||
-                  [mixedness $fen] > 150}]
+    return [expr {[openingBoundary $fen] ne ""}]
+}
+
+# Which of the three signals ended the opening in this position, in the order
+# the test has always applied them, or "" while it is still an opening. The
+# value is the measurement that crossed, so a fact can say "the mixedness
+# signal crossed 150" and a reader can check it: a boundary stated only as a
+# ply number cannot be told from a move count.
+proc ::reviewreport::openingBoundary {fen} {
+    set pos [boardOf $fen]
+    if {$pos eq ""} { return "" }
+    # majorsMinors counts the pieces beyond the pawns, both sides summed.
+    set n 0
+    foreach p [dict get $pos board] {
+        if {$p ne "" && [string tolower $p] in {n b r q}} { incr n }
+    }
+    if {$n <= 10} { return [dict create signal pieces value $n] }
+    if {[smyrnovOver $fen]} { return [dict create signal smyrnov value 1] }
+    set m [mixedness $fen]
+    if {$m > 150} { return [dict create signal mixedness value $m] }
+    return ""
 }
 
 # The endgame test, in the terms of the sources it comes from. Speelman's
@@ -444,30 +478,45 @@ proc ::reviewreport::phaseSplit {moves} {
     set total [expr {[llength $moves] ? [dict get [lindex $moves end] ply] : 0}]
     if {$total == 0} { return {} }
     set openingTo $total
+    # The signal that ended the opening, carried with the split: the split is
+    # where it is decided, so it is also the only place that can say which
+    # signal fired without deriving the boundary a second time.
+    set boundary ""
     foreach m $moves {
         set ply [dict get $m ply]
         set fen [dict get $m fen_after]
-        if {$fen ne "" && [openingOver $fen]} {
+        set sig ""
+        if {$fen ne ""} { set sig [openingBoundary $fen] }
+        if {$sig ne ""} {
+            set boundary [dict merge $sig [dict create ply $ply]]
             set openingTo [expr {$ply - 1}]
             break
         }
     }
     set end ""
+    set endPoints 0
     foreach m $moves {
         set ply [dict get $m ply]
         if {$ply <= $openingTo} { continue }
         set fen [dict get $m fen_after]
-        if {$fen ne "" && [endgameNow $fen]} { set end $ply ; break }
+        if {$fen ne "" && [endgameNow $fen]} {
+            set end $ply
+            catch { set endPoints [pointsOnBoard $fen] }
+            break
+        }
     }
     set midFrom [expr {$openingTo + 1}]
     set midTo [expr {$end eq "" ? $total : $end - 1}]
     set endFrom [expr {$end eq "" ? $total + 1 : $end}]
+    set endStart ""
+    if {$end ne ""} { set endStart [dict create ply $end points $endPoints] }
     set endStats ""
     if {$end ne ""} { set endStats [phaseStats $moves $endFrom $total] }
     return [dict create \
         opening [phaseStats $moves 1 $openingTo] \
         middlegame [phaseStats $moves $midFrom $midTo] \
-        endgame $endStats]
+        endgame $endStats \
+        openingEnd $boundary endgameStart $endStart]
 }
 
 # ── the pass's moves ────────────────────────────────────────────────────────
@@ -529,7 +578,11 @@ proc ::reviewreport::collect {p results} {
             set pa $after
             set eb [expr {$side eq "black" ? -$before : $before}]
             set ea [expr {$side eq "black" ? -$after : $after}]
-            set loss [expr {min(1000, max(0, $before - $after))}]
+            # The move's cost is the ladder's own measurement, not a second copy of
+            # the subtraction: a mate or a proved-win score is not a pawn count, and
+            # a report that said "cost 10.00" beside a label that said excellent is
+            # the disagreement this report exists to avoid.
+            set loss [::movelabels::cpLoss $before $after]
         }
         # The independent evaluation of the position this move reaches: the pass
         # searched it, so it is the fit's `cps[i]`. It is carried on the move
@@ -557,13 +610,27 @@ proc ::reviewreport::collect {p results} {
                 catch { set best_san [lindex [sc_pos coordToSAN $fen_before [list $best_uci]] 0] }
             }
         }
+        # What the move handed over in material, once the exchanges settle:
+        # ::movelabels::materialHanded on the line the search of the reached
+        # position found. The label ladder does not read this figure; it travels
+        # with a moment as a fact beside the swing that ranked it. "" means the
+        # line could not show the settlement, which is not the same as nothing
+        # given away.
+        set handed ""
+        if {$side ne "" && $fen_before ne "" && $fen_after ne ""} {
+            set lineAfter {}
+            catch { set lineAfter [lindex [dict get $results $ply 1] 3] }
+            catch { set handed [::movelabels::materialHanded $fen_before $fen_after \
+                [expr {$side eq "black" ? "b" : "w"}] $lineAfter] }
+        }
         lappend moves [dict create ply $ply side $side san $san played $played \
             fen_before $fen_before fen_after $fen_after \
             classification $label cp_loss $loss \
             eval_before_white $eb eval_after_white $ea eval_successor_white $succ_w \
             eval_before_cp $eb \
             eval_after_cp $ea player_before $pb player_after $pa \
-            best_uci $best_uci best_san $best_san best_pv $best_pv]
+            best_uci $best_uci best_san $best_san best_pv $best_pv \
+            material_handed $handed]
     }
     catch { if {$cursor ne ""} { ::review::cursorRestore $cursor } }
     return $moves
@@ -593,13 +660,17 @@ proc ::reviewreport::sideSummary {moves side} {
         set sum 0 ; foreach x $cps { set sum [expr {$sum + $x}] }
         set acpl [expr {round($sum / [llength $cps])}]
     }
-    # `elo` is the report's former accuracy+ACPL estimate: no longer printed,
-    # still the level the coach's facts name (review_coach.tcl), and the
-    # baseline the calibration study measures itself against. `rating` is the
-    # calibrated estimate from the moves alone, and it is what the report shows.
-    return [dict create accuracy $acc acpl $acpl \
-        elo [estimateElo $acc $acpl] tally $tally \
-        rating [::perfrating::estimateFor $moves $side]]
+    # One figure, under one name: `rating` is what the report prints and what the
+    # coach's level band reads (`::reviewcoach::summaryFacts`), so a report cannot
+    # show an estimate beside a level a different estimate named. It is the
+    # accuracy+ACPL curve for now - the same number the level bands were drawn
+    # on - because ::perfrating's table has no measured row below about 2100:
+    # its corpus is 500 games with both players rated 2001-2855, so a game at
+    # club level extrapolates to that floor and printed ≈2400 beside "club
+    # player". Recalibrating the table is its own piece of work, and until it
+    # lands the table is not what a reader is shown.
+    return [dict create accuracy $acc acpl $acpl tally $tally \
+        rating [estimateElo $acc $acpl]]
 }
 
 proc ::reviewreport::moveNumber {ply} {
@@ -618,6 +689,67 @@ proc ::reviewreport::phrase {key english} {
         if {$text ne "" && $text ne $key} { set out $text }
     }
     return $out
+}
+
+# A word from one language's catalogue, whether or not this session read that
+# catalogue. ::translations holds English and the language the window shows -
+# language.tcl sources English, then the selected file - so after a restart in
+# another language every block written earlier is spelled in a catalogue the
+# table no longer carries, and a strip that looked only there would append a
+# second block instead of replacing the first.
+#
+# A language still in ::langSourceFile has never been sourced: its value is read
+# out of its file, once per key per session, and kept in CATALOGUE_CACHE, so a
+# review pays for the file at most once and never again. A file that is missing,
+# an entry that cannot be parsed or a key no catalogue defines answers "" - a
+# strip must not fail over one odd catalogue.
+proc ::reviewreport::catalogueWord {lang key} {
+    if {[info exists ::translations($lang,$key)]} {
+        return $::translations($lang,$key)
+    }
+    set ckey "$lang|$key"
+    if {[dict exists $::reviewreport::CATALOGUE_CACHE $ckey]} {
+        return [dict get $::reviewreport::CATALOGUE_CACHE $ckey]
+    }
+    set word ""
+    if {[info exists ::scidTclDir] && [info exists ::langSourceFile($lang)]
+        && [info exists ::langEncoding($lang)]} {
+        set path [file join $::scidTclDir lang $::langSourceFile($lang)]
+        set text ""
+        if {![catch {
+            set fh [open $path r]
+            fconfigure $fh -encoding $::langEncoding($lang)
+            set text [read $fh]
+            close $fh
+        } err]} {
+            # The catalogue declares its entries by calling translate, and the
+            # entry is the third argument: braced in most files, quoted in a
+            # few. Only this key is looked for, and the last match wins as it
+            # would when the file was sourced.
+            set pattern [format {^translate\s+%s\s+%s\s+(?:\{(.*)\}|"(.*)")\s*$} \
+                $lang $key]
+            set all [regexp -all -inline -line $pattern $text]
+            if {[llength $all]} {
+                set value [lindex $all end]
+                if {$value eq ""} { set value [lindex $all end-1] }
+                # translate turns "\n" into a newline before storing the word.
+                regsub -all {\\n} $value "\n" value
+                # It also puts a Hebrew label into visual order; the block was
+                # written from that stored form, so the value read here has to
+                # go through the same conversion or the marker cannot match.
+                if {[info exists ::rtlLanguages] && $lang in $::rtlLanguages
+                    && [llength [info commands bidiVisual]]
+                    && [regexp {[\u0590-\u05FF]} $value]} {
+                    catch { set value [bidiVisual $value] }
+                }
+                set word $value
+            }
+        } else {
+            catch { close $fh }
+        }
+    }
+    dict set ::reviewreport::CATALOGUE_CACHE $ckey $word
+    return $word
 }
 
 # A move label in the window's language, through the same table the scoresheet
@@ -647,17 +779,20 @@ proc ::reviewreport::headerText {moves} {
         [dict get $w accuracy] [dict get $w acpl]]
     append out "\n  " [format $sideFmt $black \
         [dict get $b accuracy] [dict get $b acpl]]
-    # The performance rating: one line per side, from the moves alone. A side
-    # the pass measured no moves for has no line at all, which is the truth
-    # about it -- and the block is otherwise the same whatever rating the PGN
-    # header carries, because nothing here reads one.
+    # The performance rating: one line per side, from the moves and their
+    # evaluations, never from the PGN's own rating tags. A side the pass measured
+    # no moves for has no line at all, which is the truth about it -- and the
+    # block is otherwise the same whatever rating the header carries.
     set ratingLabel [phrase ReviewEstimatedRating {performance rating (from this game)}]
     foreach {name key} [list $white $w $black $b] {
         set rating [dict get $key rating]
         if {$rating eq ""} { continue }
         append out "\n  $name $ratingLabel: ≈$rating"
     }
-    set labelsFmt [phrase ReviewReportLabels {%s labels: %s}]
+    # The tally is of what was played, so the line reads "White moves:" - and the
+    # noun is the catalogue's own "moves", which every language already has,
+    # rather than a review-only word that would have to be translated again.
+    set tallyWord [phrase moves {moves}]
     foreach {side tally} [list $white $w $black $b] {
         set parts {}
         foreach cls {brilliant great best excellent good book forced inaccuracy mistake miss blunder} {
@@ -666,7 +801,7 @@ proc ::reviewreport::headerText {moves} {
             if {$n > 0} { lappend parts "$n [labelWord $cls]" }
         }
         if {[llength $parts]} {
-            append out "\n  " [format $labelsFmt $side [join $parts {, }]]
+            append out "\n  " [format {%s %s: %s} $side $tallyWord [join $parts {, }]]
         }
     }
     set keys [keyMoments $moves 5]
@@ -717,18 +852,17 @@ proc ::reviewreport::stripHeader {comment} {
     return [string trim $comment]
 }
 
-# The English marker, the current language's, and every other language's: the
-# table holds one entry per language that has translated the key.
+# The English marker, the current language's, and every other language's: a
+# catalogue this session did not read is read for its word, so a game reviewed
+# before the language changed still loses its block.
 proc ::reviewreport::markers {} {
     set out [list {Game review}]
     set current [phrase ReviewReportMarker {Game review}]
     if {$current ne "" && $current ni $out} { lappend out $current }
-    if {[info exists ::languages] && [info exists ::translations]} {
+    if {[info exists ::languages]} {
         foreach lang $::languages {
-            if {[info exists ::translations($lang,ReviewReportMarker)]} {
-                set marker $::translations($lang,ReviewReportMarker)
-                if {$marker ne "" && $marker ni $out} { lappend out $marker }
-            }
+            set marker [catalogueWord $lang ReviewReportMarker]
+            if {$marker ne "" && $marker ni $out} { lappend out $marker }
         }
     }
     return $out

@@ -191,6 +191,8 @@ menuText g WindowsTree "Прозорец на дърво" 0 {Отворете/з
 menuText g WindowsBook "Прозорец на книгата" 0 {Отворете/затворете прозореца на книгата}
 menuText g WindowsCorrChess "Прозорец за кореспонденция" 0 {Отворете/затворете прозореца за кореспонденция}
 menuText g WindowsGraph "Графика за анализ" 0 {Отворете прозореца Графика с времена на ходове и оценки}
+menuText g WindowsWebInterface "Уеб интерфейс" 0 {Стартирайте уеб интерфейса и го отворете във вашия уеб браузър (той обслужва вашата папка с бази и наскоро използвани бази данни)}
+menuText g WindowsWebStop "Спрете уеб интерфейса" 1 {Спрете уеб интерфейса}
 menuText g WindowsPresentationBoard "Табло за представяне" 0 {Отваряне/затваряне на прозорец само за платка, който следва основната платка, за проектор или втори екран}
 menuText g WindowsPresentationFreeze "Замразяване на таблото за представяне" 0 {Спрете/възобновете презентационната дъска, така че играта да може да се навигира, без публиката да я вижда}
 translate g PresentationFrozen {Frozen - таблото за презентации не следва}
@@ -258,9 +260,6 @@ menuText g ToolsCtgConvert "Преобразувайте CTG в OBR..." 0 {Ко�
 menuText g ToolsRapidAnnotate "Анотирайте от графиката на резултатите" 0 {Напишете оценките и анотациите на графиката на резултатите на двигателя в текущата игра (Ctrl+Shift+A)}
 menuText g ToolsDownloadTWIC "Изтеглете TWIC игри" 0 {Изтеглете най-новите игри The Week In Chess (TWIC).}
 menuText g ToolsConnectHardware "Свързване на хардуер" 8 {Свържете външен хардуер}
-menuText g ToolsConnectHardwareConfigure "Конфигуриране..." 0 {Конфигурирайте външен хардуер и връзка}
-menuText g ToolsConnectHardwareNovagCitrineConnect "Свържете Novag Citrine" 8 {Свържете Novag Citrine със Scid}
-menuText g ToolsConnectHardwareInputEngineConnect "Свържете Input Engine" 8 {Свържете Input Engine (напр. DGT платка) със Scid}
 
 menuText g ToolsPInfo "Информация за играча"  0 \
   {Отворете/актуализирайте прозореца с информация за играча}
@@ -293,6 +292,9 @@ menuText g ToolsImportOne "Импортиране на една PGN игра..."
 menuText g ToolsImportFile "Импортиране на игри от PGN файлове..." 7 {Импортиране на игри от PGN файл(ове)}
 menuText g ToolsImportExportFolder "Импортиране/експортиране на папка с бази данни..." 0 \
   {Превърнете всеки PGN и ChessBase файл в папка в Scid база данни или всяка Scid база данни в ChessBase}
+menuText g DbImportLumbra "Импортирайте Lumbra Gigabase" 7 {Импортирайте Gigabase на Lumbra в нова или отворена база данни, като пропускате игрите, които вече има}
+menuText g DbImportAjedrezCorr "Импортирайте кореспонденция в Ajedrez" 8 {Изтеглете игрите за кореспонденция на Ajedrez Data в нова или отворена база данни, като пропускате игрите, които вече има}
+menuText g DbImportAjedrezOTB "Внос Ajedrez OTB" 16 {Изтеглете игрите на борда на Ajedrez Data в нова или отворена база данни, като пропускате игрите, които вече има}
 menuText g FileImportRTF "Импортиране на RTF игра..." 0 \
   {Импортирайте игра от RTF файл, създаден от scidCommunity}
 menuText g ToolsStartEngine1 "Стартирайте двигател 1" 13  {Стартирайте двигател 1}
@@ -355,6 +357,7 @@ menuText g OptionsRepetitionDialog "Изскачащ диалогов прозо
 translate g RepetitionTwice {2-кратно повторение}
 translate g RepetitionThreefold {Теглене - 3-кратно повторение}
 menuText g OptionsMovesSpace "Добавете интервали след номера на хода" 0 {Добавете интервали след номера на хода}
+menuText g OptionsMovesEngineMoveNumbers "Преместване на числа в прозореца на двигателя" 0 {Показване на номерата на ходовете на редовете на прозореца на двигателя}
 menuText g OptionsMovesLichess "Lichess/ChessBase формат за анотации" 0 {Използвайте формат Lichess/ChessBase за квадратни маркери и стрелки}
 menuText g OptionsMovesKey "Завършване на клавиатурата" 0 \
   {Включете/изключете автоматичното завършване при движение на клавиатурата}
@@ -373,6 +376,7 @@ menuText g OptionsResources "ресурси..." 0 {Изберете файлов
 menuText g OptionsWindowsDock "Докинг прозорци" 0 {Док прозорци (необходимо е рестартиране)}
 menuText g OptionsWindowsSaveLayout "Запазване на оформлението" 0 {Запазване на оформлението}
 menuText g OptionsWindowsRestoreLayout "Възстановяване на оформлението" 0 {Възстановяване на оформлението}
+menuText g OptionsResetGeometry "Нулиране на геометрията на прозореца" 0 "Forget every saved window position and size, and put the open windows back to the size their contents need"
 menuText g OptionsLayoutDefault "1 (по подразбиране)" 0
 menuText g OptionsWindowsShowGameInfo "Показване на информация за играта" 0 {Показване на информация за играта}
 menuText g OptionsWindowsAutoLoadLayout "Автоматично зареждане на първото оформление" 0 {Автоматично зареждане на първото оформление при стартиране}
@@ -930,6 +934,36 @@ translate g StartPos {Стартова позиция}
 translate g Total {Общо}
 translate g readonly {само за четене}
 
+# Import a game collection (Database > Import Lumbra Gigabase, Import Ajedrez ...):
+translate g DbDlBusy {Вече се импортира колекция от игри. Моля, изчакайте да приключи.}
+translate g DbDlTarget {Поставете игрите в:}
+translate g DbDlNewBase {Нова база данни}
+translate g DbDlNoDuplicates {Игрите, които вече има отворена база данни (същите играчи, дата, резултат и ходове), се пропускат, така че повторното импортиране по-късно добавя само новите игри.}
+translate g DbDlNewBaseTitle {Дайте име на новата база данни}
+translate g DbDlBaseOpen {Базата данни %s е отворена. Затворете го или изберете друго име.}
+translate g DbDlConfirm {%d файлове, общо %s, ще бъдат изтеглени и разопаковани. Разопаковани, игрите се нуждаят от няколко пъти повече свободно дисково пространство, докато се импортират. Продължаване?}
+translate g DbDlDownloading {Изтегля се %s: %s от %s}
+translate g DbDlDownloadingNoSize {Изтегля се %s: %s}
+translate g DbDlUnpacking {Разопаковане на %s...}
+translate g DbDlFailed {%s не можа да бъде изтеглен:
+%s}
+translate g DbDlUnreachable {Сървърът не може да бъде достигнат или вече не съдържа файла.}
+translate g DbDlIncomplete {Изтеглянето спря преди да пристигне целият файл.}
+translate g DbDlNoDownloader {Изтеглянето изисква curl или пакета Tcl tls.}
+translate g DbDlNo7z {Разопаковането на .7z файл се нуждае от 7-Zip (7zz, 7z или 7za) или bsdtar. Инсталирайте един от тях или разопаковайте файла сами и изберете файла .pgn или .si5 вътре в него.}
+translate g DbDlUnpackFailed {%s не може да бъде разопаковано:
+%s}
+translate g DbDlNoGames {Не е намерен PGN файл или Scid база данни в %s.}
+translate g DbDlNeedPgn {Този файл е база данни на Scid, която може да стане само нова база данни. За да добавите игри към отворена база данни, вместо това изтеглете един от PGN файловете.}
+translate g DbDlExists {%s вече съществува. Изберете друго име за новата база данни.}
+translate g DbDlLumbraBrowser {Gigabase на Lumbra може да бъде изтеглен само от неговата уеб страница, която сега ще се отвори във вашия браузър.}
+translate g DbDlLumbraNew {За нова база данни изтеглете „Lumbra's Gigabase OTB, si5 – Scid 5.0“ (или „Онлайн“) или един от PGN файловете.}
+translate g DbDlLumbraUpdate {За да актуализирате базата данни, изтеглете PGN файл като „OTB partial %d“. Игрите, които базата данни вече има, се пропускат.}
+translate g DbDlLumbraThenChoose {Когато изтеглянето приключи, ще изберете изтегления файл.}
+translate g DbDlLumbraWaiting {Щракнете върху OK, когато изтеглянето приключи, след което изберете изтегления файл.}
+translate g DbDlLumbraFiles {Gigabase файлове на Lumbra}
+translate g DbDlChooseFile {Изберете изтегления Gigabase файл на Lumbra}
+
 # Import games (skip duplicates):
 translate g ImportInto {Импортиране в:}
 translate g ImportStripComments {Премахване на коментари от импортирани игри}
@@ -949,6 +983,10 @@ translate g ErrNotOpen {Това не е отворена база данни.}
 translate g ErrReadOnly {Тази база данни е само за четене; не може да бъде променено.}
 translate g ErrSearchInterrupted {Търсенето беше прекъснато; резултатите са непълни.}
 translate g ErrNoClockComments {В тази игра не бяха намерени [%clk] коментари за часовник.  Добавете времена на часовника чрез прозореца за коментари (Ctrl+E), за да използвате тази функция.}
+translate g WebInterfaceMissing {Уеб интерфейсът (scid-web) не е част от тази инсталация. Той идва с пакетите за освобождаване след версия 5.1.4.88.}
+translate g WebInterfaceFailed {Уеб интерфейсът не може да стартира:}
+translate g WebInterfaceOpenBases {Базите данни, отворени в scidCommunity, отворени само за четене в уеб интерфейса. За да запазите игри от браузъра, първо затворете базата данни тук.\n\nОтворена в браузъра база данни не може да бъде отворена тук, докато уеб интерфейсът не спре.}
+translate g WebInterfaceOpenBasesWin {Базите данни, отворени в scidCommunity, не могат да бъдат отворени в уеб интерфейса. За да използвате такава в браузъра, първо я затворете тук.\n\nОтворена в браузъра база данни не може да бъде отворена тук, докато уеб интерфейсът не спре.}
 translate g ErrFileInUse {Грешка: файлът вече се използва. Моля, затворете всяко друго приложение, използващо тази база данни.}
 
 # Drag and drop
@@ -1063,8 +1101,9 @@ translate g TreeFindStalePos {Текущата позиция вече не съ
 # Note: the next message is the tree window title row. After editing it,
 # check the tree window to make sure it lines up with the actual columns.
 translate g TreeTitleRow \
-  {Ход(ове) ECO Честота Резултат AvElo Perf avLen AvYear %Равенства %Победа}
+  {    Ход                       ECO       Честота      Рез.   AvElo Perf avLen AvYear %Равенства %Победа}
 translate g TreeTotal {ОБЩО}
+translate g TreeWindowTitle {Дърво}
 translate g DoYouWantToSaveFirst {Искате ли първо да спестите}
 translate g AddToMask {Добавете към маската}
 translate g RemoveFromMask {Премахване от маската}
@@ -1248,6 +1287,7 @@ translate g ReviewVarLines {Варианти за запис}
 translate g ReviewVarCp {Граница на вариантите (cp)}
 translate g ReviewMoveWait {Изчакай дълбочината на прегледа}
 translate g ReviewMovetime {Ограничение на времето (ms)}
+translate g ReviewCloudAdopted {%s from the cloud}
 translate g ReviewCloudEval {Cloud pre-pass}
 translate g ReviewEstimatedRating {оценка на представянето (от тази партия)}
 translate g ReviewOpeningMoves {Начални ходове}
@@ -1261,14 +1301,17 @@ translate g ReviewWriting {Записване на прегледа...}
 translate g ReviewCoachSettings {Настройки на треньора...}
 translate g ReviewCoachNoModel {Текстът на треньора е включен, но няма настроен модел. Отворете настройките на прегледа и натиснете Настройки на треньора..., за да изберете доставчик и модел.}
 translate g ReviewCoachKept {Прегледът е отменен: запазени са %s от %s бележки на треньора.}
+translate g ReviewCoachFailed {Треньорска проза: %s от %s отговори са неуспешни; %s се върна с проза. Първият отказ беше: %s}
 translate g ReviewCoachDiscarded {Прегледът е готов, но текстът на треньора бе изхвърлен: друга партия бе отворена, докато моделът пишеше.}
 translate g ReviewCoachSummaryLabel {Резюме}
 translate g ReviewCoachLevelLabel {Ниво}
 translate g ReviewCoachOpeningLabel {Отваряне}
+translate g ReviewCoachOpeningPhase {Фаза на отваряне}
+translate g ReviewCoachMiddlegamePhase {Мидългейм фаза}
+translate g ReviewCoachEndgamePhase {Ендшпил фаза}
 translate g ReviewCoachPhase {движи %d-%d - точност W %.1f%% B %.1f%%, ACPL W %d B %d.}
 translate g ReviewReportMarker {Преглед на играта}
 translate g ReviewReportSide {%s: %s%% точност, ACPL %d}
-translate g ReviewReportLabels {%s етикети: %s}
 translate g ReviewReportKeyMoments {Ключови моменти: %s}
 translate g ReviewReportPhases {Фази: %s}
 translate g ReviewReportPhase {%s ходове %d-%d (%s %.1f / %s %.1f)}
@@ -1323,6 +1366,8 @@ translate g EngineProtocol {Комуникационен протокол}
 translate g EngineNotation {Нотиране на ходовете}
 translate g EngineFlipEvaluation {Обърнете перспективата за оценка}
 translate g EngineShowLog {Показване на регистъра на комуникацията}
+translate g EboardGuideReplay {Електронна дъска: насочвано повторение}
+translate g EboardGuideReplayTip {След като направите хода, дъската светва, преминете към следващия ход на играта}
 translate g EngineNetworkd {Приемайте отдалечени връзки}
 translate g EngineSelect {Изберете текущия двигател}
 translate g EngineAddLocal {Добавете локален двигател}
@@ -1699,7 +1744,7 @@ translate g DBSelectSet {Преглед}
 translate g DBSelectSetUse {Търсене в този изглед}
 translate g DBSelectSetClose {Изглед отблизо}
 translate g MergedListTitle {Обединен списък с игри}
-translate g MergedViewTitle {View %s}
+translate g MergedViewTitle {Преглед на %s}
 translate g MergedPrev {Предишна страница}
 translate g MergedNext {Следваща страница}
 translate g MergedStatus {%s бази данни, %s игри; показва %s}
@@ -1729,6 +1774,7 @@ translate g SearchResultGone {Партията, от която идва тоз�
 translate g FilterAnd {И (ограничен филтър)}
 translate g FilterOr {ИЛИ (Добавяне към филтъра)}
 translate g FilterIgnore {ИГНОРИРАНЕ (Нулиране на филтъра)}
+translate g FilterInvert {Обърнете}
 translate g SearchType {Тип търсене:}
 translate g SearchBoardExact {Точна позиция (всички фигури на едни и същи квадратчета)}
 translate g SearchBoardPawns {Пешки (еднакъв материал, всички пешки на едни и същи полета)}
@@ -2096,6 +2142,7 @@ translate g SoundsAnnounceNew {Обявете нови ходове, докат�
 translate g SoundsMoveSoundOnly {Преместване само на звук (деактивиране на съобщения)}
 translate g SoundsAnnounceForward {Обявявайте ходове, когато се придвижвате с един ход напред}
 translate g SoundsAnnounceBack {Съобщаване при прибиране или придвижване назад с един ход}
+translate g SoundsAnnotationCues {Звукови знаци за анотации (!!, !, !?, ?!, ?, ??) и коментари при движение напред}
 translate g SoundsSoundDisabled {Scid не можа да намери аудио пакета Snack при стартиране;\nЗвукът е деактивиран.}
 
 # Upgrading databases:
@@ -2376,24 +2423,8 @@ translate g CCDlgLoginName  {Име за вход:}
 translate g CCDlgPassword   {Парола:}
 translate g CCDlgShowPassword {Покажи парола}
 
-# Connect Hardware dialogs
-translate g ExtHWConfigConnection {Конфигурирайте външен хардуер}
-translate g ExtHWPort {Порт}
-translate g ExtHWEngineCmd {Команда на двигателя}
-translate g ExtHWEngineParam {Параметър на двигателя}
-translate g ExtHWShowButton {Покажи бутон}
-translate g ExtHWHardware {Хардуер}
-translate g ExtHWNovag {Новаг Цитрин}
-translate g ExtHWInputEngine {Входящ двигател}
-translate g ExtHWNoBoard {Без дъска}
-translate g NovagReferee {Рефер}
-
-# Input Engine dialogs
-translate g IEConsole {Входна конзола на двигателя}
-translate g IESending {Изпратени ходове}
-translate g IESynchronise {Синхронизирайте}
+# Rotate the board (board context menu)
 translate g IERotate  {Завъртете}
-translate g IEUnableToStart {Не може да се стартира Input Engine:}
 
 translate g Board {дъска}
 translate g showGameInfo {Показване на информация за играта}
@@ -2429,6 +2460,7 @@ translate g NoSavedLayout {No saved layout yet: keeping this arrangement. Option
 translate g ConfirmStripGames {Премахване на анотации от %d избрани игри?}
 
 translate g ConvertNullMove {Преобразуване на нулеви ходове в коментари}
+translate g ExportNagComments {Писане на символи Lichess игнорира (по-добър ход, по-лош ход...) като коментари}
 translate g SetupBoard {Табло за настройка}
 translate g Rotate {Завъртете}
 translate g SwitchColors {Превключете цветовете}
@@ -2487,6 +2519,8 @@ translate g Ambiguous {Двусмислен}
 #Preferences Dialog
 translate g OptionsToolbar "Лента с инструменти"
 translate g OptionsBoard "Шахматна дъска"
+translate g OptionsAnalysis {Анализ}
+translate g OptionsEvalBarRange {Диапазон на лентата за оценка}
 translate g OptionsBoardSize "Размер на дъската"
 translate g OptionsBoardPieces "Стил на парчета"
 translate g OptionsInternationalization "Интернационализация"
@@ -2648,6 +2682,41 @@ translate g CQLUnreadableGames {%d партии не можаха да бъда�
 
 # A refused annotation symbol on a full move (addNag says so in the info line).
 translate g NagLimitReached {This move already carries the maximum number of annotation symbols}
+
+translate g StackTitle {Редактиране на стека}
+translate g StackEdit {Редактиране на стека}
+translate g StackChain {Верига}
+translate g StackWholeChain {Прилага се към цялата верига}
+translate g StackEvaluates {Оценява като}
+translate g StackStep {стъпка}
+translate g StackOperator {Оператор}
+translate g StackGroup {Група}
+translate g StackUngroup {Разгрупиране}
+translate g StackGroupNeeds {Групирането обгръща стъпките, които стоят в същия списък; те са в различни скоби. Първо ги разгрупирайте.}
+translate g StackMatchInverted {Съвпадението е обърнато}
+translate g StackNegate {Отхвърляне на стека}
+translate g StackApply {Приложете и стартирайте отново}
+translate g StackInvert {Обърнете}
+translate g StackInvertHint {допълнение на резултата по-горе}
+translate g StackRemoved {%s игри премахнати}
+translate g StackRemovedOne {1 игра}
+translate g StackRemove {Премахнете}
+translate g StackNone {Нищо не се прилага към цялата верига.}
+translate g StackNothing {Нищо за повторно изпълнение.}
+translate g StackFreeTip {Няма нищо за повторно изпълнение: стъпките преди съвета вече са там, в %s бази данни.}
+translate g StackRerun {Изпълнява повторно %s от %s стъпки в %s бази данни.}
+translate g StackReplaying {Повторно прилагане на стека}
+translate g StackReplayingBase {Повторно прилагане на стека към %s}
+translate g StackReapplying {Повторно прилагане на стъпка %s от %s: %s}
+translate g StackEarlier {… %s по-рано}
+translate g StackInvertLine {обърнете целия резултат}
+translate g StackRemoveLine {след това премахнете %s игри}
+translate g StackRemoveLineOne {след това премахнете 1 игра}
+translate g StackHeader {Търсене в заглавката}
+translate g StackPosition {Позиция}
+translate g StackCQL {CQL}
+translate g StackTags {Етикети}
+translate g MergedRemoveFromFilter {Извадете от филтъра}
 }
 # end of english.tcl
 

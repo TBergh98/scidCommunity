@@ -171,6 +171,8 @@ menuText N WindowsBook "Boek Venster" 0 {Open/sluit het Boek venster}
 menuText N WindowsCorrChess "Correspondentieschaak venster" 0 \
     {Open/sluit het correspondentieschaak venster}
 menuText N WindowsGraph "Analyse grafiek" 0 {Open het grafiekvenster met de zettijden en evaluaties}
+menuText N WindowsWebInterface "Webinterface" 0 {Start de webinterface en open deze in uw webbrowser (deze bedient uw basismap en recent gebruikte databases)}
+menuText N WindowsWebStop "Stop de webinterface" 1 {Stop de webinterface}
 menuText N WindowsPresentationBoard "Presentatiebord" 0 {Open/sluit een alleen-bordvenster dat het moederbord volgt, voor een projector of een tweede scherm}
 menuText N WindowsPresentationFreeze "Presentatiebord bevriezen" 0 {Stop/hervat het presentatiebord, zodat u door het spel kunt navigeren zonder dat het publiek het ziet}
 translate N PresentationFrozen {Frozen - het presentatiebord volgt niet}
@@ -241,9 +243,6 @@ menuText N ToolsCtgConvert "Converteer CTG naar OBR..." 0 {Converteer een ChessB
 menuText N ToolsRapidAnnotate "Annoteer vanuit de scoregrafiek" 0 {Schrijf de evaluaties en annotaties van de enginescoregrafiek in het huidige spel (Ctrl+Shift+A)}
 menuText N ToolsDownloadTWIC "Download TWIC-spelletjes" 0 {Download de nieuwste The Week In Chess (TWIC)-partijen}
 menuText N ToolsConnectHardware "Verbind Hardware" 0 {Verbind externe hardware}
-menuText N ToolsConnectHardwareConfigure "Configureer..." 0 {Configureer externe hardware en verbinding}
-menuText N ToolsConnectHardwareNovagCitrineConnect "Verbind Novag Citrine" 0 {Verbind Novag Citrine}
-menuText N ToolsConnectHardwareInputEngineConnect "Verbind Invoer Engine" 0 {Verbind Invoer Engine (e.g. DGT)}
 
 menuText N ToolsPInfo "Speler Informatie"  7 \
   {Open/wijzig het spelerinformatievenster}
@@ -277,6 +276,9 @@ menuText N ToolsImportFile "PGN database importeren..." 4 \
   {Importeer PGN bestand}
 menuText N ToolsImportExportFolder "Een map met databases importeren/exporteren..." 0 \
   {Verander elk PGN- en ChessBase-bestand in een map in een Scid-database, of elke Scid-database in een ChessBase-database}
+menuText N DbImportLumbra "Importeer Lumbra Gigabase" 7 {Importeer Lumbra's Gigabase in een nieuwe of open database en sla de games die al aanwezig zijn over}
+menuText N DbImportAjedrezCorr "Ajedrez-correspondentie importeren" 8 {Download de correspondentiespellen van Ajedrez Data naar een nieuwe of open database en sla de spellen die al aanwezig zijn over}
+menuText N DbImportAjedrezOTB "Ajedrez OTB importeren" 16 {Download de over-the-board-spellen van Ajedrez Data naar een nieuwe of open database en sla de spellen die al aanwezig zijn over}
 menuText N FileImportRTF "RTF-game importeren..." 0 \
   {Importeer een game vanuit een RTF-bestand gemaakt door scidCommunity}
 menuText N ToolsStartEngine1 "Start engine 1" 0  {Start engine 1}
@@ -339,6 +341,7 @@ menuText N OptionsRepetitionDialog "Pop-updialoog" 0 {Toon een modale dialoog di
 translate N RepetitionTwice {2-voudige herhaling}
 translate N RepetitionThreefold {Tekenen - 3-voudige herhaling}
 menuText N OptionsMovesSpace "Voeg spaties toe na het zetnummer" 0 {Voeg spaties toe na het zetnummer}
+menuText N OptionsMovesEngineMoveNumbers "Verplaats getallen in het enginevenster" 0 {Toon zetnummers op de regels van het Engine-venster}
 menuText N OptionsMovesLichess "Lichess/ChessBase-formaat voor annotaties" 0 {Gebruik het Lichess/ChessBase-formaat voor vierkante markeringen en pijlen}
 menuText N OptionsMovesKey "Auto-aanvullen" 0 \
   {Aan/uitschakelen van toetsenbordzet auto-aanvullen}
@@ -358,6 +361,7 @@ menuText N OptionsResources "Bronnen..." 0 {Kies bronbestanden en -mappen}
 menuText N OptionsWindowsDock "Veranker de vensters" 0 {Veranker de vensters}
 menuText N OptionsWindowsSaveLayout "Opmaak opslaan" 0 {Opmaak opslaan}
 menuText N OptionsWindowsRestoreLayout "Opmaak herstellen" 0 {Opmaak herstellen}
+menuText N OptionsResetGeometry "Venstergeometrie opnieuw instellen" 0 "Forget every saved window position and size, and put the open windows back to the size their contents need"
 menuText N OptionsLayoutDefault "1 (standaard)" 0
 menuText N OptionsWindowsShowGameInfo "Toon de informatie over de partij" 0 {Toon de informatie over de partij}
 menuText N OptionsWindowsAutoLoadLayout "Auto laad eerste layout" 0 {Auto laad eerste layout bij opstarten}
@@ -918,6 +922,36 @@ translate N StartPos {Begin stelling}
 translate N Total {Totaal}
 translate N readonly {alleen-lezen}
 
+# Import a game collection (Database > Import Lumbra Gigabase, Import Ajedrez ...):
+translate N DbDlBusy {Er wordt al een gamecollectie geïmporteerd. Wacht tot het klaar is.}
+translate N DbDlTarget {Zet de spellen erin:}
+translate N DbDlNewBase {Een nieuwe databank}
+translate N DbDlNoDuplicates {Partijen die al in een open database staan ​​(dezelfde spelers, datum, resultaat en zetten) worden overgeslagen, dus als u later opnieuw importeert, worden alleen de nieuwe partijen toegevoegd.}
+translate N DbDlNewBaseTitle {Geef de nieuwe database een naam}
+translate N DbDlBaseOpen {De databank %s is geopend. Sluit het of kies een andere naam.}
+translate N DbDlConfirm {%d-bestanden, %s in totaal, worden gedownload en uitgepakt. Uitgepakt hebben de games tijdens het importeren meerdere malen zoveel vrije schijfruimte nodig. Doorgaan?}
+translate N DbDlDownloading {%s downloaden: %s van %s}
+translate N DbDlDownloadingNoSize {%s downloaden: %s}
+translate N DbDlUnpacking {Uitpakken %s...}
+translate N DbDlFailed {%s kon niet worden gedownload:
+%s}
+translate N DbDlUnreachable {De server kan niet worden bereikt of heeft het bestand niet meer.}
+translate N DbDlIncomplete {De download stopte voordat het hele bestand was aangekomen.}
+translate N DbDlNoDownloader {Voor het downloaden is curl nodig, of het Tcl tls-pakket.}
+translate N DbDlNo7z {Voor het uitpakken van een .7z-bestand is 7-Zip (7zz, 7z of 7za) of bsdtar nodig. Installeer een van deze, of pak het bestand zelf uit en kies het .pgn- of .si5-bestand erin.}
+translate N DbDlUnpackFailed {%s kon niet worden uitgepakt:
+%s}
+translate N DbDlNoGames {Er is geen PGN-bestand of Scid-database gevonden in %s.}
+translate N DbDlNeedPgn {Dit bestand is een Scid-database, die alleen een nieuwe database kan worden. Om games aan een open database toe te voegen, downloadt u in plaats daarvan een van de PGN-bestanden.}
+translate N DbDlExists {%s bestaat al. Kies een andere naam voor de nieuwe database.}
+translate N DbDlLumbraBrowser {Lumbra's Gigabase kan alleen worden gedownload vanaf de webpagina, die nu in uw browser wordt geopend.}
+translate N DbDlLumbraNew {Voor een nieuwe database downloadt u "Lumbra's Gigabase OTB, si5 - Scid 5.0" (of "Online"), of een van de PGN-bestanden.}
+translate N DbDlLumbraUpdate {Om de database up-to-date te houden, downloadt u een PGN-bestand zoals "OTB gedeeltelijk %d". Partijen die al in de database staan, worden overgeslagen.}
+translate N DbDlLumbraThenChoose {Wanneer het downloaden is voltooid, kiest u het gedownloade bestand.}
+translate N DbDlLumbraWaiting {Klik op OK wanneer het downloaden is voltooid en kies vervolgens het gedownloade bestand.}
+translate N DbDlLumbraFiles {Lumbra's Gigabase-bestanden}
+translate N DbDlChooseFile {Kies het gedownloade Gigabase-bestand van Lumbra}
+
 # Import games (skip duplicates):
 translate N ImportInto {Importeren in:}
 translate N ImportStripComments {Verwijder opmerkingen uit geïmporteerde games}
@@ -937,6 +971,10 @@ translate N ErrNotOpen {Deze database is niet geopend.} ;
 translate N ErrReadOnly {Deze database is alleen lezen; kan niet veranderd worded.} ;
 translate N ErrSearchInterrupted {Zoeken werd onderbroken; de resultaten zijn onvolledig.} ;
 translate N ErrNoClockComments {Er zijn geen [%clk] klokcommentaren gevonden in dit spel.    Voeg kloktijden toe via het opmerkingenvenster (Ctrl+E) om deze functie te gebruiken.}
+translate N WebInterfaceMissing {De webinterface (scid-web) maakt geen deel uit van deze installatie. Het wordt geleverd met de releasepakketten na versie 5.1.4.88.}
+translate N WebInterfaceFailed {De webinterface kan niet starten:}
+translate N WebInterfaceOpenBases {Databases die in scidCommunity worden geopend, zijn alleen-lezen geopend in de webinterface. Om games vanuit de browser op te slaan, sluit u eerst hier de database.\n\nEen database die in de browser is geopend, kan hier pas worden geopend als de webinterface stopt.}
+translate N WebInterfaceOpenBasesWin {Databases die in scidCommunity zijn geopend, kunnen niet in de webinterface worden geopend. Als u er een in de browser wilt gebruiken, sluit u deze eerst hier.\n\nEen database die in de browser is geopend, kan hier pas worden geopend als de webinterface stopt.}
 translate N ErrFileInUse {Fout: het bestand is al in gebruik. Sluit alle andere toepassingen die deze database gebruiken.}
 
 # Drag and drop
@@ -1054,6 +1092,7 @@ translate N TreeFindStalePos {De huidige stelling komt niet meer overeen met de 
 translate N TreeTitleRow \
 {Zet                           ECO    Frekwentie    Score  GemElo Prest avLen GemJaar %Remises  %Winnennen} ;
 translate N TreeTotal {TOTAAL}
+translate N TreeWindowTitle {Boom}
 translate N DoYouWantToSaveFirst {Wil u eerst de verandering bewaren?}
 translate N AddToMask {Toevoegen aan het Masker}
 translate N RemoveFromMask {Verwijderen uit het Masker}
@@ -1237,6 +1276,7 @@ translate N ReviewVarLines {Varianten om te schrijven}
 translate N ReviewVarCp {Variantmarge (cp)}
 translate N ReviewMoveWait {Wacht op de beoordelingsdiepte}
 translate N ReviewMovetime {Tijdslimiet (ms)}
+translate N ReviewCloudAdopted {%s from the cloud}
 translate N ReviewCloudEval {Cloud pre-pass}
 translate N ReviewEstimatedRating {prestatiebeoordeling (uit deze partij)}
 translate N ReviewOpeningMoves {Openingszetten}
@@ -1250,14 +1290,17 @@ translate N ReviewWriting {Bezig het verslag te schrijven...}
 translate N ReviewCoachSettings {Coachinstellingen...}
 translate N ReviewCoachNoModel {Coachtekst staat aan, maar er is geen model ingesteld. Open de verslaginstellingen en druk op Coachinstellingen... om een provider en model te kiezen.}
 translate N ReviewCoachKept {Verslag geannuleerd: %s van %s coachnotities zijn bewaard.}
+translate N ReviewCoachFailed {Coachproza: %s van %s antwoorden mislukten; %s kwam terug met proza. De eerste fout was: %s}
 translate N ReviewCoachDiscarded {Het verslag is klaar, maar de coachtekst is weggegooid: er is een andere partij geopend terwijl het model schreef.}
 translate N ReviewCoachSummaryLabel {Samenvatting}
 translate N ReviewCoachLevelLabel {Niveau}
 translate N ReviewCoachOpeningLabel {Opening}
+translate N ReviewCoachOpeningPhase {Openingsfase}
+translate N ReviewCoachMiddlegamePhase {Middenspel fase}
+translate N ReviewCoachEndgamePhase {Eindspel fase}
 translate N ReviewCoachPhase {beweegt %d-%d - nauwkeurigheid W %.1f%% B %.1f%%, ACPL W %d B %d.}
 translate N ReviewReportMarker {Spelrecensie}
 translate N ReviewReportSide {%s: %s%% nauwkeurigheid, ACPL %d}
-translate N ReviewReportLabels {%s labels: %s}
 translate N ReviewReportKeyMoments {Belangrijke momenten: %s}
 translate N ReviewReportPhases {Fasen: %s}
 translate N ReviewReportPhase {%s beweegt %d-%d (%s %.1f / %s %.1f)}
@@ -1312,6 +1355,8 @@ translate N EngineProtocol {Communicatieprotocol}
 translate N EngineNotation {Notatie van de zetten}
 translate N EngineFlipEvaluation {Evaluatieperspectief omdraaien}
 translate N EngineShowLog {Toon communicatielogboek}
+translate N EboardGuideReplay {E-board: begeleide herhaling}
+translate N EboardGuideReplayTip {Zodra u de zet heeft gedaan, licht het bord op en gaat u verder met de volgende zet van het spel}
 translate N EngineNetworkd {Accepteer externe verbindingen}
 translate N EngineSelect {Selecteer de huidige motor}
 translate N EngineAddLocal {Voeg een lokale engine toe}
@@ -1695,7 +1740,7 @@ translate N DBSelectSet {Zie}
 translate N DBSelectSetUse {Doorzoek deze weergave}
 translate N DBSelectSetClose {dichtbij dichtbij}
 translate N MergedListTitle {Samengevoegde spellijst}
-translate N MergedViewTitle {View %s}
+translate N MergedViewTitle {Bekijk %s}
 translate N MergedPrev {Vorige pagina}
 translate N MergedNext {Volgende pagina}
 translate N MergedStatus {%s databases, %s spellen; toont %s}
@@ -1725,6 +1770,7 @@ translate N SearchResultGone {De partij waar dit resultaat vandaan komt, staat n
 translate N FilterAnd {AND (Selectie beperken)}
 translate N FilterOr {OR (Selectie uitbreiden)}
 translate N FilterIgnore {Selectie Ongedaan maken}
+translate N FilterInvert {Omkeren}
 translate N SearchType {Zoek type stelling:}
 translate N SearchBoardExact {Exacte stelling (stukken op dezelfde velden)}
 translate N SearchBoardPawns {Pionnen (hetzelfde materiaal, alle pionnen op dezelfde velden)}
@@ -2097,6 +2143,7 @@ translate N SoundsAnnounceNew {Kondig nieuwe zetten aan als ze gedaan worden} ;
 translate N SoundsMoveSoundOnly {Alleen geluid verplaatsen (aankondigingen uitschakelen)}
 translate N SoundsAnnounceForward {Kondig  aan als één zet vooruit gedaan wordt} ;
 translate N SoundsAnnounceBack {Kondig  aan als één zet terug gedaan of genomen wordt} ;
+translate N SoundsAnnotationCues {Geluidssignalen voor annotaties (!!, !, !?, ?!, ?, ??) en opmerkingen bij het vooruitgaan}
 translate N SoundsSoundDisabled {Scid kon het snack-audiopakket niet vinden bij het opstarten;\nhet geluid is uitgeschakeld.}
 
 # Upgrading databases:
@@ -2382,24 +2429,8 @@ translate N CCDlgLoginName  {Login Naam:}
 translate N CCDlgPassword   {Paswoord:}
 translate N CCDlgShowPassword {Wachtwoord tonen}
 
-# Connect Hardware dialogs
-translate N ExtHWConfigConnection {Configureer externe hardware}
-translate N ExtHWPort {Poort}
-translate N ExtHWEngineCmd {Engine commando}
-translate N ExtHWEngineParam {Engine parameters}
-translate N ExtHWShowButton {Toon de knop}
-translate N ExtHWHardware {Hardware}
-translate N ExtHWNovag {Novag Citrine}
-translate N ExtHWInputEngine {Invoer Engine}
-translate N ExtHWNoBoard {Geen bord}
-translate N NovagReferee {Scheidsrechter}
-
-# Input Engine dialogs
-translate N IEConsole {Invoer Engine Console}
-translate N IESending {Zetten verzonden voor}
-translate N IESynchronise {Synchroniseer}
+# Rotate the board (board context menu)
 translate N IERotate  {Roteer}
-translate N IEUnableToStart {De Input engine start niet:}
 
 translate N Board {Bord}
 translate N showGameInfo {Toon de partij informatie}
@@ -2435,6 +2466,7 @@ translate N NoSavedLayout {No saved layout yet: keeping this arrangement. Option
 translate N ConfirmStripGames {Annotaties van %d geselecteerde games verwijderen?}
 
 translate N ConvertNullMove {Converteer nulbewegingen naar opmerkingen}
+translate N ExportNagComments {Schrijf symbolen die Lichess negeert (betere zet, slechtere zet...) als commentaar}
 translate N SetupBoard {Opstellingsbord}
 translate N Rotate {Draaien}
 translate N SwitchColors {Wissel van kleur}
@@ -2493,6 +2525,8 @@ translate N Ambiguous {Ambigu}
 #Preferences Dialog
 translate N OptionsToolbar "Gereedschappenbalk"
 translate N OptionsBoard "Bord"
+translate N OptionsAnalysis {Analyse}
+translate N OptionsEvalBarRange {Evaluatiebalkbereik}
 translate N OptionsBoardSize "Grootte van bord"
 translate N OptionsBoardPieces "Bord Stukken Stijl"
 translate N OptionsInternationalization "Internationalisering"
@@ -2654,6 +2688,41 @@ translate N CQLUnreadableGames {%d partij(en) konden niet worden gelezen}
 
 # A refused annotation symbol on a full move (addNag says so in the info line).
 translate N NagLimitReached {This move already carries the maximum number of annotation symbols}
+
+translate N StackTitle {Stapel bewerken}
+translate N StackEdit {Stapel bewerken}
+translate N StackChain {Ketting}
+translate N StackWholeChain {Toegepast op de hele keten}
+translate N StackEvaluates {Evalueert als}
+translate N StackStep {Stap}
+translate N StackOperator {Exploitant}
+translate N StackGroup {Groep}
+translate N StackUngroup {Degroeperen}
+translate N StackGroupNeeds {Groep wraps stappen die in dezelfde lijst staan; deze staan ​​tussen verschillende haakjes. Degroepeer ze eerst.}
+translate N StackMatchInverted {Wedstrijd omgekeerd}
+translate N StackNegate {Negeer stapel}
+translate N StackApply {Toepassen en opnieuw uitvoeren}
+translate N StackInvert {Omkeren}
+translate N StackInvertHint {aanvulling op het bovenstaande resultaat}
+translate N StackRemoved {%s spellen verwijderd}
+translate N StackRemovedOne {1 spel}
+translate N StackRemove {Verwijderen}
+translate N StackNone {Op de hele keten wordt niets toegepast.}
+translate N StackNothing {Niets om opnieuw uit te voeren.}
+translate N StackFreeTip {Niets om opnieuw uit te voeren: de stappen vóór de tip zijn al aanwezig in %s-databases.}
+translate N StackRerun {Voert %s van %s stappen opnieuw uit in %s databases.}
+translate N StackReplaying {De stapel opnieuw aanbrengen}
+translate N StackReplayingBase {De stapel opnieuw toepassen op %s}
+translate N StackReapplying {Stap %s van %s opnieuw toepassen: %s}
+translate N StackEarlier {… %s eerder}
+translate N StackInvertLine {keer dat hele resultaat om}
+translate N StackRemoveLine {verwijder vervolgens %s-spellen}
+translate N StackRemoveLineOne {verwijder dan 1 spel}
+translate N StackHeader {Koptekst zoeken}
+translate N StackPosition {Positie}
+translate N StackCQL {CQL}
+translate N StackTags {Labels}
+translate N MergedRemoveFromFilter {Verwijder uit het filter}
 }
 # end of english.tcl
 

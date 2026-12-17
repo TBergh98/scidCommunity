@@ -72,7 +72,7 @@ proc ::reviewdriver::start {enginecfg positions mpv lim onprogress ondone {cloud
     set token "pass$seq"
     set job($token) [dict create \
         id $id enginecfg $enginecfg positions $positions index -1 \
-        mpv $mpv limits $lim results {} lines {} configured 0 \
+        mpv $mpv limits $lim results {} lines {} shown {} configured 0 \
         stopped 0 onprogress $onprogress ondone $ondone \
         cloud $cloud variant $variant sources {} waiting "" inflight "" \
         decided {} cloudwins {}]
@@ -112,6 +112,7 @@ proc ::reviewdriver::stop {token {restore 1}} {
     variable job
     variable pass
     variable state
+    variable lineAt
     if {![info exists job($token)]} {
         return 0
     }
@@ -125,6 +126,7 @@ proc ::reviewdriver::stop {token {restore 1}} {
         }
     }
     unset job($token)
+    unset -nocomplain lineAt($token)
     catch { ::engine::send $id StopGo }
     ::reviewdriver::closeSoon $id
     # A run of ours that is stopped here writes nothing - the write phase only
@@ -208,13 +210,19 @@ proc ::reviewdriver::callback {token msg} {
             ::reviewdriver::collect $token $msgData
         }
         "InfoBestMove" {
+            # The last MultiPV set of a position can arrive inside the throttle's
+            # window and never be drawn; publishing it here costs one paint and
+            # leaves the reader looking at the lines the search actually ended on.
+            catch { ::reviewdriver::publishLines $token 1 }
             ::reviewdriver::next $token
         }
         "InfoReady" {
             # The engine was stopped: ::reviewdriver::cloudArrived sends StopGo
             # when a cloud reply is deeper than the depth bound, and the engine
             # layer answers that with InfoReady (it suppresses InfoBestMove on
-            # a stop). The search is over; settle the position and move on.
+            # a stop). The search is over, and its last set deserves the same
+            # flush before the pass moves on.
+            catch { ::reviewdriver::publishLines $token 1 }
             ::reviewdriver::next $token
         }
         "InfoDisconnected" {
@@ -232,6 +240,12 @@ proc ::reviewdriver::configure {token} {
     # ::review::effective, not the preset itself: a pass is a second engine, and
     # that is where the ceiling on the threads and hash it may take lives. Ask
     # the preset here and a 110 GB transposition table is allocated twice.
+    #
+    # The preset is the user's choice, for the verifier as much as for the pass:
+    # a second opinion is configured from ITS preset - its threads, its hash,
+    # under the review's own caps - and is only made to search as deep or as long
+    # as the pass by the limits `Go` carries. The pass's limits therefore do not
+    # change which threads the second engine asks for.
     set eff [::review::effective [dict get $job($token) enginecfg]]
     foreach key {threads hash} {
         set value [dict get $eff $key]
@@ -297,6 +311,27 @@ proc ::reviewdriver::collect {token msgData} {
     }
     dict set lines $multipv [list $depth $score $score_type $pv]
     dict set job($token) lines $lines
+    # What the pane shows is this position's slot set as it stands: a slot it
+    # has not reported yet keeps the previous depth's line, as the engine
+    # window's own MultiPV list does. The set starts empty at each position (see
+    # ::reviewdriver::next) - the pane is not repainted until the new position
+    # reports, so it does not blink, but a line from the position before is never
+    # drawn under this one's board.
+    # Once a deeper cloud reply has won this position, its set is what the pane
+    # shows and the verdict uses: the local search's last lines before it stops
+    # do not replace it.
+    if {[dict exists $job($token) index] \
+            && [dict exists $job($token) cloudwins [dict get $job($token) index]]} {
+        return
+    }
+    set shown {}
+    catch { set shown [dict get $job($token) shown] }
+    dict set job($token) shown \
+        [dict merge $shown [dict create $multipv [list $depth $score $score_type $pv]]]
+    # The pane follows the search, not the position boundaries: the reader is
+    # watching the lines being considered, and a line a ply old is not that.
+    # publishLines throttles, so an Info line is not a paint.
+    ::reviewdriver::publishLines $token
 }
 
 # Is the cloud pre-pass module in this tree? A harness that drives the driver
@@ -340,7 +375,16 @@ proc ::reviewdriver::next {token} {
         }
         dict set job($token) index $index
         dict set job($token) lines {}
+        # The slot set starts again too. The pane is not repainted here, so it
+        # keeps the last lines until this position reports - but a slot left over
+        # from the position before must not be merged into this one's set, where
+        # it would be numbered and signed from this position's FEN.
+        dict set job($token) shown {}
         lassign [lindex $positions $index] ply spec
+        # This position has reported no line yet. The pane keeps the lines of the
+        # one before until this position answers - a static display, as the engine
+        # window's own MultiPV list is - and its board has already moved here
+        # through runProgress.
         set id [dict get $j id]
         # The cloud first: a position it already covers at the depth the pass was
         # asked for is not searched again. ::reviewcloud decides, from the
@@ -359,6 +403,15 @@ proc ::reviewdriver::next {token} {
             # No Go at all for this position.
             dict set job($token) decided $index [dict create \
                 lines [dict get $decision lines] depth [dict get $decision depth]]
+            # The pane shows what the run considered, and for this position that
+            # is the cloud's set: it is the evaluation the verdict will use, and a
+            # pane left on the position before would be showing lines this run
+            # never considered here.
+            dict set job($token) shown [dict get $decision lines]
+            # Forced: the position before has just flushed its own set, so an
+            # unforced publish lands inside the throttle and is dropped, leaving
+            # the old lines under this position's board.
+            ::reviewdriver::publishLines $token 1
             continue
         }
         if {$action eq "wait"} {
@@ -407,6 +460,7 @@ proc ::reviewdriver::primaryDepth {lines} {
 #     the local engine is the one the user configured.
 proc ::reviewdriver::settle {token index ply} {
     variable job
+    variable state
     set j $job($token)
     set local [dict get $j lines]
     set chosen ""
@@ -456,6 +510,14 @@ proc ::reviewdriver::settle {token index ply} {
         }
     }
     dict set job($token) sources $ply [dict create source $source depth $depth]
+    # The pre-pass's own tally, kept on the run's live state so the status line can
+    # say how much of the pass the cloud answered. It is a fact about this run, not
+    # about the game: it goes nowhere near the game's record.
+    if {$source eq "cloud"} {
+        set n 0
+        catch { set n [dict get $state cloudAdopted] }
+        dict set state cloudAdopted [expr {$n + 1}]
+    }
     return $chosen
 }
 
@@ -486,6 +548,10 @@ proc ::reviewdriver::cloudArrived {token handle entry} {
     if {![::reviewcloud::deeper $D [dict get $entry depth]]} { return }
     set index [dict get $j index]
     dict set job($token) cloudwins $index 1
+    # The pane shows the set the verdict is about to use: a deeper cloud reply is
+    # this position's evaluation, and the local search is being stopped for it.
+    dict set job($token) shown $lines
+    ::reviewdriver::publishLines $token
     catch { ::engine::send [dict get $j id] StopGo }
     return
 }
@@ -514,6 +580,9 @@ proc ::reviewdriver::cloudWaitDone {token handle entry} {
     if {$adopt} {
         dict set job($token) decided $index [dict create \
             lines $lines depth [dict get $entry depth]]
+        # The pane shows the set the verdict uses, as on the cached path.
+        dict set job($token) shown $lines
+        catch { ::reviewdriver::publishLines $token 1 }
         ::reviewdriver::next $token
         return
     }
@@ -566,6 +635,7 @@ proc ::reviewdriver::cloudTimedOut {token handle} {
 proc ::reviewdriver::finish {token} {
     variable job
     variable state
+    variable lineAt
     if {![info exists job($token)]} {
         return
     }
@@ -575,6 +645,7 @@ proc ::reviewdriver::finish {token} {
     set results [dict get $j results]
     set done [dict get $j ondone]
     unset job($token)
+    unset -nocomplain lineAt($token)
     # finish runs inside the last InfoBestMove reply, so the close is queued rather
     # than done here; ondone still sees the whole result.
     ::reviewdriver::closeSoon $id
@@ -593,6 +664,7 @@ proc ::reviewdriver::finish {token} {
 proc ::reviewdriver::lost {token} {
     variable job
     variable state
+    variable lineAt
     if {![info exists job($token)]} {
         return
     }
@@ -624,6 +696,7 @@ proc ::reviewdriver::lost {token} {
     if {![dict size $state]} { set state [::reviewdriver::blankState] }
     dict set state sources $sources
     unset job($token)
+    unset -nocomplain lineAt($token)
     set done [dict get $j ondone]
     if {$done ne ""} {
         catch { {*}$done $results }
@@ -699,7 +772,23 @@ proc ::reviewdriver::planPositions {map plan} {
 # mover: no colour flip. `mate` is a distance to mate and becomes the encoding
 # the label ladder and the graph share. `lowerbound`/`upperbound` are bounds on a
 # score the engine never finished, which is not a verdict.
+#
+# This is the one place an engine line becomes a score the review reasons on, so
+# it is also the place the ceiling lives (::movelabels::capCp): a `cp` in the
+# thousands is how an engine reports a win it has proved but cannot yet call a
+# mate, not a count of pawns, and every figure built from this - the ladder's
+# pair, the comment's [%eval], a variation's score, the coach's facts - reads the
+# same number at the same ceiling.
 proc ::reviewdriver::lineScore {line} {
+    set cp [::reviewdriver::lineRawScore $line]
+    if {$cp eq ""} { return "" }
+    return [::movelabels::capCp $cp]
+}
+
+# The line's own score before the ceiling: a mate keeps its distance encoding and
+# a centipawn is left exactly as the engine reported it. `lineScore` is what
+# everything reads; this is the parse underneath it.
+proc ::reviewdriver::lineRawScore {line} {
     if {[llength $line] < 4} { return "" }
     lassign $line depth score score_type pv
     if {$score eq "" || ![string is integer -strict $score]} { return "" }
@@ -730,6 +819,32 @@ proc ::reviewdriver::lines {results ply mpv} {
         set pv [lindex $line 3]
         if {![llength $pv]} { continue }
         lappend out [list $cp $pv]
+    }
+    return $out
+}
+
+# A position's MultiPV set as ::reviewprogress draws it:
+# {multipv depth score score_type pv} in MultiPV order.
+#
+# The pane needs the slot's own score type as well as the score - a mate is not
+# a centipawn count - and index order is the only order that means anything: a
+# set sorted by score would renumber the lines while they are on screen. A slot
+# the engine never reported is absent rather than renumbered, exactly as
+# ::reviewdriver::lines has always treated it.
+proc ::reviewdriver::lineEntries {lines} {
+    set out {}
+    if {![dict size $lines]} { return $out }
+    set slots {}
+    foreach slot [dict keys $lines] {
+        if {[string is integer -strict $slot]} { lappend slots $slot }
+    }
+    foreach slot [lsort -integer $slots] {
+        lassign [dict get $lines $slot] depth score scoreType pv
+        if {![llength $pv]} { continue }
+        # The moves are the rest of the entry, as ::reviewprogress::lineParts
+        # reads them (lrange 4 end): nested as one element, a three-move line
+        # reached the pane as one unreadable "move".
+        lappend out [list $slot $depth $score $scoreType {*}$pv]
     }
     return $out
 }
@@ -1049,7 +1164,8 @@ proc ::reviewdriver::refineArgs {map results lines ctx ply played cpBefore cpAft
 
 # One move's verdict, as a dict: `label`, `eval_cp`, the two figures the label
 # ladder used (`before` = the best line's score at the position before the move,
-# `after` = what the ladder compared it with), and `isBest`.
+# `after` = the score of the position the move reached - the same figure as
+# `eval_cp`, from the mover's side), and `isBest`.
 #
 # Returned as a dict rather than the {label eval_cp} pair ::reviewdriver::verdicts
 # publishes because annotate mode needs the pair the ladder measured - the NAG
@@ -1075,8 +1191,9 @@ proc ::reviewdriver::judge {map results sides ply {ctx ""}} {
     # writing a comment and variations into it would corrupt the game.
     if {$played eq ""} { return "" }
     set isBest [expr {[string equal [lindex $pv1 0] $played]}]
-    # The line the move owns at this root, when the engine ranked it: one
-    # search for both figures, so the drop it measures is not search noise.
+    # The line the move owns at this root, when the engine ranked it. Its score
+    # is the root's own opinion of playing the move, measured at the position
+    # BEFORE it - which is why it is not the ladder's `after` (see below).
     set ranked ""
     foreach idx [lsort -integer [dict keys $lines]] {
         set line [dict get $lines $idx]
@@ -1087,22 +1204,36 @@ proc ::reviewdriver::judge {map results sides ply {ctx ""}} {
     }
     # The searched successor is the engine's own evaluation of the position
     # the move reaches, from the opponent's point of view; negate it to the
-    # mover's. This is the figure the comment's [%eval] carries, whatever the
-    # move's rank at the root: the unranked case already had to use it, and
-    # one source for the token beats two.
+    # mover's. This is the figure the comment's [%eval] carries, and the graph's.
     set successor ""
     if {[dict exists $results $ply] && [dict exists [dict get $results $ply] 1]} {
-        set successor [::reviewdriver::lineScore [dict get [dict get $results $ply] 1]]
+        set succLine [dict get [dict get $results $ply] 1]
+        set successor [::reviewdriver::lineScore $succLine]
         if {$successor ne ""} { set successor [expr {-$successor}] }
     }
-    set after $ranked
-    if {$after eq ""} { set after $successor }
-    # The ladder needs a pair of evaluations. A move the engine measured -
-    # the best line, or the line the move owns, or the searched successor -
-    # has one; a move it never measured does not, and "no drop measured" is
-    # not the same as "excellent". Only the engine's own move is judged
-    # without a successor (it is `best` by definition); anything else is
-    # left unlabelled rather than given a verdict nothing supports.
+    # ONE source for the label and the printed token: the ladder's `after` is the
+    # score of the position the move reached, exactly as `eval_cp` below is.
+    #
+    # The alternative - preferring the root's score for the played move's line -
+    # subtracts the root's opinion of the position BEFORE the move from a
+    # different search's opinion of the position AFTER it, and then prints the
+    # second number beside a label built from the first. At 43...Rxf4 the root
+    # ranked Rc4 first at 5085 and Rxf4 lower, while the dedicated search of the
+    # reached position answered 8229 for Black: the reader compared 5085 with
+    # 8229 (an improvement) and the ladder compared 5085 with the root's ranked
+    # figure (a loss), and the move was a Blunder. With one source that
+    # disagreement cannot be constructed: a move the engine's own successor
+    # search rates above its best line has a loss of zero, whatever the root
+    # said about it.
+    set after $successor
+    if {$after eq ""} { set after $ranked }
+    # The ladder needs a pair of evaluations. A move the engine measured - the
+    # searched successor, or the score of the line the move owns when the pass
+    # never searched the reached position - has one; a move it never measured
+    # does not, and "no drop measured" is not the same as "excellent". Only the
+    # engine's own move is judged without a successor (it is `best` by
+    # definition); anything else is left unlabelled rather than given a verdict
+    # nothing supports.
     if {$after eq "" && !$isBest} { return "" }
     set judged $after
     if {$judged eq ""} { set judged $cp1 }
@@ -1131,9 +1262,9 @@ proc ::reviewdriver::judge {map results sides ply {ctx ""}} {
     # and the move would be called `great` without evidence it kept anything.
     # The searched successor is the only real measurement there; with none, the
     # score-based refinements have nothing to say and only the position facts
-    # (forced, book) are left to speak. A move the engine ranked below its best
-    # line already has its own measured figure (`judged`), which is a score of
-    # the position it reached, so nothing changes for it.
+    # (forced, book) are left to speak. A move the engine did not rank has the
+    # searched successor as its `judged` figure, so it is the same pair the
+    # ladder measured.
     set reached $judged
     if {$isBest} { set reached $successor }
     # With no score for the position the move reached there is no second figure
@@ -1200,10 +1331,11 @@ proc ::reviewdriver::labelRank {label} {
 #
 # For move `ply` the reference position is `ply - 1`: its best line gives the
 # evaluation before the move (cp1) and the engine's preferred move (the first
-# move of that line, pv1). The evaluation after the move is the score of the line
-# the game's own move owns, when the engine ranked that move at all; when it did
-# not, the searched successor position `ply` answers instead, negated because its
-# side to move is the opponent.
+# move of that line, pv1). The evaluation after the move is the same figure
+# `eval_cp` publishes - the searched successor position `ply`, negated because
+# its side to move is the opponent - so the label cannot disagree with the pair
+# the comment prints. Only when the pass never searched the reached position
+# does the root's score for the move's own line answer instead.
 #
 # `label` is ::movelabels::label's, refined by ::movelabels::refine: both figures
 # from the mover's point of view, and the move's own board and the pass's book
@@ -1530,6 +1662,24 @@ proc ::reviewdriver::cancel {{restore 1}} {
     if {![dict size $pass]} { return 0 }
     set token [dict get $pass token]
     if {[::reviewdriver::proseActive $token]} {
+        # A whole-game request is not in the queue: cancelling the queue would
+        # leave it running, and dropping the request also drops the callback that
+        # would have closed the run - so the run is closed here, the way the
+        # waiting verification is closed below. Nothing has been written yet.
+        set stopped 0
+        if {[llength [info commands ::reviewcoach::batchStop]]} {
+            catch { set stopped [::reviewcoach::batchStop] }
+        }
+        if {$stopped} {
+            set p $pass
+            set pass {}
+            dict set state state cancelled
+            # 0: the write phase already put the reader back before the coach was
+            # asked, and moving them again would drag a board they have browsed
+            # since back to where the pass began.
+            ::reviewdriver::endRun $p 0
+            return 1
+        }
         catch { ::reviewprose::cancel }
         return 1
     }
@@ -1611,6 +1761,43 @@ proc ::reviewdriver::runProgress {done total ply lines} {
     }
     set cmd [dict get $pass progress]
     if {$cmd ne ""} { catch { {*}$cmd $done $total } }
+}
+
+# How often the pane's lines may be repainted, in milliseconds. An engine
+# reports a MultiPV set many times a second; the pane is decoration over a run,
+# and a run whose event loop serves the pane is a run that has stopped
+# searching.
+variable ::reviewdriver::LINE_TICK 200
+
+# Publish the lines the search in flight is considering, for the position the
+# pane's board is showing. Nothing is published for a pass that is not the
+# pane's run - the verifier starts a job of its own on the same array - and
+# nothing for a token the run has already finished with.
+proc ::reviewdriver::publishLines {token {force 0}} {
+    variable job
+    variable pass
+    variable lineAt
+    if {![info exists job($token)]} { return 0 }
+    if {![dict size $pass] || [dict get $pass token] ne $token} { return 0 }
+    if {![dict exists $pass progressToken]} { return 0 }
+    set now [clock milliseconds]
+    if {!$force && [info exists lineAt($token)] \
+            && $now - $lineAt($token) < $::reviewdriver::LINE_TICK} {
+        return 0
+    }
+    set j $job($token)
+    set index [dict get $j index]
+    set positions [dict get $j positions]
+    if {$index < 0 || $index >= [llength $positions]} { return 0 }
+    lassign [lindex $positions $index] ply spec
+    set lineAt($token) $now
+    # What the pane shows, not what this position has collected: the cloud's set
+    # when it won, otherwise this position's slots so far. A position the search
+    # has only just started is not published at all, so the lines already up stay
+    # until it reports its own.
+    set entries [::reviewdriver::lineEntries [dict get $j shown]]
+    catch { ::reviewprogress::setLines [dict get $pass progressToken] $spec $entries }
+    return 1
 }
 
 # Whether two presets are the same engine: the same executable with the same
@@ -1878,6 +2065,12 @@ proc ::reviewdriver::proseActive {token} {
     variable proseJob
     if {![dict size $proseJob]} { return 0 }
     if {[dict get $proseJob token] ne $token} { return 0 }
+    # The coach has two shapes: a queue of per-question requests, and one request
+    # for the whole game. The batch does not run through the queue, so the queue's
+    # status cannot speak for it, and a run that was a batch looked finished to
+    # Cancel while its answer was still on its way.
+    if {[llength [info commands ::reviewcoach::batchActive]] \
+            && [::reviewcoach::batchActive]} { return 1 }
     if {[llength [info commands ::reviewprose::status]] == 0} { return 0 }
     set st [dict create active 0]
     catch { set st [::reviewprose::status] }
@@ -2151,8 +2344,15 @@ proc ::reviewdriver::writeResults {p results} {
     # the tag says what was used, not what answered.
     set coachOn 0
     catch { set coachOn [dict get $p coach] }
+    # The limits the pass ran with travel with the record: they are what a later
+    # run compares against before trusting the evaluations already in the game.
+    set passLimits {}
+    catch { set passLimits [dict get $p limits] }
     if {$engineName ne "" && $isReport && $written > 0} {
-        catch { ::review::appendAnnotator [::review::annotatorRecord $engineName $coachOn] }
+        catch {
+            ::review::appendAnnotator \
+                [::review::annotatorRecord $engineName $coachOn $passLimits]
+        }
     }
     # The deterministic report belongs to the pass, not to a caller: it is
     # written once, from the same results, after the moves are in the game.

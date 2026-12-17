@@ -1,0 +1,1539 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { api, getSessionToken } from "./api/client";
+import type {
+  BookMovesResponse,
+  CatalogBook,
+  CatalogDb,
+  EngineInfoEvent,
+  EngineSpec,
+  HeaderSearchParams,
+  MaterialSearchParams,
+  OpenBase,
+  PositionSearchParams,
+  TreeResponse,
+} from "./api/types";
+import {
+  buildGameTree,
+  createEmptyTree,
+  deleteFromNode,
+  findNodeAtMainlinePly,
+  getEndOfLine,
+  legalDestsForFen,
+  playUciMove,
+  playUciMoves,
+  promoteVariation,
+  serializeTreeToPgn,
+  setNodeComment,
+  switchSiblingVariation,
+  toggleNodeNag,
+  truncateAfterNode,
+  updateGameTags,
+  type GameTree,
+} from "./chess/tree";
+import { TopBar } from "./components/TopBar";
+import { useEboard } from "./eboard/useEboard";
+import { BoardPane } from "./components/BoardPane";
+import { EnginePane } from "./components/EnginePane";
+import { NotationPane } from "./components/NotationPane";
+import { ExplorerPane } from "./components/ExplorerPane";
+import { GameListPane } from "./components/GameListPane";
+import { CatalogDialog } from "./components/CatalogDialog";
+import { HeaderSearchDialog } from "./components/HeaderSearchDialog";
+import { LoadPositionDialog } from "./components/LoadPositionDialog";
+import { GameHeadersDialog } from "./components/GameHeadersDialog";
+import { DockWorkspace } from "./components/DockWorkspace";
+import {
+  LAYOUT_PRESETS,
+  collectTabbedPaneIds,
+  createDefaultLayout,
+  equalizeSplitBoundary,
+  loadSavedLayout,
+  movePane,
+  resizeSplit,
+  saveLayout,
+  setActiveTab,
+  type DockNode,
+  type DropZone,
+  type LayoutPresetId,
+  type PaneId,
+} from "./layout/dockLayout";
+import {
+  isCoarsePointer,
+  loadUiScalePref,
+  resolveUiScale,
+  saveUiScalePref,
+  type UiScalePref,
+} from "./layout/uiScale";
+
+// The session id scopes this tab's engine stream and search filters on the
+// server, so it must not be guessable. crypto.randomUUID() exists only in
+// secure contexts (https or localhost); getRandomValues() exists everywhere,
+// including plain http on a LAN address, so build the id from it.
+function makeSessionId(): string {
+  const bytes = new Uint8Array(16);
+  crypto.getRandomValues(bytes);
+  return `s_${Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("")}`;
+}
+
+export function App() {
+  const sessionIdRef = useRef<string>(makeSessionId());
+  const treeReqIdRef = useRef<number>(0);
+  const bookReqIdRef = useRef<number>(0);
+  const gameLoadReqIdRef = useRef<number>(0);
+
+  // Theme state
+  const [theme, setTheme] = useState<"auto" | "dark" | "light">(() => {
+    const saved = localStorage.getItem("scid-web-theme");
+    return saved === "dark" || saved === "light" ? saved : "auto";
+  });
+
+  useEffect(() => {
+    const root = document.documentElement;
+    if (theme === "auto") {
+      root.removeAttribute("data-theme");
+    } else {
+      root.setAttribute("data-theme", theme);
+    }
+    localStorage.setItem("scid-web-theme", theme);
+  }, [theme]);
+
+  // UI density / touch scale state
+  const [uiScalePref, setUiScalePref] = useState<UiScalePref>(() =>
+    loadUiScalePref()
+  );
+  const [coarsePointer, setCoarsePointer] = useState<boolean>(() =>
+    isCoarsePointer()
+  );
+
+  useEffect(() => {
+    if (typeof window === "undefined" || !window.matchMedia) return;
+    const mq = window.matchMedia("(pointer: coarse)");
+    const update = () => setCoarsePointer(mq.matches);
+    update();
+    mq.addEventListener("change", update);
+    return () => mq.removeEventListener("change", update);
+  }, []);
+
+  const resolvedUiScale = resolveUiScale(uiScalePref, coarsePointer);
+
+  useEffect(() => {
+    document.documentElement.setAttribute("data-ui-scale", resolvedUiScale);
+    saveUiScalePref(uiScalePref);
+  }, [uiScalePref, resolvedUiScale]);
+
+  // Databases & catalog
+  const [catalogDbs, setCatalogDbs] = useState<CatalogDb[]>([]);
+  const [catalogBooks, setCatalogBooks] = useState<CatalogBook[]>([]);
+  const [openBases, setOpenBases] = useState<OpenBase[]>([]);
+  const [activeBaseId, setActiveBaseId] = useState<number | null>(null);
+  const activeBaseIdRef = useRef<number | null>(null);
+  activeBaseIdRef.current = activeBaseId;
+
+  // Per-base search filter state (header / position / material)
+  const [headerFilters, setHeaderFilters] = useState<
+    Record<number, { filterId: string; matched: number; total: number; label: string }>
+  >({});
+  const [treeFilterId, setTreeFilterId] = useState<string>("");
+  const [filterByPosition, setFilterByPosition] = useState(false);
+  const [filterVersion, setFilterVersion] = useState(0);
+
+  // Modals & layout
+  const [catalogOpen, setCatalogOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [loadOpen, setLoadOpen] = useState(false);
+  const [headersOpen, setHeadersOpen] = useState(false);
+  const [gameListCollapsed, setGameListCollapsed] = useState(false);
+  const [layout, setLayout] = useState<DockNode>(() => loadSavedLayout());
+  const [layoutMode, setLayoutMode] = useState<"auto" | "single" | "docked">(
+    () => {
+      try {
+        const saved = localStorage.getItem("scid-web-layout-mode-v1");
+        return saved === "single" || saved === "docked" ? saved : "auto";
+      } catch {
+        return "auto";
+      }
+    }
+  );
+  const [isCompactViewport, setIsCompactViewport] = useState<boolean>(() => {
+    if (typeof window === "undefined" || !window.matchMedia) return false;
+    return window.matchMedia("(max-width: 860px), (max-height: 540px)").matches;
+  });
+  const [isNarrowHeaderViewport, setIsNarrowHeaderViewport] = useState<boolean>(() => {
+    if (typeof window === "undefined" || !window.matchMedia) return false;
+    return window.matchMedia("(max-width: 1120px)").matches;
+  });
+  const [activeMobilePane, setActiveMobilePane] = useState<PaneId>("board");
+  const [serverVersion, setServerVersion] = useState<string>("");
+
+  useEffect(() => {
+    if (typeof window === "undefined" || !window.matchMedia) return;
+    const mq = window.matchMedia("(max-width: 860px), (max-height: 540px)");
+    const update = () => setIsCompactViewport(mq.matches);
+    update();
+    mq.addEventListener("change", update);
+    return () => mq.removeEventListener("change", update);
+  }, []);
+
+  useEffect(() => {
+    if (typeof window === "undefined" || !window.matchMedia) return;
+    const mq = window.matchMedia("(max-width: 1120px)");
+    const update = () => setIsNarrowHeaderViewport(mq.matches);
+    update();
+    mq.addEventListener("change", update);
+    return () => mq.removeEventListener("change", update);
+  }, []);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem("scid-web-layout-mode-v1", layoutMode);
+    } catch {
+      // ignore storage errors
+    }
+  }, [layoutMode]);
+
+  const isSinglePane =
+    layoutMode === "single" || (layoutMode === "auto" && isCompactViewport);
+  const isSinglePaneRef = useRef(isSinglePane);
+  isSinglePaneRef.current = isSinglePane;
+
+  useEffect(() => {
+    saveLayout(layout);
+  }, [layout]);
+
+  const handleResizeSplit = useCallback(
+    (splitId: string, index: number, nextPair: [number, number]) => {
+      setLayout((prev) => resizeSplit(prev, splitId, index, nextPair));
+    },
+    []
+  );
+
+  const handleEqualizeSplit = useCallback((splitId: string, index: number) => {
+    setLayout((prev) => equalizeSplitBoundary(prev, splitId, index));
+  }, []);
+
+  const handleMovePane = useCallback(
+    (sourceId: PaneId, targetId: PaneId, zone: DropZone) => {
+      setLayout((prev) => movePane(prev, sourceId, targetId, zone));
+    },
+    []
+  );
+
+  const handleSelectTab = useCallback((groupId: string, paneId: PaneId) => {
+    setLayout((prev) => setActiveTab(prev, groupId, paneId));
+  }, []);
+
+  const tabbedPanes = useMemo(() => collectTabbedPaneIds(layout), [layout]);
+
+  const handleApplyPreset = useCallback((presetId: LayoutPresetId) => {
+    const preset = LAYOUT_PRESETS.find((p) => p.id === presetId);
+    if (preset) {
+      setLayout(preset.create());
+      setLayoutMode("docked");
+      setGameListCollapsed(false);
+    }
+  }, []);
+
+  const handleToggleSinglePane = useCallback(() => {
+    setLayoutMode((prev) => {
+      const currentlySingle =
+        prev === "single" || (prev === "auto" && isCompactViewport);
+      return currentlySingle ? "docked" : "single";
+    });
+  }, [isCompactViewport]);
+
+  const handleResetLayout = useCallback(() => {
+    setLayout(createDefaultLayout());
+    setLayoutMode("auto");
+    setGameListCollapsed(false);
+    setNotationCollapsed(false);
+  }, []);
+
+  // Quiz mode state
+  const [quizMode, setQuizMode] = useState(false);
+  const [quizColor, setQuizColor] = useState<"white" | "black" | null>(null);
+  const [showArrows, setShowArrows] = useState(true);
+  const [notationCollapsed, setNotationCollapsed] = useState(false);
+  const quizSnapshotRef = useRef<{
+    explorerTab: "tree" | "book";
+    showArrows: boolean;
+    notationCollapsed: boolean;
+    orientation: "white" | "black";
+  } | null>(null);
+
+  const collapsedPanes = useMemo(() => {
+    const next = new Set<PaneId>();
+    if (gameListCollapsed) next.add("gamelist");
+    if (notationCollapsed) next.add("notation");
+    return next;
+  }, [gameListCollapsed, notationCollapsed]);
+
+  // Current game tree & cursor
+  const [gameTree, setGameTree] = useState<GameTree>(() => createEmptyTree());
+  const gameTreeRef = useRef<GameTree>(gameTree);
+  gameTreeRef.current = gameTree;
+  const [currentNodeId, setCurrentNodeId] = useState<string>("root");
+  const [orientation, setOrientation] = useState<"white" | "black">("white");
+  const [selectedGameNum, setSelectedGameNum] = useState<number | null>(null);
+  const [isDirty, setIsDirty] = useState(false);
+  const [savingGame, setSavingGame] = useState(false);
+  const [saveStatus, setSaveStatus] = useState<{
+    kind: "ok" | "error";
+    text: string;
+  } | null>(null);
+
+  // Explorer state
+  const [explorerTab, setExplorerTab] = useState<"tree" | "book">("tree");
+  const [treeBaseId, setTreeBaseId] = useState<number | null>(null);
+  const [treeSort, setTreeSort] = useState<"frequency" | "score" | "alpha">(
+    "frequency"
+  );
+  const [treeData, setTreeData] = useState<TreeResponse | null>(null);
+  const [treeLoading, setTreeLoading] = useState(false);
+  const [ecoInfo, setEcoInfo] = useState<{ eco: string; name: string }>({
+    eco: "",
+    name: "",
+  });
+
+  // Polyglot book state
+  const [selectedBook, setSelectedBook] = useState<string>("");
+  const [bookMoves, setBookMoves] = useState<BookMovesResponse | null>(null);
+  const [bookLoading, setBookLoading] = useState(false);
+
+  // Engine state
+  const [engines, setEngines] = useState<EngineSpec[]>([]);
+  const [selectedEngineId, setSelectedEngineId] = useState<string>("");
+  const [engineRunning, setEngineRunning] = useState(false);
+  const engineRunningRef = useRef(false);
+  const keepEngineLinesOnStopRef = useRef(false);
+  const lastSearchGenRef = useRef(0);
+  const minAcceptedTimeoutGenRef = useRef(0);
+  const startReqSeqRef = useRef(0);
+  const startInFlightRef = useRef(0);
+  const [multipv, setMultipv] = useState(3);
+  const [engineLines, setEngineLines] = useState<
+    Record<number, EngineInfoEvent>
+  >({});
+  const [engineError, setEngineError] = useState<string>("");
+
+  useEffect(() => {
+    engineRunningRef.current = engineRunning;
+  }, [engineRunning]);
+
+  // Stop the UCI engine immediately when the tab closes, reloads, or navigates away,
+  // and reconcile UI state if restored from the browser back/forward cache.
+  useEffect(() => {
+    const onPageHide = () => {
+      if (!engineRunningRef.current) return;
+      api.stopEngineKeepalive(sessionIdRef.current);
+    };
+    const onPageShow = (event: PageTransitionEvent) => {
+      if (event.persisted && engineRunningRef.current) {
+        keepEngineLinesOnStopRef.current = true;
+        setEngineError("Analysis paused while page was inactive (press Go to resume)");
+        setEngineRunning(false);
+      }
+    };
+    window.addEventListener("pagehide", onPageHide);
+    window.addEventListener("pageshow", onPageShow);
+    return () => {
+      window.removeEventListener("pagehide", onPageHide);
+      window.removeEventListener("pageshow", onPageShow);
+    };
+  }, []);
+
+  const currentNode = gameTree.nodes[currentNodeId] ?? gameTree.nodes[gameTree.rootId];
+  const currentFen = currentNode.fen;
+
+  // Bootstrap initial state
+  useEffect(() => {
+    api
+      .health()
+      .then((healthRes) => {
+        if (healthRes?.version) {
+          setServerVersion(healthRes.version);
+        }
+      })
+      .catch(() => {});
+
+    Promise.all([
+      api.listBases(),
+      api.catalogDatabases(),
+      api.catalogBooks(),
+      api.listEngines(),
+    ])
+      .then(([basesRes, dbsRes, booksRes, engRes]) => {
+        setOpenBases(basesRes.bases);
+        if (basesRes.bases.length > 0) {
+          // Prefer largest autoloaded DB (e.g. Gigabase) or first open DB
+          const sorted = [...basesRes.bases].sort(
+            (a, b) => b.numGames - a.numGames
+          );
+          setActiveBaseId(sorted[0].baseId);
+        }
+        setCatalogDbs(dbsRes.databases);
+        setCatalogBooks(booksRes.books);
+        if (booksRes.books.length > 0) {
+          const preferred =
+            booksRes.books.find((b) => b.name === "gm2600.bin") ??
+            booksRes.books[0];
+          setSelectedBook(preferred.id);
+        }
+        setEngines(engRes.engines);
+        if (engRes.engines.length > 0) {
+          setSelectedEngineId(engRes.engines[0].id);
+        }
+      })
+      .catch((err) => console.error("Bootstrap error:", err));
+  }, []);
+
+  // SSE stream for UCI engine (only open while engine analysis is active)
+  useEffect(() => {
+    if (!engineRunning) return;
+    const sid = sessionIdRef.current;
+    const token = getSessionToken();
+    const tokenParam = token ? `&token=${encodeURIComponent(token)}` : "";
+    const es = new EventSource(
+      `/api/v1/engine/stream?sessionId=${encodeURIComponent(sid)}${tokenParam}`
+    );
+    let sawStreamError = false;
+
+    es.addEventListener("info", (evt) => {
+      try {
+        const data = JSON.parse((evt as MessageEvent).data) as EngineInfoEvent;
+        setEngineLines((prev) => ({
+          ...prev,
+          [data.multipv]: data,
+        }));
+      } catch {
+        // ignore malformed chunk
+      }
+    });
+
+    es.addEventListener("engine_state", (evt) => {
+      if (!sawStreamError) return;
+      sawStreamError = false;
+      try {
+        const data = JSON.parse((evt as MessageEvent).data) as {
+          searching?: boolean;
+        };
+        if (data.searching === false && startInFlightRef.current === 0) {
+          keepEngineLinesOnStopRef.current = true;
+          setEngineError("Analysis paused after disconnect (press Go to resume)");
+          setEngineRunning(false);
+        }
+      } catch {
+        // ignore malformed state chunk
+      }
+    });
+
+    es.addEventListener("engine_timeout", (evt) => {
+      try {
+        const data = JSON.parse((evt as MessageEvent).data) as {
+          searchGen?: number;
+        };
+        if (
+          typeof data.searchGen === "number" &&
+          data.searchGen < minAcceptedTimeoutGenRef.current
+        ) {
+          return;
+        }
+      } catch {
+        // fall through and pause
+      }
+      keepEngineLinesOnStopRef.current = true;
+      setEngineError("Analysis paused after time limit (press Go to resume)");
+      setEngineRunning(false);
+    });
+
+    es.addEventListener("error", () => {
+      // Browser auto-reconnects EventSource while running; track disconnect so
+      // engine_state can reconcile if the server stopped an orphaned search.
+      sawStreamError = true;
+    });
+
+    return () => {
+      engineRunningRef.current = false;
+      startReqSeqRef.current += 1;
+      es.close();
+      api.stopEngine(sid).catch(() => {});
+    };
+  }, [engineRunning]);
+
+  // Clear stale engine lines & restart analysis when FEN/engine/multipv changes while running
+  useEffect(() => {
+    if (!engineRunning) {
+      lastSearchGenRef.current = 0;
+      minAcceptedTimeoutGenRef.current = 0;
+      if (keepEngineLinesOnStopRef.current) {
+        keepEngineLinesOnStopRef.current = false;
+        return;
+      }
+    }
+    setEngineLines({});
+    if (!engineRunning || !selectedEngineId) return;
+    setEngineError("");
+    const reqSeq = ++startReqSeqRef.current;
+    minAcceptedTimeoutGenRef.current =
+      Math.max(minAcceptedTimeoutGenRef.current, lastSearchGenRef.current) + 1;
+    startInFlightRef.current += 1;
+    api
+      .startEngine({
+        sessionId: sessionIdRef.current,
+        engineId: selectedEngineId,
+        fen: currentFen,
+        multipv,
+      })
+      .then((res) => {
+        if (!engineRunningRef.current) {
+          // Stop raced ahead of this start request; stop the newly started search.
+          api.stopEngine(sessionIdRef.current).catch(() => {});
+          return;
+        }
+        if (
+          reqSeq === startReqSeqRef.current &&
+          typeof res.searchGen === "number"
+        ) {
+          lastSearchGenRef.current = res.searchGen;
+          minAcceptedTimeoutGenRef.current = res.searchGen;
+        }
+      })
+      .catch((err) => {
+        if (reqSeq !== startReqSeqRef.current) return;
+        setEngineError(err instanceof Error ? err.message : String(err));
+        setEngineRunning(false);
+      })
+      .finally(() => {
+        startInFlightRef.current = Math.max(0, startInFlightRef.current - 1);
+      });
+  }, [engineRunning, selectedEngineId, currentFen, multipv]);
+
+  // Query Opening Tree whenever tree base, FEN, sort, header filter, or filterByPosition changes
+  const activeHeaderFilter =
+    activeBaseId !== null ? headerFilters[activeBaseId] : undefined;
+  const effectiveTreeBaseId = treeBaseId ?? activeBaseId;
+  const isCustomRefTree =
+    treeBaseId !== null && activeBaseId !== null && treeBaseId !== activeBaseId;
+  const treeHeaderFilterId =
+    effectiveTreeBaseId !== null && !isCustomRefTree
+      ? headerFilters[effectiveTreeBaseId]?.filterId || ""
+      : "";
+
+  useEffect(() => {
+    if (effectiveTreeBaseId === null) {
+      setTreeData(null);
+      return;
+    }
+    const ctrl = new AbortController();
+    const reqId = ++treeReqIdRef.current;
+    setTreeLoading(true);
+    const applyFilter = filterByPosition && !isCustomRefTree;
+
+    api
+      .queryTree(
+        effectiveTreeBaseId,
+        {
+          fen: currentFen,
+          sessionId: sessionIdRef.current,
+          reqId,
+          filterId: treeHeaderFilterId,
+          sort: treeSort,
+          applyToFilter: applyFilter,
+        },
+        ctrl.signal
+      )
+      .then((res) => {
+        if (res.cancelled) return;
+        setTreeData(res);
+        if (res.eco || res.ecoName) {
+          setEcoInfo({ eco: res.eco || "", name: res.ecoName || "" });
+        }
+        if (applyFilter && res.treeFilterId) {
+          setTreeFilterId(res.treeFilterId);
+          setFilterVersion((v) => v + 1);
+        }
+      })
+      .catch((err) => {
+        if (err?.name !== "AbortError") {
+          console.error("Tree query error:", err);
+        }
+      })
+      .finally(() => {
+        if (treeReqIdRef.current === reqId) {
+          setTreeLoading(false);
+        }
+      });
+
+    return () => ctrl.abort();
+  }, [
+    effectiveTreeBaseId,
+    isCustomRefTree,
+    currentFen,
+    treeSort,
+    treeHeaderFilterId,
+    filterByPosition,
+  ]);
+
+  // Fallback ECO lookup when no base is open
+  useEffect(() => {
+    if (effectiveTreeBaseId !== null) return;
+    const ctrl = new AbortController();
+    api
+      .lookupEco(currentFen, ctrl.signal)
+      .then((res) => setEcoInfo(res))
+      .catch(() => {});
+    return () => ctrl.abort();
+  }, [effectiveTreeBaseId, currentFen]);
+
+  // Query Polyglot book moves
+  useEffect(() => {
+    const reqId = ++bookReqIdRef.current;
+    if (!selectedBook) {
+      setBookMoves(null);
+      setBookLoading(false);
+      return;
+    }
+    const ctrl = new AbortController();
+    setBookLoading(true);
+    api
+      .queryBookMoves(selectedBook, currentFen, ctrl.signal)
+      .then((res) => {
+        if (bookReqIdRef.current === reqId) {
+          setBookMoves(res);
+        }
+      })
+      .catch((err) => {
+        if (err?.name !== "AbortError" && bookReqIdRef.current === reqId) {
+          setBookMoves(null);
+        }
+      })
+      .finally(() => {
+        if (bookReqIdRef.current === reqId) {
+          setBookLoading(false);
+        }
+      });
+    return () => ctrl.abort();
+  }, [selectedBook, currentFen]);
+
+  // Navigation callbacks
+  const handlePlayMove = useCallback(
+    (uci: string) => {
+      const next = playUciMove(gameTree, currentNodeId, uci);
+      if (!next) return;
+      if (next.tree !== gameTree) {
+        setGameTree({ ...next.tree, pgn: serializeTreeToPgn(next.tree) });
+        setIsDirty(true);
+        setSaveStatus(null);
+      }
+      setCurrentNodeId(next.nextNodeId);
+    },
+    [gameTree, currentNodeId]
+  );
+
+  const handlePlayMoves = useCallback(
+    (ucis: string[]) => {
+      const next = playUciMoves(gameTree, currentNodeId, ucis);
+      if (!next) return;
+      if (next.tree !== gameTree) {
+        setGameTree({ ...next.tree, pgn: serializeTreeToPgn(next.tree) });
+        setIsDirty(true);
+        setSaveStatus(null);
+      }
+      setCurrentNodeId(next.nextNodeId);
+    },
+    [gameTree, currentNodeId]
+  );
+
+  // Game editing callbacks
+  const handleCommentChange = useCallback((nodeId: string, comment: string) => {
+    setGameTree((prev) => setNodeComment(prev, nodeId, comment));
+    setIsDirty(true);
+    setSaveStatus(null);
+  }, []);
+
+  const handleToggleNag = useCallback((nodeId: string, glyph: string) => {
+    setGameTree((prev) => toggleNodeNag(prev, nodeId, glyph));
+    setIsDirty(true);
+    setSaveStatus(null);
+  }, []);
+
+  const handlePromoteVariation = useCallback((nodeId: string) => {
+    setGameTree((prev) => promoteVariation(prev, nodeId));
+    setIsDirty(true);
+    setSaveStatus(null);
+  }, []);
+
+  const handleDeleteFromNode = useCallback(
+    (nodeId: string) => {
+      const res = deleteFromNode(gameTree, nodeId);
+      setGameTree(res.tree);
+      setCurrentNodeId(res.nextNodeId);
+      setIsDirty(true);
+      setSaveStatus(null);
+    },
+    [gameTree]
+  );
+
+  const handleTruncateAfterNode = useCallback((nodeId: string) => {
+    setGameTree((prev) => truncateAfterNode(prev, nodeId));
+    setIsDirty(true);
+    setSaveStatus(null);
+  }, []);
+
+  const handleSaveTags = useCallback((nextTags: Record<string, string>) => {
+    setGameTree((prev) => updateGameTags(prev, nextTags));
+    setIsDirty(true);
+    setSaveStatus(null);
+  }, []);
+
+  const handleBack = useCallback(() => {
+    const parentId = gameTree.nodes[currentNodeId]?.parentId;
+    if (parentId) setCurrentNodeId(parentId);
+  }, [gameTree, currentNodeId]);
+
+  const handleForward = useCallback(() => {
+    const nextId = gameTree.nodes[currentNodeId]?.children[0];
+    if (nextId) setCurrentNodeId(nextId);
+  }, [gameTree, currentNodeId]);
+
+  const handleStart = useCallback(() => {
+    setCurrentNodeId(gameTree.rootId);
+  }, [gameTree.rootId]);
+
+  const handleEnd = useCallback(() => {
+    setCurrentNodeId(getEndOfLine(gameTree, currentNodeId));
+  }, [gameTree, currentNodeId]);
+
+  const [gameEpoch, setGameEpoch] = useState(0);
+  const quizModeRef = useRef(quizMode);
+  quizModeRef.current = quizMode;
+  const positionKey = `${gameEpoch}:${currentNodeId}:${currentFen}`;
+
+  const parentFen = currentNode.parentId
+    ? (gameTree.nodes[currentNode.parentId]?.fen ?? null)
+    : null;
+  const nextMainlineUci = currentNode.children[0]
+    ? gameTree.nodes[currentNode.children[0]]?.uci
+    : undefined;
+
+  const eboard = useEboard({
+    positionKey,
+    currentFen,
+    parentFen,
+    screenOrientation: orientation,
+    nextMainlineUci,
+    quizColor,
+    quizMode,
+    onBoardMove: handlePlayMove,
+    onBoardTakeback: handleBack,
+  });
+
+  const handleToggleEngine = useCallback(() => {
+    if (!selectedEngineId) return;
+    if (engineRunning) {
+      setEngineRunning(false);
+      api.stopEngine(sessionIdRef.current).catch(() => {});
+    } else {
+      setEngineRunning(true);
+    }
+  }, [engineRunning, selectedEngineId]);
+
+  // Global keyboard shortcuts
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      const targetEl = e.target as HTMLElement | null;
+      const tag = targetEl?.tagName;
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      if (
+        tag === "INPUT" ||
+        tag === "TEXTAREA" ||
+        tag === "SELECT" ||
+        targetEl?.isContentEditable
+      ) {
+        return;
+      }
+      if (tag === "BUTTON" && e.key === " ") return;
+      if (
+        targetEl?.getAttribute("role") === "separator" ||
+        targetEl?.getAttribute("role") === "tab" ||
+        targetEl?.getAttribute("role") === "radio"
+      ) {
+        return;
+      }
+      if (catalogOpen || searchOpen || loadOpen || headersOpen) return;
+
+      if (e.key === "ArrowRight") {
+        e.preventDefault();
+        handleForward();
+      } else if (e.key === "ArrowLeft") {
+        e.preventDefault();
+        handleBack();
+      } else if (e.key === "Home") {
+        e.preventDefault();
+        handleStart();
+      } else if (e.key === "End") {
+        e.preventDefault();
+        handleEnd();
+      } else if (e.key === "ArrowUp") {
+        e.preventDefault();
+        const sib = switchSiblingVariation(gameTree, currentNodeId, -1);
+        if (sib) setCurrentNodeId(sib);
+      } else if (e.key === "ArrowDown") {
+        e.preventDefault();
+        const sib = switchSiblingVariation(gameTree, currentNodeId, 1);
+        if (sib) setCurrentNodeId(sib);
+      } else if (e.key === "f" || e.key === "F") {
+        e.preventDefault();
+        setOrientation((o) => (o === "white" ? "black" : "white"));
+      } else if (e.key === " ") {
+        e.preventDefault();
+        handleToggleEngine();
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [
+    catalogOpen,
+    searchOpen,
+    loadOpen,
+    headersOpen,
+    gameTree,
+    currentNodeId,
+    handleBack,
+    handleForward,
+    handleStart,
+    handleEnd,
+    handleToggleEngine,
+  ]);
+
+  // Database actions
+  const handleOpenDb = async (dbId: string) => {
+    const opened = await api.openBase(dbId);
+    ++gameLoadReqIdRef.current;
+    setOpenBases((prev) =>
+      prev.some((b) => b.baseId === opened.baseId) ? prev : [...prev, opened]
+    );
+    setActiveBaseId(opened.baseId);
+    setFilterByPosition(false);
+    setTreeFilterId("");
+    setSelectedGameNum(null);
+  };
+
+  const handleCloseDb = async (baseId: number) => {
+    await api.closeBase(baseId).catch(() => {});
+    if (treeBaseId === baseId) {
+      setTreeBaseId(null);
+    }
+    if (activeBaseIdRef.current === baseId) {
+      ++gameLoadReqIdRef.current;
+      setFilterByPosition(false);
+      setTreeFilterId("");
+      setSelectedGameNum(null);
+    }
+    setOpenBases((prev) => {
+      const remaining = prev.filter((b) => b.baseId !== baseId);
+      if (activeBaseId === baseId) {
+        setActiveBaseId(remaining[0]?.baseId ?? null);
+      }
+      return remaining;
+    });
+  };
+
+  const handleSelectGame = async (gameNum: number) => {
+    const expectedBaseId = activeBaseIdRef.current;
+    if (expectedBaseId === null) return;
+    const reqId = ++gameLoadReqIdRef.current;
+    try {
+      const detail = await api.getGame(expectedBaseId, gameNum);
+      if (
+        gameLoadReqIdRef.current !== reqId ||
+        activeBaseIdRef.current !== expectedBaseId
+      ) {
+        return;
+      }
+      const tree = buildGameTree(detail);
+      setGameEpoch((n) => n + 1);
+      setGameTree(tree);
+      setCurrentNodeId(tree.rootId);
+      setSelectedGameNum(gameNum);
+      setIsDirty(false);
+      setSaveStatus(null);
+      if (quizModeRef.current) {
+        const rootFen = tree.nodes[tree.rootId]?.fen;
+        if (rootFen) {
+          const turn = legalDestsForFen(rootFen).turnColor;
+          setOrientation(turn);
+          setQuizColor(turn);
+        }
+        setNotationCollapsed(true);
+      }
+      if (detail.eco || detail.ecoName) {
+        setEcoInfo({ eco: detail.eco, name: detail.ecoName });
+      }
+      if (isSinglePaneRef.current) {
+        setActiveMobilePane("board");
+      }
+    } catch (err) {
+      console.error("Failed to load game:", err);
+    }
+  };
+
+  const handleOpenTopGame = async (
+    baseId: number,
+    gameNum: number,
+    ply: number
+  ) => {
+    const reqId = ++gameLoadReqIdRef.current;
+    try {
+      const detail = await api.getGame(baseId, gameNum);
+      if (gameLoadReqIdRef.current !== reqId) {
+        return;
+      }
+      const tree = buildGameTree(detail);
+      const targetNodeId = ply > 0 ? findNodeAtMainlinePly(tree, ply) : tree.rootId;
+      setGameEpoch((n) => n + 1);
+      setGameTree(tree);
+      setCurrentNodeId(targetNodeId);
+      setSelectedGameNum(baseId === activeBaseIdRef.current ? gameNum : null);
+      setIsDirty(false);
+      setSaveStatus(null);
+      if (quizModeRef.current) {
+        const targetFen = tree.nodes[targetNodeId]?.fen;
+        if (targetFen) {
+          const turn = legalDestsForFen(targetFen).turnColor;
+          setOrientation(turn);
+          setQuizColor(turn);
+        }
+        setNotationCollapsed(true);
+      }
+      if (detail.eco || detail.ecoName) {
+        setEcoInfo({ eco: detail.eco, name: detail.ecoName });
+      }
+      if (isSinglePaneRef.current) {
+        setActiveMobilePane("board");
+      }
+    } catch (err) {
+      console.error("Failed to open top game:", err);
+    }
+  };
+
+  const handleSaveGame = async (
+    targetBaseId: number,
+    replaceExisting: boolean
+  ) => {
+    setSavingGame(true);
+    setSaveStatus(null);
+    const submittedTree = gameTree;
+    try {
+      const pgn = serializeTreeToPgn(submittedTree);
+      const prevFen = currentNode.fen;
+      const prevPly = currentNode.ply;
+      const res = await api.saveGame(targetBaseId, {
+        gameNum:
+          replaceExisting && submittedTree.gameNum ? submittedTree.gameNum : 0,
+        pgn,
+      });
+      setOpenBases((prev) =>
+        prev.map((b) =>
+          b.baseId === targetBaseId ? { ...b, numGames: res.numGames } : b
+        )
+      );
+      setFilterVersion((v) => v + 1);
+
+      if (gameTreeRef.current !== submittedTree) {
+        setSaveStatus({
+          kind: "ok",
+          text: res.replaced
+            ? `Saved Game #${res.gameNum} (newer edits remain unsaved)`
+            : `Added as Game #${res.gameNum} (newer edits remain unsaved)`,
+        });
+        return;
+      }
+
+      const nextTree = buildGameTree(res.game);
+      // Restore cursor to matching FEN+ply if still present in saved game
+      let nextNodeId = nextTree.rootId;
+      for (const node of Object.values(nextTree.nodes)) {
+        if (node.ply === prevPly && node.fen === prevFen) {
+          nextNodeId = node.id;
+          break;
+        }
+      }
+      setGameTree(nextTree);
+      setCurrentNodeId(nextNodeId);
+      if (targetBaseId === activeBaseIdRef.current) {
+        setSelectedGameNum(res.gameNum);
+      }
+      setIsDirty(false);
+      setSaveStatus({
+        kind: "ok",
+        text: res.replaced
+          ? `Saved Game #${res.gameNum}`
+          : `Added as Game #${res.gameNum}`,
+      });
+    } catch (err) {
+      setSaveStatus({
+        kind: "error",
+        text: err instanceof Error ? err.message : String(err),
+      });
+    } finally {
+      setSavingGame(false);
+    }
+  };
+
+  const handleHeaderSearch = async (params: HeaderSearchParams) => {
+    if (activeBaseId === null) return;
+    const res = await api.searchHeader(
+      activeBaseId,
+      sessionIdRef.current,
+      params
+    );
+    setHeaderFilters((prev) => ({
+      ...prev,
+      [activeBaseId]: {
+        filterId: res.filterId,
+        matched: res.matched,
+        total: res.total,
+        label: "Header",
+      },
+    }));
+    setFilterVersion((v) => v + 1);
+  };
+
+  const handlePositionSearch = async (params: PositionSearchParams) => {
+    if (activeBaseId === null) return;
+    const res = await api.searchPosition(
+      activeBaseId,
+      sessionIdRef.current,
+      params
+    );
+    setHeaderFilters((prev) => ({
+      ...prev,
+      [activeBaseId]: {
+        filterId: res.filterId,
+        matched: res.matched,
+        total: res.total,
+        label: "Position",
+      },
+    }));
+    setFilterVersion((v) => v + 1);
+  };
+
+  const handleMaterialSearch = async (params: MaterialSearchParams) => {
+    if (activeBaseId === null) return;
+    const res = await api.searchMaterial(
+      activeBaseId,
+      sessionIdRef.current,
+      params
+    );
+    setHeaderFilters((prev) => ({
+      ...prev,
+      [activeBaseId]: {
+        filterId: res.filterId,
+        matched: res.matched,
+        total: res.total,
+        label: "Material",
+      },
+    }));
+    setFilterVersion((v) => v + 1);
+  };
+
+  const handleResetFilter = async () => {
+    if (activeBaseId === null) return;
+    await api.resetFilter(activeBaseId, sessionIdRef.current);
+    setHeaderFilters((prev) => {
+      const copy = { ...prev };
+      delete copy[activeBaseId];
+      return copy;
+    });
+    setFilterByPosition(false);
+    setTreeFilterId("");
+    setFilterVersion((v) => v + 1);
+  };
+
+  const handleQuickPlayer = (player: string) => {
+    if (!player.trim()) {
+      void handleResetFilter().catch((err) => {
+        console.error("Failed to reset filter:", err);
+      });
+      return;
+    }
+    void handleHeaderSearch({ player: player.trim(), filterOp: "RESET" }).catch(
+      (err) => {
+        console.error("Quick player search failed:", err);
+      }
+    );
+  };
+
+  const effectiveGameListFilterId = useMemo(() => {
+    if (filterByPosition && treeFilterId) return treeFilterId;
+    return activeHeaderFilter?.filterId || "dbfilter";
+  }, [filterByPosition, treeFilterId, activeHeaderFilter?.filterId]);
+
+  const rawTopPv = engineLines[1];
+  const topPv =
+    rawTopPv &&
+    rawTopPv.fen === currentFen &&
+    rawTopPv.engineId === selectedEngineId
+      ? rawTopPv
+      : undefined;
+  const topTreeMoveUci = treeData?.moves?.[0]?.uci || "";
+
+  const filterSummary =
+    activeHeaderFilter || filterByPosition
+      ? [
+          activeHeaderFilter
+            ? `${activeHeaderFilter.label}: ${activeHeaderFilter.matched.toLocaleString()}`
+            : null,
+          filterByPosition ? "Position" : null,
+        ]
+          .filter(Boolean)
+          .join(" + ")
+      : undefined;
+
+  const handleToggleQuiz = useCallback(() => {
+    if (!quizMode) {
+      quizSnapshotRef.current = {
+        explorerTab,
+        showArrows,
+        notationCollapsed,
+        orientation,
+      };
+      const turn = legalDestsForFen(currentFen).turnColor;
+      setQuizMode(true);
+      setQuizColor(turn);
+      setShowArrows(false);
+      setExplorerTab("book");
+      setNotationCollapsed(true);
+      setOrientation(turn);
+    } else {
+      const snap = quizSnapshotRef.current;
+      setQuizMode(false);
+      setQuizColor(null);
+      if (snap) {
+        setExplorerTab(snap.explorerTab);
+        setShowArrows(snap.showArrows);
+        setNotationCollapsed(snap.notationCollapsed);
+        setOrientation(snap.orientation);
+        quizSnapshotRef.current = null;
+      } else {
+        setShowArrows(true);
+        setExplorerTab("tree");
+        setNotationCollapsed(false);
+      }
+    }
+  }, [quizMode, explorerTab, showArrows, notationCollapsed, orientation, currentFen]);
+
+  const formatPlyMove = (node: { ply: number; san: string } | undefined) => {
+    if (!node || !node.san) return undefined;
+    const num = Math.ceil(node.ply / 2);
+    return node.ply % 2 === 1 ? `${num}. ${node.san}` : `${num}... ${node.san}`;
+  };
+
+  const renderPane = (paneId: PaneId) => {
+    switch (paneId) {
+      case "board": {
+        const nextNode = currentNode.children[0]
+          ? gameTree.nodes[currentNode.children[0]]
+          : undefined;
+        return (
+          <BoardPane
+            fen={currentFen}
+            lastMoveUci={currentNode.uci}
+            orientation={orientation}
+            onFlip={() =>
+              setOrientation((o) => (o === "white" ? "black" : "white"))
+            }
+            showArrows={showArrows}
+            onToggleArrows={() => setShowArrows((v) => !v)}
+            onUserMove={handlePlayMove}
+            onStart={handleStart}
+            onBack={handleBack}
+            onForward={handleForward}
+            onEnd={handleEnd}
+            onResetBoard={() => {
+              setGameEpoch((n) => n + 1);
+              setGameTree(createEmptyTree());
+              setCurrentNodeId("root");
+              setSelectedGameNum(null);
+              setIsDirty(false);
+              setSaveStatus(null);
+            }}
+            onOpenLoadDialog={() => setLoadOpen(true)}
+            tags={gameTree.tags}
+            pgn={gameTree.pgn}
+            eco={ecoInfo.eco}
+            ecoName={ecoInfo.name}
+            evalCp={topPv?.scoreCp}
+            evalMate={topPv?.scoreMate}
+            bestMoveUci={engineRunning ? topPv?.pvUci?.[0] : undefined}
+            topTreeMoveUci={topTreeMoveUci}
+            quizHint={
+              quizMode && nextMainlineUci
+                ? {
+                    revealed: eboard.quizHintRevealed,
+                    uci: nextMainlineUci,
+                    label: nextNode?.san,
+                    onReveal: eboard.revealQuizHint,
+                  }
+                : undefined
+            }
+            showCompactMoveStrip={isSinglePane && !quizMode}
+            lastMoveLabel={formatPlyMove(currentNode)}
+            nextMoveLabel={formatPlyMove(nextNode)}
+            nextVarCount={Math.max(0, currentNode.children.length - 1)}
+            currentComment={currentNode.comment || undefined}
+            compactEngine={
+              isSinglePane && !quizMode
+                ? {
+                    available: Boolean(selectedEngineId),
+                    running: engineRunning,
+                    onToggle: handleToggleEngine,
+                    depth: topPv?.depth,
+                    scoreCp: topPv?.scoreCp,
+                    scoreMate: topPv?.scoreMate,
+                    pvSan: topPv?.pvSan,
+                    pvUci: topPv?.pvUci,
+                    error: engineError || undefined,
+                    onPlayMoves: handlePlayMoves,
+                  }
+                : undefined
+            }
+          />
+        );
+      }
+      case "engine":
+        return (
+          <EnginePane
+            engines={engines}
+            selectedEngineId={selectedEngineId}
+            onSelectEngine={setSelectedEngineId}
+            running={engineRunning}
+            onToggleRun={handleToggleEngine}
+            multipv={multipv}
+            onChangeMultiPv={setMultipv}
+            lines={engineLines}
+            onPlayMoves={handlePlayMoves}
+            error={engineError}
+          />
+        );
+      case "notation":
+        return (
+          <NotationPane
+            tree={gameTree}
+            currentNodeId={currentNodeId}
+            isDirty={isDirty}
+            openBases={openBases}
+            activeBaseId={activeBaseId}
+            saveStatus={saveStatus}
+            saving={savingGame}
+            onSelectNode={setCurrentNodeId}
+            onCommentChange={handleCommentChange}
+            onToggleNag={handleToggleNag}
+            onPromoteVariation={handlePromoteVariation}
+            onDeleteFromNode={handleDeleteFromNode}
+            onTruncateAfterNode={handleTruncateAfterNode}
+            onOpenHeadersDialog={() => setHeadersOpen(true)}
+            onSaveGame={handleSaveGame}
+            collapsed={isSinglePane && !quizMode ? false : notationCollapsed}
+            onToggleCollapse={() => setNotationCollapsed((v) => !v)}
+            quizMode={quizMode}
+          />
+        );
+      case "explorer":
+        return (
+          <ExplorerPane
+            activeTab={explorerTab}
+            onChangeTab={setExplorerTab}
+            openBases={openBases}
+            activeBaseId={activeBaseId}
+            treeBaseId={treeBaseId}
+            onSelectTreeBase={setTreeBaseId}
+            tree={treeData}
+            treeLoading={treeLoading}
+            treeSort={treeSort}
+            onChangeTreeSort={setTreeSort}
+            filterByPosition={filterByPosition}
+            onToggleFilterByPosition={() => {
+              setFilterByPosition((v) => {
+                if (v) {
+                  setTreeFilterId("");
+                  setFilterVersion((n) => n + 1);
+                }
+                return !v;
+              });
+            }}
+            hasActiveBase={activeBaseId !== null}
+            books={catalogBooks}
+            selectedBook={selectedBook}
+            onSelectBook={setSelectedBook}
+            bookMoves={bookMoves}
+            bookLoading={bookLoading}
+            onPlayMove={handlePlayMove}
+            onOpenTopGame={handleOpenTopGame}
+          />
+        );
+      case "gamelist":
+        return (
+          <GameListPane
+            baseId={activeBaseId}
+            filterId={effectiveGameListFilterId}
+            filterVersion={filterVersion}
+            selectedGameNum={selectedGameNum}
+            onSelectGame={handleSelectGame}
+            onQuickPlayerSearch={handleQuickPlayer}
+            onOpenHeaderSearch={() => setSearchOpen(true)}
+            uiScale={resolvedUiScale}
+            collapsed={
+              isSinglePane || tabbedPanes.has("gamelist")
+                ? false
+                : gameListCollapsed
+            }
+            onToggleCollapse={
+              isSinglePane || tabbedPanes.has("gamelist")
+                ? undefined
+                : () => setGameListCollapsed((v) => !v)
+            }
+          />
+        );
+    }
+  };
+
+  const mobileTabs: readonly { id: PaneId; label: string; dot?: boolean }[] = [
+    { id: "board", label: "Board" },
+    { id: "notation", label: "Moves" },
+    { id: "explorer", label: "Tree" },
+    { id: "engine", label: "Engine", dot: engineRunning },
+    { id: "gamelist", label: "Games", dot: Boolean(filterSummary) },
+  ];
+
+  return (
+    <div className={`app-shell ${isSinglePane ? "compact-mode" : ""}`}>
+      <TopBar
+        bases={openBases}
+        activeBaseId={activeBaseId}
+        onSelectBase={(id) => {
+          ++gameLoadReqIdRef.current;
+          setActiveBaseId(id);
+          setFilterByPosition(false);
+          setTreeFilterId("");
+          setSelectedGameNum(null);
+        }}
+        onCloseBase={handleCloseDb}
+        onOpenCatalog={() => {
+          setCatalogOpen(true);
+          Promise.all([api.catalogDatabases(), api.listBases()])
+            .then(([dbsRes, basesRes]) => {
+              setCatalogDbs(dbsRes.databases);
+              setOpenBases(basesRes.bases);
+            })
+            .catch(() => {});
+        }}
+        onOpenSearch={() => setSearchOpen(true)}
+        quizMode={quizMode}
+        onToggleQuiz={handleToggleQuiz}
+        eboard={eboard}
+        theme={theme}
+        onCycleTheme={() =>
+          setTheme((t) =>
+            t === "auto" ? "dark" : t === "dark" ? "light" : "auto"
+          )
+        }
+        onApplyPreset={handleApplyPreset}
+        onResetLayout={handleResetLayout}
+        isSinglePane={isSinglePane}
+        onToggleSinglePane={handleToggleSinglePane}
+        uiScalePref={uiScalePref}
+        resolvedUiScale={resolvedUiScale}
+        onChangeUiScale={setUiScalePref}
+        compactHeader={
+          isSinglePane ||
+          isCompactViewport ||
+          ((resolvedUiScale === "tablet" || resolvedUiScale === "large") &&
+            isNarrowHeaderViewport)
+        }
+        version={serverVersion}
+        filterSummary={filterSummary}
+        onResetFilter={
+          filterSummary
+            ? () => {
+                void handleResetFilter().catch((err) => {
+                  console.error("Failed to reset filter:", err);
+                });
+              }
+            : undefined
+        }
+      />
+
+      {isSinglePane ? (
+        <>
+          <main className="compact-workspace" aria-label="Active pane">
+            {mobileTabs.map((tab) => {
+              const active = activeMobilePane === tab.id;
+              return (
+                <div
+                  key={tab.id}
+                  id={`mobile-panel-${tab.id}`}
+                  role="tabpanel"
+                  aria-labelledby={`mobile-tab-${tab.id}`}
+                  className="compact-tabpanel"
+                  hidden={!active}
+                >
+                  {renderPane(tab.id)}
+                </div>
+              );
+            })}
+          </main>
+          <nav
+            className="mobile-tabbar"
+            role="tablist"
+            aria-label="Workspace panes"
+            onKeyDown={(e) => {
+              const key = e.key;
+              if (
+                key !== "ArrowRight" &&
+                key !== "ArrowLeft" &&
+                key !== "Home" &&
+                key !== "End"
+              ) {
+                return;
+              }
+              const buttons = Array.from(
+                e.currentTarget.querySelectorAll<HTMLButtonElement>(
+                  'button[role="tab"]'
+                )
+              );
+              if (buttons.length === 0) return;
+              const currentIdx = buttons.indexOf(
+                document.activeElement as HTMLButtonElement
+              );
+              let nextIdx = currentIdx < 0 ? 0 : currentIdx;
+              if (key === "ArrowRight") {
+                nextIdx = (nextIdx + 1) % buttons.length;
+              } else if (key === "ArrowLeft") {
+                nextIdx = (nextIdx - 1 + buttons.length) % buttons.length;
+              } else if (key === "Home") {
+                nextIdx = 0;
+              } else if (key === "End") {
+                nextIdx = buttons.length - 1;
+              }
+              e.preventDefault();
+              e.stopPropagation();
+              buttons[nextIdx]?.focus();
+            }}
+          >
+            {mobileTabs.map((tab) => {
+              const active = activeMobilePane === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  id={`mobile-tab-${tab.id}`}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  aria-controls={`mobile-panel-${tab.id}`}
+                  tabIndex={active ? 0 : -1}
+                  className={`mobile-tab-btn ${active ? "active" : ""}`}
+                  onClick={() => setActiveMobilePane(tab.id)}
+                >
+                  <span>{tab.label}</span>
+                  {tab.dot && (
+                    <span className="mobile-tab-dot" aria-hidden="true" />
+                  )}
+                </button>
+              );
+            })}
+          </nav>
+        </>
+      ) : (
+        <DockWorkspace
+          layout={layout}
+          renderPane={renderPane}
+          collapsedPanes={collapsedPanes}
+          tabIndicators={{
+            engine: engineRunning,
+            gamelist: Boolean(filterSummary),
+          }}
+          onResize={handleResizeSplit}
+          onEqualize={handleEqualizeSplit}
+          onMovePane={handleMovePane}
+          onSelectTab={handleSelectTab}
+        />
+      )}
+
+      <CatalogDialog
+        open={catalogOpen}
+        onClose={() => setCatalogOpen(false)}
+        databases={catalogDbs}
+        openBases={openBases}
+        onOpenDb={handleOpenDb}
+      />
+
+      <HeaderSearchDialog
+        open={searchOpen}
+        baseId={activeBaseId}
+        currentFen={currentFen}
+        onClose={() => setSearchOpen(false)}
+        onSubmitHeader={handleHeaderSearch}
+        onSubmitPosition={handlePositionSearch}
+        onSubmitMaterial={handleMaterialSearch}
+        onReset={handleResetFilter}
+      />
+
+      <GameHeadersDialog
+        open={headersOpen}
+        tags={gameTree.tags}
+        onClose={() => setHeadersOpen(false)}
+        onSaveTags={handleSaveTags}
+      />
+
+      <LoadPositionDialog
+        open={loadOpen}
+        currentFen={currentFen}
+        onClose={() => setLoadOpen(false)}
+        onLoadTree={(tree) => {
+          setGameEpoch((n) => n + 1);
+          setGameTree(tree);
+          setCurrentNodeId(tree.rootId);
+          setSelectedGameNum(null);
+          setIsDirty(true);
+          setSaveStatus(null);
+          setEcoInfo({
+            eco: tree.tags.ECO || "",
+            name: tree.tags.Opening || "",
+          });
+        }}
+      />
+      {eboard.disconnectAlert && (
+        <div
+          className="eboard-toast"
+          role="alert"
+          aria-live="assertive"
+        >
+          <span className="eboard-dot error" aria-hidden="true" />
+          <div className="eboard-toast-body">
+            <strong>E-Board disconnected</strong>
+            <span>{eboard.disconnectAlert}</span>
+          </div>
+          {eboard.wsSupported && eboard.reconnectEvoUrl && (
+            <button
+              type="button"
+              className="btn btn-danger"
+              onClick={() => void eboard.connect("ws", eboard.reconnectEvoUrl!)}
+            >
+              Reconnect Evo
+            </button>
+          )}
+          <button
+            type="button"
+            className="btn btn-icon"
+            aria-label="Dismiss disconnect alert"
+            title="Dismiss"
+            onClick={eboard.dismissDisconnectAlert}
+          >
+            ×
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}

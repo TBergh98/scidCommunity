@@ -80,7 +80,6 @@ namespace eval ::review {
     # of the configured TT, and the dialog then reported 512 as though the
     # preset had said so. The ceiling still bounds the absurd case: 110000 MB
     # becomes 2048, two passes stay inside 4 GB.
-    variable MAX_PASS_THREADS 8
     variable MAX_PASS_HASH 2048
 }
 
@@ -392,29 +391,61 @@ proc ::review::presetLimits {enginecfg} {
 
 # The settings a pass actually runs with, all of them the engine preset's.
 #
-# Threads and Hash: the preset's, capped as a pass's share (MAX_PASS_THREADS /
-# MAX_PASS_HASH) because the pass is a second process beside the window's engine.
+# Hash: the preset's, capped as a pass's share (MAX_PASS_HASH) because the pass is
+# a second process beside the window's engine.
+#
+# Threads: one, whatever the preset asks for. A review is a measurement, and a
+# multi-threaded search is not reproducible - one table, written by every thread
+# and read racily on purpose - so the same position labels differently on a
+# rerun (~25% of judged moves, measured) and a fixed-depth search spends 8.4x the
+# nodes to arrive at the same depth, 2.1x slower. The preset's own engine still
+# gets its threads; only the pass is pinned. See docs/review-threads.md.
 # MultiPV: the preset's, floored at 2 - a verdict without a second line cannot
 # tell a mistake from the only move available - and capped at MAX_MPV, the widest
 # the review's own controls and variations go. Depth and time: the preset's
 # Limits, through ::review::passLimits.
 proc ::review::effective {enginecfg} {
-    variable MAX_PASS_THREADS
     variable MAX_PASS_HASH
     variable MAX_MPV
     set defaults [::review::engineDefaults $enginecfg]
     set threads [dict get $defaults threads]
     set hash [dict get $defaults hash]
-    if {$threads ne "" && $threads > $MAX_PASS_THREADS} {
-        set threads $MAX_PASS_THREADS
-    }
     if {$hash ne "" && $hash > $MAX_PASS_HASH} {
         set hash $MAX_PASS_HASH
     }
+    # The preset's MultiPV is the pass's, and the engine window's own control is
+    # where it is set - but a preset that says nothing is not a preset that asked
+    # for one line. The review's stored Lines value (from before the setting moved
+    # to the preset) is the next answer, and only then the old floor of two.
     set mpv [dict get $defaults mpv]
-    if {![string is integer -strict $mpv] || $mpv < 2} { set mpv 2 }
+    if {![string is integer -strict $mpv] || $mpv < 1} {
+        # The preset says nothing about MultiPV. That is not a request for one
+        # line: the review's stored Lines value (from before the setting moved to
+        # the preset) is the next answer, and two is the last.
+        set mpv 0
+        catch { set mpv $::reviewopt(mpv) }
+        if {![string is integer -strict $mpv] || $mpv < 1} { set mpv 2 }
+    }
+    # A preset that does say one line still gets two: a verdict needs a second
+    # line to be a verdict.
+    if {$mpv < 2} { set mpv 2 }
     if {$mpv > $MAX_MPV} { set mpv $MAX_MPV }
     set lim [::review::passLimits [::review::presetLimits $enginecfg]]
+    # Threads: one, whatever the preset says. The pass is depth-bounded in
+    # practice - the shipped settings finish a position in seconds against a time
+    # cap two orders of magnitude away - so threads cannot buy depth there; what
+    # they do buy is a different answer on a rerun, because the table is written
+    # by every thread and read racily on purpose (one judged move in four came out
+    # differently, and a fixed depth cost 8.4x the nodes, 2.1x the wall clock).
+    # A pass whose time cap does bind is not reproducible either way: the stop is
+    # the clock, not a fixed tree. Pinning the threads there still removes the
+    # racy table, and costs depth per position. The measurements are in
+    # docs/review-threads.md.
+    #
+    # A preset that states no Threads keeps stating none: "" is the engine's own
+    # default, and a pass may not invent an option the engine does not
+    # advertise. So the rule bites where a preset has an answer to override.
+    if {$threads ne ""} { set threads 1 }
     # The pre-pass switch: config over the built-in default, and the config wins
     # even when the answer is "off". Nothing global is consulted - the row that
     # used to hold it is gone, so the only two answers are the preset's and the
@@ -1300,9 +1331,17 @@ proc ::review::labelOfComment {comment} {
     # The coach writes whole lines after the verdict. They are machine markers,
     # not prose: a verdict followed by [Coach] or [Phase ...] is still the
     # move's verdict, and hiding it would leave the old mark on the move.
+    # The phase heading is "[Opening phase]" now, in the window's language, and
+    # "[Phase ...]" in a game reviewed before: both are coach lines.
+    set phaseHeads [list "Opening phase" "Middlegame phase" "Endgame phase"]
+    catch { set phaseHeads [::reviewcoach::phaseLabels] }
     while {1} {
         set before $tail
         regsub -line {\s*\[Phase [^\]]*\][^\n]*$} $tail {} tail
+        foreach head $phaseHeads {
+            regsub -all {[][\\.*+?(){}^$|]} $head {\\&} esc
+            regsub -line "\\s*\\\[$esc\\\]\[^\n\]*\$" $tail {} tail
+        }
         regsub -line {\s*\[Coach\][^\n]*$} $tail {} tail
         set tail [string trim $tail]
         if {$tail eq $before} { break }
@@ -1321,11 +1360,48 @@ proc ::review::labelOfComment {comment} {
     return ""
 }
 
-# The move's NAGs as a list; "0" is what sc_pos reports for none.
+# The symbol a code stands for. sc_pos getNags prints the six move marks as
+# symbols and every other NAG as "$<code>", because a plain PGN may only spell
+# those six - so the review layer decodes the codes here and nowhere else.
+# Every caller compares marks by symbol, and a comparison against D that meets
+# "$201" matches nothing and fails silently. The symbols are ones game_parseNag
+# accepts, so a mark that is cleared and re-added by a rewrite round-trips; a
+# code the table does not know is left as "$<code>", which addNag accepts
+# unchanged and no caller compares against.
+proc ::review::nagSymbol {token} {
+    if {![regexp {^\$([0-9]+)$} $token -> code]} { return $token }
+    switch -- $code {
+        1   { return "!" }
+        2   { return "?" }
+        3   { return "!!" }
+        4   { return "??" }
+        5   { return "!?" }
+        6   { return "?!" }
+        10  { return "=" }
+        13  { return "~" }
+        14  { return "+=" }
+        15  { return "=+" }
+        16  { return "+/-" }
+        17  { return "-/+" }
+        18  { return "+-" }
+        19  { return "-+" }
+        20  { return "+--" }
+        21  { return "--+" }
+        44  { return "~=" }
+        146 { return "N" }
+        147 { return "x" }
+        201 { return "D" }
+    }
+    return $token
+}
+
+# The move's NAGs as a list of symbols; "0" is what sc_pos reports for none.
 proc ::review::nags {} {
     set nags [sc_pos getNags]
     if {$nags eq "0"} { return {} }
-    return $nags
+    set out {}
+    foreach n $nags { lappend out [nagSymbol $n] }
+    return $out
 }
 
 # True when the move already carries one of the six move marks. Scid's AddNag
@@ -1559,24 +1635,112 @@ proc ::review::stripReviewTokens {comment} {
 # Mark the variation the cursor is on as the engine's. The comment is plain
 # text, not a review span: it says where the line came from, and a variation the
 # reader adds later has no such comment.
-proc ::review::markVariation {engine} {
-    if {$engine eq ""} { return }
+#
+# `eval_cp` is the line's score in White's view, or "". It goes beside the name
+# as the same [%eval] the played move carries, so the reader sees how much
+# better the alternative was. A new score replaces the [%eval] already on the
+# move, and nothing else: a verdict label a variation review wrote here stays,
+# so the next one can still tell its marks for the review's own. Its [%eval] is
+# replaced too, on purpose - it is the score of the same position (the move's
+# own), and two would leave ::seed::score reading the older one.
+proc ::review::markVariation {engine {eval_cp ""}} {
     set old [sc_pos getComment]
-    if {[string first $engine $old] >= 0} { return }
-    sc_pos setComment [string trim "$old $engine"]
+    set new $old
+    if {$eval_cp ne ""} {
+        set new [string trim [regsub -all {[ \t]*\[%eval\s+[^\]]*\]} $new ""]]
+    }
+    if {$engine ne "" && [string first $engine $new] < 0} {
+        set new [string trim "$new $engine"]
+    }
+    if {$eval_cp ne ""} {
+        set new [string trim "$new \[%eval [::seed::label $eval_cp]\]"]
+    }
+    if {$new ne $old} { sc_pos setComment $new }
 }
 
-# What a whole-game review records: the engine, and the provider/model when the
-# coach was asked to write prose and a provider is configured. The tag says what
-# was used, not what answered.
-proc ::review::annotatorRecord {engine {coach 0}} {
+# A line's score, from the mover's view, as White's: the cursor stands on the
+# position the variations branch from, so the side to move is the mover.
+proc ::review::lineEval {cp} {
+    if {$cp eq ""} { return "" }
+    set side ""
+    catch { set side [sc_pos side] }
+    return [expr {$side eq "black" ? -$cp : $cp}]
+}
+
+# A second review meets a variation it already wrote: the first move is the
+# same, so the line is not inserted again, but its score is the new search's.
+# Only a variation the review wrote - one carrying the engine's name or an
+# [%eval] - is touched; a reader's own line that happens to start with the same
+# move keeps its comment. The cursor is on the branch point and goes back there.
+proc ::review::refreshVariation {n engine eval_cp} {
+    if {$eval_cp eq ""} { return }
+    if {[catch { sc_var enter $n }]} { return }
+    # The callers swallow a failed refresh and go on to insert the next line,
+    # so the cursor leaves the variation whatever happens inside it.
+    try {
+        set old [sc_pos getComment]
+        if {($engine ne "" && [string first $engine $old] >= 0) ||
+                [string first "\[%eval" $old] >= 0} {
+            markVariation $engine $eval_cp
+        }
+    } finally {
+        sc_var exit
+    }
+}
+
+# What a whole-game review records: the engine, the limits the pass actually ran
+# with, and the provider/model when the coach was asked to write prose and a
+# provider is configured. The tag says what was used, not what answered.
+#
+# The limits are part of the record because they are what makes a second run
+# comparable: the same engine at a different depth has not measured the same
+# game, and a run that wants to lean on the evaluations already in the game has
+# to be able to tell the two apart. A pass with no time ceiling records none:
+# "no cap" is not a cap of zero, and the parenthesis is left out entirely rather
+# than written empty.
+#
+#   Stockfish 16 (depth 22 · movetime 5000 ms)
+#   Stockfish 16 (depth 22)
+#   Stockfish 16; Google Gemini gemini-3.6-flash
+#
+# ` · ` separates the parts, not `,`: an Annotator value is a comma-separated
+# list of annotators, so a comma inside one record would cut it in two.
+proc ::review::annotatorRecord {engine {coach 0} {limits ""}} {
     set tag $engine
+    set depth ""
+    set movetime ""
+    catch { set depth [dict get $limits depth] }
+    catch { set movetime [dict get $limits movetime] }
+    set parts {}
+    if {[string is integer -strict $depth] && $depth > 0} {
+        lappend parts "depth $depth"
+    }
+    if {[string is integer -strict $movetime] && $movetime > 0} {
+        lappend parts "movetime $movetime ms"
+    }
+    if {[llength $parts]} {
+        append tag " ([join $parts { · }])"
+    }
     if {$coach && [llength [info commands ::auto_comment::activeModelLabel]]} {
         set model ""
         catch { set model [::auto_comment::activeModelLabel] }
         if {$model ne ""} { append tag "; $model" }
     }
     return $tag
+}
+
+# The engine a record is about: the text before the model separator and before
+# the limits parenthesis. Two records of one engine at different depths are the
+# same annotator, so the tag replaces its entry instead of growing a second one -
+# a game reviewed at depth 18 and then at depth 22 must not claim two annotators.
+proc ::review::annotatorName {text} {
+    set name [string trim [lindex [split $text ";"] 0]]
+    # Only the record's own limits suffix comes off - "(depth 22)", "(depth 22 ·
+    # movetime 5000 ms)" - because a preset may carry parentheses of its own:
+    # "Stockfish 16 (NNUE)" cut at the first " (" collapsed two presets into one
+    # annotator, and the second review replaced the first one's entry.
+    regsub {\s*\((depth\s+\d+(\s*·\s*movetime\s+\d+\s*ms)?|movetime\s+\d+\s*ms)\)$} $name "" name
+    return [string trim $name]
 }
 
 # Append to the game's Annotator tag, keeping whatever is there. Unlike the
@@ -1589,10 +1753,11 @@ proc ::review::appendAnnotator {text} {
     # prose, so a straight apostrophe is a safe replacement.
     set text [string map {"\"" "'"} $text]
     if {[catch { set extra [sc_game tags get "Extra"] }]} { return 0 }
-    # The engine is the part before the model separator. Replacing an entry
-    # with the same engine rather than appending keeps a review that toggles
-    # coach prose from writing the engine twice.
-    set engine [string trim [lindex [split $text ";"] 0]]
+    # The engine is the part before the model separator and before the limits:
+    # replacing the entry for the same engine rather than appending keeps a
+    # review that toggles coach prose - or is re-run at another depth - from
+    # writing the engine twice.
+    set engine [::review::annotatorName $text]
     set nExtra {}
     set seen 0
     set other ""
@@ -1603,7 +1768,7 @@ proc ::review::appendAnnotator {text} {
             foreach entry [split $line ","] {
                 set entry [string trim $entry]
                 if {$entry eq ""} { continue }
-                set entryEngine [string trim [lindex [split $entry ";"] 0]]
+                set entryEngine [::review::annotatorName $entry]
                 if {$entryEngine eq $engine} {
                     lappend entries $text
                     set replaced 1
@@ -1684,11 +1849,20 @@ proc ::review::writeMove {ply label eval_cp lines {engine ""}} {
             sc_move back
             set existing {}
             catch { set existing [sc_var list UCI] }
-            foreach pv [selectLines $lines $played] {
+            foreach scored [selectScoredLines $lines $played] {
+                lassign $scored cp pv
                 set first [lindex $pv 0]
-                if {$first eq "" || [lsearch -exact $existing $first] >= 0} { continue }
+                if {$first eq ""} { continue }
                 sc_move ply $ply
                 sc_move back
+                set eval_line [lineEval $cp]
+                set same [lsearch -all -exact $existing $first]
+                if {[llength $same]} {
+                    foreach n $same {
+                        catch { refreshVariation $n $engine $eval_line }
+                    }
+                    continue
+                }
                 # A variation the game refuses part-way is not a variation: the
                 # engine's line is inserted whole or dropped whole, and a
                 # half-written one is deleted rather than left behind. The
@@ -1706,8 +1880,8 @@ proc ::review::writeMove {ply label eval_cp lines {engine ""}} {
                         # The engine's name belongs to the variation it opened,
                         # not to the played move: a later variation of the
                         # reader's own carries no such comment.
-                        if {$firstMove && $engine ne ""} {
-                            ::review::markVariation $engine
+                        if {$firstMove} {
+                            ::review::markVariation $engine $eval_line
                             set firstMove 0
                         }
                     }
@@ -1944,13 +2118,24 @@ proc ::review::writeNodeBranch {index engine lines played node} {
     variable nodeReasons
     # The variations already here, by their first move: a second review must not
     # duplicate one, and var_lines > 1 must still add each distinct line. The list
-    # is read before the first create, and again from the map each time a line is
-    # added, so a line is never inserted twice by one write.
+    # is read once, before the first create, and each line this write adds is
+    # appended to it, so a line is never inserted twice by one write. The engine's
+    # lines never share a first move - MultiPV ranks distinct root moves - so a
+    # first move names at most one of them; the variations it matches are every
+    # one already here that starts with it, and refreshVariation leaves the
+    # reader's alone.
     set existing {}
     catch { set existing [sc_var list UCI] }
-    foreach pv [selectLines $lines $played] {
+    foreach scored [selectScoredLines $lines $played] {
+        lassign $scored cp pv
         set first [lindex $pv 0]
-        if {$first eq "" || [lsearch -exact $existing $first] >= 0} { continue }
+        if {$first eq ""} { continue }
+        set eval_line [lineEval $cp]
+        set same [lsearch -all -exact $existing $first]
+        if {[llength $same]} {
+            foreach n $same { catch { refreshVariation $n $engine $eval_line } }
+            continue
+        }
         # A variation the game refuses part-way is not a variation: the engine's
         # line is inserted whole or dropped whole, and a half-written one is
         # deleted rather than left behind.
@@ -1965,8 +2150,8 @@ proc ::review::writeNodeBranch {index engine lines played node} {
                 }
                 # The engine's name belongs to the variation it opened, not to
                 # the line beside it.
-                if {$firstMove && $engine ne ""} {
-                    markVariation $engine
+                if {$firstMove} {
+                    markVariation $engine $eval_line
                     set firstMove 0
                 }
             }
@@ -2022,6 +2207,15 @@ proc ::review::variationWanted {label} {
 # threshold of 50 excludes a line exactly 50cp worse - "3.0 or more" in the
 # worked example. var_cp 0 means no filter at all.
 proc ::review::selectLines {lines {played ""}} {
+    set out {}
+    foreach line [selectScoredLines $lines $played] { lappend out [lindex $line 1] }
+    return $out
+}
+
+# selectLines with each line's score kept: {cp pv} pairs, best first, the cp in
+# the mover's view as `lines` gave it. The writers need the score to put it on
+# the variation.
+proc ::review::selectScoredLines {lines {played ""}} {
     set s [all]
     set want [dict get $s var_lines]
     set limit [dict get $s var_cp]
@@ -2047,7 +2241,7 @@ proc ::review::selectLines {lines {played ""}} {
         # mis-ordered the lines; it is not a reason to insert a variation.
         if {$cp > $best} { continue }
         if {$limit > 0 && ($best - $cp) >= $limit} { continue }
-        lappend out $pv
+        lappend out [list $cp $pv]
     }
     return $out
 }

@@ -150,6 +150,8 @@ menuText Z WindowsTree "Dirisha la mti" 0 {Fungua / funga dirisha la Mti}
 menuText Z WindowsBook "Dirisha la Kitabu" 0 {Fungua/funga dirisha la Kitabu}
 menuText Z WindowsCorrChess "Dirisha la Mawasiliano" 0 {Fungua/funga dirisha la Mawasiliano}
 menuText Z WindowsGraph "Grafu ya Uchambuzi" 0 {Fungua dirisha la Grafu na nyakati za hatua na tathmini}
+menuText Z WindowsWebInterface "Kiolesura cha Wavuti" 0 {Anzisha kiolesura cha wavuti na uifungue kwenye kivinjari chako cha wavuti (hutumikia folda yako ya msingi na hifadhidata zilizotumiwa hivi majuzi)}
+menuText Z WindowsWebStop "Acha Kiolesura cha Wavuti" 1 {Acha kiolesura cha wavuti}
 menuText Z WindowsPresentationBoard "Bodi ya Uwasilishaji" 0 {Fungua/funga dirisha la ubao pekee linalofuata ubao kuu, kwa projekta au skrini ya pili}
 menuText Z WindowsPresentationFreeze "Kufungia Bodi ya Wasilisho" 0 {Simamisha/rejesha ubao wa wasilisho, ili mchezo uweze kuangaziwa bila hadhira kuuona}
 translate Z PresentationFrozen {Iliyogandishwa - ubao wa uwasilishaji haufuati}
@@ -217,9 +219,6 @@ menuText Z ToolsCtgConvert "Badilisha CTG to OBR..." 0 {Badilisha kitabu cha Che
 menuText Z ToolsRapidAnnotate "Dokeza kutoka kwa grafu ya alama" 0 {Andika tathmini na maelezo ya grafu ya alama ya injini kwenye mchezo wa sasa (Ctrl+Shift+A)}
 menuText Z ToolsDownloadTWIC "Pakua Michezo ya TWIC" 0 {Pakua michezo ya hivi punde ya The Week In Chess (TWIC).}
 menuText Z ToolsConnectHardware "Unganisha Vifaa" 8 {Unganisha maunzi ya nje}
-menuText Z ToolsConnectHardwareConfigure "Sanidi..." 0 {Sanidi maunzi ya nje na muunganisho}
-menuText Z ToolsConnectHardwareNovagCitrineConnect "Unganisha Novag Citrine" 8 {Unganisha Novag Citrine na Scid}
-menuText Z ToolsConnectHardwareInputEngineConnect "Unganisha Injini ya Kuingiza Data" 8 {Unganisha Injini ya Kuingiza Data (k.m. ubao wa DGT) na Scid}
 
 menuText Z ToolsPInfo "Taarifa za Mchezaji"  0 \
   {Fungua/sasisha dirisha la Taarifa za Mchezaji}
@@ -252,6 +251,9 @@ menuText Z ToolsImportOne "Ingiza Mchezo Mmoja wa PGN..." 0 \
 menuText Z ToolsImportFile "Ingiza Michezo kutoka kwa Faili za PGN..." 7 {Ingiza michezo kutoka kwa faili za PGN}
 menuText Z ToolsImportExportFolder "Ingiza/Hamisha Folda ya Hifadhidata..." 0 \
   {Badili kila faili ya PGN na ChessBase kwenye folda kuwa hifadhidata ya Scid, au kila hifadhidata ya Scid kuwa ChessBase moja.}
+menuText Z DbImportLumbra "Ingiza Lumbra Gigabase" 7 {Ingiza Gigabase ya Lumbra kwenye hifadhidata mpya au wazi, kuruka michezo ambayo tayari inayo}
+menuText Z DbImportAjedrezCorr "Ingiza Mawasiliano ya Ajedrez" 8 {Pakua michezo ya mawasiliano ya Ajedrez Data kwenye hifadhidata mpya au wazi, ukiruka michezo ambayo tayari inayo}
+menuText Z DbImportAjedrezOTB "Ingiza Ajedrez OTB" 16 {Pakua michezo ya ubaoni ya Ajedrez Data kwenye hifadhidata mpya au wazi, ukiruka michezo ambayo tayari inayo.}
 menuText Z FileImportRTF "Ingiza Mchezo wa RTF..." 0 \
   {Ingiza mchezo kutoka kwa faili ya RTF iliyoundwa na scidCommunity}
 menuText Z ToolsStartEngine1 "Anza injini 1" 13  {Anza injini 1}
@@ -314,6 +316,7 @@ menuText Z OptionsRepetitionDialog "kidirisha ibukizi" 0 {Onyesha kidirisha cha 
 translate Z RepetitionTwice {Kurudia mara 2}
 translate Z RepetitionThreefold {Chora - Mara 3 kurudia}
 menuText Z OptionsMovesSpace "Ongeza nafasi baada ya nambari ya kuhamisha" 0 {Ongeza nafasi baada ya nambari ya kuhamisha}
+menuText Z OptionsMovesEngineMoveNumbers "Hamisha nambari kwenye Dirisha la Injini" 0 {Onyesha nambari za kusogeza kwenye mistari ya Dirisha la Injini}
 menuText Z OptionsMovesLichess "Muundo wa Lichess/ChessBase kwa Maelezo" 0 {Tumia umbizo la Lichess/ChessBase kwa alama za mraba na mishale}
 menuText Z OptionsMovesKey "Kukamilika kwa Kibodi" 0 \
   {Washa/zima ukamilishaji wa kusogeza kibodi kiotomatiki}
@@ -332,6 +335,7 @@ menuText Z OptionsResources "Rasilimali..." 0 {Chagua faili za rasilimali na fol
 menuText Z OptionsWindowsDock "Dirisha la kizimbani" 0 {Madirisha ya kituo (inahitaji kuanza tena)}
 menuText Z OptionsWindowsSaveLayout "Hifadhi mpangilio" 0 {Hifadhi mpangilio}
 menuText Z OptionsWindowsRestoreLayout "Rejesha mpangilio" 0 {Rejesha mpangilio}
+menuText Z OptionsResetGeometry "Weka upya Jiometri ya Dirisha" 0 "Forget every saved window position and size, and put the open windows back to the size their contents need"
 menuText Z OptionsLayoutDefault "1 (chaguo-msingi)" 0
 menuText Z OptionsWindowsShowGameInfo "Onyesha habari za mchezo" 0 {Onyesha habari za mchezo}
 menuText Z OptionsWindowsAutoLoadLayout "Pakia mpangilio wa kwanza kiotomatiki" 0 {Pakia mpangilio wa kwanza kiotomatiki wakati wa kuanza}
@@ -889,6 +893,36 @@ translate Z StartPos {Nafasi ya kuanza}
 translate Z Total {Jumla}
 translate Z readonly {kusoma tu}
 
+# Import a game collection (Database > Import Lumbra Gigabase, Import Ajedrez ...):
+translate Z DbDlBusy {Mkusanyiko wa mchezo tayari unaletwa. Tafadhali subiri imalize.}
+translate Z DbDlTarget {Weka michezo ndani:}
+translate Z DbDlNewBase {Hifadhidata mpya}
+translate Z DbDlNoDuplicates {Michezo ambayo hifadhidata iliyo wazi tayari inayo (wachezaji sawa, tarehe, matokeo na hatua) inarukwa, kwa hivyo kuleta tena baadaye huongeza michezo mipya pekee.}
+translate Z DbDlNewBaseTitle {Taja hifadhidata mpya}
+translate Z DbDlBaseOpen {Hifadhidata %s imefunguliwa. Ifunge, au uchague jina lingine.}
+translate Z DbDlConfirm {%d faili, %s kwa jumla, itapakuliwa na kufunguliwa. Haijapakiwa, michezo inahitaji mara kadhaa ya nafasi hiyo isiyolipishwa ya diski wakati inaletwa. Ungependa kuendelea?}
+translate Z DbDlDownloading {Inapakua %s: %s kati ya %s}
+translate Z DbDlDownloadingNoSize {Inapakua %s: %s}
+translate Z DbDlUnpacking {Inafungua %s...}
+translate Z DbDlFailed {%s haikuweza kupakuliwa:
+%s}
+translate Z DbDlUnreachable {Seva haikuweza kufikiwa, au haina faili tena.}
+translate Z DbDlIncomplete {Upakuaji ulisimamishwa kabla ya faili nzima kufika.}
+translate Z DbDlNoDownloader {Inapakua mahitaji curl, au kifurushi cha Tcl tls.}
+translate Z DbDlNo7z {Kufungua faili ya .7z kunahitaji 7-Zip (7zz, 7z au 7za) au bsdtar. Sakinisha mojawapo, au fungua faili mwenyewe na uchague faili ya .pgn au .si5 ndani yake.}
+translate Z DbDlUnpackFailed {%s haikuweza kufunguliwa:
+%s}
+translate Z DbDlNoGames {Hakuna faili ya PGN au hifadhidata ya Scid iliyopatikana katika %s.}
+translate Z DbDlNeedPgn {Faili hii ni hifadhidata ya Scid, ambayo inaweza kuwa hifadhidata mpya pekee. Ili kuongeza michezo kwenye hifadhidata iliyo wazi, pakua faili mojawapo ya PGN badala yake.}
+translate Z DbDlExists {%s tayari ipo. Chagua jina lingine la hifadhidata mpya.}
+translate Z DbDlLumbraBrowser {Gigabase ya Lumbra inaweza tu kupakuliwa kutoka kwa ukurasa wake wa wavuti, ambao sasa utafunguliwa kwenye kivinjari chako.}
+translate Z DbDlLumbraNew {Kwa hifadhidata mpya, pakua "Lumbra's Gigabase OTB, si5 - Scid 5.0" (au "Mkondoni"), au mojawapo ya faili za PGN.}
+translate Z DbDlLumbraUpdate {Ili kusasisha hifadhidata, pakua faili ya PGN kama vile "OTB sehemu %d". Michezo ambayo hifadhidata tayari inayo imerukwa.}
+translate Z DbDlLumbraThenChoose {Wakati upakuaji umekamilika, utachagua faili iliyopakuliwa.}
+translate Z DbDlLumbraWaiting {Bofya SAWA wakati upakuaji umekamilika, kisha uchague faili iliyopakuliwa.}
+translate Z DbDlLumbraFiles {Faili za Gigabase za Lumbra}
+translate Z DbDlChooseFile {Chagua faili ya Gigabase ya Lumbra iliyopakuliwa}
+
 # Import games (skip duplicates):
 translate Z ImportInto {Ingiza kwenye:}
 translate Z ImportStripComments {Ondoa maoni kutoka kwa michezo iliyoingizwa}
@@ -908,6 +942,10 @@ translate Z ErrNotOpen {Hii si hifadhidata iliyo wazi.}
 translate Z ErrReadOnly {Hifadhidata hii ni ya kusoma tu; haiwezi kubadilishwa.}
 translate Z ErrSearchInterrupted {Utafutaji ulikatizwa; matokeo hayajakamilika.}
 translate Z ErrNoClockComments {Hakuna maoni ya saa [%clk] yaliyopatikana katika mchezo huu.  Ongeza saa za saa kupitia Dirisha la Maoni (Ctrl+E) ili kutumia kipengele hiki.}
+translate Z WebInterfaceMissing {Kiolesura cha wavuti (scid-web) si sehemu ya usakinishaji huu. Inakuja na vifurushi vya kutolewa baada ya toleo la 5.1.4.88.}
+translate Z WebInterfaceFailed {Kiolesura cha wavuti hakikuweza kuanza:}
+translate Z WebInterfaceOpenBases {Hifadhidata hufunguliwa katika scidCommunity wazi kusoma tu katika kiolesura cha wavuti. Ili kuhifadhi michezo kutoka kwa kivinjari, funga hifadhidata hapa kwanza.\n\nHifadhi hifadhidata iliyofunguliwa katika kivinjari haiwezi kufunguliwa hapa hadi kiolesura cha wavuti kisimame.}
+translate Z WebInterfaceOpenBasesWin {Hifadhidata zilizofunguliwa katika scidCommunity haziwezi kufunguliwa katika kiolesura cha wavuti. Ili kutumia moja kwenye kivinjari, ifunge hapa kwanza.\n\nHifadhidata iliyofunguliwa katika kivinjari haiwezi kufunguliwa hapa hadi kiolesura cha wavuti kisimame.}
 translate Z ErrFileInUse {Hitilafu: faili tayari inatumika. Tafadhali funga programu nyingine yoyote kwa kutumia hifadhidata hii.}
 
 # Drag and drop
@@ -1024,6 +1062,7 @@ translate Z TreeFindStalePos {Nafasi ya sasa hailingani tena na nafasi ya mti il
 translate Z TreeTitleRow \
   {Move(s) ECO Frequency Score AvElo Perf avLen AvYear %Draws %Shinda}
 translate Z TreeTotal {JUMLA}
+translate Z TreeWindowTitle {Mti}
 translate Z DoYouWantToSaveFirst {Je, unataka kuokoa kwanza}
 translate Z AddToMask {Ongeza kwa Mask}
 translate Z RemoveFromMask {Ondoa kutoka kwa Mask}
@@ -1207,6 +1246,7 @@ translate Z ReviewVarLines {Mibadala ya kuandika}
 translate Z ReviewVarCp {Tofauti ya mibadala (cp)}
 translate Z ReviewMoveWait {Subiri kina cha mapitio}
 translate Z ReviewMovetime {Kikomo cha muda (ms)}
+translate Z ReviewCloudAdopted {%s from the cloud}
 translate Z ReviewCloudEval {Cloud pre-pass}
 translate Z ReviewEstimatedRating {alama ya utendaji (kutoka mchezo huu)}
 translate Z ReviewOpeningMoves {Hatua za kufungua}
@@ -1220,14 +1260,17 @@ translate Z ReviewWriting {Inaandika ukaguzi...}
 translate Z ReviewCoachSettings {Mipangilio ya kocha...}
 translate Z ReviewCoachNoModel {Maandishi ya kocha yamewashwa, lakini hakuna modeli iliyowekwa. Fungua mipangilio ya ukaguzi na bonyeza Mipangilio ya kocha... kuchagua mtoa huduma na modeli.}
 translate Z ReviewCoachKept {Ukaguzi umeghairiwa: %s kati ya %s maelezo ya kocha yamehifadhiwa.}
+translate Z ReviewCoachFailed {Kocha nathari: %s ya %s majibu yameshindwa; %s akarudi na nathari. Ushindi wa kwanza ulikuwa: %s}
 translate Z ReviewCoachDiscarded {Ukaguzi umekamilika, lakini maandishi ya kocha yametupwa: mchezo mwingine ulifunguliwa wakati modeli ilikuwa inaandika.}
 translate Z ReviewCoachSummaryLabel {Muhtasari}
 translate Z ReviewCoachLevelLabel {Kiwango}
 translate Z ReviewCoachOpeningLabel {Ufunguzi}
+translate Z ReviewCoachOpeningPhase {Awamu ya ufunguzi}
+translate Z ReviewCoachMiddlegamePhase {Awamu ya mchezo wa kati}
+translate Z ReviewCoachEndgamePhase {Awamu ya mwisho ya mchezo}
 translate Z ReviewCoachPhase {husogeza %d-%d - usahihi W %.1f%% B %.1f%%, ACPL W %d B %d.}
 translate Z ReviewReportMarker {Tathmini ya mchezo}
 translate Z ReviewReportSide {%s: %s%% usahihi, ACPL %d}
-translate Z ReviewReportLabels {%s lebo: %s}
 translate Z ReviewReportKeyMoments {Matukio muhimu: %s}
 translate Z ReviewReportPhases {Awamu: %s}
 translate Z ReviewReportPhase {%s husogeza %d-%d (%s %.1f / %s %.1f)}
@@ -1282,6 +1325,8 @@ translate Z EngineProtocol {Itifaki ya mawasiliano}
 translate Z EngineNotation {Nukuu ya hatua}
 translate Z EngineFlipEvaluation {Geuza mtazamo wa tathmini}
 translate Z EngineShowLog {Onyesha logi ya mawasiliano}
+translate Z EboardGuideReplay {E-board: mchezo wa marudiano unaoongozwa}
+translate Z EboardGuideReplayTip {Mara tu unaposogeza taa za ubao, nenda kwenye hatua inayofuata ya mchezo}
 translate Z EngineNetworkd {Kubali miunganisho ya mbali}
 translate Z EngineSelect {Chagua injini ya sasa}
 translate Z EngineAddLocal {Ongeza injini ya ndani}
@@ -1658,7 +1703,7 @@ translate Z DBSelectSet {Tazama}
 translate Z DBSelectSetUse {Tafuta mwonekano huu}
 translate Z DBSelectSetClose {Mwonekano wa karibu}
 translate Z MergedListTitle {Orodha ya michezo iliyounganishwa}
-translate Z MergedViewTitle {View %s}
+translate Z MergedViewTitle {Tazama %s}
 translate Z MergedPrev {Ukurasa uliotangulia}
 translate Z MergedNext {Tukio unaofuata}
 translate Z MergedStatus {%s hifadhidata, michezo %s; wewe %s}
@@ -1688,6 +1733,7 @@ translate Z SearchResultGone {Mchezo ambao matokeo haya yametoka kuwa haupo tena
 translate Z FilterAnd {NA (Zuia kichujio)}
 translate Z FilterOr {AU (Ongeza kwenye kichujio)}
 translate Z FilterIgnore {IGNORE (Weka upya kichujio)}
+translate Z FilterInvert {Geuza}
 translate Z SearchType {Aina ya utafutaji:}
 translate Z SearchBoardExact {Msimamo halisi (vipande vyote kwenye miraba sawa)}
 translate Z SearchBoardPawns {Pauni (nyenzo sawa, pawn zote kwenye miraba sawa)}
@@ -2055,6 +2101,7 @@ translate Z SoundsAnnounceNew {Tangaza hatua mpya zinapofanywa}
 translate Z SoundsMoveSoundOnly {Sogeza sauti pekee (zima matangazo)}
 translate Z SoundsAnnounceForward {Tangaza hatua unaposonga mbele hatua moja}
 translate Z SoundsAnnounceBack {Tangaza unapofuta au kurudi nyuma hatua moja}
+translate Z SoundsAnnotationCues {Viashiria vya sauti vya ufafanuzi (!!, !, !?, ?!, ?, ??) na maoni wakati wa kusonga mbele}
 translate Z SoundsSoundDisabled {Scid haikuweza kupata kifurushi cha sauti cha Snack wakati wa kuanza;\nSauti imezimwa.}
 
 # Upgrading databases:
@@ -2335,24 +2382,8 @@ translate Z CCDlgLoginName  {Jina la Kuingia:}
 translate Z CCDlgPassword   {Nenosiri:}
 translate Z CCDlgShowPassword {Onyesha nenosiri}
 
-# Connect Hardware dialogs
-translate Z ExtHWConfigConnection {Sanidi maunzi ya nje}
-translate Z ExtHWPort {Bandari}
-translate Z ExtHWEngineCmd {Amri ya injini}
-translate Z ExtHWEngineParam {Kigezo cha injini}
-translate Z ExtHWShowButton {Onyesha kitufe}
-translate Z ExtHWHardware {Vifaa}
-translate Z ExtHWNovag {Novag Citrine}
-translate Z ExtHWInputEngine {Injini ya Kuingiza}
-translate Z ExtHWNoBoard {Hakuna ubao}
-translate Z NovagReferee {Mwamuzi}
-
-# Input Engine dialogs
-translate Z IEConsole {Dashibodi ya Injini ya Kuingiza}
-translate Z IESending {Hatua zimetumwa}
-translate Z IESynchronise {Sawazisha}
+# Rotate the board (board context menu)
 translate Z IERotate  {Zungusha}
-translate Z IEUnableToStart {Imeshindwa kuanzisha Injini ya Kuingiza Data:}
 
 translate Z Board {Bodi}
 translate Z showGameInfo {Onyesha habari za mchezo}
@@ -2388,6 +2419,7 @@ translate Z NoSavedLayout {No saved layout yet: keeping this arrangement. Option
 translate Z ConfirmStripGames {Ungependa kufuta vidokezo kutoka michezo %d iliyochaguliwa?}
 
 translate Z ConvertNullMove {Badilisha miondoko batili kuwa maoni}
+translate Z ExportNagComments {Andika alama Lichess hupuuza (sogeza bora, sogeza mbaya zaidi...) kama maoni}
 translate Z SetupBoard {Bodi ya Kuweka}
 translate Z Rotate {Zungusha}
 translate Z SwitchColors {Badilisha rangi}
@@ -2446,6 +2478,8 @@ translate Z Ambiguous {Utata}
 #Preferences Dialog
 translate Z OptionsToolbar "Upau wa vidhibiti"
 translate Z OptionsBoard "Ubao wa Chess"
+translate Z OptionsAnalysis {Uchambuzi}
+translate Z OptionsEvalBarRange {Safu ya Upau wa Tathmini}
 translate Z OptionsBoardSize "Ukubwa wa bodi"
 translate Z OptionsBoardPieces "Mtindo wa kipande"
 translate Z OptionsInternationalization "Kimataifa"
@@ -2607,6 +2641,41 @@ translate Z CQLUnreadableGames {michezo %d haikuweza kusomwa}
 
 # A refused annotation symbol on a full move (addNag says so in the info line).
 translate Z NagLimitReached {This move already carries the maximum number of annotation symbols}
+
+translate Z StackTitle {Badilisha safu}
+translate Z StackEdit {Badilisha safu}
+translate Z StackChain {Mnyororo}
+translate Z StackWholeChain {Inatumika kwa mlolongo mzima}
+translate Z StackEvaluates {Hutathmini kama}
+translate Z StackStep {Hatua}
+translate Z StackOperator {Opereta}
+translate Z StackGroup {Kikundi}
+translate Z StackUngroup {Tenganisha kikundi}
+translate Z StackGroupNeeds {Kikundi hufunga hatua ambazo zinasimama katika orodha sawa; hizi ziko ndani ya mabano tofauti. Watenge kwanza.}
+translate Z StackMatchInverted {Ulinganisho umegeuzwa}
+translate Z StackNegate {Kanusha mrundikano}
+translate Z StackApply {Omba na endesha tena}
+translate Z StackInvert {Geuza}
+translate Z StackInvertHint {inayosaidia matokeo hapo juu}
+translate Z StackRemoved {%s michezo kuondolewa}
+translate Z StackRemovedOne {1 mchezo}
+translate Z StackRemove {Ondoa}
+translate Z StackNone {Hakuna kinachotumika kwa mlolongo mzima.}
+translate Z StackNothing {Hakuna cha kukimbia tena.}
+translate Z StackFreeTip {Hakuna cha kutekeleza tena: hatua kabla ya kidokezo tayari zipo, katika hifadhidata za %s.}
+translate Z StackRerun {Huendesha tena %s ya hatua %s katika hifadhidata %s.}
+translate Z StackReplaying {Kuweka tena rafu}
+translate Z StackReplayingBase {Kuweka rafu tena kwa %s}
+translate Z StackReapplying {Hatua ya kuomba tena %s ya %s: %s}
+translate Z StackEarlier {... %s mapema}
+translate Z StackInvertLine {Geuza matokeo hayo yote}
+translate Z StackRemoveLine {kisha uondoe michezo %s}
+translate Z StackRemoveLineOne {kisha uondoe mchezo 1}
+translate Z StackHeader {Utafutaji wa kichwa}
+translate Z StackPosition {Nafasi}
+translate Z StackCQL {CQL}
+translate Z StackTags {Lebo}
+translate Z MergedRemoveFromFilter {Ondoa kwenye kichujio}
 }
 # end of english.tcl
 

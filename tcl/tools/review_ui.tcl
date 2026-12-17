@@ -220,8 +220,8 @@ proc ::reviewui::verifierValue {label} {
 # line: "Threads 8, Hash 256 MB". Empty when the engine advertises neither,
 # which is an engines.dat written before ::enginelimits existed.
 proc ::reviewui::presetLimits {enginecfg} {
-    # ::review::effective, not the preset: the pass runs on a second engine and is
-    # bounded (::review::MAX_PASS_THREADS/HASH), so the dialog should not promise
+    # ::review::effective, not the preset: the pass runs on a second engine, on one
+    # thread and under ::review::MAX_PASS_HASH, so the dialog should not promise
     # the preset's full reservation. "From engine preset" stays true - these are
     # its numbers, reduced to what a pass may take.
     #
@@ -344,7 +344,16 @@ proc ::reviewui::statusText {st} {
             catch { set done [dict get $st searched] }
             set total 0
             catch { set total [dict get $st total] }
-            return [::reviewui::progressText $done $total]
+            set line [::reviewui::progressText $done $total]
+            # How much of this pass the cloud pre-pass answered. A fact about the
+            # run in flight, so it lives on the status line and nowhere else: it
+            # is not written into the game and nothing waits to be dismissed.
+            set cloud 0
+            catch { set cloud [dict get $st cloudAdopted] }
+            if {[string is integer -strict $cloud] && $cloud > 0} {
+                append line " \u00b7 " [format [::reviewui::tr ReviewCloudAdopted] $cloud]
+            }
+            return $line
         }
         writing {
             # The pass itself is over: the labels and the report are in the game.

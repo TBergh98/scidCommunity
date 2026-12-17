@@ -190,6 +190,8 @@ menuText E WindowsTree "Tree Window" 0 {Open/close the Tree window}
 menuText E WindowsBook "Book Window" 0 {Open/close the Book window}
 menuText E WindowsCorrChess "Correspondence Window" 0 {Open/close the Correspondence window}
 menuText E WindowsGraph "Analysis Graph" 0 {Open the Graph window with moves' times and evaluations}
+menuText E WindowsWebInterface "Web Interface" 0 {Start the web interface and open it in your web browser (it serves your bases folder and recently used databases)}
+menuText E WindowsWebStop "Stop Web Interface" 1 {Stop the web interface}
 menuText E WindowsPresentationBoard "Presentation Board" 0 {Open/close a board-only window that follows the main board, for a projector or a second screen}
 menuText E WindowsPresentationFreeze "Freeze Presentation Board" 0 {Stop/resume the presentation board, so the game can be navigated without the audience seeing it}
 translate E PresentationFrozen {Frozen - the presentation board is not following}
@@ -256,10 +258,7 @@ menuText E ToolsBookTuning "Book tuning" 0 {Book tuning}
 menuText E ToolsCtgConvert "Convert CTG to OBR..." 0 {Convert a ChessBase CTG book to an OpenBook Rich (.obr) book}
 menuText E ToolsRapidAnnotate "Annotate from score graph" 0 {Write the engine score graph's evaluations and annotations into the current game (Ctrl+Shift+A)}
 menuText E ToolsDownloadTWIC "Download TWIC Games" 0 {Download the latest The Week In Chess (TWIC) games}
-menuText E ToolsConnectHardware "Connect Hardware" 8 {Connect external hardware}
-menuText E ToolsConnectHardwareConfigure "Configure..." 0 {Configure external hardware and connection}
-menuText E ToolsConnectHardwareNovagCitrineConnect "Connect Novag Citrine" 8 {Connect Novag Citrine with Scid}
-menuText E ToolsConnectHardwareInputEngineConnect "Connect Input Engine" 8 {Connect Input Engine (e.g. DGT board) with Scid}
+menuText E ToolsConnectHardware "Connect Hardware..." 8 {How to connect an electronic chess board (e-board)}
 
 menuText E ToolsPInfo "Player Information"  0 \
   {Open/update the Player Information window}
@@ -292,6 +291,9 @@ menuText E ToolsImportOne "Import One PGN Game..." 0 \
 menuText E ToolsImportFile "Import Games from PGN/ChessBase Files..." 7 {Import games from PGN files or ChessBase databases}
 menuText E ToolsImportExportFolder "Import/Export a Folder of Databases..." 0 \
   {Turn each PGN and ChessBase file in a folder into a Scid database, or each Scid database into a ChessBase one}
+menuText E DbImportLumbra "Import Lumbra Gigabase" 7 {Import Lumbra's Gigabase into a new or an open database, skipping games it already has}
+menuText E DbImportAjedrezCorr "Import Ajedrez Correspondence" 8 {Download the Ajedrez Data correspondence games into a new or an open database, skipping games it already has}
+menuText E DbImportAjedrezOTB "Import Ajedrez OTB" 16 {Download the Ajedrez Data over-the-board games into a new or an open database, skipping games it already has}
 menuText E FileImportRTF "Import RTF Game..." 0 \
   {Import a game from an RTF file created by scidCommunity}
 menuText E ToolsStartEngine1 "Start engine 1" 13  {Start engine 1}
@@ -354,6 +356,7 @@ menuText E OptionsRepetitionDialog "Pop-up dialog" 0 {Show a modal dialog that m
 translate E RepetitionTwice {2-fold repetition}
 translate E RepetitionThreefold {Draw - 3 Fold Repetition}
 menuText E OptionsMovesSpace "Add spaces after move number" 0 {Add spaces after move number}
+menuText E OptionsMovesEngineMoveNumbers "Move numbers in Engine Window" 0 {Show move numbers on the Engine Window's lines}
 menuText E OptionsMovesLichess "Lichess/ChessBase Format For Annotations" 0 {Use Lichess/ChessBase format for square markers and arrows}
 menuText E OptionsMovesKey "Keyboard Completion" 0 \
   {Turn on/off keyboard move auto-completion}
@@ -372,6 +375,7 @@ menuText E OptionsResources "Resources..." 0 {Choose resource files and folders}
 menuText E OptionsWindowsDock "Dock windows" 0 {Dock windows (needs restart)}
 menuText E OptionsWindowsSaveLayout "Save layout" 0 {Save layout}
 menuText E OptionsWindowsRestoreLayout "Restore layout" 0 {Restore layout}
+menuText E OptionsResetGeometry "Reset Window Geometry" 0 "Forget every saved window position and size, and put the open windows back to the size their contents need"
 menuText E OptionsLayoutDefault "1 (default)" 0
 menuText E OptionsWindowsShowGameInfo "Show game info" 0 {Show game info}
 menuText E OptionsWindowsAutoLoadLayout "Auto load first layout" 0 {Auto load first layout at startup}
@@ -929,6 +933,36 @@ translate E StartPos {Start position}
 translate E Total {Total}
 translate E readonly {read-only}
 
+# Import a game collection (Database > Import Lumbra Gigabase, Import Ajedrez ...):
+translate E DbDlBusy {A game collection is already being imported. Please wait for it to finish.}
+translate E DbDlTarget {Put the games in:}
+translate E DbDlNewBase {A new database}
+translate E DbDlNoDuplicates {Games that an open database already has (same players, date, result and moves) are skipped, so importing again later adds only the new games.}
+translate E DbDlNewBaseTitle {Name the new database}
+translate E DbDlBaseOpen {The database %s is open. Close it, or choose another name.}
+translate E DbDlConfirm {%d files, %s in all, will be downloaded and unpacked. Unpacked, the games need several times that much free disk space while they are imported. Continue?}
+translate E DbDlDownloading {Downloading %s: %s of %s}
+translate E DbDlDownloadingNoSize {Downloading %s: %s}
+translate E DbDlUnpacking {Unpacking %s...}
+translate E DbDlFailed {%s could not be downloaded:
+%s}
+translate E DbDlUnreachable {The server could not be reached, or it no longer has the file.}
+translate E DbDlIncomplete {The download stopped before the whole file had arrived.}
+translate E DbDlNoDownloader {Downloading needs curl, or the Tcl tls package.}
+translate E DbDlNo7z {Unpacking a .7z file needs 7-Zip (7zz, 7z or 7za) or bsdtar. Install one of them, or unpack the file yourself and choose the .pgn or .si5 file inside it.}
+translate E DbDlUnpackFailed {%s could not be unpacked:
+%s}
+translate E DbDlNoGames {No PGN file or Scid database was found in %s.}
+translate E DbDlNeedPgn {This file is a Scid database, which can only become a new database. To add games to an open database, download one of the PGN files instead.}
+translate E DbDlExists {%s already exists. Choose another name for the new database.}
+translate E DbDlLumbraBrowser {Lumbra's Gigabase can only be downloaded from its web page, which will now open in your browser.}
+translate E DbDlLumbraNew {For a new database, download "Lumbra's Gigabase OTB, si5 - Scid 5.0" (or "Online"), or one of the PGN files.}
+translate E DbDlLumbraUpdate {To bring the database up to date, download a PGN file such as "OTB partial %d". Games the database already has are skipped.}
+translate E DbDlLumbraThenChoose {When the download has finished, you will choose the downloaded file.}
+translate E DbDlLumbraWaiting {Click OK when the download has finished, then choose the downloaded file.}
+translate E DbDlLumbraFiles {Lumbra's Gigabase files}
+translate E DbDlChooseFile {Choose the downloaded Lumbra's Gigabase file}
+
 # Import games (skip duplicates):
 translate E ImportInto {Import into:}
 translate E ImportStripComments {Strip comments from imported games}
@@ -948,6 +982,10 @@ translate E ErrNotOpen {This is not an open database.}
 translate E ErrReadOnly {This database is read-only; it cannot be altered.}
 translate E ErrSearchInterrupted {Search was interrupted; results are incomplete.}
 translate E ErrNoClockComments {No [%clk] clock comments were found in this game.  Add clock times via the Comments Window (Ctrl+E) to use this feature.}
+translate E WebInterfaceMissing {The web interface (scid-web) is not part of this installation. It comes with the release packages after version 5.1.4.88.}
+translate E WebInterfaceFailed {The web interface could not start:}
+translate E WebInterfaceOpenBases {Databases open in scidCommunity open read-only in the web interface. To save games from the browser, close the database here first.\n\nA database opened in the browser cannot be opened here until the web interface stops.}
+translate E WebInterfaceOpenBasesWin {Databases open in scidCommunity cannot be opened in the web interface. To use one in the browser, close it here first.\n\nA database opened in the browser cannot be opened here until the web interface stops.}
 translate E ErrFileInUse {Error: the file is already in use. Please close any other application using this database.}
 
 # Drag and drop
@@ -1064,6 +1102,7 @@ translate E TreeFindStalePos {The current position no longer matches the annotat
 translate E TreeTitleRow \
   {    Move                      ECO       Frequency    Score  AvElo Perf avLen AvYear %Draws     %Win}
 translate E TreeTotal {TOTAL}
+translate E TreeWindowTitle {Tree}
 translate E DoYouWantToSaveFirst {Do you want to save first}
 translate E AddToMask {Add to Mask}
 translate E RemoveFromMask {Remove from Mask}
@@ -1247,6 +1286,7 @@ translate E ReviewVarLines {Variations to write}
 translate E ReviewVarCp {Variation margin (cp)}
 translate E ReviewMoveWait {Wait for the review depth}
 translate E ReviewMovetime {Time cap (ms)}
+translate E ReviewCloudAdopted {%s from the cloud}
 translate E ReviewCloudEval {Cloud pre-pass}
 translate E ReviewEstimatedRating {performance rating (from this game)}
 translate E ReviewOpeningMoves {Opening moves}
@@ -1260,14 +1300,17 @@ translate E ReviewWriting {Writing the review...}
 translate E ReviewCoachSettings {Coach settings...}
 translate E ReviewCoachNoModel {Coach prose is on, but no model is configured. Press Coach settings... in Review Settings to choose a provider and model.}
 translate E ReviewCoachKept {Review cancelled: %s of %s coach notes were kept.}
+translate E ReviewCoachFailed {Coach prose: %s of %s answers failed; %s came back with prose. The first failure was: %s}
 translate E ReviewCoachDiscarded {The review is complete, but the coach prose was discarded: another game was opened while the model was writing.}
 translate E ReviewCoachSummaryLabel {Summary}
 translate E ReviewCoachLevelLabel {Level}
 translate E ReviewCoachOpeningLabel {Opening}
+translate E ReviewCoachOpeningPhase {Opening phase}
+translate E ReviewCoachMiddlegamePhase {Middlegame phase}
+translate E ReviewCoachEndgamePhase {Endgame phase}
 translate E ReviewCoachPhase {moves %d-%d - accuracy W %.1f%% B %.1f%%, ACPL W %d B %d.}
 translate E ReviewReportMarker {Game review}
 translate E ReviewReportSide {%s: %s%% accuracy, ACPL %d}
-translate E ReviewReportLabels {%s labels: %s}
 translate E ReviewReportKeyMoments {Key moments: %s}
 translate E ReviewReportPhases {Phases: %s}
 translate E ReviewReportPhase {%s moves %d-%d (%s %.1f / %s %.1f)}
@@ -1322,6 +1365,8 @@ translate E EngineProtocol {Communication protocol}
 translate E EngineNotation {Notation of the moves}
 translate E EngineFlipEvaluation {Flip evaluation perspective}
 translate E EngineShowLog {Show communication log}
+translate E EboardGuideReplay {E-board: guided replay}
+translate E EboardGuideReplayTip {Once you have made the move the board lights, go on to the game's next move}
 translate E EngineNetworkd {Accept remote connections}
 translate E EngineSelect {Select the current engine}
 translate E EngineAddLocal {Add a local engine}
@@ -1734,6 +1779,7 @@ translate E SearchResultGone {The game this result came from is no longer in tha
 translate E FilterAnd {AND (Restrict filter)}
 translate E FilterOr {OR (Add to filter)}
 translate E FilterIgnore {IGNORE (Reset filter)}
+translate E FilterInvert {Invert}
 translate E SearchType {Search type:}
 translate E SearchBoardExact {Exact position (all pieces on same squares)}
 translate E SearchBoardPawns {Pawns (same material, all pawns on same squares)}
@@ -2104,6 +2150,7 @@ translate E SoundsAnnounceNew {Announce new moves as they are made}
 translate E SoundsMoveSoundOnly {Move sound only (disable announcements)}
 translate E SoundsAnnounceForward {Announce moves when moving forward one move}
 translate E SoundsAnnounceBack {Announce when retracting or moving back one move}
+translate E SoundsAnnotationCues {Sound cues for annotations (!!, !, !?, ?!, ?, ??) and comments when moving forward}
 translate E SoundsSoundDisabled {Scid could not find the Snack audio package at startup;\nSound is disabled.}
 
 # Upgrading databases:
@@ -2389,24 +2436,8 @@ translate E CCDlgLoginName  {Login Name:}
 translate E CCDlgPassword   {Password:}
 translate E CCDlgShowPassword {Show password}
 
-# Connect Hardware dialogs
-translate E ExtHWConfigConnection {Configure external hardware}
-translate E ExtHWPort {Port}
-translate E ExtHWEngineCmd {Engine command}
-translate E ExtHWEngineParam {Engine parameter}
-translate E ExtHWShowButton {Show button}
-translate E ExtHWHardware {Hardware}
-translate E ExtHWNovag {Novag Citrine}
-translate E ExtHWInputEngine {Input Engine}
-translate E ExtHWNoBoard {No board}
-translate E NovagReferee {Referee}
-
-# Input Engine dialogs
-translate E IEConsole {Input Engine Console}
-translate E IESending {Moves sent for}
-translate E IESynchronise {Synchronise}
+# Rotate the board (board context menu)
 translate E IERotate  {Rotate}
-translate E IEUnableToStart {Unable to start Input Engine:}
 
 translate E Board {Board}
 translate E showGameInfo {Show game info}
@@ -2442,6 +2473,7 @@ translate E NoSavedLayout {No saved layout yet: keeping this arrangement. Option
 translate E ConfirmStripGames {Strip annotations from %d selected game(s)?}
 
 translate E ConvertNullMove {Convert null moves to comments}
+translate E ExportNagComments {Write symbols Lichess ignores (better move, worse move...) as comments}
 translate E SetupBoard {Setup Board}
 translate E Rotate {Rotate}
 translate E SwitchColors {Switch colors}
@@ -2500,6 +2532,8 @@ translate E Ambiguous {Ambiguous}
 #Preferences Dialog
 translate E OptionsToolbar "Toolbar"
 translate E OptionsBoard "Chessboard"
+translate E OptionsAnalysis {Analysis}
+translate E OptionsEvalBarRange {Evaluation Bar Range}
 translate E OptionsBoardSize "Board size"
 translate E OptionsBoardPieces "Piece Style"
 translate E OptionsInternationalization "Internationalization"
@@ -2661,5 +2695,40 @@ translate E CQLUnreadableGames {%d game(s) could not be read}
 
 # A refused annotation symbol on a full move (addNag says so in the info line).
 translate E NagLimitReached {This move already carries the maximum number of annotation symbols}
+
+translate E StackTitle {Edit stack}
+translate E StackEdit {Edit stack}
+translate E StackChain {Chain}
+translate E StackWholeChain {Applied to the whole chain}
+translate E StackEvaluates {Evaluates as}
+translate E StackStep {Step}
+translate E StackOperator {Operator}
+translate E StackGroup {Group}
+translate E StackUngroup {Ungroup}
+translate E StackGroupNeeds {Group wraps steps that stand in the same list; these are inside different brackets. Ungroup them first.}
+translate E StackMatchInverted {Match inverted}
+translate E StackNegate {Negate stack}
+translate E StackApply {Apply and re-run}
+translate E StackInvert {Invert}
+translate E StackInvertHint {complement of the result above}
+translate E StackRemoved {%s games removed}
+translate E StackRemovedOne {1 game removed}
+translate E StackRemove {Remove}
+translate E StackNone {Nothing is applied to the whole chain.}
+translate E StackNothing {Nothing to re-run.}
+translate E StackFreeTip {Nothing to re-run: the steps before the tip are already there, in %s databases.}
+translate E StackRerun {Re-runs %s of %s steps in %s databases.}
+translate E StackReplaying {Re-applying the stack}
+translate E StackReplayingBase {Re-applying the stack to %s}
+translate E StackReapplying {Re-applying step %s of %s: %s}
+translate E StackEarlier {… %s earlier}
+translate E StackInvertLine {invert that whole result}
+translate E StackRemoveLine {then remove %s games}
+translate E StackRemoveLineOne {then remove 1 game}
+translate E StackHeader {Header search}
+translate E StackPosition {Position}
+translate E StackCQL {CQL}
+translate E StackTags {Tags}
+translate E MergedRemoveFromFilter {Remove from filter}
 }
 # end of english.tcl

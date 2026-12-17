@@ -127,6 +127,12 @@ proc ::enginewin::playLimitsFromInput {seconds depth} {
 # toolbar limits are for analysis; a play session uses the two values from its
 # own dialog so a stored depth of 66 does not outlive a requested depth of 1.
 proc ::enginewin::playSearchLimits {id} {
+    # An e-board driver answers when the player moves on the board, however
+    # long that takes: a depth or a time limit is a search the driver does not
+    # run, and a "go movetime" would have it give up waiting for the player.
+    if {[::enginewin::isEboard $id]} {
+        return [list depth "" movetime ""]
+    }
     set depth ""
     set movetime ""
     catch { set depth $::enginewin::depth($id) }
@@ -240,6 +246,10 @@ proc ::enginewin::playToggle {id} {
     if {[info exists ::enginewin::pgnviewer($id)] && $::enginewin::pgnviewer($id)} {
         return
     }
+    # An e-board's "engine" is the player at the board: there is no engine
+    # to play the other side, and its answer is a move made by hand, not one
+    # a time limit could cut short.
+    if {[::enginewin::isEboard $id]} { return }
     # The mode is offered only while the engine is stopped: starting it here
     # would take the engine away from an analysis the reader is watching.
     if {[::enginewin::stateFollow $id] || [::enginewin::stateLocked $id]} {
@@ -968,6 +978,11 @@ proc ::enginewin::createDisplayFrame {id display} {
         %W tag remove markmove 1.0 end
         destroy .enginewinBoard
     }
+    # Right-click anywhere in the pane: the lines go into the move's comment.
+    # On macOS (aqua) the right button is button 2.
+    set rightButton [expr {[tk windowingsystem] eq "aqua" ? 2 : 3}]
+    bind $pv_lines <ButtonRelease-$rightButton> \
+        [list ::enginewin::copyLinesToComment $id %W]
 }
 
 # Creates $w.stored_eval, where stored evaluation results are shown.
@@ -1834,6 +1849,9 @@ proc ::enginewin::applyLimits {id} {
     # window had just done, and which swallowed the click that opened Review
     # Settings. Say it in the window, not in a box.
     ::enginelimits::saveFor $name $lim
+    # The open configuration panel shows the same two numbers: hand it the ones
+    # just saved, so its next focus-out does not write the old ones back.
+    ::enginewin::showLimits $id
 
     # If engine is running, restart it with new limits
     set state $::enginewin::engState($id)
@@ -1950,7 +1968,15 @@ proc ::enginewin::inMainLine {main_line uci_pos ply_pos {acc {}}} {
 proc ::enginewin::formatPV {notation position pv} {
     set translated untranslated
     if {$notation > 0} {
-        set pv [sc_pos coordToSAN $position $pv]
+        # One conversion for the whole application: ::pvtext::moves is what the
+        # review's progress pane draws its lines with, so the same PV cannot
+        # read two ways in two places. The engine window keeps move numbers
+        # unless Preferences > Moves turns them off.
+        set keepNumbers 1
+        if {[info exists ::enginewin_moveNumbers] && !$::enginewin_moveNumbers} {
+            set keepNumbers 0
+        }
+        set pv [::pvtext::moves $position $pv $keepNumbers]
     }
     if {$notation == 1 || $notation == -1} {
         set pv [::trans $pv]
@@ -2363,20 +2389,14 @@ if {[array exists ::enginewin::pvBestMove]} {
 
     set scoreStr $score
     if {$scoreStr ne ""} {
-        if {$scoreside eq "white" && $::enginewin::pv_(btm,$id)} {
-            set scoreStr [expr { - $scoreStr }]
-        }
-        if {$score_type eq "mate"} {
-            if {$scoreStr >= 0} {
-                set scoreStr "+M$scoreStr"
-            } else {
-                set scoreStr "-M[string range $scoreStr 1 end]"
-            }
-        } else {
-            set scoreStr [format "%+.2f" [expr {$scoreStr / 100.0}]]
-            if {$score_type eq "lowerbound" || $score_type eq "upperbound"} {
-                lappend extraInfo $score_type
-            }
+        # The score text is ::pvtext::score's, the same one the review's
+        # progress pane writes: a mate is +M3 on both surfaces, and a score the
+        # engine reported for White while Black is to move is flipped the same
+        # way on both.
+        set scoreStr [::pvtext::score $score $score_type \
+            [expr {$scoreside eq "white" && $::enginewin::pv_(btm,$id)}]]
+        if {$score_type eq "lowerbound" || $score_type eq "upperbound"} {
+            lappend extraInfo $score_type
         }
     }
     set depthStr $depth
@@ -2405,9 +2425,16 @@ if {[array exists ::enginewin::pvBestMove]} {
     # One rendered line, as {text tags} chunks. A MultiPV block stores them and
     # writes the block again whenever a line arrives; the single-PV display
     # writes them once, below the newest line.
+    # A score shown from Black's side (the side to move's view, Black to move)
+    # is tagged so: the row keeps what its figure means after the view setting
+    # changes or the engine moves on, and Add all lines turns it to White's.
+    set scoreTags [list header]
+    if {$scoreside ne "white" && $::enginewin::pv_(btm,$id)} {
+        lappend scoreTags blackview
+    }
     set chunks [list \
         [list "$depthStr\t" {}] \
-        [list "$scoreStr" [list header]] \
+        [list "$scoreStr" $scoreTags] \
         [list "\t" {}] \
         [list "$pvDisplay" [list header moves $translated]] \
         [list "$pvline" [list lmargin moves]]]
@@ -2512,6 +2539,15 @@ if {$multipv != 1 && [info exists ::enginewin::scorePV1($id)]} {
     }
 }
 
+# The toplevel of an engine window: its own window, or the pane of one inside a
+# PGN viewer.
+proc ::enginewin::winPath {id} {
+    if {[info exists ::enginewin::pgnviewer($id)] && $::enginewin::pgnviewer($id)} {
+        return .pv$::enginewin::pgnviewer($id).engineWin$id
+    }
+    return .engineWin$id
+}
+
 # Take the search limits (and autorun cadence) from the engine's preset.
 # Any key the preset leaves unset falls back to the legacy global settings.
 proc ::enginewin::loadLimits {id {name ""}} {
@@ -2528,7 +2564,27 @@ proc ::enginewin::loadLimits {id {name ""}} {
         # must have the same shape or the menu shows no selection.
         set ::enginewin_autorun($id) [list [list movetime [dict get $lim autorun]]]
     }
+    # An open configuration panel still shows the limits of the engine this
+    # window had a moment ago.
+    ::enginewin::showLimits $id
     return $lim
+}
+
+# Put the limits this window holds into the configuration panel's two fields.
+# The toolbar entries follow their variables, so they need no telling; the
+# panel's fields are plain widgets filled from the preset when the panel is
+# built, and nothing wrote them again. A time cap typed into the toolbar left
+# the panel showing the old one, and the panel's next focus-out wrote that old
+# number back over the new one - so the two places disagreed and the disagreement
+# cost the edit. Do nothing when the panel is closed or was never built.
+proc ::enginewin::showLimits {id} {
+    set text [::enginewin::winPath $id].config.text
+    foreach {widget key} {limitdepth depth limitmovetime movetime} {
+        if {![winfo exists $text.$widget]} { continue }
+        set var "::enginewin::${key}($id)"
+        $text.$widget delete 0 end
+        $text.$widget insert end [set $var]
+    }
 }
 
 # Invoked when the engine's name changes.
@@ -2536,10 +2592,7 @@ proc ::enginewin::loadLimits {id {name ""}} {
 proc ::enginewin::updateEngineName {id name} {
     set ::enginewin_lastengine($id) $name
     ::enginewin::loadLimits $id $name
-    set w .engineWin$id
-    if { [info exists ::enginewin::pgnviewer($id)] && $::enginewin::pgnviewer($id) } {
-        set w .pv$::enginewin::pgnviewer($id).engineWin$id
-    }
+    set w [::enginewin::winPath $id]
     ::setTitle $w "[tr Engine]: $name"
     event generate $w.config.btn <<UpdateEngineName>> -data [list $name]
 }
@@ -2610,9 +2663,31 @@ proc ::enginewin::exportMoves {w index} {
     if {[catch {::enginewin::getMoves $w $index} line]} {
         return false
     }
+    return [::enginewin::importLine $line]
+}
+
+# Add one line of moves ("1.e4 e5 2.Nf3" or "3...Nc6"), as text, at the cursor,
+# and leave the cursor at its end. When the line is already in the game here it
+# is not added again: the cursor walks into the copy that is there. Return false
+# when nothing was added (a finish pass is running, or the moves do not fit the
+# position). The engine window and the Lichess cloud-eval window both use it.
+proc ::enginewin::importLine {line} {
+    if {[info exists ::finishgame::active] && $::finishgame::active} { return false }
     set before [list [sc_pos location] [sc_game info previous]]
     ::undoFeature save
+    set location [sc_move pgn]
+    set count [sc_var count]
     catch {sc_game import $line}
+    # Clicking the same line twice walks into the line already in the game
+    # rather than adding a copy of it beside itself.
+    set here [sc_move pgn]
+    sc_move pgn $location
+    set dup [::enginewin::dropDuplicateVar $count]
+    if {$dup eq ""} {
+        sc_move pgn $here
+    } else {
+        ::enginewin::walkInto {*}$dup
+    }
     # sc_game import reports errors in its result instead of raising, so check
     # whether the position actually changed. If nothing was imported, do not
     # touch the board or notify the engines.
@@ -2661,11 +2736,16 @@ proc ::enginewin::playBestMove {id} {
 # Put the window's engine name on a PV line as a comment after its first move.
 # The comment travels with the imported variation, so a variation the reader
 # adds later can be told from the engine's.
-proc ::enginewin::markEngineLine {line engine} {
-    if {$engine eq ""} { return $line }
+#
+# `eval` is the row's score as an [%eval] value in White's view (see rowEval),
+# or "". It goes in the same comment, so the line says how good it is: an engine
+# line without its score tells the reader much less.
+proc ::enginewin::markEngineLine {line engine {eval ""}} {
     # PGN comments are brace-delimited; a brace in a preset's name would end the
     # comment early, so it becomes a parenthesis.
     set name [string map {"{" "(" "}" ")"} $engine]
+    if {$eval ne ""} { set name [string trim "$name \[%eval $eval\]"] }
+    if {$name eq ""} { return $line }
     # A PV is normally "1.e4 ..." (number and move one token), but accept the
     # spaced "1. e4 ..." form too: the comment belongs after the move, not
     # between the number and the move.
@@ -2678,6 +2758,130 @@ proc ::enginewin::markEngineLine {line engine} {
     return $line
 }
 
+# The [%eval] value for the score on PV row `row`, in White's view, with the
+# row's depth: "+0.85,24", "#3", "#-2,30". "" when the row has no score.
+# A row drawn with its score from Black's side carries the `blackview` tag on
+# the score (the info handler sets it from the view and the side to move at the
+# time), so the row is read the way it was written even after the reader
+# switches the view or the engine moves on.
+proc ::enginewin::rowEval {w row} {
+    if {[catch { $w get $row.0 $row.end } text]} { return "" }
+    lassign [split $text "\t"] depth score
+    set depth [lindex [split [string trim $depth] /] 0]
+    set score [string trim $score]
+    set flip 0
+    set tab [$w search "\t" $row.0 "$row.0 lineend"]
+    if {$tab ne "" && [lsearch -exact [$w tag names "$tab + 1c"] blackview] >= 0} {
+        set flip 1
+    }
+    if {[regexp {^([+-]?)M(\d+)$} $score -> sign n]} {
+        set neg [expr {($sign eq "-") != $flip}]
+        set eval [expr {$neg ? "#-$n" : "#$n"}]
+    } elseif {[string is double -strict $score]} {
+        if {$flip} { set score [expr {-$score}] }
+        set eval [format %+.2f $score]
+    } else {
+        return ""
+    }
+    if {[string is integer -strict $depth]} { append eval ",$depth" }
+    return $eval
+}
+
+# The moves, in UCI, of variation `n` of the next move, or of the main line's
+# continuation when `n` is "main", at most `limit` of them (0: all). The cursor
+# comes back to the branch point.
+proc ::enginewin::branchUCI {n {limit 0}} {
+    set moves {}
+    if {$n eq "main"} {
+        set steps 0
+        while {![sc_pos isAt vend] && ($limit == 0 || $steps < $limit)} {
+            lappend moves [sc_game info nextMoveUCI]
+            sc_move forward
+            incr steps
+        }
+        if {$steps} { sc_move back $steps }
+        return $moves
+    }
+    if {[catch { sc_var enter $n }]} { return $moves }
+    lappend moves [sc_game info previousMoveUCI]
+    while {![sc_pos isAt vend] && ($limit == 0 || [llength $moves] < $limit)} {
+        lappend moves [sc_game info nextMoveUCI]
+        sc_move forward
+    }
+    sc_var exit
+    return $moves
+}
+
+# After an import at the cursor: when the import added a variation (there are
+# more than `countBefore`) whose moves are already in the game here - the start
+# of another variation or of the main line's continuation - delete it. Returns
+# {which length}, the line it duplicated ("main" or a variation number) and the
+# length of the removed line, or "" when the new line was kept. The cursor is
+# on the branch point before and after.
+proc ::enginewin::dropDuplicateVar {countBefore} {
+    set count [sc_var count]
+    if {$count <= $countBefore} { return "" }
+    set new [expr {$count - 1}]
+    set moves [::enginewin::branchUCI $new]
+    set len [llength $moves]
+    if {!$len} { return "" }
+    set found ""
+    if {[::enginewin::branchUCI main $len] eq $moves} {
+        set found main
+    } else {
+        for {set i 0} {$i < $new} {incr i} {
+            if {[::enginewin::branchUCI $i $len] eq $moves} { set found $i ; break }
+        }
+    }
+    if {$found eq ""} { return "" }
+    sc_var enter $new
+    sc_var delete
+    return [list $found $len]
+}
+
+# Put the cursor `len` moves into the line dropDuplicateVar found, as the
+# import would have left it on the copy.
+proc ::enginewin::walkInto {which len} {
+    if {$which eq "main"} {
+        sc_move forward $len
+        return
+    }
+    sc_var enter $which
+    if {$len > 1} { sc_move forward [expr {$len - 1}] }
+}
+
+# A line that was already in the game takes the new score on its first move,
+# when it is the engine's. On a variation that is a comment naming the engine,
+# one carrying an [%eval], or none at all (a line added by clicking the PV); a
+# reader's own comment is left alone. On the main line it is only a comment
+# naming the engine (a line Add all lines continued the game with): the game's
+# own moves keep their comments, a review's verdict and [%eval] among them.
+# The cursor is on the branch point before and after.
+proc ::enginewin::refreshMark {which len engine eval} {
+    if {$eval eq ""} { return }
+    if {$which eq "main"} {
+        sc_move forward
+    } elseif {[catch { sc_var enter $which }]} {
+        return
+    }
+    set old [sc_pos getComment]
+    set name [string map {"{" "(" "}" ")"} $engine]
+    set ours [expr {$name ne "" && [string first $name $old] >= 0}]
+    if {$which ne "main" && !$ours} {
+        set ours [expr {[string trim $old] eq "" ||
+                        [string first "\[%eval" $old] >= 0}]
+    }
+    if {$ours} {
+        set new [string trim [regsub -all {\s*\[%eval\s+[^\]]*\]} $old ""]]
+        if {$name ne "" && [string first $name $new] < 0} {
+            set new [string trim "$new $name"]
+        }
+        set new [string trim "$new \[%eval $eval\]"]
+        if {$new ne $old} { sc_pos setComment $new }
+    }
+    if {$which eq "main"} { sc_move back } else { sc_var exit }
+}
+
 # Add all the move lines to the current game.
 proc ::enginewin::exportLines {id w} {
     if {[info exists ::finishgame::active] && $::finishgame::active} { return }
@@ -2685,19 +2889,83 @@ proc ::enginewin::exportLines {id w} {
     # block still carries the header tag, so that is the block to export.
     set i_line [::enginewin::firstPvLine $w]
     if {$i_line eq ""} { return }
-    set location [sc_move pgn]
     set engine ""
     catch { set engine $::enginewin_lastengine($id) }
-    set first 1
+    set rows {}
     while {![catch {::enginewin::getMoves $w $i_line.end} line]} {
         lassign [$w tag nextrange header "$i_line.end linestart"] is_latest
         if {$is_latest eq ""} { break }
-        if {$first} { ::undoFeature save ; set first 0 }
-        catch {sc_game import [::enginewin::markEngineLine $line $engine]}
-        sc_move pgn $location
+        lappend rows [list $line [::enginewin::rowEval $w $i_line]]
         incr i_line
     }
+    ::enginewin::importLines $rows $engine
+}
+
+# Add lines to the game as variations of the next move, the cursor staying put.
+# `rows` is a list of {moves eval}: the moves as text ("1.e4 e5 2.Nf3"), the
+# eval an [%eval] value in White's view ("+0.85,24", "#-2") or "". Each line
+# carries `source` (the engine's name, or "Lichess") and its eval as a comment
+# after its first move. The engine window and the Lichess cloud-eval window
+# both use it.
+proc ::enginewin::importLines {rows source} {
+    if {[info exists ::finishgame::active] && $::finishgame::active} { return }
+    if {![llength $rows]} { return }
+    set location [sc_move pgn]
+    ::undoFeature save
+    foreach row $rows {
+        lassign $row line eval
+        set count [sc_var count]
+        catch {sc_game import [::enginewin::markEngineLine $line $source $eval]}
+        sc_move pgn $location
+        # Adding the lines again at the same position does not stack copies: the
+        # line already there keeps its place and takes the new score.
+        set dup [::enginewin::dropDuplicateVar $count]
+        if {$dup ne ""} { ::enginewin::refreshMark {*}$dup $source $eval }
+    }
     ::notify::PosChanged pgnonly
+}
+
+# The live block's lines as comment text, one row per line:
+# "(d24) +0.85: 2.Nc3 Nf6 3.Bc4". The score is White's view, as in [%eval].
+# "" when the window shows no line.
+proc ::enginewin::linesAsComment {w} {
+    set i_line [::enginewin::firstPvLine $w]
+    if {$i_line eq ""} { return "" }
+    set rows {}
+    while {![catch {::enginewin::getMoves $w $i_line.end} line]} {
+        lassign [$w tag nextrange header "$i_line.end linestart"] is_latest
+        if {$is_latest eq ""} { break }
+        lassign [split [::enginewin::rowEval $w $i_line] ,] score depth
+        set prefix ""
+        if {$depth ne ""} { append prefix "(d$depth) " }
+        if {$score ne ""} { append prefix "$score: " }
+        # PGN comments are brace-delimited.
+        lappend rows [string map {"{" "(" "}" ")"} "$prefix[string trim $line]"]
+        incr i_line
+    }
+    return [join $rows "\n"]
+}
+
+# Right-click in the PV pane: add the live block's lines to the current move's
+# comment, after any comment already there. Only when the board is on the
+# position the lines were searched from: after the reader moves on, the lines
+# belong to another move and nothing is copied.
+proc ::enginewin::copyLinesToComment {id w} {
+    if {[info exists ::finishgame::active] && $::finishgame::active} { return false }
+    if {![info exists ::enginewin::pv_(pos,$id)] || $::enginewin::pv_(pos,$id) eq ""} {
+        return false
+    }
+    if {[catch {lindex [sc_pos board $::enginewin::pv_(pos,$id) ""] 0} searched]
+            || $searched ne [sc_pos board]} {
+        return false
+    }
+    set text [::enginewin::linesAsComment $w]
+    if {$text eq ""} { return false }
+    set old [string trimright [sc_pos getComment]]
+    ::undoFeature save
+    sc_pos setComment [expr {$old eq "" ? $text : "$old\n$text"}]
+    ::notify::PosChanged pgnonly
+    return true
 }
 
 # Add the live block's best line to the game. The line is found through the
@@ -2717,6 +2985,15 @@ proc ::enginewin::changeOption {id name widget_or_value} {
         set changed [::enginecfg::setOptionFromWidget $id $idx $widget_or_value]
     } else {
         set changed [::enginecfg::setOption $id $idx $widget_or_value]
+    }
+    if {$changed} {
+        # These controls have no config frame of their own, and the frame's close
+        # is what writes a UCI option to engines.dat: a value changed here was
+        # sent to the engine and then forgotten at exit. Persist the row so the
+        # next start applies what this one was told.
+        set value $widget_or_value
+        if {[winfo exists $widget_or_value]} { catch { set value [$widget_or_value get] } }
+        catch { ::enginecfg::rememberOption $id $idx $value }
     }
     if {$changed && $restart} {
         set ply [expr {[sc_var level] ? -1 : [sc_pos location]}]
@@ -2865,6 +3142,23 @@ proc ::enginewin::getEngineColor {id pv} {
 
 # If any, closes the connection with the current engine.
 # If "config" is not "" opens a connection with a new engine.
+# The protocols ::engine::connect tries for a preset's protocol field.
+# A preset marked UCI is spoken to in UCI only. Trying xboard as well, 2 s
+# after "uci" went unanswered, is for a new preset whose protocol is not yet
+# known (it is saved once the engine answers): an engine known to be UCI that
+# is merely slow to answer - an e-board driver still reaching its board -
+# would be sent "xboard" and "protover 2", and Graham O'Neill's drivers then
+# switch to xboard mode. A preset that is really xboard can be set so in its
+# Protocol field.
+proc ::enginewin::protocolFor {uci} {
+    switch -- $uci {
+        0 { return "xboard" }
+        1 { return "uci" }
+        2 { return "network" }
+        default { return [list uci xboard] }
+    }
+}
+
 proc ::enginewin::connectEngine {id enginename} {
     ::enginewin::playStop $id
     ::engine::close $id
@@ -2900,12 +3194,7 @@ proc ::enginewin::connectEngine {id enginename} {
 
     update idletasks
 
-    switch $uci {
-      0 { set protocol "xboard" }
-      1 { set protocol [list uci xboard] }
-      2 { set protocol "network" }
-      default { set protocol [list uci xboard] }
-    }
+    set protocol [::enginewin::protocolFor $uci]
     if {[catch {
         if {$wdir != "" && $wdir != "."} {
             set oldwdir [pwd]
@@ -3027,6 +3316,7 @@ proc ::enginewin::callback {id msg} {
                 ::enginewin::updateEngineName $id $renamed
             }
             ::enginewin::changeState $id *.idle
+            ::enginewin::eboardIdentified $id
         }
         "InfoGo" {
             lassign $msgData pv_(pos,$id) pv_(limits,$id)
@@ -3058,6 +3348,9 @@ proc ::enginewin::callback {id msg} {
             ::enginewin::updateChart $id $msgData
         }
         "InfoBestMove" {
+            # Whether the answer is for the position on screen; read before the
+            # bookkeeping below sends the next search.
+            set onScreen [expr {$pv_(pos,$id) eq $::enginewin::m_(position,$id)}]
             # The limits this search was started with
             set expectedLimits [::enginelimits::goLimits [::enginewin::playSearchLimits $id]]
             if {$pv_(limits,$id) eq $expectedLimits
@@ -3077,6 +3370,16 @@ proc ::enginewin::callback {id msg} {
                 }
             }
             ::enginewin::playDone $id
+            if {[::enginewin::isEboard $id]} {
+                # The move the player made on the board. Idle, not now: adding
+                # it sends the next position to this engine, from inside the
+                # engine's own reply.
+                after idle [list ::enginewin::eboardMove $id \
+                    [lindex $msgData 0] $::enginewin::m_(position,$id) $onScreen]
+            }
+        }
+        "InfoEboard" {
+            after idle [list ::enginewin::eboardNav $id {*}$msgData]
         }
         "InfoReady" {
             ::enginecfg::autoSaveConfig $id $configFrame true
@@ -3102,6 +3405,93 @@ proc ::enginewin::callback {id msg} {
     # did not ask for is its own to ignore, by position.
     if {[info exists ::enginewin::watch_($id)]} {
         catch { {*}$::enginewin::watch_($id) $id $msgType $msgData }
+    }
+}
+
+# The engine has just said who it is. The first position was sent before
+# that, while the window took a driver for an engine: with a game loaded,
+# Autoscan queued a timed search of the game's last unevaluated position,
+# which the board would show. For a driver the position on the screen
+# replaces it (a new Go replaces a queued one; see ::engine::send).
+proc ::enginewin::eboardIdentified {id} {
+    if {[::enginewin::isEboard $id]} {
+        ::enginewin::onPosChanged $id
+    }
+}
+
+# True when the window's engine is an e-board driver (see ::uci::parseline).
+# Only a window that follows the main game drives it: a PGN viewer's engine
+# pane shows another game, and a move on the board is a move in this one.
+proc ::enginewin::isEboard {id} {
+    if {[info exists ::enginewin::pgnviewer($id)] && $::enginewin::pgnviewer($id)} {
+        return 0
+    }
+    return [::engine::state $id eboard 0]
+}
+
+# Guided replay. The driver lights the move that led to the position it is
+# sent; once that move has been made on the board it reports the board's
+# placement. If that is the position on the screen, the game steps to its next
+# move, which the board then lights: a game is replayed on the board at the
+# player's own pace. A report that does not match (the screen moved on in the
+# meantime, or a piece is on the wrong square) changes nothing.
+if {![info exists ::enginewin::eboardGuide]} { set ::enginewin::eboardGuide 1 }
+proc ::enginewin::eboardPlaced {id placement} {
+    if {!$::enginewin::eboardGuide} { return }
+    if {[lindex [split [sc_pos fen]] 0] ne $placement} { return }
+    # As the Forward button: at a move with variations it shows them and waits
+    # for a choice (on the screen, or a move made on the board), and against an
+    # engine the game's own mode decides.
+    ::move::Forward
+}
+
+# The presets whose engine window is running an e-board driver. Play vs. Engine
+# reads it so that it doesn't offer a board that is already in use as the
+# opponent (see ::sergame::avoidEboard).
+proc ::enginewin::eboardEngines {} {
+    set names {}
+    foreach id [array names ::enginewin::engState] {
+        if {[catch {::enginewin::isEboard $id} eboard] || !$eboard} { continue }
+        if {[info exists ::enginecfg::engConfig_$id]} {
+            lappend names [lindex [set ::enginecfg::engConfig_$id] 0]
+        }
+    }
+    return $names
+}
+
+# A move made on the e-board, reported by the driver as its bestmove for
+# @p position. It goes in the way a move made with the mouse does (addMoveUCI):
+# the next move of the game is followed rather than added again, so replaying a
+# game on the board walks through it, and a game against an engine or on FICS
+# hears the move as the player's.
+proc ::enginewin::eboardMove {id move position onScreen} {
+    if {![::engine::connected $id] || ![::enginewin::stateFollow $id]} { return }
+    if {$onScreen && $move ni {"" 0000 (none) null}
+        && [sc_game UCI_currentPos] eq $position} {
+        if {[catch {addMoveUCI $move} ok] == 0 && $ok} { return }
+        # The board and the game disagree: the move is not legal here.
+        catch { ::utils::sound::PlaySound sound_alert }
+    }
+    # Nothing was added, so no new position will be sent: the driver has
+    # answered and would wait for nothing. Send the position again.
+    ::enginewin::onPosChanged $id
+}
+
+# The driver's navigation commands: "move start" and "move back N".
+proc ::enginewin::eboardNav {id cmd count} {
+    if {![::engine::connected $id] || ![::enginewin::stateFollow $id]
+        || ![::enginewin::isEboard $id]} { return }
+    if {$cmd eq "placed"} {
+        ::enginewin::eboardPlaced $id $count
+        return
+    }
+    set before [sc_game UCI_currentPos]
+    switch -- $cmd {
+        start { ::move::Start }
+        back  { ::move::Back $count }
+    }
+    if {[sc_game UCI_currentPos] eq $before} {
+        ::enginewin::onPosChanged $id
     }
 }
 
@@ -3205,7 +3595,10 @@ proc ::enginewin::sendPosition {id position plyInMainLine} {
 # Returns 0 if all positions have been evaluated, otherwise, returns 1 and
 # starts analyzing the last unevaluated position.
 proc ::enginewin::analyzeMainLine {id} {
+    # An e-board shows the position it is sent: Autoscan would walk the board
+    # through every earlier position of the game, each with a time limit.
     if {[lindex $::enginewin_autorun($id) 0] eq ""
+        || [::enginewin::isEboard $id]
         || [::enginewin::stateLocked $id]} { return 0 }
 
     upvar ::enginewin::pv_(depths,$id) depths

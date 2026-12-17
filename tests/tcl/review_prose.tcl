@@ -125,6 +125,84 @@ settle
 checkEq "the summary asks for its own budget" [lindex $::asked 0 1] 800
 checkEq "and a move for its own" [lindex $::asked 1 1] 320
 
+puts "\na reply the cap cannot keep is a failure, not an empty answer"
+
+# clean() keeps whole sentences up to its cap. A reply that is over the cap and
+# holds no sentence end in its first 1200 characters leaves nothing to keep, and
+# an empty answer recorded as a success is prose the review says it has and the
+# reader never sees.
+set ::asked {}
+runIt [list [item moment 7 "runaway prompt"]]
+set ::errors {}
+set ::results {}
+answer [string repeat "and then " 300]
+settle
+checkEq "nothing is written for it" [dict size $::results] 0
+checkEq "and the failure is reported" [dict size $::errors] 1
+check "with a reason about the answer, not about the run" \
+    [expr {[string first "not text the review could keep" \
+        [dict get $::errors [lindex [dict keys $::errors] 0]]] >= 0}]
+
+puts "\na reply the transport reports as cut is asked once more"
+
+# A model can spend its whole budget on its answer and stop mid-sentence; the
+# transport knows (finish_reason "length") and says so, and the queue asks the
+# same question once more with twice the budget before it writes anything.
+proc answerCut {text} {
+    set ask [lindex $::asks 0]
+    set ::asks [lrange $::asks 1 end]
+    set ::auto_comment::cutOff 1
+    {*}[lindex $ask 2] $text
+    set ::auto_comment::cutOff 0
+}
+set ::asked {}
+runIt [list [item phase opening "cut prompt one" 500]]
+answerCut "White stood better when the phase began. Black could not"
+settle
+checkEq "the same question is asked again, not the next one" [llength $::asked] 2
+checkEq "with twice the budget" [lindex $::asked 1 1] 1000
+checkEq "and the queue has not advanced" [dict get [::reviewprose::status] done] 0
+answer "White stood better when the phase began. Black could not hold."
+settle
+checkEq "the whole answer is what is kept" \
+    [dict get $::results [list phase opening "cut prompt one"]] \
+    "White stood better when the phase began. Black could not hold."
+# A second cut ends the retrying: the sentences that arrived are kept, and a
+# reply that never reached a full stop is an error rather than a stump in the
+# scoresheet.
+set ::asked {}
+runIt [list [item phase opening "cut prompt two" 500]]
+answerCut "White stood better. Black could not"
+settle
+answerCut "The first sentence. And then it sto"
+settle
+checkEq "one retry only" [llength $::asked] 2
+checkEq "and the whole sentences are kept" \
+    [dict get $::results [list phase opening "cut prompt two"]] "The first sentence."
+set ::asked {}
+runIt [list [item phase opening "cut prompt three" 500]]
+answerCut "White sto"
+settle
+answerCut "Black cou"
+settle
+check "a reply with no full stop is reported, not written" \
+    [expr {![dict exists $::results [list phase opening "cut prompt three"]]}]
+check "and the reason is recorded" \
+    [expr {[string first "cut off" \
+        [dict get $::errors [list phase opening "cut prompt three"]]] >= 0}] $::errors
+
+# Gemini and DeepSeek are sent no budget, so a retry with a bigger one would
+# only repeat the same request: the whole sentences are kept straight away.
+set ::asked {}
+set ::auto_comment::provider gemini
+runIt [list [item phase opening "cut prompt four" 500]]
+answerCut "White stood better. Black could not"
+settle
+set ::auto_comment::provider ""
+checkEq "a provider that takes no budget is not asked again" [llength $::asked] 1
+checkEq "and its whole sentences are kept" \
+    [dict get $::results [list phase opening "cut prompt four"]] "White stood better."
+
 puts "\nthe cache answers the second run"
 
 ::reviewprose::clearCache
@@ -254,8 +332,37 @@ checkEq "brackets cannot open a token of ours" \
     [::reviewprose::clean "text \[Coach\] more"] "text Coach more"
 checkEq "surrounding quotes come off" \
     [::reviewprose::clean "\"a note\""] "a note"
-check "a runaway answer is cut" \
-    [expr {[string length [::reviewprose::clean [string repeat "x" 900]]] == 600}]
+# The cap takes whole sentences, not the middle of a word: an answer over 1200
+# characters keeps everything up to a full stop inside it.
+# Forty sentences of this length come to about two thousand characters, so the cap
+# runs; at the 28-character sentence this fixture used to hold the whole thing
+# fitted under 1200 and nothing was ever cut.
+set long ""
+for {set i 0} {$i < 40} {incr i} {
+    append long "Sentence number [expr {$i + 1}] is long enough to fill a line. "
+}
+check "the runaway answer is over the cap before it is cut" \
+    [expr {[string length [string trim $long]] > 1200}]
+set cut [::reviewprose::clean $long]
+check "a runaway answer is cut" [expr {[string length $cut] <= 1200}] $cut
+check "and what is kept ends on a sentence, not mid-word" \
+    [expr {[string index $cut end] eq "."}] $cut
+check "and at a sentence end, not mid-word" \
+    [expr {[string length $cut] > 900 && [string index $cut end] eq "."}] $cut
+# The cap is 1200 characters even when the character just past it is a full stop.
+# The fixture puts a full stop exactly at index 1200, with one whole sentence
+# before the filler: what is kept is that sentence, not 1201 characters.
+set edge "One. [string repeat x 1195]."
+checkEq "a full stop just past the cap does not stretch it" \
+    [::reviewprose::clean $edge] "One."
+checkEq "the whole sentences are what is kept" \
+    [::reviewprose::wholeSentences "One. Two. Three was still bei"] "One. Two."
+checkEq "a Chinese reply cut mid-sentence keeps its whole sentences" \
+    [::reviewprose::wholeSentences "\u4e00\u3002\u4e8c\u3002\u4e09\u662f"] "\u4e00\u3002\u4e8c\u3002"
+checkEq "and a Hindi one ends at its danda" \
+    [::reviewprose::wholeSentences "\u090f\u0915 \u0964 \u0926\u094b"] "\u090f\u0915 \u0964"
+checkEq "a reply with no full stop keeps nothing" \
+    [::reviewprose::wholeSentences "One two three"] ""
 checkEq "an empty answer stays empty" [::reviewprose::clean "   "] ""
 
 puts "\nthe status a caller can ask for"
@@ -269,6 +376,362 @@ checkEq "a running queue knows its place" \
           [dict get [::reviewprose::status] total]] {1 0 2}
 ::reviewprose::cancel
 settle
+
+puts "\none request carries the whole game's questions"
+
+# Every fact a question is built from is in hand before the first one is asked, so
+# the questions can travel in one request: one round trip per game instead of one
+# per comment. These two halves - the prompt and the parse - are what makes that
+# safe; the queue still asks one at a time.
+set items [list \
+    [dict create kind moment key 5 prompt "Why was 3.Nf3 a mistake?"] \
+    [dict create kind phase key opening prompt "How did the opening go?"]]
+set prompt [::reviewprose::batchPrompt $items "game 7, White 2100"]
+check "the batch names every question" \
+    [expr {[string first "\[moment 5\]" $prompt] >= 0 \
+        && [string first "\[phase opening\]" $prompt] >= 0}]
+check "it carries the facts once, not once per question" \
+    [expr {[string first "game 7, White 2100" $prompt] >= 0}]
+check "and states the answer contract" \
+    [expr {[string first "in square brackets" $prompt] >= 0}]
+# The contract wraps questions that ask for their own shape (the summary wants
+# three labelled lines), so it must allow an answer to run on. Demanding "one
+# line, one or two sentences" of every answer contradicted them, and a reasoning
+# model spends its time on the contradiction instead of the answer.
+check "and lets an answer run past one line" \
+    [expr {[string first "run over several lines" $prompt] >= 0}]
+check "without dictating a shape the questions contradict" \
+    [expr {[string first "one or two sentences" $prompt] < 0}]
+
+# Facts and questions are two named sections with a banner between them, and the
+# questions are numbered. Both sides used to open with a bracketed heading -
+# `[facts game]` and `[moment 5]` in one run - so nothing said where the
+# reference material stopped, or that the questions were a series rather than
+# more facts. The model had to guess, and a model that guesses answers a fact.
+set rich [list \
+    [dict create kind summary key 0 prompt "The summary, for this game.\nFACTS:\n\[facts game\]\nthe game" rules "summary rules" ask "The summary, for this game."] \
+    [dict create kind phase key opening prompt "The opening, for this game.\nFACTS:\n\[facts game\]\nthe game" rules "phase rules" ask "The opening, for this game."] \
+    [dict create kind phase key middlegame prompt "The middlegame, for this game.\nFACTS:\n\[facts game\]\nthe game" rules "phase rules" ask "The middlegame, for this game."]]
+set rp [::reviewprose::batchPrompt $rich]
+set before [string range $rp 0 [expr {[string first "END OF FACTS" $rp] - 1}]]
+set after [string range $rp [string first "END OF FACTS" $rp] end]
+check "the request says which section is reference material" \
+    [expr {[string first "FACTS (reference material" $rp] >= 0}]
+check "and where the facts end and the questions begin" \
+    [expr {[string first "END OF FACTS" $rp] >= 0 && [string first "QUESTIONS (3)" $rp] >= 0}] $rp
+check "no fact heading appears among the questions" \
+    [expr {[string first "\[facts " $after] < 0}] $after
+check "the questions are numbered as a series" \
+    [expr {[string first "QUESTION 1 of 3 - answer as \[summary 0\]:" $rp] >= 0 \
+        && [string first "QUESTION 2 of 3 - answer as \[phase opening\]:" $rp] >= 0 \
+        && [string first "QUESTION 3 of 3 - answer as \[phase middlegame\]:" $rp] >= 0}] $rp
+# The same rules for two questions of a kind are written once, above that kind's
+# questions: the batch exists to stop the shared text travelling per question.
+check "the shared rules of a kind are sent once" \
+    [expr {[string first "phase rules" $rp] >= 0 \
+        && [string last "phase rules" $rp] == [string first "phase rules" $rp]}] $rp
+check "and each question carries only what is particular to it" \
+    [expr {[string first "The middlegame, for this game." $after] >= 0}] $after
+check "the contract shows an answer label this run really carries" \
+    [expr {[string first "\[phase opening\]: the answer" $rp] >= 0}] $rp
+
+# A question may name the label it is answered under: an annotation answers as
+# the move it is about, which is also the section it names.
+checkEq "a question answers under its own label" \
+    [::reviewprose::itemId [dict create kind moment key 16 label {move 8, Black}]] \
+    {move 8, Black}
+checkEq "and a question without one keeps the key it was queued by" \
+    [::reviewprose::itemId [dict create kind moment key 16]] {moment 16}
+
+set reply "\[moment 5\]: 3.Nf3 dropped a pawn.\n\[phase opening\]: Black equalised early."
+set answers [::reviewprose::parseBatch $reply $items]
+checkEq "an answer lands on the question it was asked about" \
+    [dict get $answers "moment 5"] "3.Nf3 dropped a pawn."
+checkEq "and so does the next one" [dict get $answers "phase opening"] "Black equalised early."
+
+# A model that wraps a line must not lose half a sentence, and an id nobody asked
+# about must never be placed on a move.
+set wrapped "\[moment 5\]: 3.Nf3 dropped\na pawn.\n\[phase opening\]: Black equalised.\n\[moment 99\]: not mine."
+set answers [::reviewprose::parseBatch $wrapped $items]
+checkEq "a wrapped answer keeps its second line" \
+    [dict get $answers "moment 5"] "3.Nf3 dropped\na pawn."
+checkEq "an id that was never asked is dropped" [dict exists $answers "moment 99"] 0
+
+# A summary answer is three labelled lines, and place's parseSummary reads them
+# one per line: joining continuation lines with a space turned a good answer into
+# one sentence that carried the three labels as prose.
+set three "\[summary\]: SUMMARY: the game turned on move 9.\nLEVEL: both club players.\nOPENING: French"
+set answers [::reviewprose::parseBatch $three [list [dict create kind summary key 0 label summary prompt "s"]]]
+checkEq "a summary answer keeps its three lines" \
+    [dict get $answers summary] "SUMMARY: the game turned on move 9.\nLEVEL: both club players.\nOPENING: French"
+
+# A model that second-guesses itself mid-reply writes a bracketed token that is
+# not a label ("[move 26? no] - QUESTION 6:"); that line must not land in the
+# answer above it.
+set stray "\[moment 5\]: an answer.\n\[move 26? no\] - QUESTION 6:\n\[phase opening\]: another."
+set answers [::reviewprose::parseBatch $stray $items]
+checkEq "a stray bracketed line does not join the answer above" \
+    [dict get $answers "moment 5"] "an answer."
+
+# The reply's shape is not the model's strong suit. It may echo the question
+# header it was given, bold the label, or put a space before the colon; the
+# answer is there in each case, and refusing the shape throws it away.
+set echoed "QUESTION 1 of 2 - answer as \[moment 5\]: 3.Nf3 dropped a pawn.\nQUESTION 2 of 2 - answer as \[phase opening\]: Black equalised."
+set answers [::reviewprose::parseBatch $echoed $items]
+checkEq "an echoed question header still opens its answer" \
+    [dict get $answers "moment 5"] "3.Nf3 dropped a pawn."
+checkEq "and the next one does too" \
+    [dict get $answers "phase opening"] "Black equalised."
+
+set bold "**\[moment 5\]:** 3.Nf3 dropped a pawn.\nAnswer: \[phase opening\] : Black equalised."
+set answers [::reviewprose::parseBatch $bold $items]
+checkEq "a bold label opens its answer" [dict get $answers "moment 5"] "3.Nf3 dropped a pawn."
+checkEq "and so does one after a word, with a spaced colon" \
+    [dict get $answers "phase opening"] "Black equalised."
+# A bare mention of a label mid-prose is not an answer boundary.
+set mention "\[moment 5\]: see \[phase opening\] for the rest."
+set answers [::reviewprose::parseBatch $mention $items]
+checkEq "a label mentioned in prose does not split the answer" \
+    [dict get $answers "moment 5"] "see \[phase opening\] for the rest."
+
+# "no answer" is the model declining, which is a failed item, not prose.
+set answers [::reviewprose::parseBatch "\[moment 5\]: no answer" $items]
+checkEq "a declined question is not prose" [dict exists $answers "moment 5"] 0
+
+puts "\nthe transport, when nothing answers"
+
+# Wait for the queue to reach a state on its own: a retry comes back on the event
+# loop, after its backoff.
+proc settleFor {cond} {
+    for {set i 0} {$i < 200} {incr i} {
+        if {[uplevel 1 [list expr $cond]]} { return 1 }
+        after 5 {set ::tick 1}
+        vwait ::tick
+        unset -nocomplain ::tick
+    }
+    return 0
+}
+
+set opener [item phase opening "opening ask"]
+set openerKey [list phase opening "opening ask"]
+# A millisecond between attempts, and an attempt that spent no time at all: the
+# backoff and the ceiling are the two things a test cannot wait out itself.
+set ::reviewprose::retryDelays {1 1}
+set ::reviewprose::retryMaxSpent 60000
+
+# A question whose request never reached the endpoint is asked again. Nothing
+# answered, so no answer was bought and the question is still unanswered.
+set ::asked {}
+::reviewprose::clearCache
+runIt [list $opener]
+checkEq "the question goes out once" [llength $::asked] 1
+answer "ERROR: request failed: no response from the endpoint (WinHTTP error 12029: cannot connect)"
+checkEq "a failed attempt leaves nothing outstanding" [answersQueued] 0
+check "the question is asked again after the backoff" [settleFor {[answersQueued] == 1}]
+check "and nothing is reported as failed while the retry waits" [expr {!$::done}]
+# The retry is answered: the answer is the run's, and the extra attempt is
+# invisible in what the caller sees.
+answer "The opening stayed level, and White held the pawn into the middlegame."
+settle
+checkEq "the retry's answer is the run's answer" \
+    [dict get $::results $openerKey] \
+    "The opening stayed level, and White held the pawn into the middlegame."
+checkEq "and a run that answered after a retry reports no failure" [dict size $::errors] 0
+
+# Three attempts and no more: an endpoint that stays down must not turn a review
+# into a loop, and the reader is told how often the question was asked.
+set ::asked {}
+::reviewprose::clearCache
+runIt [list $opener]
+for {set i 0} {$i < 3} {incr i} {
+    answer "ERROR: request failed: cannot connect"
+    if {$i < 2} {
+        check "attempt [expr {$i + 1}] is followed by another" [settleFor {[answersQueued] == 1}]
+    }
+}
+settle
+checkEq "the attempts stop at three" [llength $::asked] 3
+check "the recorded failure says how many times it was asked" \
+    [string match "*asked 3 times*" [dict get $::errors $openerKey]] [dict get $::errors $openerKey]
+
+# A gateway's own 5xx is worth the same retry: the service behind it did not
+# answer, so nothing was asked of any model and the wait costs nothing. A 500 is
+# the request's own fault and is not repeated, and neither is a 4xx.
+set ::asked {}
+::reviewprose::clearCache
+runIt [list $opener]
+answer "ERROR: the endpoint answered HTTP 502: {\"error\":{\"message\":\"The request could not be completed. Please try again.\",\"code\":\"upstream_error\"}}"
+check "a gateway's 502 is asked again" [settleFor {[answersQueued] == 1}]
+answer "ERROR: the endpoint answered HTTP 500: something the request did"
+settle
+checkEq "a 500 is the request's own fault and is not asked again" [llength $::asked] 2
+check "and a 4xx is not either" [expr {![::reviewprose::transient "the endpoint answered HTTP 401: bad key"]}]
+check "while a 503 is" [::reviewprose::transient "the endpoint answered HTTP 503: unavailable"]
+# The gateway's own words now follow the status, so a JSON-bodied 502 still names
+# the status the classifier matches on - before this, the provider's message
+# replaced it and the retry never fired for the case it was written for.
+check "a 502 whose body carries the provider's message still names the status" \
+    [::reviewprose::transient "the endpoint answered HTTP 502: The request could not be completed. Please try again."]
+check "an endpoint curl cannot speak is not retried" \
+    [expr {![::reviewprose::transient "request failed: curl: (1) Protocol \"nonesuch\" not supported"]}]
+
+# A retry must never be forced on a model that is answering. The ceiling is the
+# user's to set, so a short one cuts a healthy model off quickly - and a retry
+# would re-pay the whole generation. What decides is the class of failure, not the
+# clock: "still arriving when the ceiling ran out" means the model was working.
+set ::asked {}
+::reviewprose::clearCache
+set ::reviewprose::retryMaxSpent 60000
+runIt [list $opener]
+answer "ERROR: request failed: the reply was still arriving when the 10 s ceiling ran out"
+settle
+checkEq "a reply that was still arriving when its ceiling expired is not asked again" [llength $::asked] 1
+check "and the cut is recorded as the failure" \
+    [string match "*still arriving*" [dict get $::errors $openerKey]] [dict get $::errors $openerKey]
+
+# The same class by another transport's words: libcurl's total timeout, and the
+# curl process's own message.
+foreach spoken {
+    "ERROR: request failed: Timeout was reached"
+    "ERROR: request failed: Operation timed out after 180001 milliseconds with 0 bytes received"
+} {
+    set ::asked {}
+    ::reviewprose::clearCache
+    runIt [list $opener]
+    answer $spoken
+    settle
+    checkEq "a total timeout is a model that was working, not a blip: $spoken" \
+        [llength $::asked] 1
+}
+
+# The two reasons the shared redirect rule writes: a chain that ran out of ceiling
+# between hops (the last hop answered 3xx, so the chain was working) and a refusal
+# to send the key down to http. Neither is worth a second request, and the ceiling
+# one is not caught by the clock either - with a ceiling shorter than the cut-off
+# it would look like a quick refusal.
+foreach spoken {
+    "ERROR: request failed: the 10 s ceiling ran out before the request was answered"
+    "ERROR: request failed: the endpoint redirected to http://api.example.com/v1, which is not https: the request and its key were not sent in clear text"
+} {
+    set ::asked {}
+    ::reviewprose::clearCache
+    runIt [list $opener]
+    answer $spoken
+    settle
+    checkEq "a chain that answered its hops is not asked again, and neither is a downgrade: [string range $spoken 7 60]" \
+        [llength $::asked] 1
+}
+
+# The quick-failure cut-off applies to every class that survives classification,
+# not only to the unrecognised ones: a connection that dies late may have been
+# generating for minutes, and a retry re-pays exactly that.
+set ::asked {}
+::reviewprose::clearCache
+set ::reviewprose::retryMaxSpent 5
+runIt [list $opener]
+after 20 {set ::tick 1}
+vwait ::tick
+unset -nocomplain ::tick
+answer "ERROR: request failed: no connection to the endpoint could be opened (WinHTTP error 12029: cannot connect)"
+settle
+checkEq "a connection that dies late is recorded, not repeated" [llength $::asked] 1
+set ::reviewprose::retryMaxSpent 20000
+
+# A setting the request cannot work with is not a transport failure either:
+# asking again sends the same unusable request.
+set ::asked {}
+::reviewprose::clearCache
+runIt [list $opener]
+answer "ERROR: request failed: the endpoint URL is not http or https: \"api.example.com\""
+settle
+checkEq "an unusable setting is not asked again" [llength $::asked] 1
+set ::reviewprose::retryMaxSpent 20000
+
+# The retry budget is the run's, not the question's: an endpoint that is down must
+# not turn a fourteen-question review into forty requests.
+set ::reviewprose::retryBudget 1
+set ::asked {}
+::reviewprose::clearCache
+runIt [list $opener [item phase middlegame "middlegame ask"]]
+answer "ERROR: request failed: no connection to the endpoint could be opened (WinHTTP error 12029: cannot connect)"
+check "the run's one retry is spent on the first question" [settleFor {[answersQueued] == 1}]
+answer "ERROR: request failed: no connection to the endpoint could be opened (WinHTTP error 12029: cannot connect)"
+# The second question's own attempt, which the spent budget leaves unrepeated.
+check "the second question is asked once" [settleFor {[answersQueued] == 1}]
+answer "ERROR: request failed: no connection to the endpoint could be opened (WinHTTP error 12029: cannot connect)"
+settle
+checkEq "no question after the budget gets a retry" [llength $::asked] 3
+checkEq "and both failures are recorded" [dict size $::errors] 2
+set ::reviewprose::retryBudget 3
+
+# An HTTP answer is the endpoint's own reply, and repeating it repeats a request
+# that was answered: a refused key stays refused, and a spent window is waited
+# out rather than hammered.
+set ::asked {}
+::reviewprose::clearCache
+runIt [list $opener]
+answer "ERROR: the endpoint answered HTTP 429: quota window spent"
+settle
+checkEq "an HTTP answer is never asked again" [llength $::asked] 1
+check "and the endpoint's own reason reaches the caller" \
+    [string match "*HTTP 429*" [dict get $::errors $openerKey]] [dict get $::errors $openerKey]
+
+# An attempt that spent its whole ceiling was not a blip: the endpoint was
+# reachable and slow, and another 180 s of the same waiting buys nothing.
+set ::asked {}
+::reviewprose::clearCache
+set ::reviewprose::retryMaxSpent 0
+runIt [list $opener]
+after 10 {set ::tick 1}
+vwait ::tick
+unset -nocomplain ::tick
+# A reason that classification would otherwise retry: the elapsed gate is the only
+# thing that can stop this one, which is what the check is about.
+answer "ERROR: request failed: no connection to the endpoint could be opened (WinHTTP error 12029: cannot connect)"
+settle
+checkEq "a retryable class that arrived late is still not asked again" [llength $::asked] 1
+set ::reviewprose::retryMaxSpent 20000
+
+# A reply cut at its budget is re-asked with a bigger one, and that re-ask is not a
+# transport attempt: if it then fails, the retry it gets is the FIRST one (a 2 s
+# wait, the whole allowance intact) and it carries the raised budget rather than
+# falling back to no cap.
+set ::asked {}
+::reviewprose::clearCache
+set ::reviewprose::retryDelays {1 1}
+runIt [list [item phase opening "opening ask" 100]]
+set ::auto_comment::cutOff 1
+answer "The opening stayed level, and White held the pawn into the middlegame, but the sentence was still"
+set ::auto_comment::cutOff 0
+checkEq "the cut answer is re-asked with a bigger budget" [lindex [lindex $::asked 1] 1] 200
+answer "ERROR: request failed: no connection to the endpoint could be opened (WinHTTP error 12029: cannot connect)"
+check "the cut answer's re-ask failing earns the first retry" [settleFor {[answersQueued] == 1}]
+checkEq "and that retry keeps the raised budget, not no cap" [lindex [lindex $::asked 2] 1] 200
+# Two failures, three requests: the re-ask did not spend a retry, and the count a
+# reader is shown is the number of transport attempts.
+answer "ERROR: request failed: no connection to the endpoint could be opened (WinHTTP error 12029: cannot connect)"
+check "the second failure earns the second retry" [settleFor {[answersQueued] == 1}]
+answer "ERROR: request failed: no connection to the endpoint could be opened (WinHTTP error 12029: cannot connect)"
+settle
+checkEq "three transport attempts in all, the cut re-ask among neither" [llength $::asked] 4
+check "and the failure names the transport attempts it took" \
+    [string match "*asked 3 times*" [dict get $::errors $openerKey]] [dict get $::errors $openerKey]
+set ::reviewprose::retryDelays {2000 8000}
+
+# Cancel while a retry is waiting in its backoff: nothing has been sent, and the
+# timer is what stops the attempt the reader never asked for.
+set ::asked {}
+::reviewprose::clearCache
+set ::reviewprose::retryDelays {300 300}
+runIt [list $opener]
+answer "ERROR: request failed: cannot connect"
+::reviewprose::cancel
+after 400 {set ::tick 1}
+vwait ::tick
+unset -nocomplain ::tick
+checkEq "a cancel during the backoff stops the retry that had not been sent" [llength $::asked] 1
+checkEq "and the run closes as cancelled" $::wasCancelled 1
+set ::reviewprose::retryDelays {2000 8000}
 
 puts "\n$checks checks, $fails failures"
 exit [expr {$fails ? 1 : 0}]

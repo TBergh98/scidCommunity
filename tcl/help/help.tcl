@@ -118,8 +118,6 @@ set helpText(Index) {<h1>scidCommunity Help Topic Index</h1>
   <li><a Sorting>Database sorting</a></li>
   <li><a Switcher>Database switcher</a> window</li>
   <li><a Maintenance Twins>Deleting twin games</a></li>
-  <li><a HardwareConfig>DGT Electronic Chess Board</a></li>
-  <li><a InputEngine>DGT usage</a></li>
   <li><a Metadata>Dublin Core Metadata</a></li>
   </ul>
   
@@ -134,7 +132,7 @@ set helpText(Index) {<h1>scidCommunity Help Topic Index</h1>
   <li><a Moves>Entering chess moves</a></li>
   <li><a EPD>EPD files</a></li>
   <li><a Export>Exporting games to text files</a></li>
-  <li><a HardwareConfig>External Hardware (Novag, DGT...)</a></li>
+  <li><a Eboards>External Hardware (e-boards)</a></li>
   </ul>
   
   <h3>F</h3>
@@ -168,7 +166,6 @@ set helpText(Index) {<h1>scidCommunity Help Topic Index</h1>
   <li><a Searches Header>Header searches</a></li>
   <li><a Menus Help>Help menu</a></li>
   <li><a Hints>Hints</a></li>
-  <li><a HardwareConfig>Using Hardware (Novag, DGT)</a></li>
   </ul>
   
   <h3>I</h3>
@@ -177,7 +174,6 @@ set helpText(Index) {<h1>scidCommunity Help Topic Index</h1>
   <li><a ImportChessCom>Import Chess.com games</a></li>
   <li><a ImportLichess>Import Lichess games</a></li>
   <li><a Moves Informant>Informant Symbols</a></li>
-  <li><a InputEngine>Input Engine drivers</a></li>
   </ul>
   
   
@@ -207,8 +203,6 @@ set helpText(Index) {<h1>scidCommunity Help Topic Index</h1>
   <li><a Maintenance Spellcheck>Names, spellchecking</a></li>
   <li><a NAGs>NAG annotation values</a></li>
   <li><a Annotating Null>Null moves</a></li>
-  <li><a HardwareConfig>Novag Citrine Electronic Chess Board</a></li>
-  <li><a Novag>Novag Citrine usage</a></li>
   </ul>
   
   <h3>O</h3>
@@ -250,9 +244,11 @@ set helpText(Index) {<h1>scidCommunity Help Topic Index</h1>
   <h3>S</h3>
   <ul>
   <li><a Searches Filter>Search filter</a></li>
+  <li><a Searches StackStrip>Stack above a view's games</a></li>
   <li><a Menus Search>Search menu</a></li>
   <li><a Searches>Searches</a></li>
   <li><a Sorting>Sorting a database</a></li>
+  <li><a Sounds>Sounds and annotation cues</a></li>
   <li><a Maintenance Spellcheck>Spellchecking names</a></li>
   <li><a Switcher>Switcher</a> window</li>
   </ul>
@@ -550,10 +546,21 @@ set helpText(MainWindow) {<h1>scidCommunity main window</h1>
   <b>[F9]</b> function key.
   </p>
   <p>
-  On the right hand side of the board the material balance can be
-  displayed by small piece symbols. E.g. if white has captured a
-  bishop while black has captured a knight, a white bishop and a black
-  knight show up.
+  Each player's name bar takes that side's colour: White's bar is cream
+  with dark text and Black's bar is black with light text. The material
+  balance can be shown beside the board by small piece symbols: each
+  side's row shows the enemy pieces that side has captured, in the
+  captured pieces' own colours, sitting directly on the side-coloured
+  bar (black pieces on White's bar, white pieces on Black's bar). A level
+  position leaves the row blank. The material button on the board's
+  toolbar switches the balance on and off and stays pressed while it is
+  on; <b>Show Material Values</b> in the right-click menu of the game
+  information area is the same switch.
+  </p>
+  <p>
+  Hovering the mouse pointer over the evaluation bar shows the current
+  evaluation as a number, such as <b>+1.27</b>, <b>-0.45</b> or <b>+M12</b>
+  for a mate in twelve.
   </p>
   <h3>The status bar</h3>
   <p>
@@ -622,6 +629,16 @@ set helpText(Menus) {<h1>scidCommunity menus</h1>
   <li><menu>HTML with JavaScript</menu>: Exports to interactive HTML format.</li>
   </ul>
   <li><menu>Import File</menu>: Submenu to import <a PGN>PGN</a> files into databases.</li>
+  <br>
+  <li><menu>Download TWIC Games</menu>: <a DownloadTWIC>Downloads</a> the latest This Week In Chess games.</li>
+  <li><menu>Import Lumbra Gigabase</menu>, <menu>Import Ajedrez Correspondence</menu>,
+  <menu>Import Ajedrez OTB</menu>: put one of these large free game collections
+  into a new database or into an open one. Games the open database already has
+  (same players, date, result and moves) are skipped, so running the import
+  again later adds only the new games. The Ajedrez Data files are downloaded
+  for you. Lumbra's Gigabase can only be downloaded in a web browser: its
+  download page opens, and you then choose the file you downloaded (a .7z file,
+  a PGN file, or a Scid database). Unpacking a .7z file needs 7-Zip or bsdtar.</li>
   <br>
   <li><menu>Maintenance</menu>: Database <a Maintenance>maintenance</a> utilities.</li>
   <ul>
@@ -759,6 +776,13 @@ set helpText(Menus) {<h1>scidCommunity menus</h1>
   of the games in the <a Searches Filter>filter</a>.</li>
   <li><menu>Tree window</menu>: Opens/closes the <a Tree>tree window</a>.</li>
   <li><menu>Book window</menu>: Opens/closes the <a Book>opening book</a> window.</li>
+  <li><menu>Web Interface</menu>: Starts the web interface (scid-web) and
+  opens it in your web browser; picked again, it opens the page again. It
+  shows your bases folder and the folders of recently used databases, and it
+  stops when scidCommunity closes. A database open here opens read-only in
+  the browser (on Windows, not at all), and one the browser has open cannot
+  be opened here until the web interface stops.</li>
+  <li><menu>Stop Web Interface</menu>: Stops the web interface.</li>
   <li><menu>Presentation Board</menu>: Opens/closes a board-only
   <a Presentation>window that follows the main board</a>, for a projector or
   a second screen.</li>
@@ -794,7 +818,7 @@ set helpText(Menus) {<h1>scidCommunity menus</h1>
   a PNG image with coordinates. The arrows and coloured squares stored in the
   position's comment are drawn too while
   <menu>Show Colored Squares and Arrows</menu> is on, and so are, when checked
-  in Preferences &gt; Moves, the last-move arrow,
+  in Preferences, Moves, the last-move arrow,
   the annotation symbol (!, ?) and evaluation symbol (+-, =, ...) badges and,
   at the end of a game, the result beside the kings. The filename is numbered
   automatically (position-1.png, position-2.png, ...).</li>
@@ -808,15 +832,8 @@ set helpText(Menus) {<h1>scidCommunity menus</h1>
   <li><menu>Book Tuning</menu>: Opens the <a BookTuning>book tuning</a> window.</li>
   <li><menu>Convert CTG to OBR...</menu>: <a Ctg2Obr>Converts</a> a ChessBase
   CTG opening book to an OpenBook Rich (.obr) book.</li>
-  <li><menu>Download TWIC</menu>: <a DownloadTWIC>Downloads</a> the latest This Week In Chess games.</li>
-  <li><menu>Connect Hardware</menu>: Allows <a HardwareConfig>external hardware</a> to be
-  used to enter moves (e.g. DGT electronic chessboard, Novag Citrine).</li>
-  <ul>
-  <li><menu>Configure</menu>: Allows <a HardwareConfig>basic parameters</a>
-  to be set for usage of external hardware.</li>
-  <li><menu>Input Engine Connect</menu>: Connects/disconnects <a InputEngine>input engine</a>.</li>
-  <li><menu>Novag Citrine Connect</menu>: Connects/disconnects <a Novag>Novag Citrine</a> board.</li>
-  </ul>
+  <li><menu>Connect Hardware...</menu>: Explains how to use an
+  <a Eboards>electronic chess board</a> (e-board) to enter moves.</li>
   <br>
   <li><menu>Player Information</menu>: Displays <a PInfo>player information</a>
   for the White or Black player of the current game.</li>
@@ -840,6 +857,10 @@ set helpText(Menus) {<h1>scidCommunity menus</h1>
   <li><menu>Dock Windows</menu>: Toggles window docking.</li>
   <li><menu>Save Layout</menu>: Saves the current window layout.</li>
   <li><menu>Restore Layout</menu>: Restores a saved window layout.</li>
+  <li><menu>Reset Window Geometry</menu>: Forgets the saved position and size
+  of every window and puts the open ones back to the size their contents need.
+  Use it if a window has ended up with controls you cannot reach; sizes saved
+  by an older version of scidCommunity are refreshed on first use anyway.</li>
   <br>
   <li><menu>Save Options</menu>: Saves the current options to the
   file "<b>options.dat</b>" in the "<b>config</b>" subdirectory of the
@@ -996,7 +1017,7 @@ set helpText(Moves) {<h1>Entering chess moves</h1>
   you want to skip a move for one side. You can enter a null move with the
   mouse by capturing one king with the other king, with the keyboard by
   typing "<b>--</b>" (that is, pressing the minus key twice), or by pressing
-  <b>Ctrl+Alt+0</b> (<menu>Edit</menu> &gt; <menu>Null Move</menu>).
+  <b>Ctrl+Alt+0</b> (<menu>Edit</menu>, <menu>Null Move</menu>).
   </p>
   
   <h3><name Informant>Entering common annotation symbols</h3>
@@ -1053,7 +1074,7 @@ set helpText(Searches) {<h1>Searches in scidCommunity</h1>
   A fifth way, for patterns the four above cannot express, is the
   <a CQL><b>Chess Query Language (CQL)</b></a>: build a query from its
   ready-made blocks, or type the position or move to look for, in the CQL
-  window (<b>Search &gt; CQL...</b>).
+  window (<b>Search, CQL...</b>).
   </p>
   <p>
   In addition to these, there is also an automatic search mode called the
@@ -1070,6 +1091,14 @@ set helpText(Searches) {<h1>Searches in scidCommunity</h1>
   With each type of search, you can choose to restrict the existing
   filter, add to it, or ignore it and search the whole database.
   This choice permits complex searches to be built up incrementally.
+  </p>
+  <p>
+  Each search window also has a <b>¬ Invert</b> box beside those three
+  choices: it turns the search about to run into the games it does not match,
+  for whichever of the window's search buttons runs it, and clears itself as
+  the search starts so a search after it is not inverted by a box left ticked.
+  In a <a Searches StackStrip>view</a>, the searches you keep and the games you
+  take out are shown together above the games.
   </p>
   <p>
   You can also copy all games in the filter of one database to another,
@@ -1108,12 +1137,13 @@ set helpText(Searches) {<h1>Searches in scidCommunity</h1>
   <p>
   Views are never saved. They last as long as the session and cost one byte per
   game per source database while they are open - closing one is how that memory
-  is returned. What is saved for another session is a preset: a selection, and a
-  search stack, stored under a name and applicable to any databases.
+  is returned. The selection a view was made from can be stored as a database
+  preset and picked again in another session; the searches in the view are not
+  saved, so a view opened later starts with an empty chain.
 
   <h3><name MergedGameList>One list per view</name></h3>
   <p>
-  <b>Windows &gt; Merged game list</b> opens a list over the databases your last
+  <b>Windows, Merged game list</b> opens a list over the databases your last
   search used. Each database keeps its own filter, and the list is one ordered
   view of them: rows carry the database they come from, and opening a game loads
   it from that database, not from whichever one happens to be current. Clicking
@@ -1156,10 +1186,90 @@ set helpText(Searches) {<h1>Searches in scidCommunity</h1>
   <p>
   A search that runs on more than one database shows its result here instead of
   opening a game list for each of them. That is the default; turning off
-  <b>Windows &gt; One list by default</b> gets a game list per database again.
+  <b>Windows, One list by default</b> gets a game list per database again.
   Right-clicking a row offers loading it, copying the selected games as PGN to
   the clipboard, exporting them to a file, and deleting or undeleting them - each
   in the database that row came from, never in whichever database is current.
+  </p>
+
+  <h3><name StackStrip>The stack above a view's games</name></h3>
+  <p>
+  One row sits over the games: the view's <b>Databases</b> button, the chain
+  that made the result, and <b>Edit stack...</b> at the right.
+  </p>
+  <p>
+  <img help_stack-strip>
+  </p>
+  <p>
+  The chain is drawn as the searches that built it. A search joins the ones
+  before it with <b>AND</b> - the result keeps the games both find - or with
+  <b>OR</b> - the result keeps the games either finds. The third choice in a
+  search window, <b>IGNORE</b>, ignores the filter the search started from: it
+  begins a new one, so the step it makes starts a chain. Brackets around a
+  group are drawn as brackets.
+  </p>
+  <p>
+  Every search carries a <b>¬</b> at its left: faint while the search finds what
+  it looks for, solid once the step is inverted and takes the games it does not
+  find. One click on the mark inverts that step and leaves the others alone:
+  the chain runs again from there, and the view shows the whole chain again. A
+  count beside the search says how many games it left. The rest of the chip is
+  the chain's own control panel: a click walks the view to that step, the
+  <b>×</b> takes the step out, and a click on an operator turns the search
+  after it from AND to OR and back.
+  </p>
+  <p>
+  Every step is joined with what the chain has found so far by the operator in
+  front of it, and the first step is joined with the databases themselves. That
+  operator is yours to set on the line or in the dialog, like any other. An
+  <b>OR</b> in front of the first search adds the whole set to that search, so
+  the view shows every game the databases hold: the search has narrowed nothing.
+  That is what OR means there, and the view says so - if you meant to narrow,
+  the operator you want is <b>AND</b>.
+  </p>
+  <p>
+  Games taken out of the result by hand are a step of the chain as well, drawn
+  as <b>⊖ n games</b>. Its sign is a mark, not a control - a removal has
+  nothing to invert - and the games it names stay out.
+  </p>
+  <p>
+  A chain longer than the row shows the searches that fit, with an
+  <b>… n earlier</b> count in front of them; the count opens the chain, because
+  a search the row had to leave out has no controls left on it.
+  </p>
+  <p>
+  <img help_edit-stack>
+  </p>
+  <p>
+  The dialog lists the chain, and the two columns beside the rows are controls
+  of their own: a click on <b>AND/OR</b> turns that operator over, and a click
+  on <b>¬</b> inverts that search. A search is selected with a click, and then
+  <b>Operator</b> gives the selection its AND or OR, <b>¬ Match inverted</b>
+  turns its own match around, <b>Remove</b> or the Delete key takes it out, and
+  the arrows move it a place up or down among the searches it stands with -
+  which is what dragging it does. Select two searches next to each other and
+  press <b>Group</b> to put brackets around them, or <b>Ungroup</b> to take the
+  brackets off. <b>Evaluates as</b> shows the chain as one expression, then what
+  pressing <b>Apply and re-run</b> would search again: the last search alone
+  costs nothing to remove, and any other change re-runs from the point that
+  changed.
+  </p>
+  <p>
+  <b>Negate stack</b>, under the expression, turns the whole chain around:
+  every search step is inverted and the joins are swapped, so a chain that kept
+  the games matching all of its searches keeps the games that fail one of
+  them - what the stack left out. It reaches inside brackets as well as
+  outside, and the expression shows the result before anything is applied.
+  <b>Games you removed stay removed</b>: you took them out one at a time, not
+  by a search. Pressing <b>Negate stack</b> again puts the chain back as it was.
+  </p>
+  <p>
+  A search window sets the same inversion for the search about to run: the
+  <b>¬ Invert</b> box beside <b>AND</b>, <b>OR</b> and <b>IGNORE</b> inverts
+  that search, whichever of the two search buttons runs it, and it clears
+  itself as the search starts so the one after it is upright again. The
+  operators and that box are described under
+  <a Searches Filter>the search filter</a>.
   </p>
 
   <h3><name AllDatabases>Choosing the databases to search</name></h3>
@@ -2342,7 +2452,7 @@ set helpText(DownloadTWIC) {<h1>Download TWIC Games</h1>
   
   <h3>How to use</h3>
   <p>
-  Select <menu>Tools: Download TWIC Games</menu> from the menu. scidCommunity will:
+  Select <menu>Database: Download TWIC Games</menu> from the menu. scidCommunity will:
   <ul>
   <li>Open the TWIC website in your default browser for reference</li>
   <li>Automatically determine the current TWIC week number</li>
@@ -2377,7 +2487,7 @@ set helpText(DownloadTWIC) {<h1>Download TWIC Games</h1>
   recent tournament play and opening theory developments.
   </p>
   
-  <p><footer>(Updated: scidCommunity, April 2026)</footer></p>
+  <p><footer>(Updated: scidCommunity, December 2026)</footer></p>
 }
 
 ####################
@@ -2817,7 +2927,7 @@ set helpText(ReviewGameButton) {<h1>Engine Window: Game Review Button</h1>
   become variations are set in <a ReviewSettings><b>Review Settings</b></a>. The
   Threads and Hash the engine searches with are the engine preset's own and are
   shown there read-only. The pass runs on a second engine of its own, so it takes
-  at most 8 threads and 512 MB of hash from the preset: a preset sized for a long
+  one thread and at most 2048 MB of hash from the preset: a preset sized for a long
   interactive search would otherwise be allocated a second time, and two searches
   that size do not fit in memory.
   </p>
@@ -2903,14 +3013,14 @@ set helpText(ReviewSettings) {<h1>Engine Window: Review Settings</h1>
     mistake and blunder, so a printed or HTML game shows the position the error
     was played in; 0 writes none.</li>
   <li><b>Find opening errors</b>: when on, the pass appends the
-    <b>opBlunder &lt;move&gt; (&lt;side&gt;)</b> entry to the game's Annotator
+    <b>opBlunder <lt>move<gt> (<lt>side<gt>)</b> entry to the game's Annotator
     tag at the move where the opening book ended, if that move is inside
     <b>Opening moves</b>.</li>
   <li><b>Opening moves</b>: the window the opening finder measures, 10 to 20
     moves from the book end; 12 by default.</li>
   <li><b>Mark tactical exercises</b>: when on, a move the review marks as a
     mistake or blunder can also flag the game <b>T</b> and write the
-    <b>****D&lt;difficulty&gt; &lt;before&gt;-&gt;&lt;after&gt;</b> comment.
+    <b>****D<lt>difficulty<gt> <lt>before<gt>-<gt><lt>after<gt></b> comment.
     Off by default.</li>
   <li><b>Coach prose</b>: asks the configured model for a sentence on each
     judged move.</li>
@@ -2922,8 +3032,19 @@ set helpText(ReviewSettings) {<h1>Engine Window: Review Settings</h1>
   <p>
   Threads and Hash belong to the engine preset, not to the review: they are set
   from the engine window's own controls and saved with the engine. The dialog
-  shows what the pass will take from them - at most 8 threads and 512 MB of hash
-  - because the pass is a second engine running beside the window's own.
+  shows what the pass will take from them - one thread, and at most 2048 MB of
+  hash - because the pass is a second engine running beside the window's own.
+  </p>
+
+  <h3>Threads the pass uses</h3>
+  <p>
+  The pass runs on <b>one thread</b>, whatever the engine preset's Threads say.
+  A review is a measurement, and a multi-threaded search is not reproducible: the
+  same position can be labelled differently on a second run, and a fixed-depth
+  search takes longer for the same depth. The preset's own engine still uses its
+  threads; only the pass is pinned. A <b>Time(ms)</b> cap does not change this -
+  it stops a pathological position, it does not make the search reproducible.
+  <a Engine>Engine windows</a> explains when threads help an engine at all.
   </p>
 
   <h3>A refused value</h3>
@@ -3902,7 +4023,12 @@ set helpText(Engine) {<h1>The Engine windows</h1>
     You can also press the <b>spacebar</b> to play the engine's best move
     (with MultiPV, the first line is played).</li>
   <li><b>Add all lines</b> <button tb_eng_addlines>: Adds all MultiPV lines as
-    variations.</li>
+    variations. Each line's first move carries the engine's name and its score,
+    from White's point of view, with the depth (for example
+    <i>Stockfish [%eval +0.85,24]</i>). Adding the same lines again at the same
+    position does not copy them: the lines already there take the new score.
+    At the end of the game the first line continues the game and the others
+    become its variations.</li>
   <li><b>Finish Game</b> <button tb_finish_off>: Plays the rest of the game out
     with the engine chosen for each side in its dialog, each side with its own
     seconds and depth. The same button stops the pass. The moves are played
@@ -3933,6 +4059,30 @@ set helpText(Engine) {<h1>The Engine windows</h1>
   <li><b>CPUs</b>: Number of CPU threads for the engine.</li>
   <li><b>Hash</b>: Memory size for the engine's hash table in MB.</li>
   </ul>
+
+  <h3>Threads: when they help, and when they cost</h3>
+  <p>
+  <b>CPUs</b> is how many threads the engine may search with. Extra threads
+  search more positions per second, and that buys depth when <b>time</b> bounds
+  the search: with <b>Time (ms)</b> set and no depth, more threads is how the
+  engine gets further in the time you gave it.
+  </p>
+  <p>
+  When a <b>depth</b> bounds the search instead, the threads buy nothing - the
+  search stops at the same depth either way - and they cost something. Stockfish
+  keeps one transposition table for all its threads and lets them update it
+  without locking, so a multi-threaded search is not repeatable even from an
+  empty table; and at a fixed depth the extra threads search far more positions
+  to reach the same place. On this project's measurements, four threads at depth
+  22 took 2.1 times as long as one thread and searched 8.4 times the nodes.
+  </p>
+  <p>
+  So increase <b>CPUs</b> when a time limit is what stops the search, and keep
+  them at 1 when accuracy and reproducibility matter more than speed: a
+  depth-bounded search, or any work whose answer you want to be the same twice.
+  The automatic passes apply this themselves - a review bounded by depth runs on
+  one thread, as <a ReviewSettings>Review Settings</a> describes.
+  </p>
 
   <h3>Display Panels</h3>
   <ul>
@@ -4629,10 +4779,6 @@ set helpText(Formats) {<h1>scidCommunity File Formats</h1>
   The EPD file format is described in the <a Author Related>PGN standard</a>.
   </p>
   <p>
-  An email (suffix: ".sem") file for a database stores details of the opponents
-  you send email messages to.
-  </p>
-  <p>
   Header search settings can be saved and recalled using the
   <b>Presets</b> button in the <a Searches Header>Header Search</a>
   window. Named presets are stored in scidCommunity's preferences file
@@ -4702,6 +4848,15 @@ set helpText(Options) {<h1>Options and preferences</h1>
   <p>
   The fixed font should be a fixed-width (not proportional) font. It is used
   for the <a Tree>tree</a> and <a Crosstable>crosstable</a> windows.
+  </p>
+  
+  <h3><name AnalysisSettings>Analysis settings</name></h3>
+  <p>
+  The <b>Analysis</b> page of the preferences dialog
+  (<menu>Options: Preferences</menu>) holds the <b>Evaluation Bar Range</b>:
+  the number of pawns the evaluation bar shows from its centre to each end,
+  from 4 to 20. The default is 4. Ticks and the red centre line follow the
+  range, and a score beyond it is drawn at the end of the bar.
   </p>
   
   <p><footer>(Updated: scidCommunity, April 2026)</footer></p>
@@ -5741,305 +5896,157 @@ set helpText(BookTuning) {<h1>Book tuning</h1>
   <p><footer>(Updated: scidCommunity, April 2026)</footer></p>
 }
 
-# Novag Citrine
-set helpTitle(Novag) "Connecting the Novag Citrine Chess board"
-set helpText(Novag) {<h1>Connecting the Novag Citrine Chess board</h1>
-   <p>
-   The Novag Citrine is a wooden chess board that can be interfaced
-   from a PC by means of a serial connection. It can be used with scidCommunity
-   to enter games, play against a computer opponent or on FICS
-   offering a "natural" chess interface.
-   </p>
-   <p>
-   <b>Note</b>: Before the board can be used, one has to <a
-   HardwareConfig>configure the port to use.</a>
-   </p>
-   <p>
-   Once the proper port is set, choose Tools / Connect Hardware /
-   Connect Novag Citrine to hook up the board, or just click the
-   hardware connection button <button tb_eng_disconnected>. This
-   button also shows the <a HardwareStatus> status of the
-   connection.</a>
+set helpTitle(Eboards) "Electronic Chess Boards"
+set helpText(Eboards) {<h1>Electronic Chess Boards</h1>
+  <p>
+  scidCommunity uses an electronic chess board (e-board) through the
+  drivers written by Graham O'Neill. They are free downloads from
+  <url https://goneill.co.nz/chess>https://goneill.co.nz/chess</url>,
+  where the boards each driver supports are listed: among them Certabo,
+  Chessnut, DGT, DGT Pegasus, HOS, iChessOne, Millennium, Novag,
+  Saitek, Square Off and Tabutronic.
+  </p>
+  <p>
+  Graham's drivers come as Windows programs and as UCI engines for
+  Linux; his site says which boards work on which system, and what a
+  Linux system needs installed (the Qt Pascal library and a udev rule).
+  There are no drivers for macOS.
+  </p>
+  <p>
+  On Linux, use scidCommunity from the <b>.deb</b>, <b>.rpm</b> or
+  <b>AppImage</b> download (or the AUR or Copr packages). The
+  <b>Flatpak</b> and <b>Snap</b> versions cannot run the drivers: they
+  run engines inside their sandbox, which does not have the Qt Pascal
+  library the drivers need (nor, for a board on USB or Bluetooth, access
+  to the board). A driver started from them stops at once, with the
+  message "The connection with the engine terminated unexpectedly".
+  </p>
 
-   ###--- Detailed description needed ---###
-   </p>
-  <p><footer>(Updated: scidCommunity, April 2026)</footer></p>
-}
-
-set helpTitle(HardwareConfig) "Connecting External Hardware"
-set helpText(HardwareConfig) {<h1>Connecting External Hardware</h1>
-  There are two types of hardware that can be used with scidCommunity to play
-  or input games. Select from the <term>Hardware</term> list the one
-  you wish to use:
+  <h3>Connecting a board</h3>
   <ul>
-    <li><term>Novag Citrine</term> (and compatible boards) use an
-    internal driver that was developed specifically for the Novag
-    Citrine board, however there may exist other boards that support
-    this protocol.  This driver allows to enter moves, but the boards
-    logic does not recognise the position set up on the board nor the
-    pieces as such.
-    </li>
-    <li><term>Input Engine</term> drivers are meant to be a free,
-    open interface to hook up any hardware to some GUI like scidCommunity. It
-    is modeled after the usual style of a chess engine. The
-    specifications of the protocol as well as a driver suitable for
-    the DGT Electronic Chess boards can be found at the <url
-    http://dgtdrv.sourceforge.net>dgtdrv website</url>.  Depending on
-    the hardware the board may know the positions set up and the
-    pieces by their move. This is e.g. the case for the DGT boards.
-    </li>
+  <li>1. Download the <b>UCI engine</b> version of the driver for your
+  board from Graham's site and install it as its instructions say.</li>
+  <li>2. Add the driver to the <a Engine Configure>engines list</a>, the
+  way any engine is added, and set its <b>Directory</b> to the folder the
+  driver is in: the driver keeps its settings there, and some drivers
+  load a library from the same folder.</li>
+  <li>3. Open an <a Engine>engine window</a> with the driver and start it.
+  The driver tells scidCommunity who wrote it, and from then on that
+  window is the board's connection.</li>
+  </ul>
+
+  <h3>What the board does</h3>
+  <ul>
+  <li>A move made on the board is entered in the game exactly as a move
+  made with the mouse is: if it is the next move of the game (or one of
+  its variations) scidCommunity steps forward to it, otherwise it is
+  added as a new move or variation.</li>
+  <li>Each time the position on the screen changes, it is sent to the
+  driver. A board that can show positions (with lights, or moving
+  pieces) follows the game as you step through it.</li>
+  <li>So you can replay a game on the board: make the game's moves on
+  the board, and the game follows.</li>
+  <li><b>Guided replay</b>: with a board that lights moves, step forward
+  once and the board lights the game's move. When you have made it on
+  the board, scidCommunity goes on to the next move, which the board
+  lights in turn, so you replay the whole game at your own pace. If a
+  piece ends up on the wrong square, the driver shows what to fix and
+  the game waits. At a move with variations, choose one on the screen
+  (or play it on the board). It is on by default; the switch is
+  <b>E-board: guided replay</b> in the engine window's configuration
+  pane. It needs a driver that reports the finished move, which Graham
+  O'Neill is adding to his drivers (December 2026); with an older driver
+  the board simply follows the screen as before.</li>
+  <li>The driver can also step back through the game, or go to its
+  start, from the board.</li>
+  <li>A move the board reports that is not legal in the position on the
+  screen plays the alert sound and is not entered.</li>
+  </ul>
+
+  <h3>Notes</h3>
+  <ul>
+  <li>The engine window must be running and following the game; a
+  paused or locked window does not take moves from the board.</li>
+  <li>Only an engine window that follows the main game drives the
+  board, not the engine pane of a PGN viewer.</li>
+  <li>To play a game against an engine on the board, keep the board's
+  engine window open and use <a PlayVsEngine>Play vs. Engine</a> with
+  another engine as the opponent. Play vs. Engine does not preselect a
+  board that is already running as its opponent or coach.</li>
+  <li>If the board's connection drops (a Bluetooth board out of range, for
+  instance), the driver may not report it: the board just stops
+  responding. Stop and start the engine window to reconnect.</li>
+  <li>On Linux, a board on USB needs a udev rule that lets you open it.
+  Models of one make can have different USB product IDs (a Chessnut Air
+  and a Chessnut Pro do), so a rule that matches only the vendor ID
+  covers them all; for Chessnut, for example:<br>
+  <tt>SUBSYSTEM=="usb", ATTRS{idVendor}=="2d80", TAG+="uaccess"</tt><br>
+  <tt>KERNEL=="hidraw*", ATTRS{idVendor}=="2d80", TAG+="uaccess"</tt></li>
+  <li>The scidCommunity developers do not have e-boards to test with;
+  users have tested a Chessnut Evo and a Chessnut Pro (USB and
+  Bluetooth) on Linux. Please report what works and what does not at
+  <url https://github.com/whelanh/scidCommunity>https://github.com/whelanh/scidCommunity</url>.</li>
   </ul>
   <p>
-  <b>Note</b> scidCommunity does not include any input engine by default. Input
-  engines are meant to be independent programs that can be used with a
-  variety of GUIs.
+  Earlier versions had their own Novag Citrine driver and a DGT
+  "input engine" console. Graham's drivers replace both.
   </p>
-  <p>
-  After selecting the hardware to use at least the port, this hardware
-  is connected to, has to be specified. Depending on the operating
-  system and the board to use this port varies. However, usually
-  external hardware is hooked up by a serial, USB or BlueTooth
-  connection, where the latter two are just derivatives of serial
-  connections. Depending on the platform usual names for the port in
-  question are:
-  </p>
-  <ul>
-    <li><term>Unix</term> (incl. <term>Linux</term>): usually a file
-    in the <term>/dev</term> directory is used. For serial ports the
-    common naming is <term>/dev/ttyS0</term>, for the first serial
-    port, <term>/dev/ttyS1</term>, for the second and so on. For
-    serial USB devices common names include <term>/dev/ttyUSB0</term>
-    for the first, <term>/dev/ttyUSB1</term> for the second and so on.
-    Other less common names are <term>/dev/usb/tts/*</term> or
-    <term>/dev/usbdev*</term> (where the asterisk * stands for some
-    additional name). BlueTooth devices commonly show up as
-    <term>/dev/rfcomm0</term> for the first, <term>/dev/rfcomm1</term>
-    for the second and so on.
-    </li>
-    <li><term>MacOS</term>:
-    ###--- details for naming on Mac OS X required ---###
-    </li>
-    <li><term>Windows</term> follows the usual DOS convention, where
-    the serial ports are labeled <term>COM1:</term>,
-    <term>COM2:</term> and so on. This naming also applies to
-    converters, however they sometimes get numbers beyond 4.
-    </li>
-    <li><term>Show button</term> will enable the <a
-    HardwareStatus>hardware connect button</a> in the toolbar if
-    checked. If unchecked the button will not show up to save space.
-    Removal of the button needs to restart scidCommunity.
-    </li>
-  </ul>
-  <p>
-  <b>Note</b>: if a board is connected by means of an USB to serial or
-  BlueTooth to serial converter, these adaptors usually show up in the
-  above scheme as well.
-  </p>
-  <p>
-  If an Input Engine compatible driver should be used, the following
-  fields need to be filled in (for the Novag driver they are
-  disabled):
-  </p>
-  <ul>
-     <li><term>Engine command</term>: The name of the program that is
-     to be used as a driver engine. A fully qualified name may be
-     required, like in the Configure Engines dialog. (E.g. the DGT driver
-     engine on a Linux
-     system is usually called <term>dgtdrv2.i686</term>.)
-     </li>
-     <li><term>Engine parameter</term>: The text given in this field
-     is passed along as parameters to the driver engine. The values
-     required here depend on the driver and should be given in its
-     documentation. (E.g. the DGT driver engine needs a two letter
-     code specifying the board orientation and the moves that should
-     be send to the GUI. The first letter may be <term>l</term> or
-     <term>r</term> depending on the clock sitting to Whites left or
-     right, the second letter may be <term>a</term>, <term>b</term> or
-     <term>w</term> depending whether all, only black or only whites
-     moves should be sent.)
-     </li>
-  </ul>
-  <p>
-  Hitting <term>OK</term> will store the setup in scidCommunity's configuration
-  and immediately start the driver selected.
-  </p>
-  <p>
-  The status of the external board can be monitored by the <a
-  HardwareStatus>Hardware status</a> button. This button can also be
-  used to hook up already configured hardware immediately without
-  calling the <term>Configuration</term> dialogue.
-  </p>
-
-
-  <p><footer>(Updated: scidCommunity, April 2026)</footer></p>
+  <p><footer>(Updated: scidCommunity, December 2026)</footer></p>
 }
 
-set helpTitle(HardwareStatus) "Status of External Hardware"
-set helpText(HardwareStatus) {<h1>Status of External Hardware</h1>
-   <p>
-   This button is located on the right of scidCommunity's toolbar. Depending on
-   the status of the external hardware it shows different icons:
-   </p>
-   <ul>
-   <li><button tb_eng_disconnected>
-   This is the normal state after program startup and shows that no
-   external hardware is active at the moment. Pressing the button will
-   hook up the configured hardware.
-   </li>
-   <li><button tb_eng_connecting>
-   scidCommunity started the communication with the external hardware,
-   initialisation is in progress. Depending on the driver and hardware
-   connected, it may take some seconds for things to settle.
-   </li>
-   <li><button tb_eng_error>
-   While communicating withe the external hardware some error
-   occurred. Usual sources of problems are e.g. another program
-   accessing the external hardware, the hardware is not connected to
-   the PC or simply is not switched on. In rare cases an external
-   hardware may also behave unexpected. Trying to connect again might
-   cure the problem as the hardware is usually reset upon disconnect.
-   Also unplugging and/or switching off the device is an option in
-   this case. Pressing the button will try again to hook up the
-   configured hardware.
-   </li>
-   <li><button tb_eng_ok>
-   The communication is established, the device is ready and can be
-   used for move input. Pressing the button will disconnect the
-   external hardware.
-   </li>
-   <li><button tb_eng_dgt>
-   In case a DGT Electronic Chess board is connected and ready, this
-   button shows up. Pressing the button will disconnect the
-   external hardware.
-   </li>
-   <li><button tb_eng_query>
-   The <a HardwareConfig</a> dialogue is open. Finish configuration
-   before hooking up the hardware.
-   </li>
-   </ul>
+set helpTitle(Sounds) "Sounds"
+set helpText(Sounds) {<h1>Sounds</h1>
+  <p>
+  The <term>Sounds</term> page of <menu>Options: Preferences</menu> sets
+  what scidCommunity plays as you make moves and step through a game.
+  </p>
+  <ul>
+  <li><term>Sound theme</term>: the set of move sounds to use. A theme is a
+  folder in <b>sounds/themes</b>; you can add your own.</li>
+  <li><term>Move sound only</term>: one sound for each move (a different one
+  for a capture, castling, a check and a promotion) instead of a spoken
+  announcement.</li>
+  <li><term>Announce new moves</term>, <term>Announce moves when moving
+  forward</term> and <term>Announce when moving back</term>: when moves are
+  spoken.</li>
+  <li><term>Sound cues for annotations and comments</term>: see below.</li>
+  </ul>
 
-  <p><footer>(Updated: scidCommunity, April 2026)</footer></p>
-}
-
-set helpTitle(InputEngine) "Input Engine driver console"
-set helpText(InputEngine) {<h1>Input Engine driver console</h1>
-   <p>
-   On top of this window, a console shows up that monitors the
-   communication between scidCommunity and the driver engine. Usually, this is
-   of no interest to the user, but it may provide helpful hints in
-   case of malfunction. All commands sent by scidCommunity are prepended by an
-   arrow to the right, all answers retrieved from the driver engine by
-   an arrow to the left.  Below the console, the actual invocation of
-   the driver by scidCommunity shows up for information.
-   </p>
-   <p>
-   <term>Moves sent for</term> allows to limit the moves sent by the
-   external hardware. For game input the board should of course send
-   the moves for both sides. For actually playing a game however, the
-   moves made by the opponent should be ignored, as scidCommunity would
-   otherwise notify them as "illegal moves".
-   </p>
-   <p>
-   The small board on the right shows the current position.
-   </p>
-   <p>
-   If a move is made, in the area between the buttons and the small
-   board the move performed (<term>move area</term>) on the external
-   board is shown in figurine long algebraic notation. Valid moves
-   show up on a <green>green</green> background while illegal moves
-   show up on a <red>red</red> background. Additionally, illegal moves
-   are announced by the alert sound, if scidCommunity has sound enabled.
-   Depending on the settings, the moves are additionally announced.
-   </p>
-   <p>
-   The <term>Info</term> button calls up information from the driver
-   engine. The extend of this information depends on the engine, but
-   it should usually give as much as is available about the external
-   hardware and the driver itself. Additionally, the external driver
-   will return the current position on the external board as <term>FEN</term> which
-   is then compared to scidCommunity's internal representation. Discrepancies
-   show up in the console and issue an alert.
-   </p>
-   <p>
-   In case scidCommunity and the external board got out of sync, the
-   <term>Synchronise</term> button can be used. A new game is set up
-   and the start position is set to the position on the external
-   board.  </p>
-   <p>
-   The <term>Close</term> button finally disconnects the external
-   hardware and closes the console.
-   </p>
-
-   <h2>Special Features</h2>
-   <p>
-   The following features depend on the driver engine and hardware
-   that is used. Their description is based on the functions available
-   with the <url http://www.dgt-projects.com>DGT Electronic Chess
-   Board</url> and specified in the
-   <url http://dgtdrv.sourceforge.net>Input Engine Protocol</url>
-   description. Some of these functions however rely on the fact that
-   the hardware is able to recognise the pieces on the board and their
-   current placement.
-   </p>
-
-   <h3>Position setup</h3>
-   <p>
-   The position setup mode is invoked by removing both kings from the
-   board. In this mode the <term>move area</term> is colored yellow
-   and shows the White king and the string <b>Setup</b>.
-   </p>
-   <p>
-   In setup mode any valid position can be set up on the external
-   board, however scidCommunity's internal representation is not updated till
-   finished.
-   </p>
-   <p>
-   To end the setup mode both kings are set back to the board. Note,
-   that the king of the side to move is set back <b>last</b>, that is
-   if white should be on the move first set back the black king, then
-   the white king. Now, the <term>move area</term> shows the black
-   Queen and the string <b>OK</b>.
-   </p>
-
-   <h3>End a game</h3>
-   <p>
-   In game input or game play one can end the current game by setting
-   both kings into the center squares of the board. The result is
-   given as follows:
-   </p>
-   <ul>
-      <li><term>1-0</term> (White win): Set both kings to the squares
-      e4 and d5 in any order, ie. to the white centre squares.
-      The move area is colored in white, showing the white king and
-      the result.
-      </li>
-      <li><term>0-1</term> (Black win): Set both kings to the squares
-      e5 and d4 in any order, ie. to the black centre squares.
-      The move area is colored in gray, showing the black king and
-      the result.
-      </li>
-      <li><term>1/2-1/2</term> (Draw): Set one king on a white and one
-      on a black centre square in any order.
-      The move area is colored in black and white, showing the result.
-      </li>
-   </ul>
-   <p>
-   In either case the <term>Save / Add game</term> dialogue shows up
-   to allow filling in the game tags and to store the game in the
-   current database.
-   </p>
-
-   <h3>Start a new game</h3>
-   <p>
-   A new game can be stared by entering setup mode (ie. removing both
-   kings) and setting up the start position. To notify, that scidCommunity has
-   recognised the call for a new game the <term>move area</term> is
-   colored in blue showing the white king and the string
-   <term>OK</term>.
-   </p>
-
-
-  <p><footer>(Updated: scidCommunity, April 2026)</footer></p>
+  <h3>Annotation cues</h3>
+  <p>
+  With this option on, stepping forward onto a move plays a cue for its
+  annotation symbol, after the move's own sound:
+  </p>
+  <ul>
+  <li><b>!!</b> and <b>??</b>: a long rising and a long falling phrase (strings)</li>
+  <li><b>!</b> and <b>?</b>: a short rising and a short falling phrase (strings)</li>
+  <li><b>!?</b> and <b>?!</b>: a gentle rise and a gentle fall (saxophone)</li>
+  </ul>
+  <p>
+  A good mark rises and the matching bad one falls the same way. A move with a
+  comment then plays a glass "ding". A comment that holds only data such as a
+  clock time or an engine evaluation plays nothing.
+  </p>
+  <p>
+  The cues work with the other options. When a move is announced (a move
+  sound, or the move spoken), the cues play after it; when nothing is
+  announced, only the cues play. Spoken announcements are long, so for
+  replaying a game at the board's pace, <term>Move sound only</term> or no
+  announcement at all keeps the cues close to the move.
+  </p>
+  <p>
+  The cues are sounds rather than words, so they mean the same in every
+  language. They let you replay a game without watching the screen, on an
+  electronic board for example, and look up only when there is something to
+  read.
+  </p>
+  <p>
+  The cues are the files <b>cue_brilliant</b>, <b>cue_good</b>,
+  <b>cue_interesting</b>, <b>cue_dubious</b>, <b>cue_mistake</b>,
+  <b>cue_blunder</b> and <b>cue_comment</b> (.wav) in the sounds folder. A sound
+  theme can include its own files with the same names.
+  </p>
+  <p><footer>(Updated: scidCommunity, December 2026)</footer></p>
 }
 
 set helpTitle(Metadata) "Dublin Core Metadata"
@@ -6092,7 +6099,7 @@ set helpText(Presentation) {<h1>The Presentation Board window</h1>
   This is a board-only window that follows the main board. It is meant for
   showing a game to an audience while the notation, the engine window and the
   database stay on the presenter's screen. Open it with
-  <menu>Windows</menu> &gt; <menu>Presentation Board</menu>, or with
+  <menu>Windows</menu>, <menu>Presentation Board</menu>, or with
   <b>Ctrl+Shift+W</b>.
   </p>
 
@@ -6147,7 +6154,7 @@ set helpText(CQL) {<h1>Chess Query Language (CQL)</h1>
   <p>
   The Chess Query Language (CQL) describes a board pattern or a move and finds
   the games in which it occurs. Where the other searches ask you to fill in a
-  form, a CQL query is text: choose <b>Search &gt; CQL...</b>, build the query
+  form, a CQL query is text: choose <b>Search, CQL...</b>, build the query
   from the blocks or type it in the box, and press <b>Ctrl+Enter</b> (or click
   Search). The games the query matches become the filter the game list shows.
   </p>

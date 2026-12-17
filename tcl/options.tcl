@@ -163,6 +163,9 @@ set ::markType square
 # boardCoords: 1-4 to show board Coordinates, 0 to hide them.
 set boardCoords 0
 
+# Eval-bar range: pawns shown from the centre to each end of the bar (4-20).
+set ::board::evalBarRange 4
+
 # autoResizeBoard:
 # resize the board to fit the container
 set autoResizeBoard 1
@@ -219,6 +222,8 @@ set ::enginePvDisplayLength 6
 # Keep the engine's earlier iterations below the live PV block in the Engine
 # windows. Off shows only the current iteration.
 set ::enginewin_history 1
+# Show move numbers on the Engine windows' PV lines (Preferences > Moves).
+set ::enginewin_moveNumbers 1
 ::options.store ::showMainEvalBarArrow 1
 
 # Keyboard Move entry options:
@@ -335,8 +340,9 @@ set ::pinfo::SeeAlsoPND2WP "http://ws.gbv.de/seealso/pnd2wikipedia/?format=seeal
 set ::pinfo::dnburl        "http://d-nb.info/gnd"
 # all other ID resolvers come from [scidConfigFile resolvers]
 
-# Defaults for Novag Citrine
-set ::novag::referee "OFF"
+# An e-board steps the game on once the move it lit has been made on it.
+namespace eval ::enginewin {}
+set ::enginewin::eboardGuide 1
 
 # Defaults for Play versus Engine
 set ::sergame::isOpening 0
@@ -519,6 +525,8 @@ set exportFlags(convertNullMoves) 0
 # Plain-PGN diagrams: write the board of a move carrying a D symbol. Off by
 # default, because it changes the text of every exported game that has one.
 set exportFlags(diagrams) 0
+# Plain PGN for Lichess: $141-$145 (better move, worse move...) as comments.
+set exportFlags(nagComments) 0
 set exportFlags(eol) native
 set default_exportStartFile(PGN) {}
 set default_exportEndFile(PGN) {}
@@ -578,6 +586,7 @@ set ::utils::sound::announceForward 0
 set ::utils::sound::announceBack 0
 set ::utils::sound::moveSoundOnly 0
 set ::utils::sound::soundTheme ""
+set ::utils::sound::annotationCues 0
 
 # Spell-checking file: default is "spelling.ssp".
 set spellCheckFile [file join $scidShareDir "spelling.ssp"]
@@ -616,7 +625,6 @@ proc scidConfigFile {type} {
     reports "reports.dat"
     optrainer "optrainer.dat"
     resolvers "resolvers.dat"
-    ExtHardware "hardware.dat"
     treecache "treecache.dat"
   } {
     if { $type == $cfgtype } {
@@ -680,6 +688,9 @@ options.store ::userColorSchemes {}
 # was loaded). Registered here so the user's choice survives a restart.
 options.store ::markColor green
 options.store ::markType square
+
+# Eval-bar range (default set above, before the options file was loaded).
+options.store ::board::evalBarRange 4
 
 # PGN tag ordering (defaults set above, before the options file was loaded).
 options.store ::pgn::tagOrder
@@ -760,7 +771,7 @@ proc options.write {{atExit 0}} {
           tree(order) tree(moveDepth) optionsAutoSave ::tree::mask::recentMask \
           ::tree::mask::autoLoadMask \
           ecoFile suggestMoves showVarPopup showVarArrows showEngineVariationArrows \
-          enginePvDisplayLength enginewin_history \
+          enginePvDisplayLength enginewin_history enginewin_moveNumbers \
           autoplayDelay animateDelay boardCoords \
           moveEntry(AutoExpand) moveEntry(Coord) \
           translatePieces lichessFormat arrowLastMove highlightLastMove highlightLastMoveWidth \
@@ -771,7 +782,7 @@ proc options.write {{atExit 0}} {
           exportFlags(indentc) exportFlags(indentv) \
           exportFlags(column) exportFlags(symbols) \
           exportFlags(htmldiag) exportFlags(convertNullMoves) \
-          exportFlags(diagrams) \
+          exportFlags(nagComments) exportFlags(diagrams) \
           exportFlags(eol) \
           gameInfo(photos) gameInfo(hideNextMove) gameInfo(wrap) \
           gameInfo(fullComment) gameInfo(showMarks) \
@@ -782,6 +793,7 @@ proc options.write {{atExit 0}} {
           ::utils::sound::soundFolder ::utils::sound::announceNew \
           ::utils::sound::announceForward ::utils::sound::announceBack \
           ::utils::sound::moveSoundOnly ::utils::sound::soundTheme \
+          ::utils::sound::annotationCues ::enginewin::eboardGuide \
           ::sergame::threshold ::sergame::isLimitedAnalysisTime ::sergame::showblunder ::sergame::showblundervalue \
           ::sergame::showevaluation ::sergame::analysisTime ::sergame::useChessClock ::sergame::storeEval \
           ::sergame::showDigitalClock ::sergame::clockFromGame \
@@ -879,11 +891,6 @@ proc options.write {{atExit 0}} {
     # save pinfo config
     foreach i { wikipurl dnburl SeeAlsoPND2WP wikipAPI} {
       puts $optionF "set ::pinfo::$i [list [set ::pinfo::$i]]"
-    }
-
-    # save NOVAG config
-    foreach i { referee } {
-      puts $optionF "set ::novag::$i [list [set ::novag::$i]]"
     }
 
     # Save layouts

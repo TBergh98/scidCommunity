@@ -31,7 +31,7 @@ proc ::twic::downloadWeek {week} {
   set ::twic::downloading 1
   
   # Disable the menu item during download
-  catch {.menu.tools entryconfig "Download TWIC*" -state disabled}
+  catch {.menu.db entryconfig [tr ToolsDownloadTWIC] -state disabled}
   
   # Create temp directory for this download
   if {[catch {
@@ -40,7 +40,7 @@ proc ::twic::downloadWeek {week} {
     set ::twic::tempDir $tempdir
   } err]} {
     set ::twic::downloading 0
-    catch {.menu.tools entryconfig "Download TWIC*" -state normal}
+    catch {.menu.db entryconfig [tr ToolsDownloadTWIC] -state normal}
     tk_messageBox -icon error -type ok -title "TWIC Download Error" \
       -message "Could not create temp directory:\n$err"
     return
@@ -58,7 +58,7 @@ proc ::twic::downloadWeek {week} {
     ::twic::downloadTWICWeek $weeknum
   } err]} {
     set ::twic::downloading 0
-    catch {.menu.tools entryconfig "Download TWIC*" -state normal}
+    catch {.menu.db entryconfig [tr ToolsDownloadTWIC] -state normal}
     file delete -force $::twic::tempDir
     tk_messageBox -icon error -type ok -title "TWIC Download Error" \
       -message "Error downloading TWIC week $weeknum:\n$err"
@@ -108,7 +108,7 @@ proc ::twic::downloadTWICWeek {weeknum} {
   # Use auto_execok which works on all platforms (including Windows)
   if {[auto_execok curl] ne ""} {
     if {[catch {
-      exec curl -L -s -o "$zipfile" "$zipurl"
+      exec curl -f -L -s -S -o "$zipfile" "$zipurl"
     } err]} {
       error "curl download failed: $err"
     }
@@ -167,16 +167,6 @@ proc ::twic::downloadWithHTTP {zipurl zipfile} {
     catch {close $fd}
     error "HTTP download error: $err"
   }
-}
-
-# twic::downloadZIP
-#   Download the ZIP file containing PGN games
-#   (Now handled by downloadTWICWeek, kept for compatibility)
-#
-proc ::twic::downloadZIP {zipurl} {
-  # This is kept for backward compatibility but downloadTWICWeek
-  # now handles the actual download using curl/wget
-  error "Use downloadTWICWeek instead"
 }
 
 # twic::extractZIP
@@ -400,7 +390,7 @@ proc ::twic::mergePGNFiles {pgnfiles weeknum} {
 #
 proc ::twic::openPGNInImport {pgnfile weeknum} {
   # Re-enable the menu item
-  catch {.menu.tools entryconfig "Download TWIC*" -state normal}
+  catch {.menu.db entryconfig [tr ToolsDownloadTWIC] -state normal}
   set ::twic::downloading 0
   
   if {![file exists $pgnfile]} {

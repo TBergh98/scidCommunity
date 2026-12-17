@@ -177,6 +177,8 @@ menuText D WindowsTree "Zugbaum" 0 {Zugbaum öffnen/schließen}
 menuText D WindowsBook "Buchfenster" 0 {Buchfenster öffnen/schließen}
 menuText D WindowsCorrChess "Fernschachfenster" 0 {Öffnet/schließt das Fernschachfenster}
 menuText D WindowsGraph "Analysediagramm" 0 {Öffnen Sie das Diagrammfenster mit den Zugzeiten und -bewertungen}
+menuText D WindowsWebInterface "Webinterface" 0 {Starten Sie das Webinterface und öffnen Sie es in Ihrem Webbrowser (es dient Ihrem Basisordner und den zuletzt verwendeten Datenbanken).}
+menuText D WindowsWebStop "Stoppen Sie die Webschnittstelle" 1 {Stoppen Sie die Weboberfläche}
 menuText D WindowsPresentationBoard "Präsentationstafel" 0 {Öffnen/schließen Sie ein reines Board-Fenster, das sich an das Hauptboard anschließt, für einen Projektor oder einen zweiten Bildschirm}
 menuText D WindowsPresentationFreeze "Präsentationstafel einfrieren" 0 {Stoppen Sie die Präsentationstafel bzw. setzen Sie sie fort, damit Sie durch das Spiel navigieren können, ohne dass das Publikum es sieht}
 translate D PresentationFrozen {Eingefroren – die Präsentationstafel folgt nicht}
@@ -248,9 +250,6 @@ menuText D ToolsCtgConvert "CTG in OBR konvertieren..." 0 {Konvertieren Sie ein 
 menuText D ToolsRapidAnnotate "Kommentieren Sie aus dem Score-Diagramm" 0 {Schreiben Sie die Bewertungen und Anmerkungen des Engine-Score-Diagramms in das aktuelle Spiel (Strg+Umschalt+A).}
 menuText D ToolsDownloadTWIC "Laden Sie TWIC-Spiele herunter" 0 {Laden Sie die neuesten The Week In Chess (TWIC)-Spiele herunter}
 menuText D ToolsConnectHardware "Hardware verbinden" 0 {Externe Hardware mit Scid verbinden}
-menuText D ToolsConnectHardwareConfigure "Konfigurieren..." 0 {Hardware und Verbindung konfigurieren}
-menuText D ToolsConnectHardwareNovagCitrineConnect "Novag Citrine verbinden" 0 {Novag Citrine mit Scid verbinden}
-menuText D ToolsConnectHardwareInputEngineConnect "Input Engine verbinden" 0 {Input Engine (z.B. DGT Brett) mit Scid verbinden}
 
 menuText D ToolsPInfo "Spielerinformation"  0 \
   {Spielerinformation öffnen/schließen}
@@ -284,6 +283,9 @@ menuText D ToolsImportFile "PGN-Partien importieren..." 0 \
   {Partien aus einer PGN-Datei lesen}
 menuText D ToolsImportExportFolder "Einen Ordner mit Datenbanken importieren/exportieren..." 0 \
   {Verwandeln Sie jede PGN- und ChessBase-Datei in einem Ordner in eine Scid-Datenbank oder jede Scid-Datenbank in eine ChessBase-Datenbank}
+menuText D DbImportLumbra "Lumbra Gigabase importieren" 7 {Importieren Sie die Gigabase von Lumbra in eine neue oder offene Datenbank und überspringen Sie dabei bereits vorhandene Spiele}
+menuText D DbImportAjedrezCorr "Ajedrez-Korrespondenz importieren" 8 {Laden Sie die Ajedrez Data-Korrespondenzspiele in eine neue oder offene Datenbank herunter und überspringen Sie die bereits vorhandenen Spiele}
+menuText D DbImportAjedrezOTB "Ajedrez OTB importieren" 16 {Laden Sie die Ajedrez Data-Over-the-Board-Spiele in eine neue oder offene Datenbank herunter und überspringen Sie die bereits vorhandenen Spiele}
 menuText D FileImportRTF "RTF-Spiel importieren..." 0 \
   {Importieren Sie ein Spiel aus einer von scidCommunity erstellten RTF-Datei}
 menuText D ToolsStartEngine1 "Starte Engine1" 0  {Starte Analyse von Analyse-Engine1}
@@ -346,6 +348,7 @@ menuText D OptionsRepetitionDialog "Popup-Dialog" 0 {Zeigt einen modalen Dialog 
 translate D RepetitionTwice {2-fache Wiederholung}
 translate D RepetitionThreefold {Unentschieden – 3-fache Wiederholung}
 menuText D OptionsMovesSpace "Leerzeichen nach Zugnummer einfügen" 0 {Leerzeichen nach Zugnummer einfügen}  
+menuText D OptionsMovesEngineMoveNumbers "Verschieben Sie Zahlen im Engine-Fenster" 0 {Zeige Zugnummern in den Zeilen des Engine-Fensters an}
 menuText D OptionsMovesLichess "Lichess/ChessBase-Format für Anmerkungen" 0 {Lichess/ChessBase-Format für Anmerkungen}
 menuText D OptionsMovesKey "Autom. Zugergänzung" 10 \
   {Automatische Zugergänzung ein-/ausschalten}
@@ -364,6 +367,7 @@ menuText D OptionsResources "Ressourcen..." 0 {Standard Dateien und Verzeichniss
 menuText D OptionsWindowsDock "Fenster anheften" 0 {Fenster in der Hauptanwendung öffnen}
 menuText D OptionsWindowsSaveLayout "Layout speichern" 0 {Speichern des aktuellen Fensterlayout}
 menuText D OptionsWindowsRestoreLayout "Layout laden" 0 {Gespeichertes Fensterlayout wieder herstellen}
+menuText D OptionsResetGeometry "Fenstergeometrie zurücksetzen" 0 "Forget every saved window position and size, and put the open windows back to the size their contents need"
 menuText D OptionsLayoutDefault "1 (Standard)" 0
 menuText D OptionsWindowsShowGameInfo "Partieinformationen" 0 {Partieinformation anzeigen}
 menuText D OptionsWindowsAutoLoadLayout "Automatisch laden: 1. Layout" 0 {Lädt das erste definierte Layout automatisch beim Programmstart}
@@ -923,6 +927,36 @@ translate D StartPos {Stellung}
 translate D Total {Summe}
 translate D readonly {schreibgeschützt}
 
+# Import a game collection (Database > Import Lumbra Gigabase, Import Ajedrez ...):
+translate D DbDlBusy {Eine Spielesammlung wird bereits importiert. Bitte warten Sie, bis der Vorgang abgeschlossen ist.}
+translate D DbDlTarget {Legen Sie die Spiele ein:}
+translate D DbDlNewBase {Eine neue Datenbank}
+translate D DbDlNoDuplicates {Spiele, die in einer offenen Datenbank bereits vorhanden sind (gleiche Spieler, gleiches Datum, gleiches Ergebnis und gleiche Züge), werden übersprungen, sodass bei einem späteren erneuten Import nur die neuen Spiele hinzugefügt werden.}
+translate D DbDlNewBaseTitle {Benennen Sie die neue Datenbank}
+translate D DbDlBaseOpen {Die Datenbank %s ist geöffnet. Schließen Sie es oder wählen Sie einen anderen Namen.}
+translate D DbDlConfirm {%d Dateien, insgesamt %s, werden heruntergeladen und entpackt. Entpackt benötigen die Spiele beim Importieren ein Vielfaches an freiem Speicherplatz. Weitermachen?}
+translate D DbDlDownloading {Herunterladen von %s: %s von %s}
+translate D DbDlDownloadingNoSize {Herunterladen von %s: %s}
+translate D DbDlUnpacking {Auspacken von %s...}
+translate D DbDlFailed {%s konnte nicht heruntergeladen werden:
+%s}
+translate D DbDlUnreachable {Der Server konnte nicht erreicht werden oder die Datei ist nicht mehr vorhanden.}
+translate D DbDlIncomplete {Der Download wurde gestoppt, bevor die gesamte Datei angekommen war.}
+translate D DbDlNoDownloader {Zum Herunterladen ist curl oder das Tcl-TLS-Paket erforderlich.}
+translate D DbDlNo7z {Zum Entpacken einer .7z-Datei ist 7-Zip (7zz, 7z oder 7za) oder bsdtar erforderlich. Installieren Sie eine davon oder entpacken Sie die Datei selbst und wählen Sie die darin enthaltene .pgn- oder .si5-Datei aus.}
+translate D DbDlUnpackFailed {%s konnte nicht entpackt werden:
+%s}
+translate D DbDlNoGames {In %s wurde keine PGN-Datei oder Scid-Datenbank gefunden.}
+translate D DbDlNeedPgn {Bei dieser Datei handelt es sich um eine Scid-Datenbank, die nur zu einer neuen Datenbank werden kann. Um Spiele zu einer offenen Datenbank hinzuzufügen, laden Sie stattdessen eine der PGN-Dateien herunter.}
+translate D DbDlExists {%s existiert bereits. Wählen Sie einen anderen Namen für die neue Datenbank.}
+translate D DbDlLumbraBrowser {Die Gigabase von Lumbra kann nur von der Webseite heruntergeladen werden, die nun in Ihrem Browser geöffnet wird.}
+translate D DbDlLumbraNew {Für eine neue Datenbank laden Sie „Lumbra's Gigabase OTB, si5 – Scid 5.0“ (oder „Online“) oder eine der PGN-Dateien herunter.}
+translate D DbDlLumbraUpdate {Um die Datenbank auf den neuesten Stand zu bringen, laden Sie eine PGN-Datei wie „OTB partielle %d“ herunter. Spiele, die bereits in der Datenbank vorhanden sind, werden übersprungen.}
+translate D DbDlLumbraThenChoose {Wenn der Download abgeschlossen ist, wählen Sie die heruntergeladene Datei aus.}
+translate D DbDlLumbraWaiting {Klicken Sie auf „OK“, wenn der Download abgeschlossen ist, und wählen Sie dann die heruntergeladene Datei aus.}
+translate D DbDlLumbraFiles {Lumbras Gigabase-Dateien}
+translate D DbDlChooseFile {Wählen Sie die heruntergeladene Gigabase-Datei von Lumbra}
+
 # Import games (skip duplicates):
 translate D ImportInto {Importieren in:}
 translate D ImportStripComments {Entfernen Sie Kommentare aus importierten Spielen}
@@ -944,6 +978,10 @@ translate D ErrReadOnly \
 translate D ErrSearchInterrupted \
   {Suche wurde unterbrochen; Ergebnisse sind unvollständig.}
 translate D ErrNoClockComments {In diesem Spiel wurden keine [%clk] Uhrkommentare gefunden.    Fügen Sie Uhrzeiten über das Kommentarfenster (Strg+E) hinzu, um diese Funktion zu nutzen.}
+translate D WebInterfaceMissing {Das Webinterface (scid-web) ist nicht Teil dieser Installation. Es wird mit den Release-Paketen nach Version 5.1.4.88 geliefert.}
+translate D WebInterfaceFailed {Das Webinterface konnte nicht gestartet werden:}
+translate D WebInterfaceOpenBases {In scidCommunity geöffnete Datenbanken sind in der Weboberfläche schreibgeschützt. Um Spiele aus dem Browser zu speichern, schließen Sie zuerst die Datenbank hier.\n\nEine im Browser geöffnete Datenbank kann hier erst geöffnet werden, wenn die Weboberfläche stoppt.}
+translate D WebInterfaceOpenBasesWin {In scidCommunity geöffnete Datenbanken können nicht im Webinterface geöffnet werden. Um eine im Browser zu verwenden, schließen Sie sie zuerst hier.\n\nEine im Browser geöffnete Datenbank kann hier erst geöffnet werden, wenn die Weboberfläche stoppt.}
 translate D ErrFileInUse {Fehler: Die Datei wird bereits verwendet. Bitte schließen Sie alle anderen Anwendungen, die diese Datenbank verwenden.}
 
 # Drag and drop
@@ -1064,6 +1102,7 @@ translate D TreeFindStalePos {Die aktuelle Stellung stimmt nicht mehr mit der ko
 translate D TreeTitleRow \
 {    Zug                       ECO       Häufigkeit   Pkte   Elo   Erfl avLen Jahr   %Remis     %Gew}
 translate D TreeTotal {SUMME}
+translate D TreeWindowTitle {Baum}
 translate D DoYouWantToSaveFirst {Soll zuerst gespeichert werden}
 translate D AddToMask {Zur Maske hinzufügen}
 translate D RemoveFromMask {Entferne von Maske}
@@ -1247,6 +1286,7 @@ translate D ReviewVarLines {Zu schreibende Varianten}
 translate D ReviewVarCp {Variantenabstand (cp)}
 translate D ReviewMoveWait {Auf die Prüfungstiefe warten}
 translate D ReviewMovetime {Zeitlimit (ms)}
+translate D ReviewCloudAdopted {%s from the cloud}
 translate D ReviewCloudEval {Cloud pre-pass}
 translate D ReviewEstimatedRating {Leistungswertung (aus dieser Partie)}
 translate D ReviewOpeningMoves {Eröffnungszüge}
@@ -1260,14 +1300,17 @@ translate D ReviewWriting {Bericht wird geschrieben...}
 translate D ReviewCoachSettings {Trainer-Einstellungen...}
 translate D ReviewCoachNoModel {Trainertext ist eingeschaltet, aber kein Modell eingerichtet. Öffnen Sie die Bericht-Einstellungen und drücken Sie Trainer-Einstellungen..., um Anbieter und Modell zu wählen.}
 translate D ReviewCoachKept {Bericht abgebrochen: %s von %s Trainer-Notizen wurden behalten.}
+translate D ReviewCoachFailed {Coach-Prosa: %s von %s Antworten fehlgeschlagen; %s kam mit Prosa zurück. Der erste Fehler war: %s}
 translate D ReviewCoachDiscarded {Der Bericht ist fertig, aber der Trainertext wurde verworfen: Während das Modell schrieb, wurde eine andere Partie geöffnet.}
 translate D ReviewCoachSummaryLabel {Zusammenfassung}
 translate D ReviewCoachLevelLabel {Ebene}
 translate D ReviewCoachOpeningLabel {Öffnung}
+translate D ReviewCoachOpeningPhase {Eröffnungsphase}
+translate D ReviewCoachMiddlegamePhase {Mittelspielphase}
+translate D ReviewCoachEndgamePhase {Endspielphase}
 translate D ReviewCoachPhase {bewegt sich %d-%d - Genauigkeit W %.1f%% B %.1f%%, ACPL W %d B %d.}
 translate D ReviewReportMarker {Spielrezension}
 translate D ReviewReportSide {%s: %s%% Genauigkeit, ACPL %d}
-translate D ReviewReportLabels {%s Labels: %s}
 translate D ReviewReportKeyMoments {Schlüsselmomente: %s}
 translate D ReviewReportPhases {Phasen: %s}
 translate D ReviewReportPhase {%s bewegt sich %d-%d (%s %.1f / %s %.1f)}
@@ -1322,6 +1365,8 @@ translate D EngineProtocol {Kommunikationsprotokoll}
 translate D EngineNotation {Notation der Züge}
 translate D EngineFlipEvaluation {Bewertungsperspektive umdrehen}
 translate D EngineShowLog {Kommunikationsprotokoll anzeigen}
+translate D EboardGuideReplay {E-Board: geführte Wiedergabe}
+translate D EboardGuideReplayTip {Sobald Sie den Zug ausgeführt haben, leuchtet das Spielbrett auf und Sie können mit dem nächsten Zug des Spiels fortfahren}
 translate D EngineNetworkd {Akzeptieren Sie Remoteverbindungen}
 translate D EngineSelect {Wählen Sie die aktuelle Engine aus}
 translate D EngineAddLocal {Fügen Sie eine lokale Engine hinzu}
@@ -1711,7 +1756,7 @@ translate D DBSelectSet {Sicht}
 translate D DBSelectSetUse {Durchsuchen Sie diese Ansicht}
 translate D DBSelectSetClose {Ansicht schließen}
 translate D MergedListTitle {Zusammengeführte Spieleliste}
-translate D MergedViewTitle {View %s}
+translate D MergedViewTitle {Anzeigen %s}
 translate D MergedPrev {Vorherige Seite}
 translate D MergedNext {Nächste Seite}
 translate D MergedStatus {%s Datenbanken, %s Spiele; zeigt %s}
@@ -1741,6 +1786,7 @@ translate D SearchResultGone {Die Partie, aus der dieses Ergebnis stammt, ist ni
 translate D FilterAnd {UND\nBeschränke Filter}
 translate D FilterOr {ODER\nZum Filter hinzufügen}
 translate D FilterIgnore {IGNORIEREN\nFilter zurücksetzen}
+translate D FilterInvert {Umkehren}
 translate D SearchType {Suche nach Typ:}
 translate D SearchBoardExact {Exakte Position (alle Steine auf gleichen Feldern)}
 translate D SearchBoardPawns {Bauern (gleiche Figuren, alle Bauern auf gleichen Feldern)}
@@ -2118,6 +2164,7 @@ translate D SoundsAnnounceNew {Kündige neue Züge an, wenn sie ausgeführt werd
 translate D SoundsMoveSoundOnly {Nur Ton bewegen (Ansagen deaktivieren)}
 translate D SoundsAnnounceForward {Künde Zug an beim Vorwärtspielen}
 translate D SoundsAnnounceBack {Kündige Zug an beim Zurückgehen}
+translate D SoundsAnnotationCues {Akustische Hinweise für Anmerkungen (!!, !, !?, ?!, ?, ??) und Kommentare im weiteren Verlauf}
 translate D SoundsSoundDisabled {scidCommunity hat das Snack Audio Paket beim Start nicht gefunden.\nTon ist abgeschaltet.}
 
 # Upgrading databases:
@@ -2407,24 +2454,8 @@ translate D CCDlgLoginName  {Login Name:}
 translate D CCDlgPassword   {Passwort:}
 translate D CCDlgShowPassword {Passwort anzeigen}
 
-# Connect Hardware dialogs
-translate D ExtHWConfigConnection {Hardware Konfigurieren}
-translate D ExtHWPort {Schnittstelle}
-translate D ExtHWEngineCmd {Engine Kommando}
-translate D ExtHWEngineParam {Engine Parameter}
-translate D ExtHWShowButton {Knopf in Werkzeugleiste anzeigen}
-translate D ExtHWHardware {Hardware}
-translate D ExtHWNovag {Novag Citrine}
-translate D ExtHWInputEngine {Input Engine}
-translate D ExtHWNoBoard {Kein Brett verbunden}
-translate D NovagReferee {Nur Züge aufzeichnen}
-
-# Input Engine dialogs
-translate D IEConsole {Input Engine Konsole}
-translate D IESending {Sende Züge für}
-translate D IESynchronise {Synchronisieren}
+# Rotate the board (board context menu)
 translate D IERotate  {Brett drehen}
-translate D IEUnableToStart {Input Engine konnte nicht gestartet werden:}
 
 translate D Board {Brett}
 translate D showGameInfo {Partieinformation anzeigen}
@@ -2460,6 +2491,7 @@ translate D NoSavedLayout {No saved layout yet: keeping this arrangement. Option
 translate D ConfirmStripGames {Anmerkungen von %d ausgewählten Spielen entfernen?}
 
 translate D ConvertNullMove {Null-Züge in Kommentare umwandeln}
+translate D ExportNagComments {Schreibe Symbole, die Lichess ignoriert (besserer Zug, schlechterer Zug...) als Kommentare}
 translate D SetupBoard {Stellung eingeben}
 translate D Rotate {Drehen}
 translate D SwitchColors {Farbe wechseln}
@@ -2518,6 +2550,8 @@ translate D Ambiguous {Mehrdeutig}
 #Preferences Dialog
 translate D OptionsToolbar "Werkzeugleiste"
 translate D OptionsBoard "Schachbrett"
+translate D OptionsAnalysis {Analyse}
+translate D OptionsEvalBarRange {Bereich der Bewertungsleiste}
 translate D OptionsBoardSize "Brettgröße"
 translate D OptionsBoardPieces "Figurensatz"
 translate D OptionsInternationalization "Sprachumgebung"
@@ -2679,6 +2713,41 @@ translate D CQLUnreadableGames {%d Partie(n) konnten nicht gelesen werden}
 
 # A refused annotation symbol on a full move (addNag says so in the info line).
 translate D NagLimitReached {This move already carries the maximum number of annotation symbols}
+
+translate D StackTitle {Stapel bearbeiten}
+translate D StackEdit {Stapel bearbeiten}
+translate D StackChain {Kette}
+translate D StackWholeChain {Auf die gesamte Kette angewendet}
+translate D StackEvaluates {Bewertet als}
+translate D StackStep {Schritt}
+translate D StackOperator {Operator}
+translate D StackGroup {Gruppe}
+translate D StackUngroup {Gruppierung aufheben}
+translate D StackGroupNeeds {Die Gruppe umschließt Schritte, die in derselben Liste stehen. diese stehen in unterschiedlichen Klammern. Gruppieren Sie sie zuerst.}
+translate D StackMatchInverted {Übereinstimmung umgekehrt}
+translate D StackNegate {Stapel negieren}
+translate D StackApply {Anwenden und erneut ausführen}
+translate D StackInvert {Umkehren}
+translate D StackInvertHint {Ergänzung des obigen Ergebnisses}
+translate D StackRemoved {%s Spiele entfernt}
+translate D StackRemovedOne {1 Spiel}
+translate D StackRemove {Entfernen}
+translate D StackNone {Auf die gesamte Kette wird nichts angewendet.}
+translate D StackNothing {Nichts, was noch einmal ausgeführt werden muss.}
+translate D StackFreeTip {Nichts muss erneut ausgeführt werden: Die Schritte vor dem Tipp sind bereits in den %s-Datenbanken vorhanden.}
+translate D StackRerun {Führt %s von %s Schritten in %s-Datenbanken erneut aus.}
+translate D StackReplaying {Erneutes Anwenden des Stapels}
+translate D StackReplayingBase {Erneutes Anwenden des Stapels auf %s}
+translate D StackReapplying {Erneutes Anwenden von Schritt %s von %s: %s}
+translate D StackEarlier {… %s früher}
+translate D StackInvertLine {Kehren Sie das gesamte Ergebnis um}
+translate D StackRemoveLine {Entfernen Sie dann %s Spiele}
+translate D StackRemoveLineOne {dann 1 Spiel entfernen}
+translate D StackHeader {Header-Suche}
+translate D StackPosition {Position}
+translate D StackCQL {CQL}
+translate D StackTags {Schlagworte}
+translate D MergedRemoveFromFilter {Aus dem Filter nehmen}
 }
 # end of english.tcl
 

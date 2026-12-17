@@ -157,6 +157,8 @@ menuText R WindowsTree "Окно дерева" 10 {Открыть/закрыть
 menuText R WindowsBook "Окно книги" 0 {Открыть/закрыть окно книги}
 menuText R WindowsCorrChess "Окно переписки" 0 {Открыть/закрыть окно переписки}
 menuText R WindowsGraph "График анализа" 0 {Откройте окно графики со временем ходов и дополнительных возможностей.}
+menuText R WindowsWebInterface "Веб-интерфейс" 0 {Запустите веб-интерфейс и откройте его в веб-браузере (он обслуживает папку ваших баз и недавно использованные базы данных)}
+menuText R WindowsWebStop "Остановить веб-интерфейс" 1 {Остановить веб-интерфейс}
 menuText R WindowsPresentationBoard "Презентационная доска" 0 {Открыть/закрыть окно только для доски, которое следует за основной платой, для проектора или второго экрана.}
 menuText R WindowsPresentationFreeze "Доска для заморозки презентаций" 0 {Остановите/возобновите доску презентации, чтобы можно было перемещаться по игре так, чтобы зрители ее не видели.}
 translate R PresentationFrozen {Заморожено — доска презентаций не отслеживается.}
@@ -224,9 +226,6 @@ menuText R ToolsCtgConvert "Конвертировать CTG в OBR..." 0 {Пр�
 menuText R ToolsRapidAnnotate "Аннотация к графику оценок" 0 {Записать оценки и аннотации графика оценки движка в текущую игру (Ctrl+Shift+A).}
 menuText R ToolsDownloadTWIC "Загрузить партии TWIC" 0 {Загрузить последние партии The Week In Chess (TWIC)}
 menuText R ToolsConnectHardware "Подключение к оборудованию" 0 {Подключение к внешнему оборудованию}
-menuText R ToolsConnectHardwareConfigure "Настройка..." 0 {Настройка внешнего оборудования и подключения}
-menuText R ToolsConnectHardwareNovagCitrineConnect "Соединение с компьютером Novag Citrine" 0 {Соединение с компьютером Novag Citrine}
-menuText R ToolsConnectHardwareInputEngineConnect "Соединение с входящим движком" 0 {Соединение Scid с входящим движком (например, доска DGT)}
 
 menuText R ToolsPInfo "Информация об игроке"  1 \
   {Открыть/обновить окно информации об игроке}
@@ -259,6 +258,9 @@ menuText R ToolsImportOne "Импорт одной партии PGN..." 0 \
 menuText R ToolsImportFile "Импорт файла партий PGN..." 9 {Импорт партий из файла PGN}
 menuText R ToolsImportExportFolder "Импортировать/экспортировать папку баз данных..." 0 \
   {Превратите каждый файл PGN и ChessBase в папке в базу данных Scid или каждую базу данных Scid в базу данных ChessBase.}
+menuText R DbImportLumbra "Импорт Lumbra Gigabase" 7 {Импортируйте Gigabase Lumbra в новую или открытую базу данных, пропуская уже имеющиеся игры.}
+menuText R DbImportAjedrezCorr "Импорт корреспонденции Ахедреса" 8 {Загрузите игры по переписке Ajedrez Data в новую или открытую базу данных, пропуская уже имеющиеся игры.}
+menuText R DbImportAjedrezOTB "Импортировать Ахедрес OTB" 16 {Загрузите дополнительные игры Ajedrez Data в новую или открытую базу данных, пропуская уже имеющиеся игры.}
 menuText R FileImportRTF "Импортировать игру в формате RTF..." 0 \
   {Импортируйте игру из файла RTF, созданного scidCommunity.}
 menuText R ToolsStartEngine1 "Запустить движок 1" 0  {Запускает движок 1}
@@ -321,6 +323,7 @@ menuText R OptionsRepetitionDialog "Всплывающее диалоговое 
 translate R RepetitionTwice {2-кратное повторение}
 translate R RepetitionThreefold {Жеребьевка – 3-кратное повторение}
 menuText R OptionsMovesSpace "Добавлять пробелы после номера хода" 0 {Добавлять пробелы после номера хода}
+menuText R OptionsMovesEngineMoveNumbers "Перемещение чисел в окне Engine" 0 {Показывать номера ходов в строках окна движка.}
 menuText R OptionsMovesLichess "Формат Lichess/ChessBase для аннотаций" 0 {Используйте форму Lichess/ChessBase для квадратных маркеров и стрел.}
 menuText R OptionsMovesKey "Клавиатурное завершение" 0 \
   {Включить/выключить автозавершение клавиатурных ходов}
@@ -339,6 +342,7 @@ menuText R OptionsResources "Ресурсы..." 0 {Выбрать ресурсн
 menuText R OptionsWindowsDock "Закрепить окна" 0 {Закрепить окна}
 menuText R OptionsWindowsSaveLayout "Сохранить расположение" 0 {Сохранить расположение}
 menuText R OptionsWindowsRestoreLayout "Восстановить расположение" 0 {Восстановить расположение}
+menuText R OptionsResetGeometry "Сбросить геометрию окна" 0 "Forget every saved window position and size, and put the open windows back to the size their contents need"
 menuText R OptionsLayoutDefault "1 (по умолчанию)" 0
 menuText R OptionsWindowsShowGameInfo "Показать информацию о партии" 0 {Показать информацию о партии}
 menuText R OptionsWindowsAutoLoadLayout "Автозагрузка первого расположения" 0 {Автозагрузка первого расположения на старте}
@@ -896,6 +900,36 @@ translate R StartPos {Стартовая позиция}
 translate R Total {Всего}
 translate R readonly {Только для чтения}
 
+# Import a game collection (Database > Import Lumbra Gigabase, Import Ajedrez ...):
+translate R DbDlBusy {Коллекция игр уже импортируется. Пожалуйста, подождите, пока он закончится.}
+translate R DbDlTarget {Ставим игры:}
+translate R DbDlNewBase {Новая база данных}
+translate R DbDlNoDuplicates {Игры, которые уже есть в открытой базе данных (те же игроки, дата, результат и ходы), пропускаются, поэтому при повторном импорте позже добавляются только новые игры.}
+translate R DbDlNewBaseTitle {Назовите новую базу данных}
+translate R DbDlBaseOpen {База данных %s открыта. Закройте его или выберите другое имя.}
+translate R DbDlConfirm {Файлы %d, всего %s будут загружены и распакованы. В распакованном виде играм требуется в несколько раз больше свободного места на диске при импорте. Продолжать?}
+translate R DbDlDownloading {Загрузка %s: %s из %s}
+translate R DbDlDownloadingNoSize {Загрузка %s: %s}
+translate R DbDlUnpacking {Распаковка %s...}
+translate R DbDlFailed {%s не удалось загрузить:
+%s}
+translate R DbDlUnreachable {Не удалось связаться с сервером, или на нем больше нет файла.}
+translate R DbDlIncomplete {Загрузка остановилась до того, как был доставлен весь файл.}
+translate R DbDlNoDownloader {Для загрузки требуется curl или пакет Tcl tls.}
+translate R DbDlNo7z {Для распаковки файла .7z требуется 7-Zip (7zz, 7z или 7za) или bsdtar. Установите один из них или распакуйте файл самостоятельно и выберите внутри него файл .pgn или .si5.}
+translate R DbDlUnpackFailed {%s не удалось распаковать:
+%s}
+translate R DbDlNoGames {В %s не найден ни один файл PGN или база данных Scid.}
+translate R DbDlNeedPgn {Этот файл представляет собой базу данных Scid, которая может стать только новой базой данных. Чтобы добавить игры в открытую базу данных, вместо этого загрузите один из файлов PGN.}
+translate R DbDlExists {%s уже существует. Выберите другое имя для новой базы данных.}
+translate R DbDlLumbraBrowser {Gigabase от Lumbra можно загрузить только с ее веб-страницы, которая теперь откроется в вашем браузере.}
+translate R DbDlLumbraNew {Для новой базы данных загрузите «Lumbra's Gigabase OTB, si5 - Scid 5.0» (или «Online») или один из файлов PGN.}
+translate R DbDlLumbraUpdate {Чтобы обновить базу данных, загрузите файл PGN, например «OTB частично %d». Игры, которые уже есть в базе данных, пропускаются.}
+translate R DbDlLumbraThenChoose {Когда загрузка завершится, вы выберете загруженный файл.}
+translate R DbDlLumbraWaiting {Нажмите «ОК», когда загрузка завершится, затем выберите загруженный файл.}
+translate R DbDlLumbraFiles {Файлы Gigabase от Lumbra}
+translate R DbDlChooseFile {Выберите загруженный файл Lumbra's Gigabase.}
+
 # Import games (skip duplicates):
 translate R ImportInto {Импортировать в:}
 translate R ImportStripComments {Удаление комментариев из импортированных игр}
@@ -915,6 +949,10 @@ translate R ErrNotOpen {Эта база данных не открыта.}
 translate R ErrReadOnly {Эта база данных только для чтения; она не может быть изменена.}
 translate R ErrSearchInterrupted {Поиск был прерван; результаты неполные.}
 translate R ErrNoClockComments {В этой игре не обнаружено комментариев к часам [%clk].    Чтобы использовать эту функцию, добавьте время на часах через окно комментариев (Ctrl+E).}
+translate R WebInterfaceMissing {Веб-интерфейс (scid-web) не является частью этой установки. Он поставляется с пакетами выпуска после версии 5.1.4.88.}
+translate R WebInterfaceFailed {Веб-интерфейс не смог запуститься:}
+translate R WebInterfaceOpenBases {Базы данных, открытые в scidCommunity, доступны только для чтения в веб-интерфейсе. Чтобы сохранить игры из браузера, сначала закройте базу данных здесь.\n\nБазу данных, открытую в браузере, нельзя открыть здесь, пока не остановится веб-интерфейс.}
+translate R WebInterfaceOpenBasesWin {Базы данных, открытые в scidCommunity, невозможно открыть в веб-интерфейсе. Чтобы использовать его в браузере, сначала закройте его здесь.\n\nБаза данных, открытая в браузере, не может быть открыта здесь, пока не остановится веб-интерфейс.}
 translate R ErrFileInUse {Ошибка: файл уже используется. Пожалуйста, закройте любое другое приложение, использующее эту базу данных.}
 
 # Drag and drop
@@ -1031,6 +1069,7 @@ translate R TreeFindStalePos {Текущая позиция больше не с
 translate R TreeTitleRow \
 {Ход                           ECO       Частота     Счёт   СрЭло Прзв avLen СрГод  %ничьих  %Победить}
 translate R TreeTotal {ИТОГ}
+translate R TreeWindowTitle {Дерево}
 translate R DoYouWantToSaveFirst {Вы хотите сохранить первым}
 translate R AddToMask {Добавить в маску}
 translate R RemoveFromMask {Удалить из маски}
@@ -1214,6 +1253,7 @@ translate R ReviewVarLines {Варианты для записи}
 translate R ReviewVarCp {Порог вариантов (cp)}
 translate R ReviewMoveWait {Ждать глубину разбора}
 translate R ReviewMovetime {Ограничение времени (ms)}
+translate R ReviewCloudAdopted {%s from the cloud}
 translate R ReviewCloudEval {Cloud pre-pass}
 translate R ReviewEstimatedRating {оценка уровня игры (по этой партии)}
 translate R ReviewOpeningMoves {Первые ходы}
@@ -1227,14 +1267,17 @@ translate R ReviewWriting {Запись обзора...}
 translate R ReviewCoachSettings {Настройки тренера...}
 translate R ReviewCoachNoModel {Текст тренера включён, но модель не настроена. Откройте настройки обзора и нажмите Настройки тренера..., чтобы выбрать провайдера и модель.}
 translate R ReviewCoachKept {Обзор отменён: сохранено %s из %s заметок тренера.}
+translate R ReviewCoachFailed {Проза тренера: %s из %s ответов не удалось; %s вернулся с прозой. Первая ошибка была: %s}
 translate R ReviewCoachDiscarded {Обзор завершён, но текст тренера отброшен: во время работы модели была открыта другая партия.}
 translate R ReviewCoachSummaryLabel {Краткое содержание}
 translate R ReviewCoachLevelLabel {Уровень}
 translate R ReviewCoachOpeningLabel {Открытие}
+translate R ReviewCoachOpeningPhase {Фаза открытия}
+translate R ReviewCoachMiddlegamePhase {Фаза миттельшпиля}
+translate R ReviewCoachEndgamePhase {Фаза эндшпиля}
 translate R ReviewCoachPhase {ходы %d-%d - точность W %.1f%% B %.1f%%, ACPL W %d B %d.}
 translate R ReviewReportMarker {Обзор игры}
 translate R ReviewReportSide {%s: точность %s%%, ACPL %d}
-translate R ReviewReportLabels {Ярлыки %s: %s}
 translate R ReviewReportKeyMoments {Ключевые моменты: %s}
 translate R ReviewReportPhases {Фазы: %s}
 translate R ReviewReportPhase {%s перемещает %d-%d (%s %.1f / %s %.1f)}
@@ -1289,6 +1332,8 @@ translate R EngineProtocol {Протокол связи}
 translate R EngineNotation {Обозначения ходов}
 translate R EngineFlipEvaluation {Перевернуть оценку роста}
 translate R EngineShowLog {Показать журнал связи}
+translate R EboardGuideReplay {Электронная доска: управляемый повтор}
+translate R EboardGuideReplayTip {Как только вы сделаете ход, загорится доска и перейдите к следующему ходу игры.}
 translate R EngineNetworkd {Принимать удаленные подключения}
 translate R EngineSelect {Выберите настоящий движок}
 translate R EngineAddLocal {Добавить локальный движок}
@@ -1672,7 +1717,7 @@ translate R DBSelectSet {Вид}
 translate R DBSelectSetUse {Искать это представление}
 translate R DBSelectSetClose {Закрыть вид}
 translate R MergedListTitle {Единый список игр}
-translate R MergedViewTitle {View %s}
+translate R MergedViewTitle {Посмотреть %s}
 translate R MergedPrev {Предыдущая страница}
 translate R MergedNext {Следующая страница}
 translate R MergedStatus {%s базы данных, %s игры; показываю %s}
@@ -1702,6 +1747,7 @@ translate R SearchResultGone {Партия, из которой получен �
 translate R FilterAnd {И (ограничивающий фильтр)}
 translate R FilterOr {ИЛИ (добавить к фильтру)}
 translate R FilterIgnore {ИГНОРИРОВАТЬ (сбросить фильтр)}
+translate R FilterInvert {Инвертировать}
 translate R SearchType {Тип поиска:}
 translate R SearchBoardExact {Точная позиция (все фигуры на тех же полях)}
 translate R SearchBoardPawns {Пешки (тот же материал, все пешки на тех же полях)}
@@ -2074,6 +2120,7 @@ translate R SoundsAnnounceNew {Уведомлять о новых ходах, к
 translate R SoundsMoveSoundOnly {Перемещать только звук (отключить объявления)}
 translate R SoundsAnnounceForward {Уведомлять о ходе, когда сделан один ход вперёд}
 translate R SoundsAnnounceBack {Уведомлять о сокращении или отмене одного хода}
+translate R SoundsAnnotationCues {Звуковые сигналы для аннотаций (!!, !, !?, ?!, ?, ??) и комментариев при движении вперед}
 translate R SoundsSoundDisabled {Scid не смог найти аудио пакет Snack при запуске; \nSound отключен.}
 
 # Upgrading databases:
@@ -2359,24 +2406,8 @@ translate R CCDlgLoginName  {Логин:}
 translate R CCDlgPassword   {Пароль:}
 translate R CCDlgShowPassword {Показать пароль}
 
-# Connect Hardware dialogs
-translate R ExtHWConfigConnection {Настройка внешнего оборудования}
-translate R ExtHWPort {Порт}
-translate R ExtHWEngineCmd {Команда движка}
-translate R ExtHWEngineParam {Параметры движка}
-translate R ExtHWShowButton {Показ}
-translate R ExtHWHardware {Оборудование}
-translate R ExtHWNovag {Шахматный компьютер Novag Citrine}
-translate R ExtHWInputEngine {Входной движок}
-translate R ExtHWNoBoard {Нет доски}
-translate R NovagReferee {Судья}
-
-# Input Engine dialogs
-translate R IEConsole {Консоль входного движка}
-translate R IESending {Послать ходы в}
-translate R IESynchronise {Синхронизировать}
+# Rotate the board (board context menu)
 translate R IERotate  {Вращать}
-translate R IEUnableToStart {Невозможно запустить входной движок:}
 
 translate R Board {Доска}
 translate R showGameInfo {Показать информацию о партии}
@@ -2412,6 +2443,7 @@ translate R NoSavedLayout {No saved layout yet: keeping this arrangement. Option
 translate R ConfirmStripGames {Удалить аннотации из %d выбранных игр?}
 
 translate R ConvertNullMove {Преобразовать пустые ходы в комментарии}
+translate R ExportNagComments {Напишите символы Lichess игнорирует (лучший ход, худший ход...) в качестве комментариев.}
 translate R SetupBoard {Настроить доску}
 translate R Rotate {Повернуть}
 translate R SwitchColors {Переключить цвета}
@@ -2470,6 +2502,8 @@ translate R Ambiguous {Неясный}
 #Preferences Dialog
 translate R OptionsToolbar "Инструментальная панель"
 translate R OptionsBoard "Шахматная доска"
+translate R OptionsAnalysis {Анализ}
+translate R OptionsEvalBarRange {Диапазон оценочной шкалы}
 translate R OptionsBoardSize "Размер доски"
 translate R OptionsBoardPieces "Стиль фигур"
 translate R OptionsInternationalization "Локализация"
@@ -2631,6 +2665,41 @@ translate R CQLUnreadableGames {%d партий не удалось прочит
 
 # A refused annotation symbol on a full move (addNag says so in the info line).
 translate R NagLimitReached {This move already carries the maximum number of annotation symbols}
+
+translate R StackTitle {Редактировать стек}
+translate R StackEdit {Редактировать стек}
+translate R StackChain {Цепь}
+translate R StackWholeChain {Применяется ко всей цепочке}
+translate R StackEvaluates {Оценивается как}
+translate R StackStep {Шаг}
+translate R StackOperator {Оператор}
+translate R StackGroup {Группа}
+translate R StackUngroup {Разгруппировать}
+translate R StackGroupNeeds {Группа переносит шаги, находящиеся в одном списке; они находятся в разных скобках. Сначала разгруппируйте их.}
+translate R StackMatchInverted {Матч перевернут}
+translate R StackNegate {Отрицать стек}
+translate R StackApply {Применить и повторить запуск}
+translate R StackInvert {Инвертировать}
+translate R StackInvertHint {дополнение результата выше}
+translate R StackRemoved {%s игры удалены}
+translate R StackRemovedOne {1 игра}
+translate R StackRemove {Удалять}
+translate R StackNone {Ничто не применяется ко всей цепочке.}
+translate R StackNothing {Нечего перезапускать.}
+translate R StackFreeTip {Повторно запускать нечего: шаги перед подсказкой уже есть в базах данных %s.}
+translate R StackRerun {Повторно запускает %s из шагов %s в базах данных %s.}
+translate R StackReplaying {Повторное применение стека}
+translate R StackReplayingBase {Повторное применение стека к %s}
+translate R StackReapplying {Повторное применение шага %s из %s: %s}
+translate R StackEarlier {… %s ранее}
+translate R StackInvertLine {инвертировать весь результат}
+translate R StackRemoveLine {затем удалите %s игры}
+translate R StackRemoveLineOne {тогда удали 1 игру}
+translate R StackHeader {Поиск по заголовку}
+translate R StackPosition {Позиция}
+translate R StackCQL {ККЛ}
+translate R StackTags {Теги}
+translate R MergedRemoveFromFilter {Удалить из фильтра}
 }
 # end of english.tcl
 

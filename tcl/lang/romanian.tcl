@@ -191,6 +191,8 @@ menuText L WindowsTree "Fereastra copacului" 0 {Deschide/închide fereastra Tree
 menuText L WindowsBook "Fereastra de carte" 0 {Deschide/închide fereastra Carte}
 menuText L WindowsCorrChess "Fereastra de corespondență" 0 {Deschide/închide fereastra de corespondență}
 menuText L WindowsGraph "Graficul de analiză" 0 {Deschideți fereastra Grafic cu timpii și evaluările mișcărilor}
+menuText L WindowsWebInterface "Interfață Web" 0 {Porniți interfața web și deschideți-o în browserul dvs. web (servează folderul de baze și bazele de date utilizate recent)}
+menuText L WindowsWebStop "Opriți interfața web" 1 {Opriți interfața web}
 menuText L WindowsPresentationBoard "Tablă de prezentare" 0 {Deschideți/închideți o fereastră numai de placă care urmează placa principală, pentru un proiector sau un al doilea ecran}
 menuText L WindowsPresentationFreeze "Înghețați panoul de prezentare" 0 {Opriți/reluați panoul de prezentare, astfel încât jocul să poată fi navigat fără ca publicul să-l vadă}
 translate L PresentationFrozen {Frozen - panoul de prezentare nu urmărește}
@@ -258,9 +260,6 @@ menuText L ToolsCtgConvert "Convertiți CTG în OBR..." 0 {Convertiți o carte C
 menuText L ToolsRapidAnnotate "Adnotă din graficul scorului" 0 {Scrieți evaluările și adnotările graficului scorului motorului în jocul curent (Ctrl+Shift+A)}
 menuText L ToolsDownloadTWIC "Descărcați jocurile TWIC" 0 {Descărcați cele mai recente jocuri The Week In Chess (TWIC).}
 menuText L ToolsConnectHardware "Conectați Hardware" 8 {Conectați hardware extern}
-menuText L ToolsConnectHardwareConfigure "Configurați..." 0 {Configurați hardware-ul extern și conexiunea}
-menuText L ToolsConnectHardwareNovagCitrineConnect "Conectați Novag Citrine" 8 {Conectați Novag Citrine cu Scid}
-menuText L ToolsConnectHardwareInputEngineConnect "Conectați motorul de intrare" 8 {Conectați motorul de intrare (de exemplu, placa DGT) cu Scid}
 
 menuText L ToolsPInfo "Informații despre jucător"  0 \
   {Deschide/actualizează fereastra Informații despre jucător}
@@ -293,6 +292,9 @@ menuText L ToolsImportOne "Importă un joc PGN..." 0 \
 menuText L ToolsImportFile "Importați jocuri din fișiere PGN..." 7 {Importați jocuri din fișiere PGN}
 menuText L ToolsImportExportFolder "Importați/Exportați un folder de baze de date..." 0 \
   {Transformați fiecare fișier PGN și ChessBase dintr-un folder într-o bază de date Scid sau fiecare bază de date Scid într-una ChessBase}
+menuText L DbImportLumbra "Importați Lumbra Gigabase" 7 {Importă Gigabase Lumbra într-o bază de date nouă sau deschisă, sărind peste jocurile pe care le are deja}
+menuText L DbImportAjedrezCorr "Import Ajedrez Corespondență" 8 {Descărcați jocurile de corespondență Ajedrez Data într-o bază de date nouă sau deschisă, sărind peste jocurile pe care le are deja}
+menuText L DbImportAjedrezOTB "Import Ajedrez OTB" 16 {Descărcați jocurile Ajedrez Data over-the-board într-o bază de date nouă sau deschisă, sărind peste jocurile pe care le are deja}
 menuText L FileImportRTF "Import joc RTF..." 0 \
   {Importați un joc dintr-un fișier RTF creat de scidCommunity}
 menuText L ToolsStartEngine1 "Porniți motorul 1" 13  {Porniți motorul 1}
@@ -355,6 +357,7 @@ menuText L OptionsRepetitionDialog "Dialog pop-up" 0 {Afișează un dialog modal
 translate L RepetitionTwice {repetare de 2 ori}
 translate L RepetitionThreefold {Remiză - Repetiție de 3 ori}
 menuText L OptionsMovesSpace "Adăugați spații după numărul de mutare" 0 {Adăugați spații după numărul de mutare}
+menuText L OptionsMovesEngineMoveNumbers "Mutați numerele în fereastra motorului" 0 {Afișați numerele de mișcare pe liniile ferestrei Motor}
 menuText L OptionsMovesLichess "Format Lichess/ChessBase pentru adnotări" 0 {Utilizați formatul Lichess/ChessBase pentru marcajele pătrate și săgețile}
 menuText L OptionsMovesKey "Finalizarea tastaturii" 0 \
   {Activați/dezactivați completarea automată a mutațiilor de la tastatură}
@@ -373,6 +376,7 @@ menuText L OptionsResources "Resurse..." 0 {Alegeți fișierele de resurse și f
 menuText L OptionsWindowsDock "Ferestre de andocare" 0 {Ferestre de andocare (trebuie repornită)}
 menuText L OptionsWindowsSaveLayout "Salvați aspectul" 0 {Salvați aspectul}
 menuText L OptionsWindowsRestoreLayout "Restaurați aspectul" 0 {Restaurați aspectul}
+menuText L OptionsResetGeometry "Resetați geometria ferestrei" 0 "Forget every saved window position and size, and put the open windows back to the size their contents need"
 menuText L OptionsLayoutDefault "1 (implicit)" 0
 menuText L OptionsWindowsShowGameInfo "Afișează informații despre joc" 0 {Afișează informații despre joc}
 menuText L OptionsWindowsAutoLoadLayout "Încărcați automat primul aspect" 0 {Încărcați automat primul aspect la pornire}
@@ -930,6 +934,36 @@ translate L StartPos {Poziția de pornire}
 translate L Total {Total}
 translate L readonly {numai pentru citire}
 
+# Import a game collection (Database > Import Lumbra Gigabase, Import Ajedrez ...):
+translate L DbDlBusy {O colecție de jocuri este deja importată. Vă rugăm să așteptați să se termine.}
+translate L DbDlTarget {Pune jocurile în:}
+translate L DbDlNewBase {O nouă bază de date}
+translate L DbDlNoDuplicates {Jocurile pe care o bază de date deschisă le are deja (aceiași jucători, dată, rezultat și mișcări) sunt omise, așa că importarea din nou mai târziu adaugă doar jocurile noi.}
+translate L DbDlNewBaseTitle {Denumiți noua bază de date}
+translate L DbDlBaseOpen {Baza de date %s este deschis. Închideți-l sau alegeți alt nume.}
+translate L DbDlConfirm {%d fișiere, %s în total, vor fi descărcate și dezambalate. Dezambalate, jocurile au nevoie de mai multe ori mai mult spațiu liber pe disc în timp ce sunt importate. Continua?}
+translate L DbDlDownloading {Descărcare %s: %s de %s}
+translate L DbDlDownloadingNoSize {Descărcare %s: %s}
+translate L DbDlUnpacking {Se despachetează %s...}
+translate L DbDlFailed {%s nu a putut fi descărcat:
+%s}
+translate L DbDlUnreachable {Serverul nu a putut fi accesat sau nu mai are fișierul.}
+translate L DbDlIncomplete {Descărcarea sa oprit înainte ca întregul fișier să fi sosit.}
+translate L DbDlNoDownloader {Descărcarea necesită curl sau pachetul Tcl tls.}
+translate L DbDlNo7z {Despachetarea unui fișier .7z necesită 7-Zip (7zz, 7z sau 7za) sau bsdtar. Instalați unul dintre ele sau despachetați singur fișierul și alegeți fișierul .pgn sau .si5 din interiorul acestuia.}
+translate L DbDlUnpackFailed {%s nu a putut fi despachetat:
+%s}
+translate L DbDlNoGames {Nu a fost găsit niciun fișier PGN sau bază de date Scid în %s.}
+translate L DbDlNeedPgn {Acest fișier este o bază de date Scid, care poate deveni doar o bază de date nouă. Pentru a adăuga jocuri la o bază de date deschisă, descărcați unul dintre fișierele PGN.}
+translate L DbDlExists {%s există deja. Alegeți un alt nume pentru noua bază de date.}
+translate L DbDlLumbraBrowser {Gigabase Lumbra poate fi descărcată doar de pe pagina sa web, care se va deschide acum în browserul dumneavoastră.}
+translate L DbDlLumbraNew {Pentru o nouă bază de date, descărcați „Lumbra's Gigabase OTB, si5 - Scid 5.0” (sau „Online”) sau unul dintre fișierele PGN.}
+translate L DbDlLumbraUpdate {Pentru a actualiza baza de date, descărcați un fișier PGN, cum ar fi „OTB parțial %d”. Jocurile pe care le are deja baza de date sunt omise.}
+translate L DbDlLumbraThenChoose {Când descărcarea s-a terminat, veți alege fișierul descărcat.}
+translate L DbDlLumbraWaiting {Faceți clic pe OK când descărcarea s-a terminat, apoi alegeți fișierul descărcat.}
+translate L DbDlLumbraFiles {Fișierele Gigabase ale Lumbra}
+translate L DbDlChooseFile {Alegeți fișierul Gigabase Lumbra descărcat}
+
 # Import games (skip duplicates):
 translate L ImportInto {Import în:}
 translate L ImportStripComments {Eliminați comentariile din jocurile importate}
@@ -949,6 +983,10 @@ translate L ErrNotOpen {Aceasta nu este o bază de date deschisă.}
 translate L ErrReadOnly {Această bază de date este doar pentru citire; nu poate fi alterat.}
 translate L ErrSearchInterrupted {Căutarea a fost întreruptă; rezultatele sunt incomplete.}
 translate L ErrNoClockComments {Nu au fost găsite comentarii la ceas [%clk] în acest joc.    Adăugați orele de ceas prin fereastra de comentarii (Ctrl+E) pentru a utiliza această funcție.}
+translate L WebInterfaceMissing {Interfața web (scid-web) nu face parte din această instalare. Vine cu pachetele de lansare după versiunea 5.1.4.88.}
+translate L WebInterfaceFailed {Interfața web nu a putut porni:}
+translate L WebInterfaceOpenBases {Bazele de date deschise în scidCommunity se deschid doar în citire în interfața web. Pentru a salva jocuri din browser, închideți mai întâi baza de date aici.\n\nO bază de date deschisă în browser nu poate fi deschisă aici până când interfața web se oprește.}
+translate L WebInterfaceOpenBasesWin {Bazele de date deschise în scidCommunity nu pot fi deschise în interfața web. Pentru a utiliza unul în browser, închideți-l mai întâi aici.\n\nO bază de date deschisă în browser nu poate fi deschisă aici până când interfața web se oprește.}
 translate L ErrFileInUse {Eroare: fișierul este deja în uz. Vă rugăm să închideți orice altă aplicație care utilizează această bază de date.}
 
 # Drag and drop
@@ -1065,6 +1103,7 @@ translate L TreeFindStalePos {Poziția curentă nu se mai potrivește cu poziți
 translate L TreeTitleRow \
 {Mutare Scor de frecvență      ECO AvElo Perf avLen AvYear % Draws      %Câştiga}
 translate L TreeTotal {TOTAL}
+translate L TreeWindowTitle {Copac}
 translate L DoYouWantToSaveFirst {Doriți să salvați mai întâi}
 translate L AddToMask {Adaugă la mască}
 translate L RemoveFromMask {Scoateți din mască}
@@ -1248,6 +1287,7 @@ translate L ReviewVarLines {Variante de scris}
 translate L ReviewVarCp {Marja variantelor (cp)}
 translate L ReviewMoveWait {Așteaptă adâncimea analizei}
 translate L ReviewMovetime {Limită de timp (ms)}
+translate L ReviewCloudAdopted {%s from the cloud}
 translate L ReviewCloudEval {Cloud pre-pass}
 translate L ReviewEstimatedRating {evaluare de performanță (din acest meci)}
 translate L ReviewOpeningMoves {Mișcări de deschidere}
@@ -1261,14 +1301,17 @@ translate L ReviewWriting {Se scrie analiza...}
 translate L ReviewCoachSettings {Setările antrenorului...}
 translate L ReviewCoachNoModel {Textul antrenorului este activat, dar nu este configurat niciun model. Deschideți setările analizei și apăsați Setările antrenorului... pentru a alege un furnizor și un model.}
 translate L ReviewCoachKept {Analiză anulată: s-au păstrat %s din %s note ale antrenorului.}
+translate L ReviewCoachFailed {Proza antrenorului: %s de %s răspunsurile au eșuat; %s a revenit cu proza. Primul eșec a fost: %s}
 translate L ReviewCoachDiscarded {Analiza este completă, dar textul antrenorului a fost eliminat: s-a deschis o altă partidă în timp ce modelul scria.}
 translate L ReviewCoachSummaryLabel {Rezumat}
 translate L ReviewCoachLevelLabel {Nivel}
 translate L ReviewCoachOpeningLabel {Deschidere}
+translate L ReviewCoachOpeningPhase {Faza de deschidere}
+translate L ReviewCoachMiddlegamePhase {Faza jocului de mijloc}
+translate L ReviewCoachEndgamePhase {Faza finală a jocului}
 translate L ReviewCoachPhase {se mișcă %d-%d - precizie W %.1f%% B %.1f%%, ACPL W %d B %d.}
 translate L ReviewReportMarker {Revizuirea jocului}
 translate L ReviewReportSide {%s: precizie %s%%, ACPL %d}
-translate L ReviewReportLabels {%s etichete: %s}
 translate L ReviewReportKeyMoments {Momente cheie: %s}
 translate L ReviewReportPhases {Faze: %s}
 translate L ReviewReportPhase {%s mută %d-%d (%s %.1f / %s %.1f)}
@@ -1323,6 +1366,8 @@ translate L EngineProtocol {Protocol de comunicare}
 translate L EngineNotation {Notarea mișcărilor}
 translate L EngineFlipEvaluation {Flip perspectiva de evaluare}
 translate L EngineShowLog {Afișează jurnalul de comunicare}
+translate L EboardGuideReplay {E-board: reluare ghidată}
+translate L EboardGuideReplayTip {Odată ce ați făcut mișcarea, luminile de bord, treceți la următoarea mișcare a jocului}
 translate L EngineNetworkd {Acceptați conexiuni la distanță}
 translate L EngineSelect {Selectați motorul curent}
 translate L EngineAddLocal {Adăugați un motor local}
@@ -1699,7 +1744,7 @@ translate L DBSelectSet {Vedere}
 translate L DBSelectSetUse {Căutați această vizualizare}
 translate L DBSelectSetClose {Vedere aproape}
 translate L MergedListTitle {Lista de jocuri îmbinată}
-translate L MergedViewTitle {View %s}
+translate L MergedViewTitle {Vedere %s}
 translate L MergedPrev {Pagina anterioară}
 translate L MergedNext {Pagina următoare}
 translate L MergedStatus {%s baze de date, %s jocuri; arătând %s}
@@ -1729,6 +1774,7 @@ translate L SearchResultGone {Partida din care provine acest rezultat nu mai est
 translate L FilterAnd {ȘI (filtru de restricționare)}
 translate L FilterOr {SAU (Adaugă la filtru)}
 translate L FilterIgnore {IGNORE (Resetați filtrul)}
+translate L FilterInvert {Inversa}
 translate L SearchType {Tip de căutare:}
 translate L SearchBoardExact {Poziția exactă (toate piesele pe aceleași pătrate)}
 translate L SearchBoardPawns {Pioni (același material, toți pionii pe aceleași pătrate)}
@@ -2096,6 +2142,7 @@ translate L SoundsAnnounceNew {Anunțați mișcări noi pe măsură ce sunt făc
 translate L SoundsMoveSoundOnly {Mutați numai sunetul (dezactivați anunțurile)}
 translate L SoundsAnnounceForward {Anunțați mișcări atunci când avansați cu o mișcare}
 translate L SoundsAnnounceBack {Anunțați când vă retrageți sau vă întoarceți cu o mișcare}
+translate L SoundsAnnotationCues {Indici sonori pentru adnotări (!!, !, !?, ?!, ?, ??) și comentarii atunci când mergi mai departe}
 translate L SoundsSoundDisabled {Scid nu a putut găsi pachetul audio Snack la pornire;\nSunetul este dezactivat.}
 
 # Upgrading databases:
@@ -2376,24 +2423,8 @@ translate L CCDlgLoginName  {Nume de conectare:}
 translate L CCDlgPassword   {Parolă:}
 translate L CCDlgShowPassword {Afișați parola}
 
-# Connect Hardware dialogs
-translate L ExtHWConfigConnection {Configurați hardware extern}
-translate L ExtHWPort {Port}
-translate L ExtHWEngineCmd {Comanda motorului}
-translate L ExtHWEngineParam {Parametrul motorului}
-translate L ExtHWShowButton {Afișează butonul}
-translate L ExtHWHardware {Hardware}
-translate L ExtHWNovag {Citrin Novag}
-translate L ExtHWInputEngine {Motor de intrare}
-translate L ExtHWNoBoard {Fara tabla}
-translate L NovagReferee {Arbitru}
-
-# Input Engine dialogs
-translate L IEConsole {Consola motorului de intrare}
-translate L IESending {Mișcări trimise pentru}
-translate L IESynchronise {Sincroniza}
+# Rotate the board (board context menu)
 translate L IERotate  {Roti}
-translate L IEUnableToStart {Imposibil de pornit Input Engine:}
 
 translate L Board {Bord}
 translate L showGameInfo {Afișează informații despre joc}
@@ -2429,6 +2460,7 @@ translate L NoSavedLayout {No saved layout yet: keeping this arrangement. Option
 translate L ConfirmStripGames {Eliminați adnotările din %d jocuri selectate?}
 
 translate L ConvertNullMove {Convertiți mișcările nule în comentarii}
+translate L ExportNagComments {Scrieți simbolurile Lichess ignoră (mușcare mai bună, mișcare mai proastă...) ca comentarii}
 translate L SetupBoard {Placă de configurare}
 translate L Rotate {Roti}
 translate L SwitchColors {Schimbați culorile}
@@ -2487,6 +2519,8 @@ translate L Ambiguous {Ambiguu}
 #Preferences Dialog
 translate L OptionsToolbar "Bara de instrumente"
 translate L OptionsBoard "Tablă de şah"
+translate L OptionsAnalysis {Analiză}
+translate L OptionsEvalBarRange {Gama bară de evaluare}
 translate L OptionsBoardSize "Dimensiunea plăcii"
 translate L OptionsBoardPieces "Stil Piesa"
 translate L OptionsInternationalization "Internaționalizarea"
@@ -2648,6 +2682,41 @@ translate L CQLUnreadableGames {%d partide nu au putut fi citite}
 
 # A refused annotation symbol on a full move (addNag says so in the info line).
 translate L NagLimitReached {This move already carries the maximum number of annotation symbols}
+
+translate L StackTitle {Editați stiva}
+translate L StackEdit {Editați stiva}
+translate L StackChain {Lanţ}
+translate L StackWholeChain {Se aplică întregului lanț}
+translate L StackEvaluates {Evaluează ca}
+translate L StackStep {Pas}
+translate L StackOperator {Operator}
+translate L StackGroup {Grup}
+translate L StackUngroup {Degrupați}
+translate L StackGroupNeeds {Grupul împachetează pașii care stau în aceeași listă; acestea sunt în interiorul diferitelor paranteze. Degrupați-i mai întâi.}
+translate L StackMatchInverted {Meci inversat}
+translate L StackNegate {Negați stiva}
+translate L StackApply {Aplicați și reluați}
+translate L StackInvert {Inversa}
+translate L StackInvertHint {complement al rezultatului de mai sus}
+translate L StackRemoved {%s jocurile eliminate}
+translate L StackRemovedOne {1 joc}
+translate L StackRemove {Elimina}
+translate L StackNone {Nu se aplică nimic întregului lanț.}
+translate L StackNothing {Nimic de reluat.}
+translate L StackFreeTip {Nimic de reluat: pașii dinaintea pontului sunt deja acolo, în bazele de date %s.}
+translate L StackRerun {Reluează %s din %s pași în %s baze de date.}
+translate L StackReplaying {Reaplicarea stivei}
+translate L StackReplayingBase {Reaplicarea stivei la %s}
+translate L StackReapplying {Se aplică din nou pasul %s din %s: %s}
+translate L StackEarlier {… %s mai devreme}
+translate L StackInvertLine {inversează întregul rezultat}
+translate L StackRemoveLine {apoi scoateți %s jocuri}
+translate L StackRemoveLineOne {apoi eliminați 1 joc}
+translate L StackHeader {Căutare antet}
+translate L StackPosition {Poziţie}
+translate L StackCQL {CQL}
+translate L StackTags {Etichete}
+translate L MergedRemoveFromFilter {Scoateți din filtru}
 }
 # end of english.tcl
 

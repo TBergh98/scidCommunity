@@ -155,6 +155,8 @@ menuText O WindowsTree "Trevindu" 0 {Åpne/lukk trevinduet}
 menuText O WindowsBook "Bokvindu" 0 {Åpne/lukk bokvinduet}
 menuText O WindowsCorrChess "Korrespondansevindu" 0 {Åpne/lukk korrespondansevinduet}
 menuText O WindowsGraph "Analysegraf" 0 {Åpne grafvinduet med trekktider og evalueringer}
+menuText O WindowsWebInterface "Webgrensesnitt" 0 {Start nettgrensesnittet og åpne det i nettleseren din (det betjener basemappen og nylig brukte databaser)}
+menuText O WindowsWebStop "Stopp webgrensesnitt" 1 {Stopp nettgrensesnittet}
 menuText O WindowsPresentationBoard "Presentasjonstavle" 0 {Åpne/lukk et vindu som kun er for brett som følger hovedkortet, for en projektor eller en annen skjerm}
 menuText O WindowsPresentationFreeze "Frys presentasjonstavle" 0 {Stopp/gjenoppta presentasjonsbrettet, slik at spillet kan navigeres uten at publikum ser det}
 translate O PresentationFrozen {Frozen - presentasjonstavlen følger ikke med}
@@ -224,9 +226,6 @@ menuText O ToolsCtgConvert "Konverter CTG til OBR..." 0 {Konverter en ChessBase 
 menuText O ToolsRapidAnnotate "Kommenter fra poengdiagram" 0 {Skriv motorscore-grafens evalueringer og merknader inn i det gjeldende spillet (Ctrl+Shift+A)}
 menuText O ToolsDownloadTWIC "Last ned TWIC-partier" 0 {Last ned de siste The Week In Chess (TWIC)-partiene}
 menuText O ToolsConnectHardware "Koble til maskinvare" 0 {Koble til ekstern maskinvare}
-menuText O ToolsConnectHardwareConfigure "Konfigurer..." 0 {Konfigurer ekstern maskinvare og tilkobling}
-menuText O ToolsConnectHardwareNovagCitrineConnect "Koble til Novag Citrine" 0 {Koble til Novag Citrine}
-menuText O ToolsConnectHardwareInputEngineConnect "Koble til inngangsmotor" 0 {Koble til inngangsmotor (f.eks. DGT)}
 
 menuText O ToolsPInfo "Spillerinformasjon"  0 \
   {Åpne/oppdater informasjonsvinduet for denne spilleren}
@@ -260,6 +259,9 @@ menuText O ToolsImportFile "Importer fil med PGN-partier..." 0 \
   {Importer partier fra en PGN-fil}
 menuText O ToolsImportExportFolder "Importer/eksporter en mappe med databaser..." 0 \
   {Gjør hver PGN- og ChessBase-fil i en mappe til en Scid-database, eller hver Scid-database til en ChessBase-fil}
+menuText O DbImportLumbra "Importer Lumbra Gigabase" 7 {Importer Lumbras Gigabase til en ny eller åpen database, og hopp over spill den allerede har}
+menuText O DbImportAjedrezCorr "Importer Ajedrez-korrespondanse" 8 {Last ned Ajedrez Data-korrespondansespillene til en ny eller åpen database, og hopp over spill den allerede har}
+menuText O DbImportAjedrezOTB "Importer Ajedrez OTB" 16 {Last ned Ajedrez Data over-the-board-spillene til en ny eller en åpen database, og hopp over spill den allerede har}
 menuText O FileImportRTF "Importer RTF-spill..." 0 \
   {Importer et spill fra en RTF-fil opprettet av scidCommunity}
 menuText O ToolsStartEngine1 "Start motoren 1" 0  {Start motoren 1}
@@ -322,6 +324,7 @@ menuText O OptionsRepetitionDialog "Popup-dialog" 0 {Vis en modal dialogboks som
 translate O RepetitionTwice {2 ganger repetisjon}
 translate O RepetitionThreefold {Draw - 3-fold repetisjon}
 menuText O OptionsMovesSpace "Legg til mellomrom etter trekknummer" 0 {Legg til mellomrom etter trekknummer}  
+menuText O OptionsMovesEngineMoveNumbers "Flytt tall i motorvinduet" 0 {Vis trekknummer på motorvinduets linjer}
 menuText O OptionsMovesLichess "Lichess/ChessBase-format for merknader" 0 {Bruk formatet Lichess/ChessBase for firkantede markører og piler}
 menuText O OptionsMovesKey "Autofullfør" 0 \
   {Slå av/på autofullføriring av tastaturtrekk}
@@ -340,6 +343,7 @@ menuText O OptionsResources "Ressurser..." 0 {Velg ressursfiler og mapper}
 menuText O OptionsWindowsDock "Dock vinduer" 0 {Dock vinduer}
 menuText O OptionsWindowsSaveLayout "Lagre layout" 0 {Lagre layout}
 menuText O OptionsWindowsRestoreLayout "Gjenopprett layout" 0 {Gjenopprett layout}
+menuText O OptionsResetGeometry "Tilbakestill vindusgeometri" 0 "Forget every saved window position and size, and put the open windows back to the size their contents need"
 menuText O OptionsLayoutDefault "1 (standard)" 0
 menuText O OptionsWindowsShowGameInfo "Vis spillinformasjon" 0 {Vis spillinformasjon}
 menuText O OptionsWindowsAutoLoadLayout "Last inn første layout automatisk" 0 {Last inn første layout automatisk ved oppstart}
@@ -899,6 +903,36 @@ translate O StartPos {Utgangsstilling}
 translate O Total {Sammenlagt}
 translate O readonly {skrivebeskyttet}
 
+# Import a game collection (Database > Import Lumbra Gigabase, Import Ajedrez ...):
+translate O DbDlBusy {En spillsamling importeres allerede. Vennligst vent til den er ferdig.}
+translate O DbDlTarget {Legg inn spillene:}
+translate O DbDlNewBase {En ny database}
+translate O DbDlNoDuplicates {Spill som en åpen database allerede har (samme spillere, dato, resultat og trekk) hoppes over, så import på nytt senere legger bare til de nye spillene.}
+translate O DbDlNewBaseTitle {Gi den nye databasen et navn}
+translate O DbDlBaseOpen {Databasen %s er åpen. Lukk den, eller velg et annet navn.}
+translate O DbDlConfirm {%d filer, %s i alt, vil bli lastet ned og pakket ut. Utpakket trenger spillene flere ganger så mye ledig diskplass mens de importeres. Fortsette?}
+translate O DbDlDownloading {Laster ned %s: %s av %s}
+translate O DbDlDownloadingNoSize {Laster ned %s: %s}
+translate O DbDlUnpacking {Pakker ut %s...}
+translate O DbDlFailed {%s kunne ikke lastes ned:
+%s}
+translate O DbDlUnreachable {Serveren kunne ikke nås, eller den har ikke lenger filen.}
+translate O DbDlIncomplete {Nedlastingen stoppet før hele filen hadde kommet.}
+translate O DbDlNoDownloader {Nedlasting trenger curl, eller Tcl tls-pakken.}
+translate O DbDlNo7z {Utpakking av en .7z-fil trenger 7-Zip (7zz, 7z eller 7za) eller bsdtar. Installer en av dem, eller pakk ut filen selv og velg .pgn- eller .si5-filen i den.}
+translate O DbDlUnpackFailed {%s kunne ikke pakkes ut:
+%s}
+translate O DbDlNoGames {Ingen PGN-fil eller Scid-database ble funnet i %s.}
+translate O DbDlNeedPgn {Denne filen er en Scid-database, som bare kan bli en ny database. For å legge til spill i en åpen database, last ned en av PGN-filene i stedet.}
+translate O DbDlExists {%s eksisterer allerede. Velg et annet navn for den nye databasen.}
+translate O DbDlLumbraBrowser {Lumbras Gigabase kan kun lastes ned fra nettsiden, som nå åpnes i nettleseren din.}
+translate O DbDlLumbraNew {For en ny database, last ned "Lumbra's Gigabase OTB, si5 - Scid 5.0" (eller "Online"), eller en av PGN-filene.}
+translate O DbDlLumbraUpdate {For å oppdatere databasen, last ned en PGN-fil som "OTB delvis %d". Spill databasen allerede har hoppes over.}
+translate O DbDlLumbraThenChoose {Når nedlastingen er fullført, velger du den nedlastede filen.}
+translate O DbDlLumbraWaiting {Klikk OK når nedlastingen er fullført, og velg deretter den nedlastede filen.}
+translate O DbDlLumbraFiles {Lumbras Gigabase-filer}
+translate O DbDlChooseFile {Velg den nedlastede Lumbras Gigabase-fil}
+
 # Import games (skip duplicates):
 translate O ImportInto {Importer til:}
 translate O ImportStripComments {Fjern kommentarer fra importerte spill}
@@ -918,6 +952,10 @@ translate O ErrNotOpen {This is not an open database.} ;# ***
 translate O ErrReadOnly {This database is read-only; it cannot be altered.} ;# ***
 translate O ErrSearchInterrupted {Search was interrupted; results are incomplete.} ;# ***
 translate O ErrNoClockComments {Ingen [%clk] klokkekommentarer ble funnet i dette spillet.    Legg til klokketider via kommentarvinduet (Ctrl+E) for å bruke denne funksjonen.}
+translate O WebInterfaceMissing {Nettgrensesnittet (scid-web) er ikke en del av denne installasjonen. Den følger med utgivelsespakkene etter versjon 5.1.4.88.}
+translate O WebInterfaceFailed {Nettgrensesnittet kunne ikke starte:}
+translate O WebInterfaceOpenBases {Databaser åpnes i scidCommunity åpne skrivebeskyttet i nettgrensesnittet. For å lagre spill fra nettleseren, lukk databasen her først.\n\nEn database som er åpnet i nettleseren kan ikke åpnes her før nettgrensesnittet stopper.}
+translate O WebInterfaceOpenBasesWin {Databaser åpne i scidCommunity kan ikke åpnes i webgrensesnittet. For å bruke en i nettleseren, lukk den her først.\n\nEn database som er åpnet i nettleseren kan ikke åpnes her før nettgrensesnittet stopper.}
 translate O ErrFileInUse {Feil: filen er allerede i bruk. Lukk alle andre programmer som bruker denne databasen.}
 
 # Drag and drop
@@ -1034,6 +1072,7 @@ translate O TreeFindStalePos {Den gjeldende stillingen samsvarer ikke lenger med
 translate O TreeTitleRow \
 {Move                          ECO       Frequency    Score  AvElo Perf avLen AvYear %Draws     %Vinne} ;# ***
 translate O TreeTotal {SAMMENLAGT}
+translate O TreeWindowTitle {Tre}
 translate O DoYouWantToSaveFirst {Vil du spare først}
 translate O AddToMask {Legg til maske}
 translate O RemoveFromMask {Fjern fra masken}
@@ -1217,6 +1256,7 @@ translate O ReviewVarLines {Varianter som skal skrives}
 translate O ReviewVarCp {Variantmargin (cp)}
 translate O ReviewMoveWait {Vent på vurderingsdybden}
 translate O ReviewMovetime {Tidsgrense (ms)}
+translate O ReviewCloudAdopted {%s from the cloud}
 translate O ReviewCloudEval {Cloud pre-pass}
 translate O ReviewEstimatedRating {prestasjonsvurdering (fra dette partiet)}
 translate O ReviewOpeningMoves {Åpningsbevegelser}
@@ -1230,14 +1270,17 @@ translate O ReviewWriting {Skriver gjennomgangen...}
 translate O ReviewCoachSettings {Trenerinnstillinger...}
 translate O ReviewCoachNoModel {Trenertekst er på, men ingen modell er satt opp. Åpne innstillingene for gjennomgangen og trykk Trenerinnstillinger... for å velge leverandør og modell.}
 translate O ReviewCoachKept {Gjennomgang avbrutt: %s av %s trenernotater ble beholdt.}
+translate O ReviewCoachFailed {Trenerprosa: %s av %s svar mislyktes; %s kom tilbake med prosa. Den første feilen var: %s}
 translate O ReviewCoachDiscarded {Gjennomgangen er ferdig, men trenerteksten ble forkastet: et annet parti ble åpnet mens modellen skrev.}
 translate O ReviewCoachSummaryLabel {Sammendrag}
 translate O ReviewCoachLevelLabel {Nivå}
 translate O ReviewCoachOpeningLabel {Åpning}
+translate O ReviewCoachOpeningPhase {Åpningsfase}
+translate O ReviewCoachMiddlegamePhase {Mellomspillfase}
+translate O ReviewCoachEndgamePhase {Sluttspillfase}
 translate O ReviewCoachPhase {beveger seg %d-%d - nøyaktighet W %.1f%% B %.1f%%, ACPL W %d B %d.}
 translate O ReviewReportMarker {Spillanmeldelse}
 translate O ReviewReportSide {%s: %s%% nøyaktighet, ACPL %d}
-translate O ReviewReportLabels {%s etiketter: %s}
 translate O ReviewReportKeyMoments {Viktige øyeblikk: %s}
 translate O ReviewReportPhases {Faser: %s}
 translate O ReviewReportPhase {%s flytter %d-%d (%s %.1f / %s %.1f)}
@@ -1292,6 +1335,8 @@ translate O EngineProtocol {Kommunikasjonsprotokoll}
 translate O EngineNotation {Notasjon av trekkene}
 translate O EngineFlipEvaluation {Flip evalueringsperspektiv}
 translate O EngineShowLog {Vis kommunikasjonslogg}
+translate O EboardGuideReplay {E-board: guidet reprise}
+translate O EboardGuideReplayTip {Når du har gjort trekket, lyser brettet, gå videre til spillets neste trekk}
 translate O EngineNetworkd {Godta eksterne tilkoblinger}
 translate O EngineSelect {Velg gjeldende motor}
 translate O EngineAddLocal {Legg til en lokal motor}
@@ -1675,7 +1720,7 @@ translate O DBSelectSet {Utsikt}
 translate O DBSelectSetUse {Søk i denne visningen}
 translate O DBSelectSetClose {Lukk visning}
 translate O MergedListTitle {Sammenslått spillliste}
-translate O MergedViewTitle {View %s}
+translate O MergedViewTitle {Se %s}
 translate O MergedPrev {Forrige side}
 translate O MergedNext {Neste side}
 translate O MergedStatus {%s databaser, %s spill; viser %s}
@@ -1705,6 +1750,7 @@ translate O SearchResultGone {Partiet dette resultatet kommer fra, finnes ikke l
 translate O FilterAnd {AND (Kun på filter)}
 translate O FilterOr {OR (Legg til filter)}
 translate O FilterIgnore {IGNORE (Nullstill filter)}
+translate O FilterInvert {Inverter}
 translate O SearchType {Søketype:}
 translate O SearchBoardExact {Nøyaktig stilling (alle brikker på samme felt)}
 translate O SearchBoardPawns {Bønder (samme kvalitet, alle bønder på samme felt)}
@@ -2072,6 +2118,7 @@ translate O SoundsAnnounceNew {Announce new moves as they are made} ;# ***
 translate O SoundsMoveSoundOnly {Bare flytt lyd (deaktiver kunngjøringer)}
 translate O SoundsAnnounceForward {Announce moves when moving forward one move} ;# ***
 translate O SoundsAnnounceBack {Announce when retracting or moving back one move} ;# ***
+translate O SoundsAnnotationCues {Lydsignaler for merknader (!!, !, !?, ?!, ?, ??) og kommentarer når du går videre}
 translate O SoundsSoundDisabled {Scid kunne ikke finne Snack-lydpakken ved oppstart;\nLyden er deaktivert.}
 
 # Upgrading databases:
@@ -2357,24 +2404,8 @@ translate O CCDlgLoginName  {Påloggingsnavn:}
 translate O CCDlgPassword   {Passord:}
 translate O CCDlgShowPassword {Vis passord}
 
-# Connect Hardware dialogs
-translate O ExtHWConfigConnection {Konfigurer ekstern maskinvare}
-translate O ExtHWPort {Havn}
-translate O ExtHWEngineCmd {Motorkommando}
-translate O ExtHWEngineParam {Motorparameter}
-translate O ExtHWShowButton {Vis knapp}
-translate O ExtHWHardware {Maskinvare}
-translate O ExtHWNovag {Novag Citrine}
-translate O ExtHWInputEngine {Inndatamotor}
-translate O ExtHWNoBoard {Ingen brett}
-translate O NovagReferee {Dommer}
-
-# Input Engine dialogs
-translate O IEConsole {Inndatamotorkonsoll}
-translate O IESending {Flytt sendt for}
-translate O IESynchronise {Synkroniser}
+# Rotate the board (board context menu)
 translate O IERotate  {Rotere}
-translate O IEUnableToStart {Kan ikke starte Input Engine:}
 
 translate O Board {Borde}
 translate O showGameInfo {Vis spillinformasjon}
@@ -2410,6 +2441,7 @@ translate O NoSavedLayout {No saved layout yet: keeping this arrangement. Option
 translate O ConfirmStripGames {Vil du fjerne kommentarer og varianter fra %d valgte spill?}
 
 translate O ConvertNullMove {Konverter null-trekk til kommentarer}
+translate O ExportNagComments {Skriv symboler Lichess ignorerer (bedre trekk, verre trekk...) som kommentarer}
 translate O SetupBoard {Oppsettbrett}
 translate O Rotate {Rotere}
 translate O SwitchColors {Bytt farger}
@@ -2468,6 +2500,8 @@ translate O Ambiguous {Tvetydig}
 #Preferences Dialog
 translate O OptionsToolbar "Verktøylinje i hovedvindu"
 translate O OptionsBoard "Brett"
+translate O OptionsAnalysis {Analyse}
+translate O OptionsEvalBarRange {Evaluering Bar Range}
 translate O OptionsBoardSize "Brettstørrelse"
 translate O OptionsBoardPieces "Brikkeutseende"
 translate O OptionsInternationalization "Internasjonalisering"
@@ -2629,6 +2663,41 @@ translate O CQLUnreadableGames {%d parti(er) kunne ikke leses}
 
 # A refused annotation symbol on a full move (addNag says so in the info line).
 translate O NagLimitReached {This move already carries the maximum number of annotation symbols}
+
+translate O StackTitle {Rediger stabelen}
+translate O StackEdit {Rediger stabelen}
+translate O StackChain {Kjede}
+translate O StackWholeChain {Påføres hele kjeden}
+translate O StackEvaluates {Vurderer som}
+translate O StackStep {Skritt}
+translate O StackOperator {Operatør}
+translate O StackGroup {Gruppe}
+translate O StackUngroup {Del grupperingen}
+translate O StackGroupNeeds {Gruppe bryter trinn som står i samme liste; disse er innenfor forskjellige parenteser. Del dem opp først.}
+translate O StackMatchInverted {Match omvendt}
+translate O StackNegate {Neger stabelen}
+translate O StackApply {Påfør og kjør på nytt}
+translate O StackInvert {Inverter}
+translate O StackInvertHint {komplement til resultatet ovenfor}
+translate O StackRemoved {%s spill er fjernet}
+translate O StackRemovedOne {1 spill}
+translate O StackRemove {Fjerne}
+translate O StackNone {Ingenting brukes på hele kjeden.}
+translate O StackNothing {Ingenting å kjøre på nytt.}
+translate O StackFreeTip {Ingenting å kjøre på nytt: trinnene før tipset er allerede der, i %s databaser.}
+translate O StackRerun {Kjører %s av %s trinn på nytt i %s databaser.}
+translate O StackReplaying {Påføring av stabelen på nytt}
+translate O StackReplayingBase {Bruker stabelen på nytt på %s}
+translate O StackReapplying {Bruker trinn %s av %s på nytt: %s}
+translate O StackEarlier {… %s tidligere}
+translate O StackInvertLine {snu hele resultatet}
+translate O StackRemoveLine {fjern deretter %s spill}
+translate O StackRemoveLineOne {fjern deretter 1 spill}
+translate O StackHeader {Overskriftssøk}
+translate O StackPosition {Posisjon}
+translate O StackCQL {CQL}
+translate O StackTags {Tagger}
+translate O MergedRemoveFromFilter {Fjern fra filteret}
 }
 # end of english.tcl
 
