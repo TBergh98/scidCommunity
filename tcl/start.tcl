@@ -49,12 +49,22 @@ set scidVersion [sc_info version]
 set scidVersionDate [sc_info version date]
 set scidVersionExpected "5.1.1"
 
+# scidVersionShortOf:
+#   The major.minor part of a version string, or "" when it has none. A build
+#   made without release tags used to report a bare commit hash here.
+proc scidVersionShortOf {version} {
+  if {[regexp {^(\d+\.\d+)} $version -> short]} { return $short }
+  return ""
+}
+
 # Check that the version of c++ code matches the version of tcl code
 # Only check the major and minor numbers to allow for different patch/git versions
-regexp {^(\d+\.\d+).*} $::scidVersion -> scidVersionShort
-regexp {^(\d+\.\d+).*} $::scidVersionExpected -> scidVersionExpectedShort
+set scidVersionShort [scidVersionShortOf $::scidVersion]
+set scidVersionExpectedShort [scidVersionShortOf $::scidVersionExpected]
 
-if {[string compare $scidVersionShort $scidVersionExpectedShort]} {
+# A version with no major.minor cannot be compared, so it counts as a mismatch:
+# the box below is shown instead of the script failing on an unset variable.
+if {$scidVersionShort eq "" || $scidVersionShort ne $scidVersionExpectedShort} {
   set msg "This is Scid version $::scidVersion, but the scid GUI (tcl/tk code)\n"
   append msg "has the version number $scidVersionExpected.\n"
   tk_messageBox -type ok -icon error -title "scidCommunity: Version Error" -message $msg
@@ -295,6 +305,15 @@ proc InitImg {} {
     image create photo $iname -format png -file $fname
   }
 
+  # The pictures the help pages show: img/help/_filename_.png, named
+  # help__filename_ so a page can say <img help_stack-strip>.
+  catch {
+    foreach {fname} [glob -nocomplain -directory [file join $::scidImgDir help] *.png] {
+      set iname "help_[string range [file tail $fname] 0 end-4]"
+      image create photo $iname -format png -file $fname
+    }
+  }
+
   #Load all img/boards/_filename_.gif
   set textureSquare {}
   set dname [file join $::scidImgDir boards]
@@ -384,7 +403,7 @@ foreach ns {
   ::tools::graphs::filter ::tools::graphs::absfilter ::tools::graphs::rating ::tools::graphs::score ::tools::graphs::time
   ::tb ::optable ::tablebase
   ::board ::move
-::sergame ::opening ::tactics ::uci ::fics ::novag ::iccf ::lss
+::sergame ::opening ::tactics ::uci ::fics ::iccf ::lss
   ::config ::docking
   ::pinfo
   ::unsafe
@@ -1070,6 +1089,9 @@ proc configure_style {} {
   ttk::style configure pad0.TMenubutton -padding 0 -indicatorwidth 0 -indicatorheight 0  -font font_Small
 
   ttk::style configure fieldbg.TLabel -background [ttk::style lookup . -fieldbackground "" white]
+  if {[llength [info commands ::board::configurePlayerBarStyles]]} {
+    ::board::configurePlayerBarStyles
+  }
 
   ttk::style configure Switch.Toolbutton -padding 0
 
@@ -1427,8 +1449,10 @@ windows/tourney.tcl
 windows/switcher.tcl
 windows/pgnviewer.tcl
 windows/merged.tcl
+windows/stackedit.tcl
 dbselect.tcl
 searchsets.tcl
+search/stack.tcl
 mergedlist.tcl
 search/search.tcl
 search/board.tcl
@@ -1437,7 +1461,6 @@ search/cql.tcl
 search/header.tcl
 search/material.tcl
 search/comments.tcl
-contrib/ezsmtp/ezsmtp.tcl
 tools/import.tcl
 tools/optable.tcl
 tools/preport.tcl
@@ -1448,6 +1471,7 @@ tools/lucaschess.tcl
 tools/graphs.tcl
 tools/ptracker.tcl
 tools/twic.tcl
+tools/dbdownload.tcl
 tools/lichess.tcl
 tools/lichess_tournament.tcl
 tools/chesscom.tcl
@@ -1460,9 +1484,11 @@ board.tcl
 board3d.tcl
 windows/game3d.tcl
 windows/present.tcl
+windows/webserver.tcl
 move.tcl
 main.tcl
 tools/uci_format.tcl
+tools/pv_text.tcl
 tools/stored_eval.tcl
 tools/lichess_eval.tcl
 tools/lichess_puzzles.tcl
@@ -1496,8 +1522,6 @@ tools/review_coach.tcl
 tools/review_prose.tcl
 tools/review_threat.tcl
 tools/epd_analysis.tcl
-tools/inputengine.tcl
-tools/novag.tcl
 tools/tablebase.tcl
 tools/batch_annotate.tcl
 tools/rapid_annotate.tcl

@@ -191,6 +191,8 @@ menuText k WindowsTree "트리창" 0 {트리 창가/닫기}
 menuText k WindowsBook "책 창" 0 {책 창구/닫기}
 menuText k WindowsCorrChess "대응창구" 0 {서신창고/닫기}
 menuText k WindowsGraph "분석 그래프" 0 {이동 시간 및 평가가 포함된 그래프 창 비교}
+menuText k WindowsWebInterface "웹 인터페이스" 0 {웹 인터페이스를 시작하고 웹 브라우저에서 엽니다(기본 폴더와 최근에 사용한 데이터베이스를 제공합니다).}
+menuText k WindowsWebStop "웹 인터페이스 중지" 1 {웹 인터페이스 중지}
 menuText k WindowsPresentationBoard "프리젠테이션 보드" 0 {프로젝터 또는 보조 스크린을 위해 메인보드 뒤에 있는 보드 전용 창을 열고 닫습니다.}
 menuText k WindowsPresentationFreeze "프리즈 프리젠테이션 보드" 0 {프레젠테이션 보드를 중지/재개하여 청중이 보지 않고도 게임을 탐색할 수 있습니다.}
 translate k PresentationFrozen {겨울왕국 - 프레젠테이션 보드가 팔로우하지 않습니다.}
@@ -258,9 +260,6 @@ menuText k ToolsCtgConvert "CTG를 OBR로 변환..." 0 {ChessBase CTG 책을 Ope
 menuText k ToolsRapidAnnotate "점수 그래프에 주석 달기" 0 {엔진 점수 그래프의 평가 및 주석을 현재 게임에 기록합니다(Ctrl+Shift+A).}
 menuText k ToolsDownloadTWIC "TWIC 다운로드" 0 {최신 The Week In Chess(TWIC) 게임을 다운로드하세요.}
 menuText k ToolsConnectHardware "하드웨어 연결" 8 {외부 하드웨어 연결}
-menuText k ToolsConnectHardwareConfigure "구성..." 0 {외부 하드웨어 및 연결 구성}
-menuText k ToolsConnectHardwareNovagCitrineConnect "Novag 시트린 연결" 8 {Novag Citrine을 Scid와 연결}
-menuText k ToolsConnectHardwareInputEngineConnect "입력 엔진 연결" 8 {입력 엔진(예: DGT 보드)을 Scid와 연결}
 
 menuText k ToolsPInfo "플레이어 정보"  0 \
   {플레이어 정보 창구/업데이트}
@@ -293,6 +292,9 @@ menuText k ToolsImportOne "하나의 PGN 게임 가져오기..." 0 \
 menuText k ToolsImportFile "PGN 파일을 가져오려면..." 7 {PGN 파일을 가져오기}
 menuText k ToolsImportExportFolder "데이터베이스 폴더 가져오기/내보내기..." 0 \
   {폴더의 각 PGN 및 ChessBase 파일을 Scid 데이터베이스로 변환하거나 각 Scid 데이터베이스를 ChessBase 파일로 변환합니다.}
+menuText k DbImportLumbra "Lumbra Gigabase 가져오기" 7 {이미 가지고 있는 게임을 건너뛰고 Lumbra의 Gigabase를 새로운 데이터베이스나 공개 데이터베이스로 가져옵니다.}
+menuText k DbImportAjedrezCorr "Ajedrez 서신 가져오기" 8 {Ajedrez Data 통신 게임을 새 데이터베이스나 공개 데이터베이스에 다운로드하고 이미 있는 게임은 건너뜁니다.}
+menuText k DbImportAjedrezOTB "Ajedrez OTB 수입" 16 {이미 있는 게임을 건너뛰고 새로운 또는 공개 데이터베이스에 Ajedrez Data 보드 게임을 다운로드하세요.}
 menuText k FileImportRTF "RTF 게임 가져오기..." 0 \
   {scidCommunity에서 생성된 RTF 파일에서 게임 가져오기}
 menuText k ToolsStartEngine1 "엔진 1 시동" 13  {엔진 1}
@@ -355,6 +357,7 @@ menuText k OptionsRepetitionDialog "팝업 대화상자" 0 {닫아야 하는 모
 translate k RepetitionTwice {2겹 반복}
 translate k RepetitionThreefold {그리기 - 3겹 반복}
 menuText k OptionsMovesSpace "이동 뒤에 공백 추가" 0 {이동 뒤에 공백 추가}
+menuText k OptionsMovesEngineMoveNumbers "엔진 창에서 숫자 이동" 0 {엔진 창 라인에 이동 번호 표시}
 menuText k OptionsMovesLichess "Lichess/ChessBase 형식을 사용하여" 0 {마커 및 화살표에 Lichess/ChessBase 형식 사용}
 menuText k OptionsMovesKey "키보드 완성" 0 \
   {키보드 이동 자동 완성 장치/끄기}
@@ -373,6 +376,7 @@ menuText k OptionsResources "됐습니다..." 0 {파일 및 폴더 선택}
 menuText k OptionsWindowsDock "우창" 0 {Dock Window(다시 시작해야 함)}
 menuText k OptionsWindowsSaveLayout "저장하여" 0 {저장하여}
 menuText k OptionsWindowsRestoreLayout "대체" 0 {대체}
+menuText k OptionsResetGeometry "창 형상 재설정" 0 "Forget every saved window position and size, and put the open windows back to the size their contents need"
 menuText k OptionsLayoutDefault "1(기본값)" 0
 menuText k OptionsWindowsShowGameInfo "게임 정보 표시" 0 {게임 정보 표시}
 menuText k OptionsWindowsAutoLoadLayout "첫 번째 페이지 자동 로드" 0 {시작 시 첫 번째 항목 자동 로드}
@@ -930,6 +934,36 @@ translate k StartPos {시작 위치}
 translate k Total {총}
 translate k readonly {인구의 승리}
 
+# Import a game collection (Database > Import Lumbra Gigabase, Import Ajedrez ...):
+translate k DbDlBusy {게임 컬렉션을 이미 가져오는 중입니다. 완료될 때까지 기다려 주십시오.}
+translate k DbDlTarget {게임을 다음 위치에 넣으세요:}
+translate k DbDlNewBase {새로운 데이터베이스}
+translate k DbDlNoDuplicates {공개 데이터베이스에 이미 있는 게임(동일한 플레이어, 날짜, 결과 및 동작)은 건너뛰므로 나중에 다시 가져오면 새 게임만 추가됩니다.}
+translate k DbDlNewBaseTitle {새 데이터베이스 이름 지정}
+translate k DbDlBaseOpen {데이터베이스 %s가 열려 있습니다. 닫거나 다른 이름을 선택하세요.}
+translate k DbDlConfirm {%d 파일, %s 파일이 모두 다운로드되고 압축이 풀립니다. 압축을 풀면 게임을 가져오는 동안 게임에 몇 배의 여유 디스크 공간이 필요합니다. 계속하다?}
+translate k DbDlDownloading {%s 다운로드 중: %s 중 %s}
+translate k DbDlDownloadingNoSize {%s 다운로드 중: %s}
+translate k DbDlUnpacking {%s 압축을 푸는 중...}
+translate k DbDlFailed {%s을(를) 다운로드할 수 없습니다:
+%s}
+translate k DbDlUnreachable {서버에 연결할 수 없거나 더 이상 파일이 없습니다.}
+translate k DbDlIncomplete {전체 파일이 도착하기 전에 다운로드가 중지되었습니다.}
+translate k DbDlNoDownloader {다운로드하려면 curl 또는 Tcl tls 패키지가 필요합니다.}
+translate k DbDlNo7z {.7z 파일의 압축을 풀려면 7-Zip(7zz, 7z 또는 7za) 또는 bsdtar가 필요합니다. 그 중 하나를 설치하거나 파일의 압축을 직접 풀고 그 안에 있는 .pgn 또는 .si5 파일을 선택하세요.}
+translate k DbDlUnpackFailed {%s 압축을 풀 수 없습니다.
+%s}
+translate k DbDlNoGames {%s에서 PGN 파일이나 Scid 데이터베이스를 찾을 수 없습니다.}
+translate k DbDlNeedPgn {이 파일은 새 데이터베이스만 될 수 있는 Scid 데이터베이스입니다. 공개 데이터베이스에 게임을 추가하려면 대신 PGN 파일 중 하나를 다운로드하세요.}
+translate k DbDlExists {%s이(가) 이미 존재합니다. 새 데이터베이스의 다른 이름을 선택하십시오.}
+translate k DbDlLumbraBrowser {Lumbra의 Gigabase는 웹 페이지에서만 다운로드할 수 있으며 이제 브라우저에서 열립니다.}
+translate k DbDlLumbraNew {새 데이터베이스의 경우 "Lumbra's Gigabase OTB, si5 - Scid 5.0"(또는 "온라인") 또는 PGN 파일 중 하나를 다운로드하세요.}
+translate k DbDlLumbraUpdate {데이터베이스를 최신 상태로 유지하려면 "OTB 부분 %d"와 같은 PGN 파일을 다운로드하세요. 데이터베이스에 이미 있는 게임은 건너뜁니다.}
+translate k DbDlLumbraThenChoose {다운로드가 완료되면 다운로드한 파일을 선택하게 됩니다.}
+translate k DbDlLumbraWaiting {다운로드가 완료되면 확인을 클릭한 다음 다운로드한 파일을 선택합니다.}
+translate k DbDlLumbraFiles {Lumbra의 Gigabase 파일}
+translate k DbDlChooseFile {다운로드한 Lumbra의 Gigabase 파일을 선택하세요.}
+
 # Import games (skip duplicates):
 translate k ImportInto {다음으로 가져오기:}
 translate k ImportStripComments {수입 게임에서 댓글 제거}
@@ -949,6 +983,10 @@ translate k ErrNotOpen {이는 공개 데이터베이스가 아닙니다.}
 translate k ErrReadOnly {이 데이터베이스는 선두입니다. 대응할 수 없습니다.}
 translate k ErrSearchInterrupted {중단되었습니다. 결과가 잘못되었습니다.}
 translate k ErrNoClockComments {이 게임에는 [%clk] 시계 댓글이 없습니다.  이 기능을 사용하려면 설명 창(Ctrl+E)을 통해 감시 시간을 추가하세요.}
+translate k WebInterfaceMissing {웹 인터페이스(scid-web)는 이 설치의 일부가 아닙니다. 버전 5.1.4.88 이후 릴리스 패키지와 함께 제공됩니다.}
+translate k WebInterfaceFailed {웹 인터페이스를 시작할 수 없습니다:}
+translate k WebInterfaceOpenBases {scidCommunity에서 열리는 데이터베이스는 웹 인터페이스에서 읽기 전용으로 열립니다. 브라우저에서 게임을 저장하려면 먼저 여기에서 데이터베이스를 닫으세요.\n\n브라우저에서 열린 데이터베이스는 웹 인터페이스가 중지될 때까지 여기에서 열 수 없습니다.}
+translate k WebInterfaceOpenBasesWin {scidCommunity에서 열린 데이터베이스는 웹 인터페이스에서 열 수 없습니다. 브라우저에서 사용하려면 먼저 여기를 닫으세요.\n\n브라우저에서 열린 데이터베이스는 웹 인터페이스가 중지될 때까지 여기에서 열 수 없습니다.}
 translate k ErrFileInUse {오류: 파일이 이미 사용 중입니다. 이 데이터베이스를 사용하는 다른 응용 프로그램을 닫으십시오.}
 
 # Drag and drop
@@ -1065,6 +1103,7 @@ translate k TreeFindStalePos {현재 포지션이 트리의 주석 포지션과 
 translate k TreeTitleRow \
   {이동 ECO 체력 AvElo Perf avLen AvYear %무승부 %승리}
 translate k TreeTotal {총}
+translate k TreeWindowTitle {나무}
 translate k DoYouWantToSaveFirst {먼저 입력하시겠습니까?}
 translate k AddToMask {마스크에 추가}
 translate k RemoveFromMask {마스크에서 제거}
@@ -1248,6 +1287,7 @@ translate k ReviewVarLines {기록할 변화}
 translate k ReviewVarCp {변화 폭 (cp)}
 translate k ReviewMoveWait {검토 깊이를 기다림}
 translate k ReviewMovetime {시간 한도 (ms)}
+translate k ReviewCloudAdopted {%s from the cloud}
 translate k ReviewCloudEval {Cloud pre-pass}
 translate k ReviewEstimatedRating {퍼포먼스 레이팅 (이 대국 기준)}
 translate k ReviewOpeningMoves {오프닝 동작}
@@ -1261,14 +1301,17 @@ translate k ReviewWriting {리뷰를 쓰는 중...}
 translate k ReviewCoachSettings {코치 설정...}
 translate k ReviewCoachNoModel {코치 해설이 켜져 있지만 모델이 설정되지 않았습니다. 리뷰 설정을 열고 코치 설정...을 눌러 공급자와 모델을 선택하십시오.}
 translate k ReviewCoachKept {리뷰가 취소되었습니다: 코치 해설 %s / %s개를 유지했습니다.}
+translate k ReviewCoachFailed {코치 산문: %s 중 %s 답변이 실패했습니다. %s가 산문으로 돌아왔습니다. 첫 번째 실패는 다음과 같습니다: %s}
 translate k ReviewCoachDiscarded {리뷰가 완료되었지만 코치 해설은 버려졌습니다: 모델이 쓰는 동안 다른 게임이 열렸습니다.}
 translate k ReviewCoachSummaryLabel {요약}
 translate k ReviewCoachLevelLabel {수준}
 translate k ReviewCoachOpeningLabel {열기}
+translate k ReviewCoachOpeningPhase {오프닝 단계}
+translate k ReviewCoachMiddlegamePhase {중간게임 단계}
+translate k ReviewCoachEndgamePhase {엔드게임 단계}
 translate k ReviewCoachPhase {%d-%d 이동 - 정확도 W %.1f%% B %.1f%%, ACPL W %d B %d.}
 translate k ReviewReportMarker {게임 리뷰}
 translate k ReviewReportSide {%s: %s%% 정확도, ACPL %d}
-translate k ReviewReportLabels {%s 레이블: %s}
 translate k ReviewReportKeyMoments {주요 순간: %s}
 translate k ReviewReportPhases {단계: %s}
 translate k ReviewReportPhase {%s 이동 %d-%d(%s %.1f / %s %.1f)}
@@ -1323,6 +1366,8 @@ translate k EngineProtocol {통신사}
 translate k EngineNotation {운동의 표기}
 translate k EngineFlipEvaluation {평가를 뒤집다}
 translate k EngineShowLog {통신 로그인 표시}
+translate k EboardGuideReplay {전자보드: 안내 재생}
+translate k EboardGuideReplayTip {이동을 완료하면 보드에 불이 들어오고 게임의 다음 이동으로 넘어갑니다.}
 translate k EngineNetworkd {원격 연결 제조업}
 translate k EngineSelect {현재 엔진을 선택하세요}
 translate k EngineAddLocal {위치 엔진 추가}
@@ -1699,7 +1744,7 @@ translate k DBSelectSet {보다}
 translate k DBSelectSetUse {이 보기 검색}
 translate k DBSelectSetClose {보기 닫기}
 translate k MergedListTitle {긴장된 게임 목록}
-translate k MergedViewTitle {View %s}
+translate k MergedViewTitle {%s 보기}
 translate k MergedPrev {이전 페이지}
 translate k MergedNext {다음 페이지}
 translate k MergedStatus {%s 데이터베이스, %s 게임; %s표시 중}
@@ -1729,6 +1774,7 @@ translate k SearchResultGone {이 결과가 나온 대국은 더 이상 해당 �
 translate k FilterAnd {AND(필터 제한)}
 translate k FilterOr {또는(필터에 추가)}
 translate k FilterIgnore {무시(필터링)}
+translate k FilterInvert {거꾸로 하다}
 translate k SearchType {검색방법:}
 translate k SearchBoardExact {그렇지 않으면(모든 조각이 같은 자리에 있음)}
 translate k SearchBoardPawns {휴대폰(동일한 재질, 일치하는 모든 휴대폰)}
@@ -2096,6 +2142,7 @@ translate k SoundsAnnounceNew {새로운 움직임이 만들어 발표하세요.
 translate k SoundsMoveSoundOnly {소리만 이동(공지사항 문의)}
 translate k SoundsAnnounceForward {앞으로 나아갈 수 있음을 알립니다.}
 translate k SoundsAnnounceBack {후퇴하거나 한 곳으로 이동할 때 알림}
+translate k SoundsAnnotationCues {앞으로 나아갈 때 주석(!!, !, !?, ?!, ?, ??) 및 설명에 대한 소리 신호}
 translate k SoundsSoundDisabled {Scid가 시작되었습니다. Snack 오디오 패키지를 찾을 수 있는 부품이 없습니다.\n사운드가 문의해 보세요.}
 
 # Upgrading databases:
@@ -2376,24 +2423,8 @@ translate k CCDlgLoginName  {로그인 이름:}
 translate k CCDlgPassword   {포스틱:}
 translate k CCDlgShowPassword {포스틱 표시}
 
-# Connect Hardware dialogs
-translate k ExtHWConfigConnection {외부기기 구성}
-translate k ExtHWPort {포트}
-translate k ExtHWEngineCmd {엔진컴퓨터}
-translate k ExtHWEngineParam {엔진별로 다양}
-translate k ExtHWShowButton {버튼표시}
-translate k ExtHWHardware {하드웨어}
-translate k ExtHWNovag {노바그 시트린}
-translate k ExtHWInputEngine {입력 엔진}
-translate k ExtHWNoBoard {보드 없음}
-translate k NovagReferee {심판하다}
-
-# Input Engine dialogs
-translate k IEConsole {입력 엔진 콘솔}
-translate k IESending {이동 전송 대상}
-translate k IESynchronise {키}
+# Rotate the board (board context menu)
 translate k IERotate  {회전}
-translate k IEUnableToStart {엔진을 입력할 수 없습니다.}
 
 translate k Board {판자}
 translate k showGameInfo {게임 정보 표시}
@@ -2429,6 +2460,7 @@ translate k NoSavedLayout {No saved layout yet: keeping this arrangement. Option
 translate k ConfirmStripGames {선택한 %d개의 게임에서 주석과 변형을 제거하시겠습니까?}
 
 translate k ConvertNullMove {null 이동을 댓글로 변환}
+translate k ExportNagComments {기호 쓰기 Lichess는 (더 나은 움직임, 나쁜 움직임...)을 무시합니다.}
 translate k SetupBoard {설정 보드}
 translate k Rotate {회전}
 translate k SwitchColors {색상 전환}
@@ -2487,6 +2519,8 @@ translate k Ambiguous {모호한}
 #Preferences Dialog
 translate k OptionsToolbar "도구바"
 translate k OptionsBoard "체스판"
+translate k OptionsAnalysis {분석}
+translate k OptionsEvalBarRange {평가 막대 범위}
 translate k OptionsBoardSize "보드 크기"
 translate k OptionsBoardPieces "조각 스타일"
 translate k OptionsInternationalization "국제화"
@@ -2648,6 +2682,41 @@ translate k CQLUnreadableGames {%d개 게임을 읽을 수 없습니다}
 
 # A refused annotation symbol on a full move (addNag says so in the info line).
 translate k NagLimitReached {This move already carries the maximum number of annotation symbols}
+
+translate k StackTitle {스택 편집}
+translate k StackEdit {스택 편집}
+translate k StackChain {체인}
+translate k StackWholeChain {체인 전체에 적용}
+translate k StackEvaluates {다음과 같이 평가합니다.}
+translate k StackStep {단계}
+translate k StackOperator {연산자}
+translate k StackGroup {그룹}
+translate k StackUngroup {그룹 해제}
+translate k StackGroupNeeds {그룹은 동일한 목록에 있는 단계를 래핑합니다. 이들은 다른 괄호 안에 있습니다. 먼저 그룹을 해제하세요.}
+translate k StackMatchInverted {거꾸로 된 일치}
+translate k StackNegate {스택 부정}
+translate k StackApply {적용하고 다시 실행하세요.}
+translate k StackInvert {거꾸로 하다}
+translate k StackInvertHint {위 결과의 보완}
+translate k StackRemoved {%s 게임이 삭제되었습니다.}
+translate k StackRemovedOne {1경기}
+translate k StackRemove {제거하다}
+translate k StackNone {전체 체인에는 아무것도 적용되지 않습니다.}
+translate k StackNothing {다시 실행할 것이 없습니다.}
+translate k StackFreeTip {다시 실행할 것이 없습니다. 팁 이전 단계는 이미 %s 데이터베이스에 있습니다.}
+translate k StackRerun {재실행 %s ~의 %s 단계 %s 데이터베이스.}
+translate k StackReplaying {스택 다시 적용}
+translate k StackReplayingBase {%s에 스택을 다시 적용하는 중입니다.}
+translate k StackReapplying {재적용 단계 %s ~의 %s: %s}
+translate k StackEarlier {… %s 이전}
+translate k StackInvertLine {그 전체 결과를 반전}
+translate k StackRemoveLine {그런 다음 %s 게임을 삭제하세요.}
+translate k StackRemoveLineOne {그런 다음 게임 1개를 삭제하세요.}
+translate k StackHeader {헤더 검색}
+translate k StackPosition {위치}
+translate k StackCQL {CQL}
+translate k StackTags {태그}
+translate k MergedRemoveFromFilter {필터에서 제거}
 }
 # end of english.tcl
 

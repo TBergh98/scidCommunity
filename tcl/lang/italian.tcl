@@ -153,6 +153,8 @@ menuText I WindowsTree "Finestra di albero" 12 {Apre/chiude la finestra di alber
 menuText I WindowsBook "Libro di aperture" 2 {Apre/chiude la finestra del libro delle aperture}
 menuText I WindowsCorrChess "Gioco per corrispondenza" 10 {Apre/chiude la finestra per il gioco per corrispondenza}
 menuText I WindowsGraph "Analysis Graph" 0 {Apre la finestra Grafico con i tempi per mossa e le valutazioni}
+menuText I WindowsWebInterface "Interfaccia web" 0 {Avvia l'interfaccia web e aprila nel tuo browser web (serve la cartella delle basi e i database utilizzati di recente)}
+menuText I WindowsWebStop "Arresta l'interfaccia Web" 1 {Interrompere l'interfaccia web}
 menuText I WindowsPresentationBoard "Consiglio di presentazione" 0 {Apre/chiude una finestra solo scheda che segue la scheda principale, per un proiettore o un secondo schermo}
 menuText I WindowsPresentationFreeze "Congelare la scheda di presentazione" 0 {Interrompi/riprendi il tabellone di presentazione, in modo che sia possibile navigare nel gioco senza che il pubblico lo veda}
 translate I PresentationFrozen {Frozen: il tabellone di presentazione non segue}
@@ -222,9 +224,6 @@ menuText I ToolsCtgConvert "Converti CTG in OBR..." 0 {Converti un libro ChessBa
 menuText I ToolsRapidAnnotate "Annota dal grafico del punteggio" 0 {Scrivi le valutazioni e le annotazioni del grafico del punteggio del motore nel gioco corrente (Ctrl+Shift+A)}
 menuText I ToolsDownloadTWIC "Scarica partite TWIC" 0 {Scarica le ultime partite The Week In Chess (TWIC)}
 menuText I ToolsConnectHardware "Connetti dispositivo" 0 {Connette un dispositivo esterno}
-menuText I ToolsConnectHardwareConfigure "Configurazione" 0 {Configura un dispositivo esterno}
-menuText I ToolsConnectHardwareNovagCitrineConnect "Connetti Novag Citrine" 10 {Connette la periferica Novag Citrine}
-menuText I ToolsConnectHardwareInputEngineConnect "Connetti periferica di input" 10 {Connette periferica di input (p. es. DGT)}
 
 menuText I ToolsPInfo "Informazioni sul giocatore"  17 \
   {Apre/aggiorna la finestra di informazioni del giocatore}
@@ -258,6 +257,9 @@ menuText I ToolsImportFile "Importa partite da file PGN/ChessBase..." 26 \
   {Importa le partite da file PGN o database ChessBase}
 menuText I ToolsImportExportFolder "Importa/esporta una cartella di database..." 0 \
   {Trasforma ogni file PGN e ChessBase di una cartella in un database Scid, o ogni database Scid in uno ChessBase}
+menuText I DbImportLumbra "Importa Gigabase Lumbra" 7 {Importa Gigabase di Lumbra in un database nuovo o aperto, saltando i giochi già presenti}
+menuText I DbImportAjedrezCorr "Importa la corrispondenza di Ajedrez" 8 {Scarica i giochi per corrispondenza di Ajedrez Data in un database nuovo o aperto, saltando i giochi già presenti}
+menuText I DbImportAjedrezOTB "Importa Ajedrez OTB" 16 {Scarica i giochi over-the-board di Ajedrez Data in un database nuovo o aperto, saltando i giochi già presenti}
 menuText I FileImportRTF "Importa gioco RTF..." 0 \
   {Importa un gioco da un file RTF creato da scidCommunity}
 menuText I ToolsStartEngine1 "Avvia il motore 1" 16  {Avvia il primo motore per l'analisi della posizione}
@@ -320,6 +322,7 @@ menuText I OptionsRepetitionDialog "Finestra di dialogo a comparsa" 0 {Mostra un
 translate I RepetitionTwice {Ripetizione 2 volte}
 translate I RepetitionThreefold {Disegna - Ripetizione di 3 pieghe}
 menuText I OptionsMovesSpace "Aggiungi gli spazi dopo il numero della mossa" 0 {Aggiunge uno spazio dopo il numero della mossa}
+menuText I OptionsMovesEngineMoveNumbers "Sposta i numeri nella finestra del motore" 0 {Mostra i numeri delle mosse sulle linee della finestra del motore}
 menuText I OptionsMovesLichess "Formato Lichess/ChessBase per Annotazioni" 0 {Usa formato Lichess/ChessBase per marcatori di case e frecce}
 menuText I OptionsMovesKey "Completamento da tastiera" 1 \
   {Attiva/disattiva l'autocompletamento di mosse da tastiera}
@@ -338,6 +341,7 @@ menuText I OptionsResources "Risorse..." 0 {Scegli file e cartelle di risorse}
 menuText I OptionsWindowsDock "Aggancia le finestre" 0 {Aggancia le finestre}
 menuText I OptionsWindowsSaveLayout "Salva layout" 0 {Salva il layout}
 menuText I OptionsWindowsRestoreLayout "Ripristina layout" 0 {Ripristina il layout}
+menuText I OptionsResetGeometry "Reimposta la geometria della finestra" 0 "Forget every saved window position and size, and put the open windows back to the size their contents need"
 menuText I OptionsLayoutDefault "1 (predefinito)" 0
 menuText I OptionsWindowsShowGameInfo "Mostra informazioni partita" 0 {Mostra le informazioni sulla partita}
 menuText I OptionsWindowsAutoLoadLayout "Carica automaticamente il primo layout" 0 {Carica automaticamente il primo layout all'avvio}
@@ -897,6 +901,36 @@ translate I StartPos {Posizione iniziale}
 translate I Total {Totale}
 translate I readonly {sola lettura}
 
+# Import a game collection (Database > Import Lumbra Gigabase, Import Ajedrez ...):
+translate I DbDlBusy {È già in corso l'importazione di una raccolta di giochi. Per favore attendi che finisca.}
+translate I DbDlTarget {Inserisci i giochi:}
+translate I DbDlNewBase {Una nuova banca dati}
+translate I DbDlNoDuplicates {Le partite già presenti in un database aperto (stessi giocatori, data, risultato e mosse) vengono saltate, quindi importando nuovamente in seguito vengono aggiunte solo le nuove partite.}
+translate I DbDlNewBaseTitle {Assegna un nome al nuovo database}
+translate I DbDlBaseOpen {Il database %s è aperto. Chiudilo o scegli un altro nome.}
+translate I DbDlConfirm {I file %d, %s in tutto, verranno scaricati e decompressi. Una volta scompattati, i giochi necessitano di una quantità di spazio libero su disco molto maggiore durante l'importazione. Continuare?}
+translate I DbDlDownloading {Download in corso di %s: %s di %s}
+translate I DbDlDownloadingNoSize {Download in corso %s: %s}
+translate I DbDlUnpacking {Disimballaggio %s...}
+translate I DbDlFailed {Impossibile scaricare %s:
+%s}
+translate I DbDlUnreachable {Non è stato possibile raggiungere il server oppure il file non è più presente.}
+translate I DbDlIncomplete {Il download si è interrotto prima che fosse arrivato l'intero file.}
+translate I DbDlNoDownloader {Il download richiede curl o il pacchetto Tcl tls.}
+translate I DbDlNo7z {Per decomprimere un file .7z è necessario 7-Zip (7zz, 7z o 7za) o bsdtar. Installane uno oppure decomprimi tu stesso il file e scegli il file .pgn o .si5 al suo interno.}
+translate I DbDlUnpackFailed {Impossibile decomprimere %s:
+%s}
+translate I DbDlNoGames {Nessun file PGN o database Scid trovato in %s.}
+translate I DbDlNeedPgn {Questo file è un database Scid, che può solo diventare un nuovo database. Per aggiungere giochi a un database aperto, scarica invece uno dei file PGN.}
+translate I DbDlExists {%s esiste già. Scegli un altro nome per il nuovo database.}
+translate I DbDlLumbraBrowser {Gigabase di Lumbra può essere scaricato solo dalla sua pagina web, che ora si aprirà nel tuo browser.}
+translate I DbDlLumbraNew {Per un nuovo database, scarica "Lumbra's Gigabase OTB, si5 - Scid 5.0" (o "Online") o uno dei file PGN.}
+translate I DbDlLumbraUpdate {Per aggiornare il database, scaricare un file PGN come "OTB parziale %d". I giochi già presenti nel database vengono saltati.}
+translate I DbDlLumbraThenChoose {Al termine del download, sceglierai il file scaricato.}
+translate I DbDlLumbraWaiting {Fare clic su OK al termine del download, quindi scegliere il file scaricato.}
+translate I DbDlLumbraFiles {File Gigabase di Lumbra}
+translate I DbDlChooseFile {Scegli il file Gigabase di Lumbra scaricato}
+
 # Import games (skip duplicates):
 translate I ImportInto {Importa in:}
 translate I ImportStripComments {Elimina i commenti dai giochi importati}
@@ -916,6 +950,10 @@ translate I ErrNotOpen {Questo database non è aperto.}
 translate I ErrReadOnly {Questo database è di sola lettura; non può essere modificato.}
 translate I ErrSearchInterrupted {Ricerca interrotta; il risultato è incompleto.}
 translate I ErrNoClockComments {Nessun commento sull'orologio [%clk] trovato in questo gioco.    Aggiungi gli orari dell'orologio tramite la finestra Commenti (Ctrl+E) per utilizzare questa funzione.}
+translate I WebInterfaceMissing {L'interfaccia web (scid-web) non fa parte di questa installazione. Viene fornito con i pacchetti di rilascio successivi alla versione 5.1.4.88.}
+translate I WebInterfaceFailed {Impossibile avviare l'interfaccia web:}
+translate I WebInterfaceOpenBases {I database aperti in scidCommunity sono aperti in sola lettura nell'interfaccia web. Per salvare i giochi dal browser, chiudi prima il database qui.\n\nUn database aperto nel browser non può essere aperto qui fino all'arresto dell'interfaccia web.}
+translate I WebInterfaceOpenBasesWin {I database aperti in scidCommunity non possono essere aperti nell'interfaccia web. Per utilizzarne uno nel browser, chiudilo prima qui.\n\nUn database aperto nel browser non può essere aperto qui fino all'arresto dell'interfaccia web.}
 translate I ErrFileInUse {Errore: il file è già in uso. Chiudi qualsiasi altra applicazione che utilizza questo database.}
 
 # Drag and drop
@@ -1035,6 +1073,7 @@ translate I TreeFindStalePos {La posizione attuale non corrisponde più alla pos
 translate I TreeTitleRow \
 {Mossa                         ECO       Frequenza    Punt.  AvElo Perf avLen AvAnno %Patta   %Vincita}
 translate I TreeTotal {TOTALE}
+translate I TreeWindowTitle {Albero}
 translate I DoYouWantToSaveFirst {Vuoi prima salvare}
 translate I AddToMask {Aggiungi alla maschera}
 translate I RemoveFromMask {Rimuovi dalla maschera}
@@ -1218,6 +1257,7 @@ translate I ReviewVarLines {Varianti da scrivere}
 translate I ReviewVarCp {Soglia delle varianti (cp)}
 translate I ReviewMoveWait {Attendi la profondità della revisione}
 translate I ReviewMovetime {Limite di tempo (ms)}
+translate I ReviewCloudAdopted {%s from the cloud}
 translate I ReviewCloudEval {Cloud pre-pass}
 translate I ReviewEstimatedRating {valutazione di rendimento (da questa partita)}
 translate I ReviewOpeningMoves {Movimenti di apertura}
@@ -1231,14 +1271,17 @@ translate I ReviewWriting {Scrittura dell'analisi...}
 translate I ReviewCoachSettings {Impostazioni del coach...}
 translate I ReviewCoachNoModel {Il testo del coach è attivo, ma nessun modello è configurato. Apri le impostazioni dell'analisi e premi Impostazioni del coach... per scegliere provider e modello.}
 translate I ReviewCoachKept {Analisi annullata: sono state conservate %s note del coach su %s.}
+translate I ReviewCoachFailed {Prosa dell'allenatore: %s di %s risposte fallite; %s è tornato con la prosa. Il primo errore è stato: %s}
 translate I ReviewCoachDiscarded {L'analisi è completa, ma il testo del coach è stato scartato: è stata aperta un'altra partita mentre il modello scriveva.}
 translate I ReviewCoachSummaryLabel {Riepilogo}
 translate I ReviewCoachLevelLabel {Livello}
 translate I ReviewCoachOpeningLabel {Apertura}
+translate I ReviewCoachOpeningPhase {Fase di apertura}
+translate I ReviewCoachMiddlegamePhase {Fase del mediogioco}
+translate I ReviewCoachEndgamePhase {Fase finale}
 translate I ReviewCoachPhase {mosse %d-%d - precisione W %.1f%% B %.1f%%, ACPL W %d B %d.}
 translate I ReviewReportMarker {Revisione della partita}
 translate I ReviewReportSide {%s: precisione %s%%, ACPL %d}
-translate I ReviewReportLabels {Etichette %s: %s}
 translate I ReviewReportKeyMoments {Momenti chiave: %s}
 translate I ReviewReportPhases {Fasi: %s}
 translate I ReviewReportPhase {%s: mosse %d-%d (%s %.1f / %s %.1f)}
@@ -1293,6 +1336,8 @@ translate I EngineProtocol {Protocollo di comunicazione}
 translate I EngineNotation {Notazione delle mosse}
 translate I EngineFlipEvaluation {Cambia la prospettiva di valutazione}
 translate I EngineShowLog {Mostra registro di comunicazione}
+translate I EboardGuideReplay {Scheda elettronica: riproduzione guidata}
+translate I EboardGuideReplayTip {Una volta eseguita la mossa, il tabellone si illumina e passa alla mossa successiva del gioco}
 translate I EngineNetworkd {Accetta connessioni remote}
 translate I EngineSelect {Seleziona il motore corrente}
 translate I EngineAddLocal {Aggiunge un motore locale}
@@ -1672,7 +1717,7 @@ translate I DBSelectSet {Visualizzazione}
 translate I DBSelectSetUse {Cerca in questa visualizzazione}
 translate I DBSelectSetClose {Chiudi vista}
 translate I MergedListTitle {Elenco dei giochi uniti}
-translate I MergedViewTitle {View %s}
+translate I MergedViewTitle {Visualizza %s}
 translate I MergedPrev {Pagina precedente}
 translate I MergedNext {Pagina successiva}
 translate I MergedStatus {%s database, %s giochi; mostra %s}
@@ -1702,6 +1747,7 @@ translate I SearchResultGone {La partita da cui proviene questo risultato non è
 translate I FilterAnd {AND (Restrizione del filtro)}
 translate I FilterOr {OR (Aggiunta al filtro)}
 translate I FilterIgnore {IGNORA (Annulla il filtro)}
+translate I FilterInvert {Invertire}
 translate I SearchType {Tipo di ricerca:}
 translate I SearchBoardExact {Posizione esatta (tutti i pezzi sulla stessa casa)}
 translate I SearchBoardPawns {Pedoni (stesso materiale, tutti i pedoni sulla stessa casa)}
@@ -2073,6 +2119,7 @@ translate I SoundsAnnounceNew {Annuncia l'esecuzione di una nuova mossa}
 translate I SoundsMoveSoundOnly {Sposta solo l'audio (disabilita gli annunci)}
 translate I SoundsAnnounceForward {Annuncia quando si va avanti di una mossa}
 translate I SoundsAnnounceBack {Annuncia quando si va indietro di una mossa}
+translate I SoundsAnnotationCues {Segnali sonori per annotazioni (!!, !, !?, ?!, ?, ??) e commenti quando si va avanti}
 translate I SoundsSoundDisabled {Scid non è riuscito a trovare il pacchetto audio Snack all'avvio;\nSound è disabilitato.}
 
 # Upgrading databases:
@@ -2359,24 +2406,8 @@ translate I CCDlgLoginName  {Login:}
 translate I CCDlgPassword   {Password:}
 translate I CCDlgShowPassword {Mostra password}
 
-# Connect Hardware dialogs
-translate I ExtHWConfigConnection {Configura un dispositivo esterno}
-translate I ExtHWPort {Porta}
-translate I ExtHWEngineCmd {Comando del motore}
-translate I ExtHWEngineParam {Parametro del motore}
-translate I ExtHWShowButton {Mostra pulsante}
-translate I ExtHWHardware {Dispositivo}
-translate I ExtHWNovag {Novag Citrine}
-translate I ExtHWInputEngine {Motore di input}
-translate I ExtHWNoBoard {Nessuna scacchiera}
-translate I NovagReferee {Arbitro}
-
-# Input Engine dialogs
-translate I IEConsole {Console del motore di input}
-translate I IESending {Mosse inviate per}
-translate I IESynchronise {Sincronizza}
+# Rotate the board (board context menu)
 translate I IERotate  {Ruota}
-translate I IEUnableToStart {Impossibile avviare il motore di input:}
 
 translate I Board {Scacchiera}
 translate I showGameInfo {Mostra informazioni partita}
@@ -2412,6 +2443,7 @@ translate I NoSavedLayout {No saved layout yet: keeping this arrangement. Option
 translate I ConfirmStripGames {Rimuovere le annotazioni da %d giochi selezionati?}
 
 translate I ConvertNullMove {Converti mosse nulle in commenti}
+translate I ExportNagComments {Scrivi come commenti i simboli che Lichess ignora (mossa migliore, mossa peggiore...)}
 translate I SetupBoard {Scheda di installazione}
 translate I Rotate {Ruotare}
 translate I SwitchColors {Cambia i colori}
@@ -2470,6 +2502,8 @@ translate I Ambiguous {Ambiguo}
 #Preferences Dialog
 translate I OptionsToolbar "Barra degli strumenti"
 translate I OptionsBoard "Scacchiera"
+translate I OptionsAnalysis {Analisi}
+translate I OptionsEvalBarRange {Intervallo della barra di valutazione}
 translate I OptionsBoardSize "Dimensione della scacchiera"
 translate I OptionsBoardPieces "Stile dei pezzi"
 translate I OptionsInternationalization "Internazionalizzazione"
@@ -2631,6 +2665,41 @@ translate I CQLUnreadableGames {%d partite illeggibili}
 
 # A refused annotation symbol on a full move (addNag says so in the info line).
 translate I NagLimitReached {This move already carries the maximum number of annotation symbols}
+
+translate I StackTitle {Modifica pila}
+translate I StackEdit {Modifica pila}
+translate I StackChain {Catena}
+translate I StackWholeChain {Applicato a tutta la catena}
+translate I StackEvaluates {Valuta come}
+translate I StackStep {Fare un passo}
+translate I StackOperator {Operatore}
+translate I StackGroup {Gruppo}
+translate I StackUngroup {Separa}
+translate I StackGroupNeeds {Il gruppo racchiude i passaggi che si trovano nello stesso elenco; questi sono all'interno di parentesi diverse. Separarli prima.}
+translate I StackMatchInverted {Partita invertita}
+translate I StackNegate {Nega lo stack}
+translate I StackApply {Applicare ed eseguire nuovamente}
+translate I StackInvert {Invertire}
+translate I StackInvertHint {complemento del risultato sopra}
+translate I StackRemoved {%s giochi rimossi}
+translate I StackRemovedOne {1 gioco}
+translate I StackRemove {Rimuovere}
+translate I StackNone {Non viene applicato nulla all'intera catena.}
+translate I StackNothing {Niente da rieseguire.}
+translate I StackFreeTip {Niente da rieseguire: i passaggi prima del suggerimento sono già lì, nei database %s.}
+translate I StackRerun {Esegue nuovamente %s dei passaggi %s nei database %s.}
+translate I StackReplaying {Riapplicare la pila}
+translate I StackReplayingBase {Riapplicare lo stack a %s}
+translate I StackReapplying {Riapplicazione del passaggio %s di %s: %s}
+translate I StackEarlier {… %s prima}
+translate I StackInvertLine {invertire l'intero risultato}
+translate I StackRemoveLine {quindi rimuovi i giochi %s.}
+translate I StackRemoveLineOne {quindi rimuovi 1 gioco}
+translate I StackHeader {Ricerca di intestazioni}
+translate I StackPosition {Posizione}
+translate I StackCQL {CQL}
+translate I StackTags {Tag}
+translate I MergedRemoveFromFilter {Rimuovere dal filtro}
 }
 # end of english.tcl
 

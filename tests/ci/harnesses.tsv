@@ -15,9 +15,11 @@
 #
 # Order matters: the jobs run their rows in this order.
 tcl-harnesses	tclsh	tests/tcl/startup_order.tcl	Startup source order	
+tcl-harnesses	tclsh	tests/tcl/version_check.tcl	Version of a build without release tags	
 tcl-harnesses	tclsh	tests/tcl/subcommand_prefix.tcl	Subcommand abbreviations	
 tcl-harnesses	tclsh	tests/tcl/xfcc_eval.tcl	ICCF/LSS evaluate pass	
 tcl-harnesses	tclsh	tests/tcl/enginebench.tcl	Engine Speed Lab	
+tcl-harnesses	tclsh	tests/tcl/xfcc_escape.tcl	ICCF/LSS XML escape	
 tcl-harnesses	tclsh	tests/tcl/review_toolbar.tcl	Review toolbar icons	
 tcl-harnesses	tclsh	tests/tcl/comment_facts.tcl	Comment facts	
 tcl-harnesses	tclsh	tests/tcl/comment_colors.tcl	Comment colours	
@@ -29,6 +31,7 @@ tcl-harnesses	tclsh	tests/tcl/woodpecker_eval.tcl	Woodpecker evaluation
 tcl-harnesses	tclsh	tests/tcl/woodpecker_set.tcl	Woodpecker sets on disk	
 tcl-harnesses	tclsh	tests/tcl/repetition_alert.tcl	Repetition alert	
 tcl-harnesses	tclsh	tests/tcl/score_seed.tcl	Score seed	
+tcl-harnesses	tclsh	tests/tcl/sound_cues.tcl	Sound cues for annotations	
 tcl-harnesses	tclsh	tests/tcl/game_review.tcl	Game review settings	
 tcl-harnesses	tclsh	tests/tcl/review_report.tcl	Review report	
 tcl-harnesses	tclsh	tests/tcl/perf_rating.tcl	Performance rating	
@@ -45,6 +48,7 @@ tcl-harnesses	tclsh	tests/tcl/finish_game.tcl	Finish game
 tcl-harnesses	tclsh	tests/tcl/engine_limits.tcl	Engine preset limits	
 tcl-harnesses	tclsh	tests/tcl/engine_limits_dialog.tcl	Engine preset limits dialog	
 tcl-harnesses	tclsh	tests/tcl/engine_reply.tcl	Engine reply	
+tcl-harnesses	tclsh	tests/tcl/eboard_driver.tcl	E-board driver	
 tcl-harnesses	tclsh	tests/tcl/multicomp.tcl	Computer tournament	
 tcl-harnesses	tclsh	tests/tcl/review_driver.tcl	Review driver	
 tcl-harnesses	tclsh	tests/tcl/review_cloud.tcl	Review cloud pre-pass	
@@ -60,6 +64,7 @@ tcl-harnesses	tclsh	tests/tcl/analysis_doors.tcl	Analysis UI doors
 tcl-harnesses	tclsh	tests/tcl/help_keys.tcl	Help keys	
 tcl-harnesses	tclsh	tests/tcl/training_menu.tcl	Training menu after the retirement	
 tcl-harnesses	tclsh	tests/tcl/engine_seed.tcl	Engine seed	
+tcl-harnesses	tclsh	tests/tcl/enginelist_search_paths.tcl	Default engine search folders	
 tcl-harnesses	tclsh	tests/tcl/auto_comment_provider.tcl	Provider layer	
 tcl-harnesses	tclsh	tests/tcl/options_write.tcl	Options file save	
 tcl-harnesses	tclsh	tests/tcl/pgn_format_prefs.tcl	PGN format preferences reach the writer	
@@ -67,6 +72,7 @@ tcl-harnesses	tclsh	tests/tcl/mask_autoload.tcl	Tree mask auto-load
 tcl-harnesses	tclsh	tests/tcl/search_presets.tcl	Search presets	
 tcl-harnesses	tclsh	tests/tcl/searchsets.tcl	Search sets	
 tcl-harnesses	tclsh	tests/tcl/updatecheck_download.tcl	Update download	
+tcl-harnesses	tclsh	tests/tcl/twic_download.tcl	TWIC download HTTP error	
 tcl-harnesses	tclsh	tests/tcl/tree_cancel_training.tcl	Tree cancel clears a pending training move	
 tcl-harnesses	tclsh	tests/tcl/tree_columns.tcl	Tree row columns	
 tcl-harnesses	tclsh	tests/tcl/lichess_puzzles.tcl	Lichess puzzles requests	
@@ -75,13 +81,16 @@ tk-dialogs	wish	tests/tcl/auto_comment_dialogs.tcl	Auto Comment dialogs
 tk-dialogs	wish	tests/tcl/base_switch_keys_tk.tcl	Base switch keys		
 tk-dialogs	wish	tests/tcl/switcher_tk.tcl	Switcher tiles		
 tk-dialogs	wish	tests/tcl/searchsets_tk.tcl	Search sets tab		
+tk-dialogs	wish	tests/tcl/search_stack_tk.tcl	Stack strip and Edit stack dialog		
 tk-dialogs	wish	tests/tcl/player_names_dialog_tk.tcl	My Player Names dialog		
 tk-dialogs	wish	tests/tcl/player_names_dialog_tk.tcl	My Player Names dialog on a short display		800x480x24
 tk-dialogs	wish	tests/tcl/review_settings_dialog.tcl	Review Settings dialog		
 tk-dialogs	wish	tests/tcl/pgn_export_prefs_tk.tcl	PGN export preferences		
+tk-dialogs	wish	tests/tcl/analysis_prefs_tk.tcl	Analysis preferences		
 tk-dialogs	wish	tests/tcl/engine_review_options_tk.tcl	Engine review pre-pass options		
 tk-dialogs	wish	tests/tcl/engine_limits_editor_tk.tcl	Engine preset limits editor		
 tk-dialogs	wish	tests/tcl/about_dialog.tcl	About dialog names the configuration directory		
+tk-dialogs	wish	tests/tcl/dbdownload_tk.tcl	Import Lumbra and Ajedrez collections		
 tk-dialogs	wish	tests/tcl/comment_default_color_tk.tcl	Comment default colour		
 tk-dialogs	wish	tests/tcl/comment_nag_buttons_tk.tcl	Comment editor symbol buttons		
 tk-dialogs	wish	tests/tcl/comment_nags_tk.tcl	Comment annotation symbols		
@@ -121,7 +130,9 @@ startup-smoke	app	tests/tcl/book_remove_play.tcl	Remove Move deletes the move
 startup-smoke	app	tests/tcl/tree_book_buttons.tcl	Tree and Book panels scroll in a small window		
 startup-smoke	app	tests/tcl/repetition_integration.tcl	Repetition detection and notice		
 startup-smoke	app	tests/tcl/nag_move_integration.tcl	Annotation symbol refusal		
+startup-smoke	app	tests/tcl/review_diagram_scid.tcl	Review diagram mark read-back		
 startup-smoke	app	tests/tcl/game_push_pop.tcl	Push and pop a borrowed game		
+startup-smoke	app	tests/tcl/engine_export_lines.tcl	Engine lines added with their scores, without copies		
 startup-smoke	app	tests/tcl/search_moves.tcl	Move sequence search		
 startup-smoke	app	tests/tcl/pgnviewer_ply.tcl	PGN viewer opens at the game list ply		
 startup-smoke	app	tests/tcl/search_all_databases.tcl	Search all open databases		
@@ -130,8 +141,11 @@ startup-smoke	app	tests/tcl/dbselect.tcl	Database selector (model)
 startup-smoke	app	tests/tcl/mergedlist.tcl	Merged list (model)		
 startup-smoke	app	tests/tcl/setup_chess960.tcl	Set Up Start Board Chess960 number	
 startup-smoke	app	tests/tcl/merged_window.tcl	Merged list (window)		
+startup-smoke	app	tests/tcl/search_stack.tcl	Search stack (app)		
+startup-smoke	app	tests/tcl/search_stack_clicks.tcl	Stack line and dialog take a click		
 startup-smoke	app	tests/tcl/board_image_scid.tcl	Board screenshot from real game data		
 startup-smoke	app	tests/tcl/ply_refresh_guards.tcl	Per-ply refresh skips unchanged work		
+startup-smoke	app	tests/tcl/httppost.tcl	HTTP POST away from the Tcl thread		
 startup-smoke	app	tests/tcl/theme_text_colors.tcl	Classic text widgets follow the theme		
 startup-smoke	app	tests/cql/check.tcl	CQL engine checks		
 startup-smoke	app	tests/tcl/dbselect_set_target.tcl	Picker set reaches the window	
@@ -139,4 +153,7 @@ startup-smoke	app	tests/tcl/search_cql.tcl	CQL search
 startup-smoke	app	tests/tcl/search_cql_kit.tcl	CQL building blocks		
 startup-smoke	app	tests/tcl/search_cql_unreadable.tcl	CQL search over an unreadable game		
 startup-smoke	app	tests/tcl/help_cql_examples.tcl	CQL help page examples		
+startup-smoke	app	tests/tcl/help_stack_page.tcl	Stack help page and its pictures		
 startup-smoke	app	tests/tcl/tree_columns_app.tcl	Tree window columns over the real sc_tree stats		
+startup-smoke	app	tests/tcl/tree_close_app.tcl	Docked window tab: gear and close		
+startup-smoke	app	tests/tcl/web_menu.tcl	Windows > Web Interface starts and stops scid-web		

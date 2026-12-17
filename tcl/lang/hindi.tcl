@@ -150,6 +150,8 @@ menuText h WindowsTree "पेड़ की खिड़की" 0 {ट्री 
 menuText h WindowsBook "बुक विंडो" 0 {पुस्तक विंडो खोलें/बंद करें}
 menuText h WindowsCorrChess "पत्राचार विंडो" 0 {पत्राचार विंडो खोलें/बंद करें}
 menuText h WindowsGraph "विश्लेषण ग्राफ़" 0 {चाल के समय और मूल्यांकन के साथ ग्राफ़ विंडो खोलें}
+menuText h WindowsWebInterface "वेब इंटरफ़ेस" 0 {वेब इंटरफ़ेस प्रारंभ करें और इसे अपने वेब ब्राउज़र में खोलें (यह आपके आधार फ़ोल्डर और हाल ही में उपयोग किए गए डेटाबेस पर काम करता है)}
+menuText h WindowsWebStop "वेब इंटरफ़ेस बंद करें" 1 {वेब इंटरफ़ेस बंद करें}
 menuText h WindowsPresentationBoard "प्रस्तुति बोर्ड" 0 {प्रोजेक्टर या दूसरी स्क्रीन के लिए मुख्य बोर्ड के बाद वाली केवल-बोर्ड विंडो खोलें/बंद करें}
 menuText h WindowsPresentationFreeze "फ़्रीज़ प्रेजेंटेशन बोर्ड" 0 {प्रेजेंटेशन बोर्ड को रोकें/फिर से शुरू करें, ताकि दर्शकों को देखे बिना गेम को नेविगेट किया जा सके}
 translate h PresentationFrozen {जमे हुए - प्रेजेंटेशन बोर्ड अनुसरण नहीं कर रहा है}
@@ -217,9 +219,6 @@ menuText h ToolsCtgConvert "CTG को OBR में बदलें..." 0 {Ches
 menuText h ToolsRapidAnnotate "स्कोर ग्राफ़ से एनोटेट करें" 0 {वर्तमान गेम में इंजन स्कोर ग्राफ़ के मूल्यांकन और एनोटेशन लिखें (Ctrl+Shift+A)}
 menuText h ToolsDownloadTWIC "TWIC गेम्स डाउनलोड करें" 0 {नवीनतम द वीक इन चेस (TWIC) गेम डाउनलोड करें}
 menuText h ToolsConnectHardware "हार्डवेयर कनेक्ट करें" 8 {बाहरी हार्डवेयर कनेक्ट करें}
-menuText h ToolsConnectHardwareConfigure "कॉन्फ़िगर करें..." 0 {बाहरी हार्डवेयर और कनेक्शन कॉन्फ़िगर करें}
-menuText h ToolsConnectHardwareNovagCitrineConnect "नोवाग सिट्रीन कनेक्ट करें" 8 {नोवाग सिट्रीन को स्किड से जोड़ें}
-menuText h ToolsConnectHardwareInputEngineConnect "इनपुट इंजन कनेक्ट करें" 8 {इनपुट इंजन (जैसे डीजीटी बोर्ड) को स्किड से कनेक्ट करें}
 
 menuText h ToolsPInfo "खिलाड़ी की जानकारी"  0 \
   {प्लेयर सूचना विंडो खोलें/अपडेट करें}
@@ -252,6 +251,9 @@ menuText h ToolsImportOne "एक पीजीएन गेम आयात क�
 menuText h ToolsImportFile "पीजीएन फ़ाइलों से गेम आयात करें..." 7 {पीजीएन फ़ाइल(फ़ाइलों) से गेम आयात करें}
 menuText h ToolsImportExportFolder "डेटाबेस का एक फ़ोल्डर आयात/निर्यात करें..." 0 \
   {प्रत्येक PGN और ChessBase फ़ाइल को एक फ़ोल्डर में एक Scid डेटाबेस में बदलें, या प्रत्येक Scid डेटाबेस को एक ChessBase में बदलें}
+menuText h DbImportLumbra "लुम्ब्रा गीगाबेस आयात करें" 7 {लुम्ब्रा के गीगाबेस को एक नए या खुले डेटाबेस में आयात करें, इसमें पहले से मौजूद गेम को छोड़ दें}
+menuText h DbImportAjedrezCorr "एजेड्रेज़ पत्राचार आयात करें" 8 {Ajedrez डेटा पत्राचार गेम को पहले से मौजूद गेम को छोड़कर, एक नए या खुले डेटाबेस में डाउनलोड करें}
+menuText h DbImportAjedrezOTB "एजेड्रेज़ ओटीबी आयात करें" 16 {Ajedrez डेटा ओवर-द-बोर्ड गेम को एक नए या खुले डेटाबेस में डाउनलोड करें, पहले से मौजूद गेम को छोड़ दें}
 menuText h FileImportRTF "आरटीएफ गेम आयात करें..." 0 \
   {Import a game from an RTF file created by scidCommunity}
 menuText h ToolsStartEngine1 "इंजन प्रारंभ करें 1" 13  {इंजन प्रारंभ करें 1}
@@ -314,6 +316,7 @@ menuText h OptionsRepetitionDialog "पॉप-अप संवाद" 0 {एक 
 translate h RepetitionTwice {2 गुना पुनरावृत्ति}
 translate h RepetitionThreefold {ड्रा - 3 गुना दोहराव}
 menuText h OptionsMovesSpace "चाल संख्या के बाद रिक्त स्थान जोड़ें" 0 {चाल संख्या के बाद रिक्त स्थान जोड़ें}
+menuText h OptionsMovesEngineMoveNumbers "इंजन विंडो में नंबरों को स्थानांतरित करें" 0 {इंजन विंडो की तर्ज पर चाल संख्याएँ दिखाएँ}
 menuText h OptionsMovesLichess "एनोटेशन के लिए लाइकेस/चेसबेस प्रारूप" 0 {वर्गाकार मार्करों और तीरों के लिए लाइकेस/चेसबेस प्रारूप का उपयोग करें}
 menuText h OptionsMovesKey "कीबोर्ड समापन" 0 \
   {कुंजीपटल चाल स्वत: पूर्णता को चालू/बंद करें}
@@ -332,6 +335,7 @@ menuText h OptionsResources "संसाधन..." 0 {संसाधन फ़
 menuText h OptionsWindowsDock "डॉक खिड़कियाँ" 0 {डॉक विंडोज़ (पुनः आरंभ करने की आवश्यकता है)}
 menuText h OptionsWindowsSaveLayout "लेआउट सहेजें" 0 {लेआउट सहेजें}
 menuText h OptionsWindowsRestoreLayout "लेआउट पुनर्स्थापित करें" 0 {लेआउट पुनर्स्थापित करें}
+menuText h OptionsResetGeometry "विंडो ज्योमेट्री रीसेट करें" 0 "Forget every saved window position and size, and put the open windows back to the size their contents need"
 menuText h OptionsLayoutDefault "1 (डिफ़ॉल्ट)" 0
 menuText h OptionsWindowsShowGameInfo "खेल की जानकारी दिखाएँ" 0 {खेल की जानकारी दिखाएँ}
 menuText h OptionsWindowsAutoLoadLayout "पहला लेआउट स्वतः लोड करें" 0 {स्टार्टअप पर पहला लेआउट ऑटो लोड करें}
@@ -889,6 +893,36 @@ translate h StartPos {आरंभ स्थिति}
 translate h Total {कुल}
 translate h readonly {केवल पढ़ने के लिए}
 
+# Import a game collection (Database > Import Lumbra Gigabase, Import Ajedrez ...):
+translate h DbDlBusy {गेम संग्रह पहले से ही आयात किया जा रहा है. कृपया इसके ख़त्म होने तक प्रतीक्षा करें.}
+translate h DbDlTarget {खेलों को इसमें रखें:}
+translate h DbDlNewBase {एक नया डेटाबेस}
+translate h DbDlNoDuplicates {वे गेम जो एक खुले डेटाबेस में पहले से मौजूद हैं (समान खिलाड़ी, दिनांक, परिणाम और चालें) छोड़ दिए जाते हैं, इसलिए बाद में फिर से आयात करने पर केवल नए गेम जुड़ते हैं।}
+translate h DbDlNewBaseTitle {नए डेटाबेस को नाम दें}
+translate h DbDlBaseOpen {डेटाबेस %s खुला है। इसे बंद करें, या कोई अन्य नाम चुनें.}
+translate h DbDlConfirm {%d फ़ाइलें, %s कुल मिलाकर, डाउनलोड और अनपैक की जाएंगी। अनपैक्ड, गेम्स को आयात करते समय कई गुना अधिक खाली डिस्क स्थान की आवश्यकता होती है। जारी रखना?}
+translate h DbDlDownloading {%s को डाउनलोड किया जा रहा है: %s में से %s}
+translate h DbDlDownloadingNoSize {डाउनलोड हो रहा है %s: %s}
+translate h DbDlUnpacking {अनपैकिंग %s...}
+translate h DbDlFailed {%s डाउनलोड नहीं किया जा सका:
+%s}
+translate h DbDlUnreachable {सर्वर तक नहीं पहुंचा जा सका, या उसके पास अब फ़ाइल नहीं है।}
+translate h DbDlIncomplete {पूरी फ़ाइल आने से पहले ही डाउनलोड रुक गया।}
+translate h DbDlNoDownloader {डाउनलोड करने के लिए curl, या Tcl tls पैकेज की आवश्यकता है।}
+translate h DbDlNo7z {.7z फ़ाइल को अनपैक करने के लिए 7-ज़िप (7zz, 7z या 7za) या bsdtar की आवश्यकता होती है। उनमें से एक को स्थापित करें, या फ़ाइल को स्वयं अनपैक करें और उसके अंदर .pgn या .si5 फ़ाइल चुनें।}
+translate h DbDlUnpackFailed {%s अनपैक नहीं किया जा सका:
+%s}
+translate h DbDlNoGames {%s में कोई पीजीएन फ़ाइल या स्किड डेटाबेस नहीं मिला।}
+translate h DbDlNeedPgn {यह फ़ाइल एक स्किड डेटाबेस है, जो केवल एक नया डेटाबेस बन सकता है। किसी खुले डेटाबेस में गेम जोड़ने के लिए, इसके बजाय PGN फ़ाइलों में से एक डाउनलोड करें।}
+translate h DbDlExists {%s पहले से मौजूद है। नए डेटाबेस के लिए दूसरा नाम चुनें.}
+translate h DbDlLumbraBrowser {लुम्ब्रा के गीगाबेस को केवल इसके वेब पेज से डाउनलोड किया जा सकता है, जो अब आपके ब्राउज़र में खुलेगा।}
+translate h DbDlLumbraNew {नए डेटाबेस के लिए, "लुम्ब्रा'स गीगाबेस ओटीबी, एसआई5 - स्किड 5.0" (या "ऑनलाइन"), या पीजीएन फाइलों में से एक डाउनलोड करें।}
+translate h DbDlLumbraUpdate {डेटाबेस को अद्यतन करने के लिए, एक पीजीएन फ़ाइल डाउनलोड करें जैसे "ओटीबी आंशिक %d"। डेटाबेस में पहले से मौजूद गेम्स को छोड़ दिया गया है।}
+translate h DbDlLumbraThenChoose {जब डाउनलोड समाप्त हो जाए, तो आप डाउनलोड की गई फ़ाइल चुनेंगे।}
+translate h DbDlLumbraWaiting {डाउनलोड समाप्त होने पर ओके पर क्लिक करें, फिर डाउनलोड की गई फ़ाइल चुनें।}
+translate h DbDlLumbraFiles {लुम्ब्रा की गीगाबेस फ़ाइलें}
+translate h DbDlChooseFile {डाउनलोड की गई लुम्ब्रा की गीगाबेस फ़ाइल चुनें}
+
 # Import games (skip duplicates):
 translate h ImportInto {इसमें आयात करें:}
 translate h ImportStripComments {आयातित खेलों से टिप्पणियाँ हटाएँ}
@@ -908,6 +942,10 @@ translate h ErrNotOpen {यह एक खुला डेटाबेस नह�
 translate h ErrReadOnly {यह डेटाबेस केवल पढ़ने योग्य है; इसे बदला नहीं जा सकता.}
 translate h ErrSearchInterrupted {खोज बाधित हुई; परिणाम अधूरे हैं.}
 translate h ErrNoClockComments {इस गेम में कोई [%clk] घड़ी टिप्पणियाँ नहीं मिलीं।  इस सुविधा का उपयोग करने के लिए टिप्पणी विंडो (Ctrl+E) के माध्यम से घड़ी का समय जोड़ें।}
+translate h WebInterfaceMissing {वेब इंटरफ़ेस (स्किड-वेब) इस इंस्टॉलेशन का हिस्सा नहीं है। यह संस्करण 5.1.4.88 के बाद रिलीज़ पैकेज के साथ आता है।}
+translate h WebInterfaceFailed {वेब इंटरफ़ेस प्रारंभ नहीं हो सका:}
+translate h WebInterfaceOpenBases {स्किडकम्युनिटी में खुलने वाले डेटाबेस वेब इंटरफ़ेस में केवल-पढ़ने के लिए खुलते हैं। ब्राउज़र से गेम को सेव करने के लिए, पहले यहां डेटाबेस को बंद करें।\n\nब्राउज़र में खोला गया डेटाबेस तब तक यहां नहीं खोला जा सकता जब तक कि वेब इंटरफ़ेस बंद न हो जाए।}
+translate h WebInterfaceOpenBasesWin {स्किडकम्युनिटी में खुले डेटाबेस को वेब इंटरफ़ेस में नहीं खोला जा सकता है। ब्राउज़र में किसी एक का उपयोग करने के लिए, पहले इसे यहां बंद करें।\n\nब्राउज़र में खोला गया डेटाबेस तब तक यहां नहीं खोला जा सकता जब तक कि वेब इंटरफ़ेस बंद न हो जाए।}
 translate h ErrFileInUse {त्रुटि: फ़ाइल पहले से ही उपयोग में है. कृपया इस डेटाबेस का उपयोग करने वाले किसी अन्य एप्लिकेशन को बंद करें।}
 
 # Drag and drop
@@ -1024,6 +1062,7 @@ translate h TreeFindStalePos {वर्तमान स्थिति अब �
 translate h TreeTitleRow \
   {मूव(एं) ईसीओ फ्रीक्वेंसी स्कोर एवएलो पर्फ avLen एवीवर्ष %ड्रॉ %जीत}
 translate h TreeTotal {कुल}
+translate h TreeWindowTitle {पेड़}
 translate h DoYouWantToSaveFirst {क्या आप पहले बचत करना चाहते हैं?}
 translate h AddToMask {मास्क में जोड़ें}
 translate h RemoveFromMask {मास्क से हटाएँ}
@@ -1207,6 +1246,7 @@ translate h ReviewVarLines {लिखने के लिए वेरिएश�
 translate h ReviewVarCp {वेरिएशन अंतर (cp)}
 translate h ReviewMoveWait {समीक्षा गहराई की प्रतीक्षा करें}
 translate h ReviewMovetime {समय सीमा (ms)}
+translate h ReviewCloudAdopted {%s from the cloud}
 translate h ReviewCloudEval {Cloud pre-pass}
 translate h ReviewEstimatedRating {प्रदर्शन रेटिंग (इस खेल से)}
 translate h ReviewOpeningMoves {खुलने की चाल}
@@ -1220,14 +1260,17 @@ translate h ReviewWriting {समीक्षा लिखी जा रही �
 translate h ReviewCoachSettings {कोच सेटिंग्स...}
 translate h ReviewCoachNoModel {कोच की टिप्पणी चालू है, लेकिन कोई मॉडल कॉन्फ़िगर नहीं है। समीक्षा सेटिंग्स खोलें और प्रदाता तथा मॉडल चुनने के लिए कोच सेटिंग्स... दबाएँ।}
 translate h ReviewCoachKept {समीक्षा रद्द: %2$s में से %1$s कोच टिप्पणियाँ रखी गईं।}
+translate h ReviewCoachFailed {कोच गद्य: %s में से %s उत्तर विफल रहे; %s गद्य के साथ वापस आये। पहली विफलता थी: %s}
 translate h ReviewCoachDiscarded {समीक्षा पूरी हुई, लेकिन कोच की टिप्पणी हटा दी गई: मॉडल के लिखते समय दूसरा खेल खोला गया।}
 translate h ReviewCoachSummaryLabel {सारांश}
 translate h ReviewCoachLevelLabel {स्तर}
 translate h ReviewCoachOpeningLabel {प्रारंभिक}
+translate h ReviewCoachOpeningPhase {उद्घाटन चरण}
+translate h ReviewCoachMiddlegamePhase {मध्य खेल चरण}
+translate h ReviewCoachEndgamePhase {खेल समाप्ति चरण}
 translate h ReviewCoachPhase {चाल %d-%d - सटीकता W %.1f%% B %.1f%%, ACPL W %d B %d।}
 translate h ReviewReportMarker {खेल समीक्षा}
 translate h ReviewReportSide {%s: %s%% सटीकता, ACPL %d}
-translate h ReviewReportLabels {%s लेबल: %s}
 translate h ReviewReportKeyMoments {मुख्य क्षण: %s}
 translate h ReviewReportPhases {चरण: %s}
 translate h ReviewReportPhase {%s चलता है %d-%d (%s %.1f / %s %.1f)}
@@ -1282,6 +1325,8 @@ translate h EngineProtocol {संचार प्रोटोकॉल}
 translate h EngineNotation {चालों का अंकन}
 translate h EngineFlipEvaluation {मूल्यांकन परिप्रेक्ष्य पलटें}
 translate h EngineShowLog {संचार लॉग दिखाएँ}
+translate h EboardGuideReplay {ई-बोर्ड: गाइडेड रीप्ले}
+translate h EboardGuideReplayTip {एक बार जब आप चाल चल लें तो बोर्ड की रोशनी शुरू हो जाए, खेल की अगली चाल पर आगे बढ़ें}
 translate h EngineNetworkd {दूरस्थ कनेक्शन स्वीकार करें}
 translate h EngineSelect {वर्तमान इंजन का चयन करें}
 translate h EngineAddLocal {एक स्थानीय इंजन जोड़ें}
@@ -1658,7 +1703,7 @@ translate h DBSelectSet {देखना}
 translate h DBSelectSetUse {यह दृश्य अवलोकन}
 translate h DBSelectSetClose {निकट का दृश्य}
 translate h MergedListTitle {मर्ज की गेम सूची}
-translate h MergedViewTitle {View %s}
+translate h MergedViewTitle {देखें %s}
 translate h MergedPrev {पिछला पृष्ठ}
 translate h MergedNext {अगला पृष्ठ}
 translate h MergedStatus {%s विवरण, %s खेल; %s दिख रहा है}
@@ -1688,6 +1733,7 @@ translate h SearchResultGone {जिस बाज़ी से यह परि�
 translate h FilterAnd {और (फ़िल्टर प्रतिबंधित करें)}
 translate h FilterOr {या (फ़िल्टर में जोड़ें)}
 translate h FilterIgnore {अनदेखा करें (फ़िल्टर रीसेट करें)}
+translate h FilterInvert {औंधाना}
 translate h SearchType {तलाश की विधि:}
 translate h SearchBoardExact {सटीक स्थिति (सभी टुकड़े एक ही वर्ग पर)}
 translate h SearchBoardPawns {प्यादे (एक ही सामग्री, एक ही वर्ग पर सभी प्यादे)}
@@ -2055,6 +2101,7 @@ translate h SoundsAnnounceNew {जैसे ही नए कदम उठाए
 translate h SoundsMoveSoundOnly {केवल ध्वनि स्थानांतरित करें (घोषणाएँ अक्षम करें)}
 translate h SoundsAnnounceForward {एक कदम आगे बढ़ने पर चाल की घोषणा करें}
 translate h SoundsAnnounceBack {एक चाल पीछे हटते या पीछे हटते समय घोषणा करें}
+translate h SoundsAnnotationCues {आगे बढ़ते समय एनोटेशन (!!, !, !?, ?!, ?, ??) और टिप्पणियों के लिए ध्वनि संकेत}
 translate h SoundsSoundDisabled {स्किड को स्टार्टअप पर स्नैक ऑडियो पैकेज नहीं मिला;\nध्वनि अक्षम है।}
 
 # Upgrading databases:
@@ -2335,24 +2382,8 @@ translate h CCDlgLoginName  {लॉगिन नाम:}
 translate h CCDlgPassword   {पासवर्ड:}
 translate h CCDlgShowPassword {पासवर्ड दिखाए}
 
-# Connect Hardware dialogs
-translate h ExtHWConfigConnection {बाहरी हार्डवेयर कॉन्फ़िगर करें}
-translate h ExtHWPort {पत्तन}
-translate h ExtHWEngineCmd {इंजन कमांड}
-translate h ExtHWEngineParam {इंजन पैरामीटर}
-translate h ExtHWShowButton {बटन दिखाएँ}
-translate h ExtHWHardware {हार्डवेयर}
-translate h ExtHWNovag {नोवाग सिट्रीन}
-translate h ExtHWInputEngine {इनपुट इंजन}
-translate h ExtHWNoBoard {कोई बोर्ड नहीं}
-translate h NovagReferee {पंच}
-
-# Input Engine dialogs
-translate h IEConsole {इनपुट इंजन कंसोल}
-translate h IESending {चालें भेजी गईं}
-translate h IESynchronise {सिंक्रनाइज़}
+# Rotate the board (board context menu)
 translate h IERotate  {घुमाएँ}
-translate h IEUnableToStart {इनपुट इंजन प्रारंभ करने में असमर्थ:}
 
 translate h Board {तख़्ता}
 translate h showGameInfo {खेल की जानकारी दिखाएँ}
@@ -2388,6 +2419,7 @@ translate h NoSavedLayout {No saved layout yet: keeping this arrangement. Option
 translate h ConfirmStripGames {%d चयनित गेम से एनोटेशन स्ट्रिप करें?}
 
 translate h ConvertNullMove {शून्य चालों को टिप्पणियों में बदलें}
+translate h ExportNagComments {टिप्पणियों के रूप में उन प्रतीकों को लिखें जिन्हें लाइकेस अनदेखा करता है (बेहतर कदम, बदतर कदम...)।}
 translate h SetupBoard {सेटअप बोर्ड}
 translate h Rotate {घुमाएँ}
 translate h SwitchColors {रंग बदलें}
@@ -2446,6 +2478,8 @@ translate h Ambiguous {अस्पष्ट}
 #Preferences Dialog
 translate h OptionsToolbar "उपकरण पट्टी"
 translate h OptionsBoard "बिसात"
+translate h OptionsAnalysis {विश्लेषण}
+translate h OptionsEvalBarRange {मूल्यांकन बार रेंज}
 translate h OptionsBoardSize "बोर्ड का आकार"
 translate h OptionsBoardPieces "टुकड़ा शैली"
 translate h OptionsInternationalization "अंतर्राष्ट्रीयकरण"
@@ -2607,6 +2641,41 @@ translate h CQLUnreadableGames {%d गेम पढ़े नहीं जा �
 
 # A refused annotation symbol on a full move (addNag says so in the info line).
 translate h NagLimitReached {This move already carries the maximum number of annotation symbols}
+
+translate h StackTitle {स्टैक संपादित करें}
+translate h StackEdit {स्टैक संपादित करें}
+translate h StackChain {जंजीर}
+translate h StackWholeChain {पूरी श्रृंखला पर लागू किया गया}
+translate h StackEvaluates {के रूप में मूल्यांकन करता है}
+translate h StackStep {कदम}
+translate h StackOperator {संचालिका}
+translate h StackGroup {समूह}
+translate h StackUngroup {असमूहीकृत}
+translate h StackGroupNeeds {समूह उन चरणों को लपेटता है जो एक ही सूची में हैं; ये अलग-अलग ब्रैकेट के अंदर हैं। पहले उन्हें अनग्रुप करें.}
+translate h StackMatchInverted {मिलान उलटा}
+translate h StackNegate {नकारात्मक ढेर}
+translate h StackApply {लागू करें और पुनः चलाएँ}
+translate h StackInvert {औंधाना}
+translate h StackInvertHint {उपरोक्त परिणाम का पूरक}
+translate h StackRemoved {%s गेम हटा दिए गए}
+translate h StackRemovedOne {1 गेम}
+translate h StackRemove {निकालना}
+translate h StackNone {पूरी शृंखला पर कुछ भी लागू नहीं होता है.}
+translate h StackNothing {पुनः चलाने के लिए कुछ भी नहीं.}
+translate h StackFreeTip {दोबारा चलाने के लिए कुछ भी नहीं: टिप से पहले के चरण %s डेटाबेस में पहले से ही मौजूद हैं।}
+translate h StackRerun {फिर से रन %s का %s हस्तक्षेप करना %s डेटाबेस।}
+translate h StackReplaying {स्टैक को दोबारा लगाना}
+translate h StackReplayingBase {%s पर स्टैक को दोबारा लागू करना}
+translate h StackReapplying {पुनः आवेदन करने का चरण %s का %s: %s}
+translate h StackEarlier {… %s पहले}
+translate h StackInvertLine {उस पूरे परिणाम को उलट दें}
+translate h StackRemoveLine {फिर %s गेम हटा दें}
+translate h StackRemoveLineOne {फिर 1 गेम हटा दें}
+translate h StackHeader {शीर्षलेख खोज}
+translate h StackPosition {पद}
+translate h StackCQL {सीक्यूएल}
+translate h StackTags {टैग}
+translate h MergedRemoveFromFilter {फ़िल्टर से निकालें}
 }
 # end of english.tcl
 

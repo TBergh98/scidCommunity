@@ -335,6 +335,7 @@ proc ::engine::destroy_ {id {localReply ""}} {
     unset ::engconn(options_$id)
     unset -nocomplain ::engconn(InfoPV_$id)
     unset -nocomplain ::engconn(InfoBestMove_$id)
+    unset -nocomplain ::engconn(InfoEboard_$id)
     # What the client kept about this engine goes with it: a score or a move
     # from a connection that is gone must not be read as the next one's. A
     # connection built by hand (a harness) may never have had any.
@@ -483,6 +484,12 @@ proc ::engine::onMessages_ {id channel} {
                 if {![::engine::open_ $id $channel]} { return }
             }
             unset -nocomplain ::engconn(InfoPV_$id)
+        }
+        if {[info exists ::engconn(InfoEboard_$id)]} {
+            set nav $::engconn(InfoEboard_$id)
+            unset ::engconn(InfoEboard_$id)
+            ::engine::reply $id [list InfoEboard $nav]
+            if {![::engine::open_ $id $channel]} { return }
         }
     }
     if {![::engine::open_ $id $channel]} { return }
@@ -657,7 +664,15 @@ proc ::uci::sendNewGame {id msgData} {
         set ponder [expr {"ponder" in $msgData ? "true" :"false"}]
         ::engine::rawsend $id "setoption name Ponder value $ponder"
     }
-    ::engine::rawsend $id "ucinewgame"
+    # An e-board driver takes "ucinewgame" as the start of a game to be played
+    # on the board, and asks the player to set it up and confirm ("NEW GAME.
+    # Press OK when ready"): sent on every game loaded, it stops replaying a
+    # game. Scid vs. PC, which the drivers are written against, never sends it
+    # from an analysis window. The position that follows says where the board
+    # must be, and the driver shows what to change when it is not there.
+    if {![::engine::state $id eboard 0]} {
+        ::engine::rawsend $id "ucinewgame"
+    }
     ::engine::rawsend $id "isready"
 }
 
@@ -831,6 +846,33 @@ proc ::xboard::parseline {id line} {
 }
 
 proc ::uci::parseline {id line} {
+    # Graham O'Neill's e-board drivers (https://goneill.co.nz/chess) are UCI
+    # engines: the driver shows the position it is sent on the board, and the
+    # move a player makes on the board comes back as the bestmove. The driver
+    # names its author, and waits for "eboardok" before it acts as a board
+    # rather than as an engine. The same handshake as Scid vs. PC
+    # (tcl/tools/uci.tcl there), which the driver was written against.
+    if {[regexp {^id author Graham O'?Neill\s*$} $line]} {
+        ::engine::setState $id eboard 1
+        ::engine::rawsend $id "eboardok"
+        return 0
+    }
+    # The driver's own commands, outside UCI: buttons or gestures on the board
+    # that move through the game.
+    if {[::engine::state $id eboard 0] && [regexp {^move (start|back)(?:\s+(\d+))?\s*$} $line -> cmd count]} {
+        if {$count eq ""} { set count 1 }
+        set ::engconn(InfoEboard_$id) [list $cmd $count]
+        return 0
+    }
+    # "move done <short fen position>": a move the driver was sent has been
+    # completed on the board, which now holds this placement (the FEN's first
+    # field; anything after it is ignored). Documented in the ReadMe of
+    # Graham's developer driver, section 2.1, from version 1.3.1 (December 2026).
+    if {[::engine::state $id eboard 0]
+        && [regexp {^move done ((?:[pnbrqkPNBRQK1-8]+/){7}[pnbrqkPNBRQK1-8]+)(?:\s.*)?$} $line -> placement]} {
+        set ::engconn(InfoEboard_$id) [list placed $placement]
+        return 0
+    }
     if {[string match "info *" $line]} {
         set beginPV [string first " pv " $line]
         if {$beginPV < 0} {

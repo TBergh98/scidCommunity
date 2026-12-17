@@ -150,6 +150,8 @@ menuText b WindowsTree "গাছের জানালা" 0 {ট্রি উ�
 menuText b WindowsBook "বইয়ের জানালা" 0 {বইয়ের উইন্ডো খুলুন/বন্ধ করুন}
 menuText b WindowsCorrChess "চিঠিপত্র উইন্ডো" 0 {চিঠিপত্র উইন্ডো খুলুন/বন্ধ করুন}
 menuText b WindowsGraph "বিশ্লেষণ গ্রাফ" 0 {মুভের সময় এবং মূল্যায়ন সহ গ্রাফ উইন্ডোটি খুলুন}
+menuText b WindowsWebInterface "ওয়েব ইন্টারফেস" 0 {ওয়েব ইন্টারফেস শুরু করুন এবং এটি আপনার ওয়েব ব্রাউজারে খুলুন (এটি আপনার বেস ফোল্ডার এবং সম্প্রতি ব্যবহৃত ডাটাবেস পরিবেশন করে)}
+menuText b WindowsWebStop "ওয়েব ইন্টারফেস বন্ধ করুন" 1 {ওয়েব ইন্টারফেস বন্ধ করুন}
 menuText b WindowsPresentationBoard "উপস্থাপনা বোর্ড" 0 {প্রজেক্টর বা দ্বিতীয় স্ক্রীনের জন্য শুধুমাত্র বোর্ডের উইন্ডোটি খুলুন/বন্ধ করুন যা প্রধান বোর্ড অনুসরণ করে}
 menuText b WindowsPresentationFreeze "ফ্রিজ প্রেজেন্টেশন বোর্ড" 0 {উপস্থাপনা বোর্ড বন্ধ/পুনরায় শুরু করুন, যাতে দর্শকরা না দেখেই গেমটি নেভিগেট করা যায়}
 translate b PresentationFrozen {হিমায়িত - উপস্থাপনা বোর্ড অনুসরণ করছে না}
@@ -217,9 +219,6 @@ menuText b ToolsCtgConvert "CTG কে OBR এ রূপান্তর কর�
 menuText b ToolsRapidAnnotate "স্কোর গ্রাফ থেকে টীকা" 0 {বর্তমান গেমে ইঞ্জিন স্কোর গ্রাফের মূল্যায়ন এবং টীকা লিখুন (Ctrl+Shift+A)}
 menuText b ToolsDownloadTWIC "TWIC গেম ডাউনলোড করুন" 0 {সর্বশেষ দ্য উইক ইন চেস (TWIC) গেম ডাউনলোড করুন}
 menuText b ToolsConnectHardware "হার্ডওয়্যার সংযোগ করুন" 8 {বাহ্যিক হার্ডওয়্যার সংযোগ করুন}
-menuText b ToolsConnectHardwareConfigure "কনফিগার করুন..." 0 {বাহ্যিক হার্ডওয়্যার এবং সংযোগ কনফিগার করুন}
-menuText b ToolsConnectHardwareNovagCitrineConnect "নোভাগ সিট্রিন সংযোগ করুন" 8 {Scid এর সাথে Novag Citrine সংযোগ করুন}
-menuText b ToolsConnectHardwareInputEngineConnect "ইনপুট ইঞ্জিন সংযোগ করুন" 8 {Scid এর সাথে ইনপুট ইঞ্জিন (যেমন DGT বোর্ড) সংযুক্ত করুন}
 
 menuText b ToolsPInfo "প্লেয়ার তথ্য"  0 \
   {প্লেয়ার তথ্য উইন্ডো খুলুন/আপডেট করুন}
@@ -252,6 +251,9 @@ menuText b ToolsImportOne "একটি PGN গেম আমদানি কর�
 menuText b ToolsImportFile "PGN ফাইল থেকে গেম ইম্পোর্ট করুন..." 7 {PGN ফাইল(গুলি) থেকে গেম ইম্পোর্ট করুন}
 menuText b ToolsImportExportFolder "ডাটাবেসের একটি ফোল্ডার আমদানি/রপ্তানি..." 0 \
   {একটি ফোল্ডারের প্রতিটি PGN এবং ChessBase ফাইলকে একটি Scid ডাটাবেসে পরিণত করুন, অথবা প্রতিটি Scid ডাটাবেসকে একটি ChessBase এ পরিণত করুন}
+menuText b DbImportLumbra "লুম্ব্রা গিগাবেস আমদানি করুন" 7 {Lumbra এর গিগাবেসকে একটি নতুন বা একটি উন্মুক্ত ডাটাবেসে আমদানি করুন, এটি ইতিমধ্যেই রয়েছে এমন গেমগুলি এড়িয়ে যান}
+menuText b DbImportAjedrezCorr "Ajedrez করেসপন্ডেন্স আমদানি করুন" 8 {Ajedrez ডেটা চিঠিপত্র গেমগুলিকে একটি নতুন বা একটি উন্মুক্ত ডাটাবেসে ডাউনলোড করুন, এটি ইতিমধ্যেই রয়েছে এমন গেমগুলি এড়িয়ে যান}
+menuText b DbImportAjedrezOTB "Ajedrez OTB আমদানি করুন" 16 {Ajedrez ডেটা ওভার-দ্য-বোর্ড গেমগুলিকে একটি নতুন বা একটি উন্মুক্ত ডাটাবেসে ডাউনলোড করুন, এটি ইতিমধ্যেই রয়েছে এমন গেমগুলি এড়িয়ে যান}
 menuText b FileImportRTF "RTF গেম আমদানি করুন..." 0 \
   {scidCommunity দ্বারা তৈরি একটি RTF ফাইল থেকে একটি গেম আমদানি করুন৷}
 menuText b ToolsStartEngine1 "স্টার্ট ইঞ্জিন ১" 13  {স্টার্ট ইঞ্জিন ১}
@@ -314,6 +316,7 @@ menuText b OptionsRepetitionDialog "পপ-আপ ডায়ালগ" 0 {এ�
 translate b RepetitionTwice {2-গুণ পুনরাবৃত্তি}
 translate b RepetitionThreefold {আঁকা - 3 ভাঁজ পুনরাবৃত্তি}
 menuText b OptionsMovesSpace "স্থানান্তর নম্বরের পরে স্পেস যোগ করুন" 0 {স্থানান্তর নম্বরের পরে স্পেস যোগ করুন}
+menuText b OptionsMovesEngineMoveNumbers "ইঞ্জিন উইন্ডোতে নম্বর সরান" 0 {ইঞ্জিন উইন্ডোর লাইনে সরানো সংখ্যা দেখান}
 menuText b OptionsMovesLichess "টীকাগুলির জন্য লিচেস/চেসবেস বিন্যাস" 0 {বর্গাকার মার্কার এবং তীরগুলির জন্য Lichess/ChessBase বিন্যাস ব্যবহার করুন}
 menuText b OptionsMovesKey "কীবোর্ড সমাপ্তি" 0 \
   {চালু/বন্ধ কীবোর্ড সরানো স্বয়ংক্রিয়-সম্পূর্ণতা}
@@ -332,6 +335,7 @@ menuText b OptionsResources "সম্পদ..." 0 {সম্পদ ফাইল
 menuText b OptionsWindowsDock "ডক জানালা" 0 {ডক উইন্ডোজ (পুনরায় চালু করতে হবে)}
 menuText b OptionsWindowsSaveLayout "বিন্যাস সংরক্ষণ করুন" 0 {বিন্যাস সংরক্ষণ করুন}
 menuText b OptionsWindowsRestoreLayout "লেআউট পুনরুদ্ধার করুন" 0 {লেআউট পুনরুদ্ধার করুন}
+menuText b OptionsResetGeometry "উইন্ডো জ্যামিতি রিসেট করুন" 0 "Forget every saved window position and size, and put the open windows back to the size their contents need"
 menuText b OptionsLayoutDefault "1 (ডিফল্ট)" 0
 menuText b OptionsWindowsShowGameInfo "খেলার তথ্য দেখান" 0 {খেলার তথ্য দেখান}
 menuText b OptionsWindowsAutoLoadLayout "অটো লোড প্রথম লেআউট" 0 {স্টার্টআপে প্রথম লেআউট স্বয়ংক্রিয়ভাবে লোড করুন}
@@ -889,6 +893,36 @@ translate b StartPos {অবস্থান শুরু করুন}
 translate b Total {মোট}
 translate b readonly {শুধুমাত্র পড়ার জন্য}
 
+# Import a game collection (Database > Import Lumbra Gigabase, Import Ajedrez ...):
+translate b DbDlBusy {একটি গেম সংগ্রহ ইতিমধ্যেই আমদানি করা হচ্ছে৷ এটি শেষ করার জন্য অপেক্ষা করুন.}
+translate b DbDlTarget {গেমগুলি এতে রাখুন:}
+translate b DbDlNewBase {একটি নতুন ডাটাবেস}
+translate b DbDlNoDuplicates {একটি খোলা ডাটাবেসে ইতিমধ্যেই রয়েছে এমন গেমগুলি (একই প্লেয়ার, তারিখ, ফলাফল এবং চালনা) বাদ দেওয়া হয়েছে, তাই পরে আবার আমদানি করলে শুধুমাত্র নতুন গেমগুলি যোগ করা হবে৷}
+translate b DbDlNewBaseTitle {নতুন ডাটাবেসের নাম দিন}
+translate b DbDlBaseOpen {ডাটাবেস %s খোলা আছে। এটি বন্ধ করুন, অথবা অন্য নাম চয়ন করুন।}
+translate b DbDlConfirm {%d ফাইল, %s সব মিলিয়ে ডাউনলোড করা হবে এবং আনপ্যাক করা হবে। আনপ্যাক করা, গেমগুলি আমদানি করার সময় অনেকগুণ বেশি ফ্রি ডিস্ক স্পেস প্রয়োজন। চালিয়ে যান?}
+translate b DbDlDownloading {ডাউনলোড হচ্ছে %s: %s এর %s}
+translate b DbDlDownloadingNoSize {ডাউনলোড হচ্ছে %s: %s}
+translate b DbDlUnpacking {আনপ্যাক করা হচ্ছে %s...}
+translate b DbDlFailed {%s ডাউনলোড করা যায়নি:
+%s}
+translate b DbDlUnreachable {সার্ভারে পৌঁছানো যায়নি, বা এটিতে আর ফাইল নেই৷}
+translate b DbDlIncomplete {পুরো ফাইলটি আসার আগেই ডাউনলোড বন্ধ হয়ে গেছে।}
+translate b DbDlNoDownloader {ডাউনলোড করার প্রয়োজন curl, অথবা Tcl tls প্যাকেজ।}
+translate b DbDlNo7z {একটি .7z ফাইল আনপ্যাক করার জন্য 7-Zip (7zz, 7z বা 7za) বা bsdtar প্রয়োজন। তাদের মধ্যে একটি ইনস্টল করুন, অথবা ফাইলটি নিজেই আনপ্যাক করুন এবং এর ভিতরে .pgn বা .si5 ফাইলটি চয়ন করুন৷}
+translate b DbDlUnpackFailed {%s আনপ্যাক করা যায়নি:
+%s}
+translate b DbDlNoGames {%s-এ কোনো PGN ফাইল বা Scid ডাটাবেস পাওয়া যায়নি।}
+translate b DbDlNeedPgn {এই ফাইলটি একটি Scid ডাটাবেস, যা শুধুমাত্র একটি নতুন ডাটাবেস হতে পারে। একটি খোলা ডাটাবেসে গেম যোগ করতে, পরিবর্তে PGN ফাইলগুলির একটি ডাউনলোড করুন।}
+translate b DbDlExists {%s ইতিমধ্যেই বিদ্যমান। নতুন ডাটাবেসের জন্য অন্য নাম নির্বাচন করুন।}
+translate b DbDlLumbraBrowser {Lumbra's Gigabase শুধুমাত্র এর ওয়েব পৃষ্ঠা থেকে ডাউনলোড করা যাবে, যা এখন আপনার ব্রাউজারে খুলবে।}
+translate b DbDlLumbraNew {একটি নতুন ডাটাবেসের জন্য, "Lumbra's Gigabase OTB, si5 - Scid 5.0" (বা "অনলাইন"), অথবা PGN ফাইলগুলির একটি ডাউনলোড করুন৷}
+translate b DbDlLumbraUpdate {ডাটাবেস আপ টু ডেট আনতে, একটি PGN ফাইল ডাউনলোড করুন যেমন "OTB আংশিক %d"। ইতিমধ্যে ডাটাবেস আছে গেম এড়িয়ে গেছে.}
+translate b DbDlLumbraThenChoose {ডাউনলোড শেষ হলে, আপনি ডাউনলোড করা ফাইলটি বেছে নেবেন।}
+translate b DbDlLumbraWaiting {ডাউনলোড শেষ হলে ওকে ক্লিক করুন, তারপর ডাউনলোড করা ফাইলটি বেছে নিন।}
+translate b DbDlLumbraFiles {লুম্বার গিগাবেস ফাইল}
+translate b DbDlChooseFile {ডাউনলোড করা Lumbra এর Gigabase ফাইলটি বেছে নিন}
+
 # Import games (skip duplicates):
 translate b ImportInto {এতে আমদানি করুন:}
 translate b ImportStripComments {আমদানি করা গেম থেকে মন্তব্য ফালা}
@@ -908,6 +942,10 @@ translate b ErrNotOpen {এটি একটি খোলা ডাটাবে�
 translate b ErrReadOnly {এই ডাটাবেস শুধুমাত্র পঠনযোগ্য; এটা পরিবর্তন করা যাবে না।}
 translate b ErrSearchInterrupted {অনুসন্ধান ব্যাহত হয়েছিল; ফলাফল অসম্পূর্ণ।}
 translate b ErrNoClockComments {এই গেমটিতে কোনো [%clk] ঘড়ির মন্তব্য পাওয়া যায়নি।  এই বৈশিষ্ট্যটি ব্যবহার করতে মন্তব্য উইন্ডো (Ctrl+E) এর মাধ্যমে ঘড়ির সময় যোগ করুন।}
+translate b WebInterfaceMissing {ওয়েব ইন্টারফেস (scid-web) এই ইনস্টলেশনের অংশ নয়। এটি সংস্করণ 5.1.4.88 এর পরে রিলিজ প্যাকেজ সহ আসে।}
+translate b WebInterfaceFailed {ওয়েব ইন্টারফেস শুরু করা যায়নি:}
+translate b WebInterfaceOpenBases {ডাটাবেসগুলি scidCommunity-এ খোলা ওয়েব ইন্টারফেসে শুধুমাত্র পঠনযোগ্য। ব্রাউজার থেকে গেমগুলি সংরক্ষণ করতে, প্রথমে এখানে ডাটাবেস বন্ধ করুন।\n\nওয়েব ইন্টারফেস বন্ধ না হওয়া পর্যন্ত ব্রাউজারে খোলা একটি ডাটাবেস এখানে খোলা যাবে না।}
+translate b WebInterfaceOpenBasesWin {scidCommunity-এ খোলা ডেটাবেসগুলি ওয়েব ইন্টারফেসে খোলা যাবে না। ব্রাউজারে একটি ব্যবহার করার জন্য, প্রথমে এটি এখানে বন্ধ করুন৷\n\nওয়েব ইন্টারফেস বন্ধ না হওয়া পর্যন্ত ব্রাউজারে খোলা একটি ডাটাবেস এখানে খোলা যাবে না৷}
 translate b ErrFileInUse {ত্রুটি: ফাইলটি ইতিমধ্যেই ব্যবহার করা হচ্ছে৷ এই ডাটাবেস ব্যবহার করে অন্য কোনো অ্যাপ্লিকেশন বন্ধ করুন.}
 
 # Drag and drop
@@ -1024,6 +1062,7 @@ translate b TreeFindStalePos {বর্তমান অবস্থানটি 
 translate b TreeTitleRow \
   {মুভ(গুলি) ECO ফ্রিকোয়েন্সি স্কোর AvElo Perf avLen AvYear % Draws % Win}
 translate b TreeTotal {মোট}
+translate b TreeWindowTitle {গাছ}
 translate b DoYouWantToSaveFirst {আপনি প্রথমে সংরক্ষণ করতে চান}
 translate b AddToMask {মাস্কে যোগ করুন}
 translate b RemoveFromMask {মাস্ক থেকে সরান}
@@ -1207,6 +1246,7 @@ translate b ReviewVarLines {যে ভ্যারিয়েশনগুলো
 translate b ReviewVarCp {ভ্যারিয়েশনের ব্যবধান (cp)}
 translate b ReviewMoveWait {পর্যালোচনার গভীরতার জন্য অপেক্ষা করুন}
 translate b ReviewMovetime {সময়সীমা (ms)}
+translate b ReviewCloudAdopted {%s from the cloud}
 translate b ReviewCloudEval {Cloud pre-pass}
 translate b ReviewEstimatedRating {প্রদর্শন রেটিং (এই খেলা থেকে)}
 translate b ReviewOpeningMoves {ওপেনিং চলন}
@@ -1220,14 +1260,17 @@ translate b ReviewWriting {পর্যালোচনা লেখা হচ্
 translate b ReviewCoachSettings {কোচ সেটিংস...}
 translate b ReviewCoachNoModel {কোচের লেখা চালু আছে, কিন্তু কোনো মডেল কনফিগার করা হয়নি। পর্যালোচনা সেটিংস খুলুন এবং সরবরাহকারী ও মডেল বেছে নিতে কোচ সেটিংস... চাপুন।}
 translate b ReviewCoachKept {পর্যালোচনা বাতিল: %s / %s কোচের নোট রাখা হয়েছে।}
+translate b ReviewCoachFailed {কোচ গদ্য: %s %s উত্তর ব্যর্থ হয়েছে; %s গদ্য নিয়ে ফিরে এসেছিল। প্রথম ব্যর্থতা ছিল: %s}
 translate b ReviewCoachDiscarded {পর্যালোচনা সম্পন্ন, কিন্তু কোচের লেখা বাদ দেওয়া হয়েছে: মডেল লেখার সময় অন্য একটি খেলা খোলা হয়েছিল।}
 translate b ReviewCoachSummaryLabel {সারাংশ}
 translate b ReviewCoachLevelLabel {স্তর}
 translate b ReviewCoachOpeningLabel {খোলা হচ্ছে}
+translate b ReviewCoachOpeningPhase {উদ্বোধনী পর্ব}
+translate b ReviewCoachMiddlegamePhase {মধ্য খেলার পর্ব}
+translate b ReviewCoachEndgamePhase {খেলার শেষ পর্ব}
 translate b ReviewCoachPhase {মুভ %d-%d - সঠিকতা W %.1f%% B %.1f%%, ACPL W %d B %d।}
 translate b ReviewReportMarker {খেলা পর্যালোচনা}
 translate b ReviewReportSide {%s: %s%% নির্ভুলতা, ACPL %d}
-translate b ReviewReportLabels {%s লেবেল: %s}
 translate b ReviewReportKeyMoments {গুরুত্বপূর্ণ মুহূর্ত: %s}
 translate b ReviewReportPhases {পর্যায়: %s}
 translate b ReviewReportPhase {%s সরানো %d-%d (%s %.1f / %s %.1f)}
@@ -1282,6 +1325,8 @@ translate b EngineProtocol {যোগাযোগ প্রোটোকল}
 translate b EngineNotation {পদক্ষেপের স্বরলিপি}
 translate b EngineFlipEvaluation {ফ্লিপ মূল্যায়ন দৃষ্টিকোণ}
 translate b EngineShowLog {যোগাযোগ লগ দেখান}
+translate b EboardGuideReplay {ই-বোর্ড: নির্দেশিত রিপ্লে}
+translate b EboardGuideReplayTip {একবার আপনি বোর্ড লাইটগুলি সরানোর পরে, গেমের পরবর্তী পদক্ষেপে যান}
 translate b EngineNetworkd {দূরবর্তী সংযোগ গ্রহণ করুন}
 translate b EngineSelect {বর্তমান ইঞ্জিন নির্বাচন করুন}
 translate b EngineAddLocal {একটি স্থানীয় ইঞ্জিন যোগ করুন}
@@ -1658,7 +1703,7 @@ translate b DBSelectSet {দেখুন}
 translate b DBSelectSetUse {এই দৃশ্য অনুসন্ধান করুন}
 translate b DBSelectSetClose {ক্লোজ ভিউ}
 translate b MergedListTitle {একত্রিত খেলা}
-translate b MergedViewTitle {View %s}
+translate b MergedViewTitle {দেখুন %s}
 translate b MergedPrev {তৃতীয় পাতা}
 translate b MergedNext {পরবর্তী পৃষ্ঠা}
 translate b MergedStatus {%s ডাটাবেস, %s গেমস; দেখাচ্ছে %s}
@@ -1688,6 +1733,7 @@ translate b SearchResultGone {যে গেম থেকে এই ফলাফ�
 translate b FilterAnd {এবং (ফিল্টার সীমাবদ্ধ)}
 translate b FilterOr {বা (ফিল্টারে যোগ করুন)}
 translate b FilterIgnore {উপেক্ষা করুন (ফিল্টার রিসেট করুন)}
+translate b FilterInvert {উল্টানো}
 translate b SearchType {অনুসন্ধানের ধরন:}
 translate b SearchBoardExact {সঠিক অবস্থান (একই বর্গক্ষেত্রে সমস্ত টুকরা)}
 translate b SearchBoardPawns {প্যানস (একই উপাদান, একই বর্গক্ষেত্রের সমস্ত প্যান)}
@@ -2055,6 +2101,7 @@ translate b SoundsAnnounceNew {সেগুলি তৈরি হওয়া�
 translate b SoundsMoveSoundOnly {শুধুমাত্র শব্দ সরান (ঘোষণা নিষ্ক্রিয় করুন)}
 translate b SoundsAnnounceForward {এক চাল এগিয়ে যাওয়ার সময় পদক্ষেপগুলি ঘোষণা করুন}
 translate b SoundsAnnounceBack {এক চাল প্রত্যাহার বা সরানোর সময় ঘোষণা করুন}
+translate b SoundsAnnotationCues {টীকা (!!, !, !?, ?!, ?, ??) এবং মন্তব্যের জন্য সাউন্ড ইঙ্গিত}
 translate b SoundsSoundDisabled {Scid স্টার্টআপে স্ন্যাক অডিও প্যাকেজ খুঁজে পায়নি;\nসাউন্ড নিষ্ক্রিয়।}
 
 # Upgrading databases:
@@ -2335,24 +2382,8 @@ translate b CCDlgLoginName  {লগইন নাম:}
 translate b CCDlgPassword   {পাসওয়ার্ড:}
 translate b CCDlgShowPassword {পাসওয়ার্ড দেখান}
 
-# Connect Hardware dialogs
-translate b ExtHWConfigConnection {বাহ্যিক হার্ডওয়্যার কনফিগার করুন}
-translate b ExtHWPort {বন্দর}
-translate b ExtHWEngineCmd {ইঞ্জিন কমান্ড}
-translate b ExtHWEngineParam {ইঞ্জিন পরামিতি}
-translate b ExtHWShowButton {বোতাম দেখান}
-translate b ExtHWHardware {হার্ডওয়্যার}
-translate b ExtHWNovag {নোভাগ সিট্রিন}
-translate b ExtHWInputEngine {ইনপুট ইঞ্জিন}
-translate b ExtHWNoBoard {বোর্ড নেই}
-translate b NovagReferee {রেফারি}
-
-# Input Engine dialogs
-translate b IEConsole {ইনপুট ইঞ্জিন কনসোল}
-translate b IESending {জন্য পাঠানো হয়েছে}
-translate b IESynchronise {সিঙ্ক্রোনাইজ করুন}
+# Rotate the board (board context menu)
 translate b IERotate  {ঘোরান}
-translate b IEUnableToStart {ইনপুট ইঞ্জিন শুরু করতে অক্ষম:}
 
 translate b Board {বোর্ড}
 translate b showGameInfo {খেলার তথ্য দেখান}
@@ -2388,6 +2419,7 @@ translate b NoSavedLayout {No saved layout yet: keeping this arrangement. Option
 translate b ConfirmStripGames {%dটি নির্বাচিত গেমগুলি থেকে স্ট্রিপ টীকা?}
 
 translate b ConvertNullMove {নাল চালগুলিকে মন্তব্যে রূপান্তর করুন}
+translate b ExportNagComments {চিহ্নগুলি লিখুন Lichess উপেক্ষা করে (ভাল পদক্ষেপ, খারাপ পদক্ষেপ...) মন্তব্য হিসাবে}
 translate b SetupBoard {সেটআপ বোর্ড}
 translate b Rotate {ঘোরান}
 translate b SwitchColors {রঙ পরিবর্তন করুন}
@@ -2446,6 +2478,8 @@ translate b Ambiguous {অস্পষ্ট}
 #Preferences Dialog
 translate b OptionsToolbar "টুলবার"
 translate b OptionsBoard "দাবাবোর্ড"
+translate b OptionsAnalysis {বিশ্লেষণ}
+translate b OptionsEvalBarRange {মূল্যায়ন বার পরিসীমা}
 translate b OptionsBoardSize "বোর্ডের আকার"
 translate b OptionsBoardPieces "টুকরা শৈলী"
 translate b OptionsInternationalization "আন্তর্জাতিকীকরণ"
@@ -2607,6 +2641,41 @@ translate b CQLUnreadableGames {%d টি গেম পড়া যায়ন
 
 # A refused annotation symbol on a full move (addNag says so in the info line).
 translate b NagLimitReached {This move already carries the maximum number of annotation symbols}
+
+translate b StackTitle {স্ট্যাক সম্পাদনা করুন}
+translate b StackEdit {স্ট্যাক সম্পাদনা করুন}
+translate b StackChain {চেইন}
+translate b StackWholeChain {পুরো চেইনে প্রয়োগ করা হয়েছে}
+translate b StackEvaluates {হিসাবে মূল্যায়ন করে}
+translate b StackStep {ধাপ}
+translate b StackOperator {অপারেটর}
+translate b StackGroup {গ্রুপ}
+translate b StackUngroup {আনগ্রুপ করুন}
+translate b StackGroupNeeds {গ্রুপ মোড়ক ধাপগুলি একই তালিকায় দাঁড়ানো; এই বিভিন্ন বন্ধনী ভিতরে আছে. তাদের প্রথমে আনগ্রুপ করুন।}
+translate b StackMatchInverted {ম্যাচ উল্টানো}
+translate b StackNegate {নেগেট স্ট্যাক}
+translate b StackApply {আবেদন করুন এবং পুনরায় চালান}
+translate b StackInvert {উল্টানো}
+translate b StackInvertHint {উপরের ফলাফলের পরিপূরক}
+translate b StackRemoved {%s গেম সরানো হয়েছে}
+translate b StackRemovedOne {১টি খেলা}
+translate b StackRemove {সরান}
+translate b StackNone {পুরো চেইনে কিছুই প্রয়োগ করা হয় না।}
+translate b StackNothing {পুনরায় চালানোর কিছু নেই.}
+translate b StackFreeTip {পুনরায় চালানোর কিছু নেই: %s ডাটাবেসে, টিপের আগের ধাপগুলি ইতিমধ্যেই আছে।}
+translate b StackRerun {আবার রান করে %s এর %s পদক্ষেপ %s ডাটাবেস}
+translate b StackReplaying {স্ট্যাক পুনরায় প্রয়োগ করা হচ্ছে}
+translate b StackReplayingBase {স্ট্যাকটি %s এ পুনরায় প্রয়োগ করা হচ্ছে}
+translate b StackReapplying {পুনরায় আবেদনের ধাপ %s এর %s: %s}
+translate b StackEarlier {… %s আগে}
+translate b StackInvertLine {যে পুরো ফলাফল উল্টানো}
+translate b StackRemoveLine {তারপর অপসারণ %s গেম}
+translate b StackRemoveLineOne {তারপর 1 গেম সরান}
+translate b StackHeader {হেডার অনুসন্ধান}
+translate b StackPosition {অবস্থান}
+translate b StackCQL {সিকিউএল}
+translate b StackTags {ট্যাগ}
+translate b MergedRemoveFromFilter {ফিল্টার থেকে সরান}
 }
 # end of english.tcl
 

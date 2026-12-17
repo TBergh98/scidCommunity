@@ -151,6 +151,8 @@ menuText V WindowsTree "חלון עץ" 0 {פתח/סגור את חלון העץ}
 menuText V WindowsBook "חלון ספרים" 0 {פתח/סגור את חלון הספר}
 menuText V WindowsCorrChess "חלון התכתבות" 0 {פתח/סגור את חלון ההתכתבות}
 menuText V WindowsGraph "גרף ניתוח" 0 {פתח את חלון הגרף עם זמני המהלכים והערכות}
+menuText V WindowsWebInterface "ממשק אינטרנט" 0 {הפעל את ממשק האינטרנט ופתח אותו בדפדפן האינטרנט שלך (הוא משרת את תיקיית הבסיסים שלך ואת מסדי הנתונים שבהם השתמשת לאחרונה)}
+menuText V WindowsWebStop "עצור ממשק אינטרנט" 1 {עצור את ממשק האינטרנט}
 menuText V WindowsPresentationBoard "לוח מצגות" 0 {פתח/סגור חלון ללוח בלבד העוקב אחר הלוח הראשי, עבור מקרן או מסך שני}
 menuText V WindowsPresentationFreeze "הקפאת לוח מצגות" 0 {עצור/המשך את לוח המצגת, כך שניתן יהיה לנווט במשחק מבלי שהקהל יראה אותו}
 translate V PresentationFrozen {קפוא - לוח המצגת לא עוקב}
@@ -218,9 +220,6 @@ menuText V ToolsCtgConvert "המרת CTG ל-OBR..." 0 {המר ספר ChessBase C
 menuText V ToolsRapidAnnotate "הערה מגרף הניקוד" 0 {כתוב את ההערכות וההערות של גרף ניקוד המנוע לתוך המשחק הנוכחי (Ctrl+Shift+A)}
 menuText V ToolsDownloadTWIC "Download TWIC Games" 0 {הורד את המשחקים האחרונים של The Week In Chess (TWIC).}
 menuText V ToolsConnectHardware "חבר חומרה" 8 {חבר חומרה חיצונית}
-menuText V ToolsConnectHardwareConfigure "הגדר..." 0 {הגדר חומרה וחיבור חיצוניים}
-menuText V ToolsConnectHardwareNovagCitrineConnect "חבר את נובאג סיטרין" 8 {חבר את Novag Citrine עם Scid}
-menuText V ToolsConnectHardwareInputEngineConnect "חבר מנוע קלט" 8 {חבר את מנוע קלט (למשל לוח DGT) עם Scid}
 
 menuText V ToolsPInfo "מידע על שחקן"  0 \
   {פתח/עדכן את חלון מידע הנגן}
@@ -253,6 +252,9 @@ menuText V ToolsImportOne "ייבוא משחק PGN אחד..." 0 \
 menuText V ToolsImportFile "ייבוא משחקים מקבצי PGN..." 7 {ייבוא משחקים מקבצי PGN}
 menuText V ToolsImportExportFolder "ייבוא/ייצוא תיקיית מסדי נתונים..." 0 \
   {הפוך כל קובץ PGN ו-ChessBase בתיקייה למסד נתונים של Scid, או כל מסד נתונים של Scid ל-ChessBase}
+menuText V DbImportLumbra "ייבוא ​​Lumbra Gigabase" 7 {ייבא את Gigabase של Lumbra למסד נתונים חדש או פתוח, תוך דילוג על משחקים שכבר יש לו}
+menuText V DbImportAjedrezCorr "ייבוא ​​התכתבות של אג'דרז" 8 {הורד את משחקי ההתכתבות של Ajedrez Data למסד נתונים חדש או פתוח, תוך דילוג על משחקים שכבר יש לו}
+menuText V DbImportAjedrezOTB "ייבוא ​​Ajedrez OTB" 16 {הורד את משחקי ה-Ajedrez Data מעל הלוח למסד נתונים חדש או פתוח, תוך דילוג על משחקים שכבר יש לו}
 menuText V FileImportRTF "ייבוא ​​משחק RTF..." 0 \
   {ייבא משחק מקובץ RTF שנוצר על ידי scidCommunity}
 menuText V ToolsStartEngine1 "הפעל מנוע 1" 13  {הפעל מנוע 1}
@@ -315,6 +317,7 @@ menuText V OptionsRepetitionDialog "דו-שיח מוקפץ" 0 {הצג תיבת �
 translate V RepetitionTwice {חזרה פי 2}
 translate V RepetitionThreefold {צייר - חזרה 3 קיפולים}
 menuText V OptionsMovesSpace "הוסף רווחים לאחר מספר המהלך" 0 {הוסף רווחים לאחר מספר המהלך}
+menuText V OptionsMovesEngineMoveNumbers "הזז מספרים בחלון מנוע" 0 {הצג מספרי תנועה על השורות של חלון המנוע}
 menuText V OptionsMovesLichess "פורמט Lichess/ChessBase להערות" 0 {השתמש בפורמט Lichess/ChessBase עבור סמנים וחצים מרובעים}
 menuText V OptionsMovesKey "השלמת מקלדת" 0 \
   {הפעל/כיבוי השלמה אוטומטית של הזזת מקלדת}
@@ -333,6 +336,7 @@ menuText V OptionsResources "אֶמְצָעִי..." 0 {בחר קבצי משאב�
 menuText V OptionsWindowsDock "חלונות עגינה" 0 {עגינה חלונות (צריך הפעלה מחדש)}
 menuText V OptionsWindowsSaveLayout "שמור פריסה" 0 {שמור פריסה}
 menuText V OptionsWindowsRestoreLayout "שחזר פריסה" 0 {שחזר פריסה}
+menuText V OptionsResetGeometry "אפס את גיאומטריית החלון" 0 "Forget every saved window position and size, and put the open windows back to the size their contents need"
 menuText V OptionsLayoutDefault "1 (ברירת מחדל)" 0
 menuText V OptionsWindowsShowGameInfo "הצג מידע על המשחק" 0 {הצג מידע על המשחק}
 menuText V OptionsWindowsAutoLoadLayout "טען אוטומטית את הפריסה הראשונה" 0 {טען אוטומטית את הפריסה הראשונה בעת האתחול}
@@ -890,6 +894,36 @@ translate V StartPos {עמדת התחלה}
 translate V Total {סַך הַכֹּל}
 translate V readonly {לקריאה בלבד}
 
+# Import a game collection (Database > Import Lumbra Gigabase, Import Ajedrez ...):
+translate V DbDlBusy {אוסף משחקים כבר מיובא. אנא המתן עד שזה יסתיים.}
+translate V DbDlTarget {תכניס את המשחקים ל:}
+translate V DbDlNewBase {מסד נתונים חדש}
+translate V DbDlNoDuplicates {משחקים שכבר יש למסד נתונים פתוח (אותם שחקנים, תאריך, תוצאה ומהלכים) מדלגים, כך שיבוא שוב מאוחר יותר מוסיף רק את המשחקים החדשים.}
+translate V DbDlNewBaseTitle {תן שם למסד הנתונים החדש}
+translate V DbDlBaseOpen {מסד הנתונים %s פתוח. סגור אותו, או בחר שם אחר.}
+translate V DbDlConfirm {%d קבצים, %s בסך הכל, יורדו ויפרקו. כשהם לא מארזים, המשחקים צריכים פי כמה משטח דיסק פנוי בזמן שהם מיובאים. לְהַמשִׁיך?}
+translate V DbDlDownloading {מוריד את %s: %s מתוך %s}
+translate V DbDlDownloadingNoSize {מוריד את %s: %s}
+translate V DbDlUnpacking {מפרק את %s...}
+translate V DbDlFailed {לא ניתן היה להוריד את %s:
+%s}
+translate V DbDlUnreachable {לא ניתן היה להגיע לשרת, או שכבר אין לו את הקובץ.}
+translate V DbDlIncomplete {ההורדה נעצרה לפני שהקובץ כולו הגיע.}
+translate V DbDlNoDownloader {ההורדה צריכה curl, או חבילת Tcl tls.}
+translate V DbDlNo7z {לפרוק קובץ .7z צריך 7-Zip (7zz, 7z או 7za) או bsdtar. התקן אחד מהם, או פרק את הקובץ בעצמך ובחר את קובץ ה-.pgn או .si5 שבתוכו.}
+translate V DbDlUnpackFailed {לא ניתן היה לפרק את %s:
+%s}
+translate V DbDlNoGames {לא נמצאו קובץ PGN או מסד נתונים של Scid %s.}
+translate V DbDlNeedPgn {הקובץ הזה הוא מסד נתונים Scid, שיכול להפוך רק למסד נתונים חדש. כדי להוסיף משחקים למסד נתונים פתוח, הורד את אחד מקבצי ה-PGN במקום זאת.}
+translate V DbDlExists {%s כבר קיים. בחר שם אחר למסד הנתונים החדש.}
+translate V DbDlLumbraBrowser {ניתן להוריד את Gigabase של Lumbra רק מדף האינטרנט שלו, שייפתח כעת בדפדפן שלך.}
+translate V DbDlLumbraNew {למסד נתונים חדש, הורד את "Lumbra's Gigabase OTB, si5 - Scid 5.0" (או "Online"), או אחד מקבצי ה-PGN.}
+translate V DbDlLumbraUpdate {כדי לעדכן את מסד הנתונים, הורד קובץ PGN כגון "OTB חלקי %d". דילוגים על משחקים שכבר יש למסד הנתונים.}
+translate V DbDlLumbraThenChoose {בסיום ההורדה, תבחר את הקובץ שהורדת.}
+translate V DbDlLumbraWaiting {לחץ על אישור כשההורדה תסתיים, ולאחר מכן בחר את הקובץ שהורדת.}
+translate V DbDlLumbraFiles {קבצי Gigabase של Lumbra}
+translate V DbDlChooseFile {בחר את קובץ Gigabase של Lumbra שהורד}
+
 # Import games (skip duplicates):
 translate V ImportInto {ייבוא ​​לתוך:}
 translate V ImportStripComments {הסר הערות ממשחקים מיובאים}
@@ -909,6 +943,10 @@ translate V ErrNotOpen {זה לא מסד נתונים פתוח.}
 translate V ErrReadOnly {מסד נתונים זה הוא לקריאה בלבד; לא ניתן לשנות אותו.}
 translate V ErrSearchInterrupted {החיפוש הופסק; התוצאות אינן שלמות.}
 translate V ErrNoClockComments {לא נמצאו הערות לשעון [%clk] במשחק הזה.  הוסף זמני שעון דרך חלון ההערות (Ctrl+E) כדי להשתמש בתכונה זו.}
+translate V WebInterfaceMissing {ממשק האינטרנט (scid-web) אינו חלק מהתקנה זו. הוא מגיע עם חבילות השחרור לאחר גרסה 5.1.4.88.}
+translate V WebInterfaceFailed {ממשק האינטרנט לא הצליח להפעיל:}
+translate V WebInterfaceOpenBases {מסדי נתונים נפתחים ב-scidCommunity פתוחים לקריאה בלבד בממשק האינטרנט. כדי לשמור משחקים מהדפדפן, סגור את מסד הנתונים כאן תחילה.\n\nמסד נתונים שנפתח בדפדפן לא ניתן לפתוח כאן עד שהממשק האינטרנטי עוצר.}
+translate V WebInterfaceOpenBasesWin {לא ניתן לפתוח מסדי נתונים הפתוחים ב-scidCommunity בממשק האינטרנט. כדי להשתמש באחד בדפדפן, סגור אותו כאן תחילה.\n\nלא ניתן לפתוח כאן מסד נתונים שנפתח בדפדפן עד שהממשק האינטרנטי יפסיק.}
 translate V ErrFileInUse {שגיאה: הקובץ כבר בשימוש. אנא סגור כל יישום אחר המשתמש במסד נתונים זה.}
 
 # Drag and drop
@@ -1025,6 +1063,7 @@ translate V TreeFindStalePos {העמדה הנוכחית אינה תואמת עו
 translate V TreeTitleRow \
   {מהלכים ECO תדר ציון AvElo Perf avLen AvYear % הגרלות %Win}
 translate V TreeTotal {סַך הַכֹּל}
+translate V TreeWindowTitle {עֵץ}
 translate V DoYouWantToSaveFirst {האם אתה רוצה לשמור קודם}
 translate V AddToMask {הוסף למסכה}
 translate V RemoveFromMask {הסר מהמסכה}
@@ -1208,6 +1247,7 @@ translate V ReviewVarLines {וריאציות לכתיבה}
 translate V ReviewVarCp {מרווח וריאציות (cp)}
 translate V ReviewMoveWait {המתן לעומק הסקירה}
 translate V ReviewMovetime {מגבלת זמן (ms)}
+translate V ReviewCloudAdopted {%s from the cloud}
 translate V ReviewCloudEval {Cloud pre-pass}
 translate V ReviewEstimatedRating {הערכת ביצוע (ממשחק זה)}
 translate V ReviewOpeningMoves {מהלכי פתיחה}
@@ -1221,14 +1261,17 @@ translate V ReviewWriting {כותב את הסקירה...}
 translate V ReviewCoachSettings {הגדרות המאמן...}
 translate V ReviewCoachNoModel {טקסט המאמן מופעל, אך לא הוגדר מודל. פתח את הגדרות הסקירה ולחץ על הגדרות המאמן... כדי לבחור ספק ומודל.}
 translate V ReviewCoachKept {הסקירה בוטלה: נשמרו %s מתוך %s הערות מאמן.}
+translate V ReviewCoachFailed {פרוזה של המאמן: %s מתוך %s תשובות נכשלו; %s חזר עם פרוזה. הכישלון הראשון היה: %s}
 translate V ReviewCoachDiscarded {הסקירה הושלמה, אך טקסט המאמן נמחק: משחק אחר נפתח בזמן שהמודל כתב.}
 translate V ReviewCoachSummaryLabel {תַקצִיר}
 translate V ReviewCoachLevelLabel {רָמָה}
 translate V ReviewCoachOpeningLabel {פְּתִיחָה}
+translate V ReviewCoachOpeningPhase {שלב הפתיחה}
+translate V ReviewCoachMiddlegamePhase {שלב משחק האמצע}
+translate V ReviewCoachEndgamePhase {שלב סיום המשחק}
 translate V ReviewCoachPhase {מהלכים %d-%d - דיוק W %.1f%% B %.1f%%, ACPL W %d B %d.}
 translate V ReviewReportMarker {סקירת משחק}
 translate V ReviewReportSide {%s: דיוק %s%%, ACPL %d}
-translate V ReviewReportLabels {%s תוויות: %s}
 translate V ReviewReportKeyMoments {רגעי מפתח: %s}
 translate V ReviewReportPhases {שלבים: %s}
 translate V ReviewReportPhase {%s מהלכים %d-%d (%s %.1f / %s %.1f)}
@@ -1283,6 +1326,8 @@ translate V EngineProtocol {פרוטוקול תקשורת}
 translate V EngineNotation {סימון המהלכים}
 translate V EngineFlipEvaluation {פרספקטיבה של הערכת היפוך}
 translate V EngineShowLog {הצג יומן תקשורת}
+translate V EboardGuideReplay {לוח אלקטרוני: שידור חוזר מודרך}
+translate V EboardGuideReplayTip {לאחר שביצעתם את המהלך האורות של הלוח, המשיכו למהלך הבא של המשחק}
 translate V EngineNetworkd {קבל חיבורים מרחוק}
 translate V EngineSelect {בחר את המנוע הנוכחי}
 translate V EngineAddLocal {הוסף מנוע מקומי}
@@ -1659,7 +1704,7 @@ translate V DBSelectSet {נוֹף}
 translate V DBSelectSetUse {חפש בתצוגה זו}
 translate V DBSelectSetClose {תצוגה מקרוב}
 translate V MergedListTitle {רשימת משחקים מתחם}
-translate V MergedViewTitle {View %s}
+translate V MergedViewTitle {הצג %s}
 translate V MergedPrev {העמוד הקודם}
 translate V MergedNext {העמוד הבא}
 translate V MergedStatus {%s מסדי נתונים, %s משחקים; מציג %s}
@@ -1689,6 +1734,7 @@ translate V SearchResultGone {המשחק שממנו הגיעה התוצאה הז
 translate V FilterAnd {AND (הגבלת מסנן)}
 translate V FilterOr {או (הוסף למסנן)}
 translate V FilterIgnore {התעלם (אפס מסנן)}
+translate V FilterInvert {לַהֲפוֹך}
 translate V SearchType {סוג חיפוש:}
 translate V SearchBoardExact {מיקום מדויק (כל החלקים על אותם ריבועים)}
 translate V SearchBoardPawns {פיונים (אותו חומר, כל המשכונים על אותם ריבועים)}
@@ -2056,6 +2102,7 @@ translate V SoundsAnnounceNew {הכריזו על מהלכים חדשים תוך 
 translate V SoundsMoveSoundOnly {הזזת צליל בלבד (השבת הודעות)}
 translate V SoundsAnnounceForward {הכריז על מהלכים כאשר אתה מתקדם מהלך אחד}
 translate V SoundsAnnounceBack {הכריז בעת נסיגה או הזזה אחורה מהלך אחד}
+translate V SoundsAnnotationCues {רמזים קוליים להערות (!!, !, !?, ?!, ?, ??) והערות בעת התקדמות}
 translate V SoundsSoundDisabled {Scid לא הצליח למצוא את חבילת השמע Snack בעת ההפעלה;\nהסאונד מושבת.}
 
 # Upgrading databases:
@@ -2336,24 +2383,8 @@ translate V CCDlgLoginName  {שם כניסה:}
 translate V CCDlgPassword   {סִיסמָה:}
 translate V CCDlgShowPassword {הצג סיסמה}
 
-# Connect Hardware dialogs
-translate V ExtHWConfigConnection {הגדר חומרה חיצונית}
-translate V ExtHWPort {נָמָל}
-translate V ExtHWEngineCmd {פיקוד מנוע}
-translate V ExtHWEngineParam {פרמטר מנוע}
-translate V ExtHWShowButton {כפתור הצג}
-translate V ExtHWHardware {חוּמרָה}
-translate V ExtHWNovag {נובאג סיטרין}
-translate V ExtHWInputEngine {מנוע קלט}
-translate V ExtHWNoBoard {אין לוח}
-translate V NovagReferee {שׁוֹפֵט}
-
-# Input Engine dialogs
-translate V IEConsole {קלט מנוע קונסולת}
-translate V IESending {מהלכים שנשלחו עבור}
-translate V IESynchronise {לְסַנכְרֵן}
+# Rotate the board (board context menu)
 translate V IERotate  {לְסוֹבֵב}
-translate V IEUnableToStart {לא ניתן להפעיל את מנוע הקלט:}
 
 translate V Board {לוּחַ}
 translate V showGameInfo {הצג מידע על המשחק}
@@ -2389,6 +2420,7 @@ translate V NoSavedLayout {No saved layout yet: keeping this arrangement. Option
 translate V ConfirmStripGames {להסיר הערות מ-%d משחקים נבחרים?}
 
 translate V ConvertNullMove {המר מהלכים אפסים להערות}
+translate V ExportNagComments {כתוב סמלים Lichess מתעלמים (מהלך טוב יותר, מהלך גרוע יותר...) כהערות}
 translate V SetupBoard {לוח התקנה}
 translate V Rotate {לְסוֹבֵב}
 translate V SwitchColors {החלף צבעים}
@@ -2447,6 +2479,8 @@ translate V Ambiguous {דוּ מַשְׁמָעִי}
 #Preferences Dialog
 translate V OptionsToolbar "סרגל כלים"
 translate V OptionsBoard "לוח שחמט"
+translate V OptionsAnalysis {אָנָלִיזָה}
+translate V OptionsEvalBarRange {טווח סרגל הערכה}
 translate V OptionsBoardSize "גודל לוח"
 translate V OptionsBoardPieces "סגנון חתיכה"
 translate V OptionsInternationalization "בִּנאוּם"
@@ -2608,6 +2642,41 @@ translate V CQLUnreadableGames {לא ניתן לקרוא %d משחקים}
 
 # A refused annotation symbol on a full move (addNag says so in the info line).
 translate V NagLimitReached {This move already carries the maximum number of annotation symbols}
+
+translate V StackTitle {ערוך מחסנית}
+translate V StackEdit {ערוך מחסנית}
+translate V StackChain {שַׁרשֶׁרֶת}
+translate V StackWholeChain {מיושם על כל השרשרת}
+translate V StackEvaluates {מעריך כ}
+translate V StackStep {שָׁלָב}
+translate V StackOperator {מַפעִיל}
+translate V StackGroup {קְבוּצָה}
+translate V StackUngroup {בטל קבוצה}
+translate V StackGroupNeeds {קבוצה עוטפת שלבים שעומדים באותה רשימה; אלה נמצאים בתוך סוגריים שונים. תחילה תפרק אותם.}
+translate V StackMatchInverted {התאמה הפוכה}
+translate V StackNegate {מחסנית שלילה}
+translate V StackApply {החל והפעל מחדש}
+translate V StackInvert {לַהֲפוֹך}
+translate V StackInvertHint {השלמה של התוצאה לעיל}
+translate V StackRemoved {%s משחקים הוסרו}
+translate V StackRemovedOne {משחק 1}
+translate V StackRemove {לְהַסִיר}
+translate V StackNone {שום דבר לא מוחל על כל השרשרת.}
+translate V StackNothing {אין מה להפעיל מחדש.}
+translate V StackFreeTip {אין מה להפעיל מחדש: השלבים שלפני הטיפ כבר נמצאים שם, במסדי נתונים של %s.}
+translate V StackRerun {מריץ מחדש %s של %s שלבים במסדי נתונים של %s.}
+translate V StackReplaying {יישום מחדש של הערימה}
+translate V StackReplayingBase {מחיל מחדש את הערימה על %s}
+translate V StackReapplying {יישום מחדש של שלב %s של %s: %s}
+translate V StackEarlier {… %s מוקדם יותר}
+translate V StackInvertLine {להפוך את כל התוצאה הזו}
+translate V StackRemoveLine {לאחר מכן הסר %s משחקים}
+translate V StackRemoveLineOne {ואז להסיר משחק אחד}
+translate V StackHeader {חיפוש כותרות}
+translate V StackPosition {מַצָב}
+translate V StackCQL {CQL}
+translate V StackTags {תגים}
+translate V MergedRemoveFromFilter {הסר מהמסנן}
 }
 # end of english.tcl
 

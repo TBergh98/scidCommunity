@@ -156,13 +156,13 @@ proc ::win::getMenu {w} {
 }
 
 # if undocked window : sets the menu of the toplevel window.
-# if docked : displays a menu icon in the tab.
+# if docked : displays a gear (menu) and a close icon in the tab.
 # param w: the window's name (without fdock)
 # TODO: ::win::setMenu
 proc setMenu {w m} {
 	lassign [::win::isDocked $w] docked_nb wnd
 	if {$docked_nb ne ""} {
-		$docked_nb tab $wnd -image tb_tabmenu -compound left
+		$docked_nb tab $wnd -image [::docking::tabMenuImage] -compound left
 	} else {
 		$w configure -menu $m
 	}
@@ -184,10 +184,29 @@ proc ::win::saveWinGeometry {w} {
 
 # Restore the geometry of an undocked toplevel window.
 # return true if a stored geometry was available.
+#
+#   The "a restore is on its way" flag stays up until the size is on the window.
+#   Applying a geometry flushes idle work - the window maps - and the <Configure>
+#   that follows would otherwise be remembered as the window's own size, which
+#   replaces the size being restored with the window's natural one.
 proc ::win::restoreWinGeometry {w} {
-	unset -nocomplain ::win::restorePending($w)
-	# A dialog's restore is scheduled, and the dialog may be gone by then.
-	if {![winfo exists $w]} { return 0 }
+	if {![winfo exists $w]} {
+		unset -nocomplain ::win::restorePending($w)
+		return 0
+	}
+	set res 0
+	try {
+		set res [::win::applyStoredGeometry $w]
+	} finally {
+		unset -nocomplain ::win::restorePending($w)
+	}
+	return $res
+}
+
+# ::win::applyStoredGeometry w
+#   Puts the remembered geometry of `w` on it, if there is one this build can
+#   use, and makes sure the window is at least as big as its content.
+proc ::win::applyStoredGeometry {w} {
 	# A docked window is a tab of the main window and has no place of its own.
 	lassign [::win::isDocked $w] docked_nb w
 	if {$docked_nb ne ""} { return 0 }
@@ -200,11 +219,80 @@ proc ::win::restoreWinGeometry {w} {
 				wm attributes $w -zoomed
 			}
 		} else {
-			wm geometry $w [::win::clampGeometry $::winGeometry($w)]
+			set stored [::win::clampGeometry $::winGeometry($w)]
+			wm geometry $w $stored
+			# Measured against the size that was asked for: the window may not
+			# be laid out yet, and what it measures now is a dot.
+			::win::growToContent $w $stored
 		}
 		return 1
 	}
+	# Nothing stored: the window opens at the size its content asks for, which
+	# is also the floor a restored size has to meet.
+	::win::growToContent $w
 	return 0
+}
+
+# ::win::contentSize w
+#   The size the window's own controls ask for, no larger than the screen.
+proc ::win::contentSize {w} {
+	update idletasks
+	set nw [winfo reqwidth $w]
+	set nh [winfo reqheight $w]
+	set sw [winfo screenwidth .]
+	set sh [winfo screenheight .]
+	if {$sw > 1 && $nw > $sw} { set nw $sw }
+	if {$sh > 1 && $nh > $sh} { set nh $sh }
+	return [list $nw $nh]
+}
+
+# ::win::growToContent w
+#   Makes a window big enough for its content, never smaller. A geometry saved
+#   when the window had fewer controls must not hide the ones it has now: the
+#   size grows to what the content asks for.
+proc ::win::growToContent {w {base ""} {tries 10}} {
+	if {![winfo exists $w]} { return }
+	lassign [::win::contentSize $w] nw nh
+	if {$base ne "" && [regexp {^([0-9]+)x([0-9]+)} $base -> cw ch]} {
+		# The size the window was asked for. A window that has not been laid out
+		# yet measures 1x1, and that is a dot, not a size to grow from.
+	} else {
+		set cw [winfo width $w]
+		set ch [winfo height $w]
+		if {$cw <= 1 || $ch <= 1} {
+			if {$tries > 0} {
+				after 30 [list ::win::growToContent $w {} [expr {$tries - 1}]]
+			}
+			return
+		}
+	}
+	if {$nw <= $cw && $nh <= $ch} { return }
+	set ww [expr {$nw > $cw ? $nw : $cw}]
+	set wh [expr {$nh > $ch ? $nh : $ch}]
+	catch { wm geometry $w ${ww}x${wh}+[winfo x $w]+[winfo y $w] }
+}
+
+# ::win::resetAllGeometry
+#   Forget every saved position and size, and put the windows that are open back
+#   to the size their content asks for. Windows that are closed pick their
+#   default up the next time they open. This is the way out of a window whose
+#   controls no longer fit: nothing else in the program lets the reader say
+#   "start over" for every window at once.
+proc ::win::resetAllGeometry {} {
+	set open {}
+	foreach wnd [array names ::winGeometry] {
+		if {[winfo exists $wnd]} { lappend open $wnd }
+		set ::winGeometry($wnd) ""
+	}
+	foreach wnd $open {
+		lassign [::win::isDocked $wnd] docked_nb top
+		if {$docked_nb ne ""} { continue }
+		if {![winfo exists $top]} { continue }
+		lassign [::win::contentSize $top] nw nh
+		catch { wm geometry $top ${nw}x${nh} }
+		after idle [list ::win::growToContent $top]
+	}
+	return
 }
 
 # Return a list containing:
@@ -423,7 +511,37 @@ namespace eval docking {
   # associates notebook to paned window
   variable tbs
   variable prev_nb {}
+  # pixels between the close icon and the gear of tabMenuImage
+  variable tabMenuGap 2
 }
+
+# The tab image of a docked window with a menu: the close icon, where every
+# other tab has it, then a gear that opens the menu.
+proc ::docking::tabMenuImage {} {
+	if {"tb_tabmenuclose" ni [image names]} {
+		image create photo tb_tabmenuclose
+		::docking::fillTabMenuImage_
+	}
+	return tb_tabmenuclose
+}
+
+# The gear (12 px, ::icon::tb_tabgear) is light in dark themes: the theme
+# code reloads the icons and then sets ::_iconsLoaded, so the image is
+# rebuilt from the new gear after every theme change.
+proc ::docking::fillTabMenuImage_ {args} {
+	if {"tb_tabmenuclose" ni [image names]} { return }
+	set gear ::icon::tb_tabgear
+	set closeW [image width tb_close]
+	set h [image height tb_close]
+	tb_tabmenuclose blank
+	tb_tabmenuclose configure -height $h \
+		-width [expr {$closeW + $::docking::tabMenuGap + [image width $gear]}]
+	tb_tabmenuclose copy tb_close -to 0 0
+	# 1 px below centre: the gear's weight sits high in its box, unlike the X.
+	tb_tabmenuclose copy $gear -to [expr {$closeW + $::docking::tabMenuGap}] \
+		[expr {($h - [image height $gear]) / 2 + 1}]
+}
+trace add variable ::_iconsLoaded write ::docking::fillTabMenuImage_
 
 ################################################################################
 # find notebook, corresponding to path
@@ -678,21 +796,47 @@ proc ::docking::create_notebook_ {path} {
 }
 
 # Given the x y coords relative to a notebook, returns a list containing the
-# index of the tab (or "") and true if the point given is over the tab's image.
+# index of the tab (or ""), true if the point given is over the tab's image,
+# and which half of the gear-and-close image it is over ("menu" or "close";
+# "" for any other image).
 proc ::docking::identify_tab_ {noteb localX localY} {
 	set isIcon 0
+	set part ""
 	set tab [$noteb identify tab $localX $localY]
 	if {$tab ne ""} {
 		set icon [$noteb tab $tab -image]
 		if {$icon ne ""} {
-			set iconW [expr { 4 + [image width $icon] }]
-			set localX [expr { $localX - $iconW }]
-			if {$localX <= 0 || [$noteb identify tab $localX $localY] != $tab} {
+			# x from where the icon starts; the padding before it counts as icon.
+			set x [expr {$localX - [::docking::iconStart_ $noteb $tab $localX $localY]}]
+			if {$x < [image width $icon]} {
 				set isIcon 1
+				if {$icon eq "tb_tabmenuclose"} {
+					set closeEnd [expr {[image width tb_close] + $::docking::tabMenuGap / 2}]
+					set part [expr {$x < $closeEnd ? "close" : "menu"}]
+				}
 			}
 		}
 	}
-	return [list $tab $isIcon]
+	return [list $tab $isIcon $part]
+}
+
+# Where the icon of a tab starts, as an x of the notebook: the left end of the
+# tab's label element, which holds it. Themes pad tabs differently (measured:
+# 2 px in the Scid themes, 4-6 in default, vista and winnative, 8 in clam,
+# which identifies the label as its focus ring); 4 if neither is found.
+proc ::docking::iconStart_ {noteb tab localX localY} {
+	set left $localX
+	while {$left > 0 && [$noteb identify tab [expr {$left - 1}] $localY] eq $tab} {
+		incr left -1
+	}
+	set focus ""
+	for {set x $left} {$x <= $localX} {incr x} {
+		set element [$noteb identify element $x $localY]
+		if {[string match *label $element]} { return $x }
+		if {$focus eq "" && [string match *focus $element]} { set focus $x }
+	}
+	if {$focus ne ""} { return $focus }
+	return [expr {$left + 4}]
 }
 
 # Relocate tabs in response to drag events.
@@ -723,15 +867,15 @@ proc ::docking::manage_motion_ {src_noteb x y} {
 	}
 }
 
-# Special handling of a left click on a tab's icon: show an associated menu
-# if it exists, otherwise close the window.
+# Special handling of a left click on a tab's icon: the gear shows the
+# window's menu, the close icon closes the window.
 proc ::docking::manage_click_ {noteb x y localX localY} {
-	lassign [::docking::identify_tab_ $noteb $localX $localY] tab isIcon
+	lassign [::docking::identify_tab_ $noteb $localX $localY] tab isIcon part
 	if {$tab eq "" || ! $isIcon} { return }
 
 	set wnd [lindex [$noteb tabs] $tab]
 	lassign [::win::getMenu $wnd] menu
-	if {$menu ne ""} {
+	if {$menu ne "" && $part ne "close"} {
 		# On Windows the selected menu command runs inside the native modal
 		# loop of "$menu post": if the command destroys its own window (and
 		# with it $menu, e.g. File/Close), tk_popup fails while unwinding.

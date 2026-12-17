@@ -173,9 +173,9 @@ proc updateStatusBar {} {
     # show [%clk] command (if we are not playing)
     set toMove  [sc_pos side]
     set comment [sc_pos getComment]
-    set evalScore [getScorefromComment $comment 10]
+    lassign [::board::evalBarScoreFromComment $comment] evalScore evalText
     if {$evalScore ne "" || ![info exists ::mainEvalBarEngineID_]} {
-        ::board::updateEvalBar .main.board $evalScore
+        ::board::updateEvalBar .main.board $evalScore $evalText
     }
     if { ![gameclock::isRunning] } {
         set ::gamePlayers(clockW) ""
@@ -644,8 +644,17 @@ proc main_isFlipped {} {
 ############################################################
 ### The board:
 
+# The material row and the Game Info material line follow one persisted setting,
+# ::gameInfo(showMaterial). The checkbuttons bound to it flip the variable
+# themselves, so showMaterialChanged applies the value they just stored; the
+# menu command entry uses toggleShowMaterial, which flips and then applies.
+proc showMaterialChanged {} {
+    ::board::showMaterial .main.board $::gameInfo(showMaterial)
+    updateGameInfo
+}
 proc toggleShowMaterial {} {
-    board::toggleMaterial .main.board
+    set ::gameInfo(showMaterial) [expr {!$::gameInfo(showMaterial)}]
+    showMaterialChanged
 }
 
 # MouseWheel in main window:
@@ -1592,7 +1601,15 @@ proc addMoveUCI {{moveUCI} {animate "-animate"}} {
 
     if { [::fics::setPremove $sq1 $sq2] || ! [::fics::playerCanMove]} { return 0 } ;# not player's turn
 
-    if {[::move::Follow $moveUCI]} {
+    # Following the game is a step forward, which ::move::EnterVar announces
+    # (see ::utils::sound::AnnounceForward): as a played move, not as a step.
+    set ::utils::sound::playedMove 1
+    try {
+        set followed [::move::Follow $moveUCI]
+    } finally {
+        set ::utils::sound::playedMove 0
+    }
+    if {$followed} {
         # The move was already in the tree, so it did not pass through addMoveEx:
         # the play mode still has to hear that it is on the board (see postmove
         # there), or a game driven by that event stops waiting for it.
@@ -1615,12 +1632,11 @@ proc addMoveUCI {{moveUCI} {animate "-animate"}} {
         }
     }
 
-    if {$::novag::connected} {
-        ::novag::addMove "$moveUCI"
-    }
-
     set san [sc_game info previous]
-    after idle [list ::utils::sound::AnnounceNewMove $san]
+    # A followed move was announced, with its cues, as it was entered.
+    if {!$followed} {
+        after idle [list ::utils::sound::AnnounceNewMove $san]
+    }
 
     if {!$::tree::trainingMove} {
         set ::tree::userMovePending 1
@@ -2026,8 +2042,11 @@ proc resizeMainBoard {} {
     update idletasks
     set availw [winfo width .main]
     set availh [winfo height .main]
+    # The requested height, not the current one: a panel just shown in a
+    # window the board already fills is squeezed by grid until the board
+    # shrinks, so its current height is too small to reserve.
     if {$::showGameInfo} {
-      set availh [expr $availh - [winfo height .main.gameInfo] ]
+      set availh [expr $availh - [winfo reqheight .main.gameInfo] ]
     }
     if { [llength [pack slaves .main.tb]] != 0 } {
       set availh [expr $availh - [winfo height .main.tb] ]
@@ -2036,7 +2055,11 @@ proc resizeMainBoard {} {
   }
 }
 ################################################################################
-# sets visibility of gameInfo panel at the bottom of main board
+# sets visibility of gameInfo panel at the bottom of main board.
+# Showing or hiding the panel does not change the size of .main, so no
+# <Configure> fires: a caller that toggles it on a live board must call
+# ::resizeMainBoard itself (the Windows menu does). CreateMainBoard does not,
+# because .main is not mapped yet and its size is meaningless (issue #642).
 proc toggleGameInfo {} {
   if {$::showGameInfo} {
     grid .main.gameInfo -row 3 -column 0 -sticky news
@@ -2060,13 +2083,13 @@ proc CreateMainBoard { {w} } {
   "
   ::options.store ::showEvalBar($w) 1
   if {$::showEvalBar($w)} { ::board::toggleEvalBar $w.board }
-  if {$::gameInfo(showMaterial)} { ::board::toggleMaterial $w.board }
 
   ::options.store ::infoBarMode normal
   ::board::addNamesBar $w.board gamePlayers
   ::board::addInfoBar $w.board gameInfoBar
+  ::board::showMaterial $w.board $::gameInfo(showMaterial)
 
-  set ::gameInfoBar(tb_BD_Material) "set ::gameInfo(showMaterial) \[::board::toggleMaterial $w.board\]"
+  set ::gameInfoBar(tb_BD_Material) {toggleShowMaterial}
   set ::gameInfoBar(tb_BD_Scorebar) [list apply {{w} {
     set ::showEvalBar($w) [::board::toggleEvalBar $w.board]
     unset -nocomplain ::mainEvalBarEngineID_
@@ -2197,7 +2220,7 @@ proc CreateGameInfo {} {
           -variable gameInfo(hideNextMove) -offvalue 0 -onvalue 1 -command updateBoard
 
   .main.gameInfo.menu add checkbutton -label GInfoMaterial -variable gameInfo(showMaterial) -offvalue 0 -onvalue 1 \
-          -command { toggleShowMaterial }
+          -command { showMaterialChanged }
 
   .main.gameInfo.menu add checkbutton -label GInfoFEN \
           -variable gameInfo(showFEN) -offvalue 0 -onvalue 1 -command updateBoard

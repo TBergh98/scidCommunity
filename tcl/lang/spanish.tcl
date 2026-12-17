@@ -168,6 +168,8 @@ menuText S WindowsTree "Ventana de árbol de aperturas" 6 {Abre/cierra la ventan
 menuText S WindowsBook "Ventana de libros de aperturas (Book)" 0 {Abrir/Cerrar la ventana de libros de aperturas (Book)}
 menuText S WindowsCorrChess "Ventana de Correo" 0 {Abrir/Cerrar la ventra de Correo}
 menuText S WindowsGraph "Gráfico de análisis" 0 {Abra la ventana de Gráfico con tiempos y evaluaciones de movimientos.}
+menuText S WindowsWebInterface "Interfaz Web" 0 {Inicie la interfaz web y ábrala en su navegador web (sirve su carpeta de bases y las bases de datos utilizadas recientemente)}
+menuText S WindowsWebStop "Detener interfaz web" 1 {Detener la interfaz web}
 menuText S WindowsPresentationBoard "Tablero de presentación" 0 {Abrir/cerrar una ventana de solo tablero que sigue al tablero principal, para un proyector o una segunda pantalla}
 menuText S WindowsPresentationFreeze "Congelar tablero de presentación" 0 {Detener/reanudar el tablero de presentación, para que se pueda navegar por el juego sin que el público lo vea.}
 translate S PresentationFrozen {Frozen: el tablero de presentación no sigue}
@@ -237,9 +239,6 @@ menuText S ToolsCtgConvert "Convertir CTG a OBR..." 0 {Convierta un libro ChessB
 menuText S ToolsRapidAnnotate "Anotar desde el gráfico de puntuación" 0 {Escribe las evaluaciones y anotaciones del gráfico de puntuación del motor en el juego actual (Ctrl+Shift+A)}
 menuText S ToolsDownloadTWIC "Descargar juegos TWIC" 0 {Descargar los últimos juegos The Week In Chess (TWIC)}
 menuText S ToolsConnectHardware "Conectar hardware" 0 {Conecta hardware externo"}
-menuText S ToolsConnectHardwareConfigure "Configuración..." 1 {Configuración}
-menuText S ToolsConnectHardwareNovagCitrineConnect "Conectar Novag" 0 {Conecta Novag}
-menuText S ToolsConnectHardwareInputEngineConnect "Conectar motor de entrada" 0 {Conecta un motor de entrada (e.d. DGT)}
 
 menuText S ToolsPInfo "Información del jugador" 16 \
   {Abre/actualiza la ventana de información del jugador}
@@ -275,6 +274,9 @@ menuText S ToolsImportFile "Importar un archivo de partidas PGN..." 2 \
   {Importa partidas de un archivo PGN}
 menuText S ToolsImportExportFolder "Importar/Exportar una Carpeta de Bases de Datos..." 0 \
   {Convierta cada archivo PGN y ChessBase de una carpeta en una base de datos Scid, o cada base de datos Scid en una base de ChessBase}
+menuText S DbImportLumbra "Importar Lumbra Gigabase" 7 {Importe Gigabase de Lumbra a una base de datos nueva o abierta, omitiendo los juegos que ya tiene}
+menuText S DbImportAjedrezCorr "Importar Correspondencia Ajedrez" 8 {Descargue los juegos por correspondencia de Ajedrez Data en una base de datos nueva o abierta, omitiendo los juegos que ya tiene}
+menuText S DbImportAjedrezOTB "Importación Ajedrez OTB" 16 {Descargue los juegos sobre el tablero de Ajedrez Data en una base de datos nueva o abierta, omitiendo los juegos que ya tiene}
 menuText S FileImportRTF "Importar juego RTF..." 0 \
   {Importar un juego desde un archivo RTF creado por scidCommunity}
 menuText S ToolsStartEngine1 "Empezar motor 1" 0  {Empieza el motor 1}
@@ -343,6 +345,7 @@ translate S RepetitionTwice {repetición doble}
 translate S RepetitionThreefold {Dibujar - Repetición de 3 pliegues}
 menuText S OptionsMovesSpace "Añadir espacios detrás del número de movimiento" 0 \
   {Añade espacios detrás del número de movimiento}
+menuText S OptionsMovesEngineMoveNumbers "Mover números en la ventana del motor" 0 {Mostrar números de movimiento en las líneas de la ventana del motor}
 menuText S OptionsMovesLichess "Formato Lichess/ChessBase para Anotaciones" 0 {Usar formato Lichess/ChessBase para marcadores de casillas y flechas}
 menuText S OptionsMovesKey "Teclado inteligente" 0 \
   {Activa/desactiva la función de autocompletado inteligente de movimientos con teclado}
@@ -365,6 +368,7 @@ menuText S OptionsWindowsDock "Ventanas en dique" 0 {Ventanas en dique}
 menuText S OptionsWindowsSaveLayout "Salvar disposición" 0 {Salva la disposición}
 menuText S OptionsWindowsRestoreLayout "Restaurar disposición" 0 \
   {Restaura la disposición}
+menuText S OptionsResetGeometry "Restablecer la geometría de la ventana" 0 "Forget every saved window position and size, and put the open windows back to the size their contents need"
 menuText S OptionsLayoutDefault "1 (predeterminado)" 0
 menuText S OptionsWindowsShowGameInfo "Mostrar información de la partida" 0 \
   {Muestrar información de la partida}
@@ -930,6 +934,36 @@ translate S StartPos {Posición inicial}
 translate S Total {Total}
 translate S readonly {sólo lectura}
 
+# Import a game collection (Database > Import Lumbra Gigabase, Import Ajedrez ...):
+translate S DbDlBusy {Ya se está importando una colección de juegos. Espere a que termine.}
+translate S DbDlTarget {Pon los juegos en:}
+translate S DbDlNewBase {Una nueva base de datos}
+translate S DbDlNoDuplicates {Los juegos que ya tiene una base de datos abierta (mismos jugadores, fecha, resultado y movimientos) se omiten, por lo que al volver a importarlos más tarde solo se agregan los juegos nuevos.}
+translate S DbDlNewBaseTitle {Nombra la nueva base de datos}
+translate S DbDlBaseOpen {La base de datos %s está abierta. Ciérrelo o elija otro nombre.}
+translate S DbDlConfirm {Los archivos %d, %s en total, se descargarán y descomprimirán. Desempaquetados, los juegos necesitan varias veces más espacio libre en el disco mientras se importan. ¿Continuar?}
+translate S DbDlDownloading {Descargando %s: %s de %s}
+translate S DbDlDownloadingNoSize {Descargando %s: %s}
+translate S DbDlUnpacking {Desembalando %s...}
+translate S DbDlFailed {%s no se pudo descargar:
+%s}
+translate S DbDlUnreachable {No se pudo acceder al servidor o ya no tiene el archivo.}
+translate S DbDlIncomplete {La descarga se detuvo antes de que llegara el archivo completo.}
+translate S DbDlNoDownloader {La descarga necesita curl o el paquete Tcl tls.}
+translate S DbDlNo7z {Para descomprimir un archivo .7z se necesita 7-Zip (7zz, 7z o 7za) o bsdtar. Instale uno de ellos o descomprima el archivo usted mismo y elija el archivo .pgn o .si5 que contiene.}
+translate S DbDlUnpackFailed {%s no se pudo descomprimir:
+%s}
+translate S DbDlNoGames {No se encontró ningún archivo PGN ni base de datos Scid en %s.}
+translate S DbDlNeedPgn {Este archivo es una base de datos Scid, que solo puede convertirse en una base de datos nueva. Para agregar juegos a una base de datos abierta, descargue uno de los archivos PGN.}
+translate S DbDlExists {%s ya existe. Elija otro nombre para la nueva base de datos.}
+translate S DbDlLumbraBrowser {Gigabase de Lumbra sólo se puede descargar desde su página web, que ahora se abrirá en su navegador.}
+translate S DbDlLumbraNew {Para obtener una nueva base de datos, descargue "Lumbra's Gigabase OTB, si5 - Scid 5.0" (o "Online"), o uno de los archivos PGN.}
+translate S DbDlLumbraUpdate {Para actualizar la base de datos, descargue un archivo PGN como "OTB parcial %d". Se omiten los juegos que ya tiene la base de datos.}
+translate S DbDlLumbraThenChoose {Cuando la descarga haya finalizado, elegirás el archivo descargado.}
+translate S DbDlLumbraWaiting {Haga clic en Aceptar cuando la descarga haya finalizado y luego elija el archivo descargado.}
+translate S DbDlLumbraFiles {Archivos Gigabase de Lumbra}
+translate S DbDlChooseFile {Elija el archivo Gigabase de Lumbra descargado}
+
 # Import games (skip duplicates):
 translate S ImportInto {Importar a:}
 translate S ImportStripComments {Eliminar comentarios de juegos importados}
@@ -949,6 +983,10 @@ translate S ErrNotOpen {Esta base de datos no está abierta.}
 translate S ErrReadOnly {Esta base de datos es de sólo lectura; no puede ser cambiada.}
 translate S ErrSearchInterrupted {La busqueda se interrumpió; los resultados son incompletos.}
 translate S ErrNoClockComments {No se encontraron comentarios de reloj [%clk] en este juego.    Agregue tiempos de reloj a través de la ventana de comentarios (Ctrl+E) para usar esta función.}
+translate S WebInterfaceMissing {La interfaz web (scid-web) no forma parte de esta instalación. Viene con los paquetes de lanzamiento posteriores a la versión 5.1.4.88.}
+translate S WebInterfaceFailed {La interfaz web no pudo iniciarse:}
+translate S WebInterfaceOpenBases {Las bases de datos abiertas en scidCommunity se abren en modo de solo lectura en la interfaz web. Para guardar juegos desde el navegador, primero cierre la base de datos aquí.\n\nUna base de datos abierta en el navegador no se puede abrir aquí hasta que se detenga la interfaz web.}
+translate S WebInterfaceOpenBasesWin {Las bases de datos abiertas en scidCommunity no se pueden abrir en la interfaz web. Para usar una en el navegador, ciérrela aquí primero.\n\nUna base de datos abierta en el navegador no se puede abrir aquí hasta que se detenga la interfaz web.}
 translate S ErrFileInUse {Error: el archivo ya está en uso. Cierre cualquier otra aplicación que utilice esta base de datos.}
 
 # Drag and drop
@@ -1081,6 +1119,7 @@ translate S TreeFindStalePos {La posición actual ya no coincide con la posició
 translate S TreeTitleRow \
 {Movim.                        ECO       Frecuencia   Puntu. AvElo Perf avLen AvAño %Tablas   %Ganar}
 translate S TreeTotal {TOTAL}
+translate S TreeWindowTitle {Árbol}
 translate S DoYouWantToSaveFirst {¿Quieres salvar primero?}
 translate S AddToMask {Añadir a máscara}
 translate S RemoveFromMask {Eliminar desde la máscara}
@@ -1264,6 +1303,7 @@ translate S ReviewVarLines {Variantes que escribir}
 translate S ReviewVarCp {Margen de variantes (cp)}
 translate S ReviewMoveWait {Esperar la profundidad de la revisión}
 translate S ReviewMovetime {Límite de tiempo (ms)}
+translate S ReviewCloudAdopted {%s from the cloud}
 translate S ReviewCloudEval {Cloud pre-pass}
 translate S ReviewEstimatedRating {valoración de rendimiento (de esta partida)}
 translate S ReviewOpeningMoves {Movimientos de apertura}
@@ -1277,14 +1317,17 @@ translate S ReviewWriting {Escribiendo el análisis...}
 translate S ReviewCoachSettings {Ajustes del entrenador...}
 translate S ReviewCoachNoModel {El texto del entrenador está activado, pero no hay ningún modelo configurado. Abra los ajustes del análisis y pulse Ajustes del entrenador... para elegir un proveedor y un modelo.}
 translate S ReviewCoachKept {Análisis cancelado: se conservaron %s de %s notas del entrenador.}
+translate S ReviewCoachFailed {Prosa del entrenador: %s de %s respuestas fallidas; %s regresó con prosa. El primer fracaso fue: %s}
 translate S ReviewCoachDiscarded {El análisis está completo, pero el texto del entrenador se descartó: se abrió otra partida mientras el modelo escribía.}
 translate S ReviewCoachSummaryLabel {Resumen}
 translate S ReviewCoachLevelLabel {Nivel}
 translate S ReviewCoachOpeningLabel {Apertura}
+translate S ReviewCoachOpeningPhase {Fase de apertura}
+translate S ReviewCoachMiddlegamePhase {Fase de medio juego}
+translate S ReviewCoachEndgamePhase {Fase de final}
 translate S ReviewCoachPhase {jugadas %d-%d - precisión B %.1f%% N %.1f%%, ACPL B %d N %d.}
 translate S ReviewReportMarker {Revisión de la partida}
 translate S ReviewReportSide {%s: %s%% de precisión, ACPL %d}
-translate S ReviewReportLabels {%s: %s}
 translate S ReviewReportKeyMoments {Momentos clave: %s}
 translate S ReviewReportPhases {Fases: %s}
 translate S ReviewReportPhase {%s: jugadas %d-%d (%s %.1f / %s %.1f)}
@@ -1339,6 +1382,8 @@ translate S EngineProtocol {Protocolo de comunicación}
 translate S EngineNotation {Notación de los movimientos.}
 translate S EngineFlipEvaluation {Voltear la perspectiva de evaluación}
 translate S EngineShowLog {Mostrar registro de comunicación}
+translate S EboardGuideReplay {Tablero electrónico: repetición guiada}
+translate S EboardGuideReplayTip {Una vez que hayas realizado el movimiento, el tablero se ilumina, continúa con el siguiente movimiento del juego.}
 translate S EngineNetworkd {Aceptar conexiones remotas}
 translate S EngineSelect {Seleccione el motor actual}
 translate S EngineAddLocal {Agregar un motor local}
@@ -1724,7 +1769,7 @@ translate S DBSelectSet {Vista}
 translate S DBSelectSetUse {Buscar esta vista}
 translate S DBSelectSetClose {cerrar vista}
 translate S MergedListTitle {Lista de juegos fusionados}
-translate S MergedViewTitle {View %s}
+translate S MergedViewTitle {Ver %s}
 translate S MergedPrev {página anterior}
 translate S MergedNext {Página siguiente}
 translate S MergedStatus {%s bases de datos, %s juegos; mostrando %s}
@@ -1754,6 +1799,7 @@ translate S SearchResultGone {La partida de la que procede este resultado ya no 
 translate S FilterAnd {Y (Restringir filtro)}
 translate S FilterOr {O (Añadir al filtro)}
 translate S FilterIgnore {IGNORAR (Poner a cero el filtro)}
+translate S FilterInvert {Invertir}
 translate S SearchType {Tipo de búsqueda:}
 translate S SearchBoardExact {Posición exacta (todas las piezas en las mismas casillas)}
 translate S SearchBoardPawns {Peones (igual material, todos los peones en las mismas casillas)}
@@ -2125,6 +2171,7 @@ translate S SoundsAnnounceNew {Anunciar nuevos movimientos cuando sean hechos}
 translate S SoundsMoveSoundOnly {Mover solo sonido (desactivar anuncios)}
 translate S SoundsAnnounceForward {Anunciar movimientos cuando avancemos un movimiento}
 translate S SoundsAnnounceBack {Anunciar movimiento cuando rectifiquemos o retrocedamos una jugada}
+translate S SoundsAnnotationCues {Señales sonoras para anotaciones (!!, !, !?, ?!, ?, ??) y comentarios al avanzar}
 translate S SoundsSoundDisabled {Scid no pudo encontrar el paquete de audio de Snack al inicio.\nEl sonido está desactivado.}
 
 # Upgrading databases:
@@ -2410,24 +2457,8 @@ translate S CCDlgLoginName  {Nombre de registro:}
 translate S CCDlgPassword   {Contraseña:}
 translate S CCDlgShowPassword {Mostrar contraseña}
 
-# Connect Hardware dialogs
-translate S ExtHWConfigConnection {Configurar hardware externo}
-translate S ExtHWPort {Puerto}
-translate S ExtHWEngineCmd {Comando del motor}
-translate S ExtHWEngineParam {Parámetro del motor}
-translate S ExtHWShowButton {Mostrar botón}
-translate S ExtHWHardware {Hardware}
-translate S ExtHWNovag {Novag Citrine}
-translate S ExtHWInputEngine {Motor de entrada}
-translate S ExtHWNoBoard {Sin tablero}
-translate S NovagReferee {Árbitro}
-
-# Input Engine dialogs
-translate S IEConsole {Consola de entrada del motor}
-translate S IESending {Movimientos enviados por}
-translate S IESynchronise {Sincronizar}
+# Rotate the board (board context menu)
 translate S IERotate  {Rotar}
-translate S IEUnableToStart {Imposible empezar con el motor de entrada:}
 
 translate S Board {Tablero}
 translate S showGameInfo {Mostrar información de la partida}
@@ -2463,6 +2494,7 @@ translate S NoSavedLayout {No saved layout yet: keeping this arrangement. Option
 translate S ConfirmStripGames {¿Quitar anotaciones de %d partidas seleccionadas?}
 
 translate S ConvertNullMove {Convertir movimientos nulos en comentarios}
+translate S ExportNagComments {Escribir símbolos que Lichess ignora (mejor movimiento, peor movimiento...) como comentarios}
 translate S SetupBoard {Tablero de configuración}
 translate S Rotate {Girar}
 translate S SwitchColors {Cambiar colores}
@@ -2521,6 +2553,8 @@ translate S Ambiguous {Ambiguo}
 #Preferences Dialog
 translate S OptionsToolbar "Barra de herramientas ventana principal"
 translate S OptionsBoard "Tablero"
+translate S OptionsAnalysis {Análisis}
+translate S OptionsEvalBarRange {Rango de barra de evaluación}
 translate S OptionsBoardSize "Tamaño del tablero"
 translate S OptionsBoardPieces "Estilo de piezas"
 translate S OptionsInternationalization "Internacionalización"
@@ -2682,6 +2716,41 @@ translate S CQLUnreadableGames {%d partida(s) no se pudieron leer}
 
 # A refused annotation symbol on a full move (addNag says so in the info line).
 translate S NagLimitReached {This move already carries the maximum number of annotation symbols}
+
+translate S StackTitle {Editar pila}
+translate S StackEdit {Editar pila}
+translate S StackChain {Cadena}
+translate S StackWholeChain {Aplicado a toda la cadena.}
+translate S StackEvaluates {Se evalúa como}
+translate S StackStep {Paso}
+translate S StackOperator {Operador}
+translate S StackGroup {Grupo}
+translate S StackUngroup {Desagrupar}
+translate S StackGroupNeeds {El grupo envuelve los pasos que se encuentran en la misma lista; estos están dentro de diferentes corchetes. Desagrúpalos primero.}
+translate S StackMatchInverted {Partido invertido}
+translate S StackNegate {Negar pila}
+translate S StackApply {Aplicar y volver a ejecutar}
+translate S StackInvert {Invertir}
+translate S StackInvertHint {complemento del resultado anterior}
+translate S StackRemoved {%s juegos eliminados}
+translate S StackRemovedOne {1 juego}
+translate S StackRemove {Eliminar}
+translate S StackNone {No se aplica nada a toda la cadena.}
+translate S StackNothing {Nada que volver a ejecutar.}
+translate S StackFreeTip {Nada que volver a ejecutar: los pasos anteriores al consejo ya están ahí, en las bases de datos %s.}
+translate S StackRerun {Vuelve a ejecutar %s de %s pasos en %s bases de datos.}
+translate S StackReplaying {Reaplicando la pila}
+translate S StackReplayingBase {Reaplicando la pila a %s}
+translate S StackReapplying {Reaplicando el paso %s de %s: %s}
+translate S StackEarlier {… %s antes}
+translate S StackInvertLine {invertir todo ese resultado}
+translate S StackRemoveLine {luego elimina los juegos %s}
+translate S StackRemoveLineOne {luego elimina 1 juego}
+translate S StackHeader {búsqueda de encabezado}
+translate S StackPosition {Posición}
+translate S StackCQL {CQL}
+translate S StackTags {Etiquetas}
+translate S MergedRemoveFromFilter {Quitar del filtro}
 }
 # end of english.tcl
 

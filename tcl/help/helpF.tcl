@@ -82,23 +82,25 @@ set helpText(F,Index) {<h1>Index des rubriques d'aide scidCommunity</h1>
   <li><a Annotating>Annotation de parties</a></li>
   <li><a BatchAnnotate>Annotation en lots</a> (une sélection de parties)</li>
   <li><a PGNChessDB>Arbre de ChessDB (bouton fenêtre PGN)</a></li>
+  <li><a TreeMasks>Arbres, masque</a></li>
   <li><a Author>Auteur, contact</a></li>
   </ul>
   
   <h3>B</h3>
   <ul>
   <li><a PGNTablebase>Base de finales (bouton fenêtre PGN)</a></li>
+   <li><a Switcher>Base de données : changer de base </a> </li>
+   <li><a Formats>Base de données : formats de fichiers</a></li>
+   <li><a Sorting>Base de données : tri</a></li>
   </ul>
   
   <h3>C</h3>
   <ul>
   <li><a CQL>Chess Query Language (CQL)</a></li>
   <li><a ImportChessCom>Chess.com, importation de jeux depuis </a></li>
-  <li><a ECO>Classification d'ouverture (ECO)</a></li>
   <li><a ECO>Classification des ouvertures ECO</a></li>
   <li><a Clipbase>Clipbase</a></li>
   <li><a ReviewMoveButton><b>Commentaire de coups</b></a> (bouton fenêtre moteur)</li>
-  <li><a Compact>Compactage d'une base de données</a></li>
   <li><a Compact>Compactage de base de données</a></li>
   <li><a Hints>Conseils</a></li>
   <li><a Author>Contact (coordonnées de l’auteur)</a></li>
@@ -112,18 +114,16 @@ set helpText(F,Index) {<h1>Index des rubriques d'aide scidCommunity</h1>
   <ul>
   <li><a LichessTournament>Diffusions de tournois Lichess</a></li>
   <li><a Flags>Drapeaux</a></li>
-  <li><a Flags>Drapeaux de parties</a></li>
   </ul>
   
   <h3>E</h3>
   <ul>
-  <li><a HardwareConfig>Échiquier électronique DGT </a></li>
-  <li><a HardwareConfig>Échiquier électronique Novag Citrine </a></li>
+  <li><a ECO>ECO, Classification des ouvertures</a></li>
   <li><a Comment>Éditeur de commentaires</a></li>
   <li><a FICS Training>Entraînement : cours FICS</a></li>
   <li><a OpeningTrainer>Entraînement : ouvertures</a></li>
-  <li><a TacticsTrainer>Entraînement : Tactiques</a></li>
-  <li><a FindBestMove>Entraînement : Trouver le meilleur coup</a></li>
+  <li><a TacticsTrainer>Entraînement : tactiques</a></li>
+  <li><a FindBestMove>Entraînement : trouver le meilleur coup</a></li>
   <li><a Export>Exportation de parties vers des fichiers texte</a></li>
   </ul>
   
@@ -131,7 +131,6 @@ set helpText(F,Index) {<h1>Index des rubriques d'aide scidCommunity</h1>
   <ul>
   <li><a Tree>Fenêtre arbre</a></li>
   <li><a Switcher>Fenêtre changer de base </a> </li>
-  <li><a Switcher>Fenêtre changer de base de données </a> </li>
   <li><a PInfo>Fenêtre d'informations sur le joueur </a> </li>
   <li><a Reports Player>Fenêtre de rapport du joueur </a> </li>
   <li> <a PList> Fenêtre de recherche de joueur </a> </li>
@@ -150,10 +149,8 @@ set helpText(F,Index) {<h1>Index des rubriques d'aide scidCommunity</h1>
   <li><a FICS>FICS, jouer sur Internet</a></li>
   <li><a FICSfindOpp>FICS, trouver un adversaire </a></li>
   <li><a Searches Filter>Filtre </a></li>
-  <li><a Searches Filter>Filtre de recherche</a></li>
   <li><a Export>Filtre, exportation</a></li>
   <li><a Formats>Formats de fichiers</a></li>
-  <li><a Formats>Formats de fichiers de base de données</a></li>
   <li><a GameList Browsing>Fusion de parties</a></li>
   </ul>
   
@@ -186,25 +183,24 @@ set helpText(F,Index) {<h1>Index des rubriques d'aide scidCommunity</h1>
   <li><a GameList>Liste de parties (fenêtre)</a> </li>
   <li><a Engine Configure>Liste des moteurs </a></li>
   <li><a Book>Livres</a></li>
-  <li><a BookTuning>Livres (réglage)</a></li>
+  <li><a BookTuning>Livres (réglages)</a></li>
   </ul>
   
   <h3>M</h3>
   <ul>
   <li><a Maintenance>Maintenance de base de données</a></li>
   <li><a TreeMasks>Masques pour arbres</a></li>
-  <li><a TreeMasks>Masques pour l’arbre</a></li>
-  <li><a HardwareConfig>Matériel externe (Novag, DGT...)</a></li>
+  <li><a Eboards>Matériel externe (échiquier électroniques)</a></li>
   <li><a Tree Best> Meilleures parties</a></li>
   <li><a Menus Help>Menu Aide</a></li>
   <li><a Menus Database>Menu Base de données</a></li>
   <li><a Menus Search>Menu de recherche</a></li>
   <li><a Menus Edit>Menu Édition </a></li>
+   <li><a Menus Windows>Menu Fenêtres</a></li>
   <li><a Menus File>Menu Fichier</a></li>
   <li><a Menus Play>Menu Jouer</a></li>
   <li><a Menus Tools>Menu Outils </a></li>
-  <li><a Menus Game>Menu partie</a></li>
-  <li><a Menus Windows>Menu Windows</a></li>
+  <li><a Menus Game>Menu Partie</a></li>
   <li><a Menus>Menus</a></li>
   <li><a Metadata>Métadonnées</a></li>
   <li><a Metadata>Métadonnées Dublin Core</a></li>
@@ -229,7 +225,6 @@ set helpText(F,Index) {<h1>Index des rubriques d'aide scidCommunity</h1>
   <ul>
   <li><a Maintenance Twins>Parties en doublon</a></li>
   <li><a Pgnscid>Pgnscid</a></li>
-  <li><a InputEngine> Pilotes de moteur d'entrée </a></li>
   <li><a Options Fonts>Polices</a></li>
   </ul>
   
@@ -247,8 +242,9 @@ set helpText(F,Index) {<h1>Index des rubriques d'aide scidCommunity</h1>
   <li><a Searches Moves>Recherche de séquences de coups</a></li>
   <li><a Tmt>Recherche de tournoi</a></li>
   <li><a Searches>Recherches</a></li>
-  <li><a Searches Material>Recherches de matériaux/motifs</a></li>
+  <li><a Searches Material>Recherches de matériel/motifs</a></li>
   <li><a Searches Board>Recherches de parties</a></li>
+  <li><a Searches Filter>Recherche, filtre</a></li>
   </ul>
   
   <h3>S</h3>
@@ -264,19 +260,10 @@ set helpText(F,Index) {<h1>Index des rubriques d'aide scidCommunity</h1>
   <h3>T</h3>
   <ul>
   <li><a Crosstable>Table de tournoi </a> </li>
-  <li><a DownloadTWIC>Téléchargements TWIC (La semaine des échecs) </a></li>
+  <li><a DownloadTWIC>Téléchargements les parties TWIC </a></li>
   <li><a GameList Browsing>Télécharger et fusionner des parties</a></li>
-  <li><a DownloadTWIC>Télécharger les jeux TWIC </a></li>
   <li><a LichessTournament>Tournois Lichess, diffusion</a></li>
   <li><a Sorting>Tri d'une base de données</a></li>
-  <li><a Sorting>Tri de base de données</a></li>
-  </ul>
-  
-  <h3>U</h3>
-  <ul>
-  <li><a Novag>Utilisation de Novag Citrine</a></li>
-  <li><a InputEngine>Utilisation DGT</a></li>
-  <li><a HardwareConfig>Utilisation du matériel (Novag, DGT)</a></li>
   </ul>
   
   <h3>V</h3>
@@ -293,8 +280,8 @@ set helpText(F,Index) {<h1>Index des rubriques d'aide scidCommunity</h1>
 set helpTitle(F,Guide) "Guide rapide d'utilisation de scidCommunity"
 set helpText(F,Guide) {<h1>Guide rapide d'utilisation de scidCommunity</h1>
   <p>
-  scidCommunity est une application de base de données d'échecs ; avec elle, vous pouvez
-  lire bases de données de jeux d'échecs, éditer des parties et
+  scidCommunity est un logiciel de base de données d'échecs ; avec lui, vous pouvez
+  consulter des bases de données de parties d'échecs, éditer des parties et
   <a Searches>rechercher</a> des parties selon divers critères.
   </p>
   <p>
@@ -306,23 +293,23 @@ set helpText(F,Guide) {<h1>Guide rapide d'utilisation de scidCommunity</h1>
   <p>
   Vous pouvez utiliser scidCommunity pour ajouter des parties d'échecs à une base de
   données, en utilisant le clavier ou la souris pour entrer des coups. Voir la page
-  d'aide sur <a Moves>entrer des coups d'échecs</a> pour plus de détails.
+  d'aide <a Moves>entrer des coups d'échecs</a> pour plus de détails.
   </p>
   <p>
   Vous pouvez également utiliser scidCommunity comme navigateur de fichiers
   <a PGN>PGN</a>, en collant du texte <a PGN>PGN</a> dans <a Import>la fenêtre
   d’import</a> ou en ouvrant un fichier <a PGN>PGN</a> dans scidCommunity. Cependant,
   les fichiers <a PGN>PGN</a> ne peuvent pas être modifiés par scidCommunity (il les
-  ouvre en lecture seule) et ils utilisent plus de mémoire et sont plus lents à charger,
-  donc pour les gros fichier <a PGN>PGN</a>, il est recommandé de créer une base de
-  données scidCommunity à partir d'eux d'abord avec l’utilitaire <a Pgnscid>pgnscid</a>.
+  ouvre en lecture seule) et ils utilisent plus de mémoire et sont plus lents à charger.
+  Pour les gros fichier <a PGN>PGN</a>, il est recommandé de d’abord créer une base de
+  données scidCommunity à partir d'eux avec l’utilitaire <a Pgnscid>pgnscid</a>.
   </p>
   <p>
   Les fenêtres peuvent être utilisées en mode ancré ou comme fenêtres indépendantes
   (option à cocher dans le menu options). En mode ancré, les fenêtres les plus
   importantes sont intégrées dans une fenêtre principale. Les fenêtres peuvent être
   réorganisées en faisant un clic droit sur l'onglet (là où se trouve le titre de la
-  fenêtre) et en faisant glisser les onglets d'un bloc à un autre. Le menu pour chacun
+  fenêtre) et en faisant glisser les onglets d'un bloc à un autre. Le menu pour chaque
   fenêtre qui en possède un (marquée d'un triangle à gauche de l'onglet) s'ouvre en
   faisant un clic gauche sur l'onglet.
   </p>
@@ -391,7 +378,7 @@ set helpText(F,Hints) {<h1>Conseils scidCommunity</h1>
   <h4>Comment puis-je voir le code d'ouverture ECO pour la position actuelle ?</h4>
   <p>
   Le code ECO est affiché sur la ligne inférieure de la zone d’information sur la
-  partie, sous l'échiquier dans le <a MainWindow>fenêtre principale</a>, si le fichier
+  partie, sous l'échiquier dans la <a MainWindow>fenêtre principale</a>, si le fichier
   de classement ECO (<b>scid.eco</b>) est chargé. <br> La page d’aide <a ECO>codes
   ECO</a> explique comment charger un fichier de classification ECO et choisir les
   options afin qu'il soit chargé à chaque démarrage de scidCommunity.
@@ -415,8 +402,8 @@ set helpText(F,Hints) {<h1>Conseils scidCommunity</h1>
   <h4>Chaque fois que j'entre un coup quand il en existe déjà un autre, une boîte de
   dialogue "Remplacer le coup ?" apparaît. Comment puis-je éviter cela ?</h4>
   <p>
-  Désactiver l’option <b>Demander avant de remplacer les coups</b> dans le <menu>Options
-  : coups</menu>. Ou bien, prenez l'habitude de reprendre vos coups en utilisant un
+  Désactiver l’option <b>Demander avant de remplacer les coups</b> dans <menu>Options :
+  coups</menu>. Ou bien, prenez l'habitude de reprendre vos coups en utilisant un
   clic-droit, ce qui supprime le coup du jeu si vous êtes au dernier coup du jeu.
   </p>
   
@@ -454,8 +441,8 @@ set helpText(F,Hints) {<h1>Conseils scidCommunity</h1>
   Comment puis-je tous les corrigez ?</h4>
   <p>
   Vous pouvez modifier des noms individuels ou vérifier l'orthographe de tous les noms
-  dans une base de données avec les commandes dans le <menu>Base de données :
-  maintenance des noms</menu>. Voir la page <a Maintenance Editing>maintenance</a>.
+  dans une base de données avec les commandes dans <menu>Base de données : maintenance
+  des noms</menu>. Voir la page <a Maintenance Editing>maintenance</a>.
   </p>
   
   <h4>J'ai deux bases de données ouvertes : une avec mes propres parties et une grande
@@ -476,86 +463,85 @@ set helpText(F,Hints) {<h1>Conseils scidCommunity</h1>
 set helpTitle(F,MainWindow) "Fenêtre principale de scidCommunity"
 set helpText(F,MainWindow) {<h1>Fenêtre principale de scidCommunity</h1>
   <p>
-  La fenêtre principale de scidCommunity affiche la position actuelle sur le tableau du
-  jeu actif et informations sur le jeu actuel et la base de données.
-  Des pages d'aide distinctes décrivent le <a Menus>menus</a> et les moyens de
-  <a Moves>entrer des coups d'échecs</a>.
+  La fenêtre principale de scidCommunity montre la position actuelle sur l’échiquier
+  actif et les informations sur la partie et la base de données actuels. Des pages
+  d'aide distinctes décrivent le <a Menus>menus</a> et les moyens d’<a Moves>entrer des
+  coups d'échecs</a>.
   </p>
   
-  <h3>L'espace d'informations sur le jeu</h3>
+  <h3>L'espace d'informations sur la partie</h3>
   <p>
-  La zone située sous l'échiquier affichant des informations sur le jeu est
-  appelé le <term>zone d'informations sur le jeu</term>.  Ses trois premiers
-  les lignes affichent des informations telles que les joueurs, leur pays, leur résultat,
-  date et lieu.  Ces informations sont tirées du PGN des jeux
-  en-tête. Pour afficher les informations sur le pays, les champs
-  WhiteCountry/BlackCountry doivent être disponibles. La quatrième ligne
-  indique la position actuelle dans le jeu et quel est le prochain mouvement
-  est.
+  La zone située sous l'échiquier affichant des informations sur la partie est appelé le
+  <term>zone d'informations sur la partie</term>. Ses trois premières lignes affichent
+  des informations telles que les joueurs, leur pays, le résultat, la date et le lieu.
+  Ces informations sont tirées de l’en-tête du fichier PGN. Pour afficher les
+  informations sur le pays, les champs WhiteCountry/BlackCountry doivent être remplies.
+  La quatrième ligne indique la position actuelle dans la partie et le prochain coup.
   </p>
   <p>
-  De plus, les drapeaux définis pour un jeu donné sont affichés. Ici, personnalisé
-  les drapeaux n'apparaissent que par leur numéro respectif alors que la norme
-  les drapeaux montrent également leur signification textuelle.
+  De plus, les drapeaux définis pour une partie donnée sont affichés. Les drapeaux
+  personnalisé n'apparaissent que par leur numéro respectif alors que les drapeaux
+  standards montrent également leur signification textuelle.
   </p>
   <p>
-  A côté des drapeaux un lien appelé <term>Bavoir</term> peut apparaître au cas où le
-  L'en-tête PGN contient un lien bibliographique, c'est-à-dire. un lien vers les échecs
-  littérature. Ce lien doit être placé dans un champ d'en-tête spécial
-  appelé <term>Bavoir</term> et relie le jeu à une base de données BibTeX contenant
-  les informations bibliographiques. Cette liaison est effectuée par presque
-  structure LaTeX standard, c'est-à-dire la <term>Bavoir</term> champ
-  contient d'abord la clé BibTeX. Informations supplémentaires (par exemple page,
-  numéro de jeu...) peut être ajouté par <b>, ajouter des informations</b>. Donner plus que
-  un lien bibliographique plusieurs de ces entrées peuvent être séparées par
-  <b> ; </b> (c'est-à-dire espace point-virgule espace). Pour résoudre le problème bibliographique
-  référence, scidCommunity recherche d'abord un fichier .bib nommé comme la base de données
-  dans le répertoire de la base de données. S'il ne trouve pas un tel fichier, il a recours
-  à <b>~/.scid/data/Bookshelf.bib</b>.
+  A côté des drapeaux un lien appelé <term>Bib</term> peut apparaître au cas où
+  l'en-tête PGN contient un lien bibliographique, c'est-à-dire. un lien vers la
+  littérature échiquéenne. Ce lien doit être placé dans un champ d'en-tête spécial
+  appelé <term>Bib</term> et relie la partie à une base de données BibTeX contenant les
+  informations bibliographiques. Ce lien est effectuée par une structure LaTeX presque
+  standard, c'est-à-dire que le champ <term>Bib</term> contient d'abord la clé BibTeX.
+  Des informations supplémentaires (par exemple page, numéro de jeu...) peuvent être
+  ajoutées par <b>ajouter des informations</b>. Pour donner plus qu’un lien
+  bibliographique, les différentes entrées peuvent être séparées par <b> ; </b>
+  (c'est-à-dire espace point-virgule espace). Pour trouver la référence bibliographique
+  référence, scidCommunity recherche d'abord un fichier .bib nommé comme la base de
+  données dans le répertoire de la base de données. S'il ne trouve pas un tel fichier,
+  il a recours à <b>~/.scid/data/Bookshelf.bib</b> dans le dossier <b>data</b> du
+  répertoire de l’utilisateur de scidCommunity(<b>~/.scidX.Y/data/</b> sous Linux,
+  <b>~/Library/Application Support/scidCommunity/data/</b> sous macOS,
+  <b>%APPDATA%\scidCommunity\data\</b> sous Windows).
   </p>
   <p>
-  La cinquième ligne montre le <a ECO>ÉCO</a> (Encyclopédie des échecs
-  Ouvertures) pour le poste actuel, si le poste apparaît dans
-  le fichier ECO utilisé.
+  La cinquième ligne montre le code <a ECO>ECO</a> (Encyclopédie des échecs Ouvertures)
+  pour la position actuelle, si la position apparaît dans le fichier ECO utilisé.
   </p>
   <p>
-  Si scidCommunity peut trouver un fichier photo approprié (soit dans ~/.scid, soit dans le fichier de scidCommunity
-  répertoire de partage dans le dossier photos) et photos pour les joueurs
-  existent, ces photos apparaissent également dans la zone d'information. (Convient
-  les fichiers photo peuvent être téléchargés à partir du <url
-  http://scid.sourceforge.net/>Site Web de la communauté scid</url>; un document de
-  leur format est contenu dans ces fichiers.) Cependant, le lecteur
-  les photos ont tendance à cacher du texte dans la zone d’information.  Par conséquent,
-  ils peuvent être réduits temporairement en cliquant dessus.
+  Si scidCommunity peut trouver un fichier photo approprié (soit dans ~/.scid, soit dans
+  le répertoire partagé de scidCommunity dans le dossier photos) et que des photos pour
+  les joueurs existent, ces photos apparaissent également dans la zone d'information.
+  (Les fichiers photo peuvent être téléchargés à partir du site web de scidCommunity
+  <url http://scid.sourceforge.net/> scid</url>; la documentation sur leur format est
+  contenu dans ces fichiers.) Cependant, les photos ont tendance à cacher du texte dans
+  la zone d’information. Par conséquent, elles peuvent être réduites temporairement en
+  cliquant dessus.
   </p>
   <p>
-  La zone d'informations du jeu comporte un menu activé avec le bouton droit de la souris,
-  avec des options pour masquer le prochain mouvement (utile si vous vous entraînez à l'aide d'un jeu
-  et je veux deviner chaque coup) et supprimer ou restaurer la partie en cours.
-  Vous pouvez également activer ce menu sans utiliser la souris, en appuyant sur la touche
-  <b>[F9]</b> touche de fonction.
+  La zone d'informations du jeu comporte un menu activé par un clic-droit, avec des
+  options pour masquer le prochain coup (utile si vous vous entraînez à l'aide d'une
+  partie et voulez deviner chaque coup) et pour supprimer ou restaurer la partie en
+  cours. Vous pouvez également activer ce menu sans utiliser la souris, en appuyant sur
+  la touche <b>[F9]</b>.
   </p>
   <p>
-  Sur le côté droit du tableau, le bilan matière peut être
-  affiché par des symboles de petites pièces. Par ex. si les blancs ont capturé un
-  fou tandis que les noirs ont capturé un chevalier, un fou blanc et un noir
-  le chevalier se présente.
+  Sur le côté droit de l’échiquier, le bilan matériel peut être affiché par des symboles
+  de petites pièces. Par exemple si les blancs ont capturé un fou tandis que les noirs
+  ont capturé un cavalier, un fou blanc et un cavalier noir apparaissent.
   </p>
   <h3>La barre d'état</h3>
   <p>
-  La barre d'état affiche des informations sur la base de données actuelle.
-  Le premier champ indique le statut du jeu : <b>XX</b> ça veut dire que ça a été
-  modifié et pas encore enregistré, alors que <b>--</b> signifie qu'il est inchangé,
-  et <b>%%</b> indique que la base de données est en lecture seule (non modifiable).
+  La barre d'état affiche des informations sur la base de données actuelle. Le premier
+  champ indique le statut de la partie : <b>XX</b> signifie qu’elle a été modifiée et
+  pas encore enregistrée, alors que <b>--</b> signifie qu'elle est inchangée, et
+  <b>%%</b> indique que la base de données est en lecture seule (non modifiable).
   </p>
   <p>
-  Si vous souhaitez qu'une base de données soit ouverte en lecture seule, définissez simplement les autorisations
-  de ses fichiers scidCommunity, ou au moins de son fichier d'index, par exemple :
-  <b>chmod a-w monfichier.si3</b>
-  en tant que commande shell, et elle sera ouverte en lecture seule par scidCommunity.
+  Si vous souhaitez qu'une base de données soit ouverte en lecture seule, définissez
+  simplement les autorisations de ses fichiers scidCommunity, ou au moins de son fichier
+  d'index, par exemple : <b>chmod a-w monfichier.si3</b> dans une commande shell, et
+  elle sera ouverte en lecture seule par scidCommunity.
   </p>
   <p>
-  La barre d'état indique également combien de jeux sont actuellement dans le
+  La barre d'état indique également combien de parties sont actuellement dans le
   <a Searches Filter>filtre</a>.
   </p>
   
@@ -565,47 +551,45 @@ set helpText(F,MainWindow) {<h1>Fenêtre principale de scidCommunity</h1>
 
 
 set helpTitle(F,Menus) "Menus"
-set helpText(F,Menus) {<h1>scidCommunity menus</h1>
+set helpText(F,Menus) {<h1>Menus de scidCommunity</h1>
   
-  <h3><name File>File</name></h3>
+  <h3><name File>Fichier</name></h3>
   <ul>
-  <li><menu>New</menu>: Creates a new empty scidCommunity database.</li>
-  <li><menu>Open</menu>: Opens an existing scidCommunity database.</li>
-  <li><menu>Finder</menu>: Opens the <a Finder>File Finder</a>.</li>
-  <li><menu>Bookmarks</menu>: <a Bookmarks>Bookmarks</a> and bookmark
-  functions.</li>
+  <li><menu>Nouvelle</menu>: Crée une nouvelle base de donnée scidCommunity vide</li>
+  <li><menu>Ouvrir</menu>: Ouvre une base de donnée scidCommunity existante</li>
+  <li><menu>Explorer</menu>: Ouvre <a Finder>l’explorateur de fichier</a>.</li>
+  <li><menu>Signets</menu>: Gestion des <a Bookmarks>signets</a>.</li>
   <br>
-  <li><menu>Open base as tree</menu>: Opens the tree window for a
-  selected database.</li>
-  <li><menu>Open recent base as tree</menu>: Offers a list of recently
-  opened bases to get their tree window.</li>
+  <li><menu>Ouvrir base comme arbree</menu>: Ouvre la fenêtre pour la base selectionnée</li>
+  <li><menu>Ouvrir base récente comme arbree</menu>: Propose une liste de bases
+  récemment ouvertes pour en ouvrir les fenêtres arbre.</li>
   <br>
-  <li><menu>Open Lichess Tournament</menu>: Downloads and opens live Lichess tournament broadcast games.</li>
-  <li><menu>Import my Lichess</menu>: Imports games from your Lichess account.</li>
-  <li><menu>Import my chess.com</menu>: Imports games from your chess.com account.</li>
+  <li><menu>Ouvrir Tournoi LIchess</menu>: Télécharger et ouvrir des tournois Lichess diffusés en temps réel.</li>
+  <li><menu>Importer mes parties Lichess</menu>: Importer des parties depuis votre compte Lichess.</li>
+  <li><menu>Importer mes parties chess.com</menu>: Importer des parties depuis votre compte chess.com.</li>
   <br>
-  <li>1/2/3/4/5/...</li> Offers a list of recently used databases for
-  easy recall.</li>
-  <li><menu>Exit</menu>: Exits scidCommunity.</li>
+  <li>1/2/3/4/5/...</li> Liste de bases de données utilisées récemment pour ouverture
+  facile.</li>
+  <li><menu>Quitter</menu>: Quitter scidCommunity.</li>
   </ul>
   
-  <h3><name Database>Database</name></h3>
+  <h3><name Database>Base</name></h3>
   <ul>
-  <li><menu>Close</menu>: Closes the current scidCommunity database.</li>
-  <li><menu>Load at Startup</menu>: Toggles whether the current database loads at startup.</li>
+  <li><menu>Fermer</menu>: Fermer la base de données scidCommunity actuelle.</li>
+  <li><menu>Charger au démarrage</menu>: Sélectionner pour charger ou non la base actuelle au démarrage.</li>
   <br>
-  <li><menu>Copy All Games</menu>: Submenu to copy all games to another database.</li>
+  <li><menu>Copier toutes les parties</menu>: Sous-menu pour copier toutes les parties vers une autre base de données.</li>
   <ul>
-  <li><menu>New Database</menu>: Creates a new database and copies all games.</li>
-  <li><menu>Other Databases</menu>: Lists available databases to copy to.</li>
+  <li><menu>Nouvelle base</menu>: Crée une nouvelle base et copier toutes les parties.</li>
+  <li><menu>Autres bases</menu>: List les bases de données disponibles pour copier vers.</li>
   </ul>
-  <li><menu>Export Filter</menu>: Exports games matching the current filter.</li>
+  <li><menu>Exporter les parties filtrées</menu>: Exporter les parties correspondant aux parties filtrées.</li>
   <ul>
-  <li><menu>PGN</menu>: Exports to <a PGN>PGN</a> format.</li>
-  <li><menu>HTML</menu>: Exports to HTML format.</li>
-  <li><menu>HTML with JavaScript</menu>: Exports to interactive HTML format.</li>
+  <li><menu>PGN</menu>: Exporter au format <a PGN>PGN</a> .</li>
+  <li><menu>HTML</menu>: Exporter au format HTML</li>
+  <li><menu>HTML avec JavaScript</menu>: Exporter au format HTML interactif</li>
   </ul>
-  <li><menu>Import File</menu>: Submenu to import <a PGN>PGN</a> files into databases.</li>
+  <li><menu>Importer fichier File</menu>: Sous-menu pour importer un fichier <a PGN>PGN</a> dans une base de données.</li>
   <br>
   <li><menu>Maintenance</menu>: Database <a Maintenance>maintenance</a> utilities.</li>
   <ul>
@@ -768,14 +752,8 @@ set helpText(F,Menus) {<h1>scidCommunity menus</h1>
   window.</li>
   <li><menu>Book Tuning</menu>: Opens the <a BookTuning>book tuning</a> window.</li>
   <li><menu>Download TWIC</menu>: <a DownloadTWIC>Downloads</a> the latest This Week In Chess games.</li>
-  <li><menu>Connect Hardware</menu>: Allows <a HardwareConfig>external hardware</a> to be
-  used to enter moves (e.g. DGT electronic chessboard, Novag Citrine).</li>
-  <ul>
-  <li><menu>Configure</menu>: Allows <a HardwareConfig>basic parameters</a>
-  to be set for usage of external hardware.</li>
-  <li><menu>Input Engine Connect</menu>: Connects/disconnects <a InputEngine>input engine</a>.</li>
-  <li><menu>Novag Citrine Connect</menu>: Connects/disconnects <a Novag>Novag Citrine</a> board.</li>
-  </ul>
+  <li><menu>Connect Hardware...</menu>: Explains how to use an
+  <a Eboards>electronic chess board</a> (e-board) to enter moves.</li>
   <br>
   <li><menu>Player Information</menu>: Displays <a PInfo>player information</a>
   for the White or Black player of the current game.</li>
@@ -826,9 +804,9 @@ set helpText(F,Menus) {<h1>scidCommunity menus</h1>
 set helpTitle(F,Moves) "Saisir des mouvements"
 set helpText(F,Moves) {<h1>Saisir des coups d'échecs</h1>
   <p>
-  Dans scidCommunity, vous pouvez saisir les mouvements d'un jeu en utilisant le
-  la souris ou le clavier. Lorsque vous déplacez la souris sur un carré,
-  celui-ci et un autre carré changeront de couleur s'il y a une autorisation légale
+  Dans scidCommunity, vous pouvez saisir les coups d'une partie en utilisant
+  la souris ou le clavier. Lorsque vous déplacez la souris sur une case,
+  celle-ci et une autre case changeront de couleur s'il y a une possibilitél légale
   se déplacer vers ou depuis cette case. C'est le <term>déménagement suggéré</term>.
   Pour effectuer ce mouvement, cliquez simplement sur le <term>gauche</term> bouton de la souris.
   Vous pouvez désactiver la suggestion de déplacement à l'aide du menu Options si cela vous ennuie.
@@ -3870,10 +3848,6 @@ set helpText(F,Formats) {<h1>Formats de fichiers scidCommunity</h1>
   Le format de fichier EPD est décrit dans le <a Author Related>Norme PGN</a>.
   </p>
   <p>
-  Un fichier email (suffixe : ".sem") pour une base de données stocke les détails des opposants
-  à qui vous envoyez des e-mails.
-  </p>
-  <p>
   Les paramètres de recherche d'en-tête peuvent être enregistrés et rappelés à l'aide du
   <b>Mise en page</b> bouton dans le <a Searches Header>Recherche d'en-tête</a>
   fenêtre. Les mises en page nommées sont stockées dans le fichier de préférences de scidCommunity
@@ -4881,309 +4855,8 @@ set helpText(F,BookTuning) {<h1>Réglage du livre </h1>
 }
 
 
-set helpTitle(F,Novag) "Connexion de l'échiquier Novag Citrine"
-set helpText(F,Novag) {<h1>Connexion de l'échiquier Novag Citrine </h1>
-   <p>
-   Le Novag Citrine est un échiquier en bois pouvant être interfacé
-   depuis un PC au moyen d'une connexion série. Il peut être utilisé avec scidCommunity
-   pour participer à des jeux, jouer contre un adversaire informatique ou sur FICS
-   offrant une interface d'échecs "naturelle".
-   </p>
-   <p>
-   <b>Remarque </b> : Avant que la carte puisse être utilisée, il faut <a
-   HardwareConfig> configurer le port à utiliser. </a>
-   </p>
-   <p>
-   Une fois le port approprié défini, choisissez Outils / Connecter le matériel /
-   Connectez Novag Citrine pour brancher la carte, ou cliquez simplement sur le
-   bouton de connexion matérielle <button tb_eng_disconnected>. Ceci
-   Le bouton affiche également l'état <a HardwareStatus> du
-   connexion.</a>
-
-   ###--- Description détaillée requise ---###
-   </p>
-  <p><footer>(Mise à jour : scidCommunity, avril 2026)</footer></p>
-}
 
 
-set helpTitle(F,HardwareConfig) "Connexion de matériel externe"
-set helpText(F,HardwareConfig) {<h1>Connexion de matériel externe</h1>
-  Il existe deux types de matériel pouvant être utilisés avec scidCommunity pour jouer
-  ou des jeux d'entrée. Sélectionnez parmi les <term>Matériel</term> liste celui
-  vous souhaitez utiliser :
-  <ul>
-    <li><term>Citrine Novag</term> (et cartes compatibles) utilisez un
-    pilote interne développé spécifiquement pour le Novag
-    Tableau citrine, mais il peut exister d'autres tableaux prenant en charge
-    ce protocole.  Ce driver permet d'entrer des mouvements, mais les planches
-    la logique ne reconnaît pas la position définie sur le tableau ni le
-    pièces en tant que telles.
-    </li>
-    <li><term>Moteur d'entrée</term> les pilotes sont censés être gratuits,
-    interface ouverte pour connecter n'importe quel matériel à une interface graphique comme scidCommunity. Il
-    est calqué sur le style habituel d'un moteur d'échecs. Le
-    spécifications du protocole ainsi qu'un pilote adapté à
-    les échiquiers électroniques DGT se trouvent au <url
-    http://dgtdrv.sourceforge.net>site web de la dgtdrv</url>.  En fonction de
-    le matériel, la carte peut connaître les positions définies et le
-    pièces par leur mouvement. C'est par ex. C'est le cas des conseils d'administration de la DGT.
-    </li>
-  </ul>
-  <p>
-  <b>Note</b> scidCommunity n'inclut aucun moteur de saisie par défaut. Entrée
-  les moteurs sont censés être des programmes indépendants pouvant être utilisés avec un
-  variété d'interfaces graphiques.
-  </p>
-  <p>
-  Après avoir sélectionné le matériel pour utiliser au moins le port, ce matériel
-  auquel est connecté, doit être spécifié. En fonction du mode d'exploitation
-  Le système et la carte pour utiliser ce port varient. Cependant, généralement
-  le matériel externe est connecté par une connexion série, USB ou BlueTooth
-  connexion, où les deux derniers ne sont que des dérivés du série
-  connexions. En fonction de la plate-forme, les noms usuels du port dans
-  les questions sont :
-  </p>
-  <ul>
-    <li><term>Unix</term> (y compris <term>Linux</term>) : généralement un fichier
-    dans le <term>/dév</term> répertoire est utilisé. Pour les ports série, le
-    le nom commun est <term>/dev/ttyS0</term>, pour la première série
-    port, <term>/dev/ttyS1</term>, pour le deuxième et ainsi de suite. Pour
-    Les noms courants des périphériques USB série incluent <term>/dev/ttyUSB0</term>
-    pour le premier, <term>/dev/ttyUSB1</term> pour le deuxième et ainsi de suite.
-    D'autres noms moins courants sont <term>/dev/usb/tts/*</term> ou
-    <term>/dev/usbdev*</term> (où l'astérisque * représente certains
-    nom supplémentaire). Les appareils BlueTooth apparaissent généralement comme
-    <term>/dev/rfcomm0</term> pour le premier, <term>/dev/rfcomm1</term>
-    pour le deuxième et ainsi de suite.
-    </li>
-    <li><term>MacOS</term>:
-    ###--- détails requis pour la dénomination sur Mac OS X ---###
-    </li>
-    <li><term>Fenêtres</term> suit la convention DOS habituelle, où
-    les ports série sont étiquetés <term>COM1 :</term>,
-    <term>COM2 :</term> et ainsi de suite. Cette dénomination s'applique également à
-    convertisseurs, mais ils obtiennent parfois des nombres supérieurs à 4.
-    </li>
-    <li><term>Afficher le bouton</term> permettra au <a
-    HardwareStatus>bouton de connexion matérielle</a> dans la barre d'outils si
-    vérifié. Si cette case n'est pas cochée, le bouton n'apparaîtra pas pour économiser de l'espace.
-    La suppression du bouton doit redémarrer scidCommunity.
-    </li>
-  </ul>
-  <p>
-  <b>Note</b>: si une carte est connectée au moyen d'un port USB en série ou
-  Convertisseur BlueTooth vers série, ces adaptateurs apparaissent généralement dans le
-  schéma ci-dessus également.
-  </p>
-  <p>
-  Si un pilote compatible avec Input Engine doit être utilisé, les éléments suivants
-  les champs doivent être remplis (pour le pilote Novag, ils sont
-  désactivé):
-  </p>
-  <ul>
-     <li><term>Commande moteur</term>: Le nom du programme qui est
-     à utiliser comme moteur d'entraînement. Un nom pleinement qualifié peut être
-     requis, comme dans la configuration d'un <a Engine>moteur d'échecs</a>. (Par exemple, le moteur du pilote DGT sur un Linux
-     le système est généralement appelé <term>dgtdrv2.i686</term>.)
-     </li>
-     <li><term>Paramètre moteur</term>: Le texte donné dans ce champ
-     est transmis en tant que paramètres au moteur du pilote. Les valeurs
-     requis ici dépendent du conducteur et doivent être indiqués dans son
-     documentation. (Par exemple, le moteur du pilote DGT a besoin d'un mot à deux lettres
-     code spécifiant l'orientation du plateau et les mouvements qui doivent
-     être envoyé à l'interface graphique. La première lettre peut être <term>je</term> ou
-     <term>r</term> en fonction de l'horloge placée à gauche des Blancs ou
-     c'est vrai, la deuxième lettre peut être <term>un</term>, <term>b</term> ou
-     <term>w</term> selon que tous, seulement les noirs ou seulement les blancs
-     les mouvements doivent être envoyés.)
-     </li>
-  </ul>
-  <p>
-  Frappe <term>D'ACCORD</term> stockera la configuration dans la configuration de scidCommunity
-  et démarrez immédiatement le pilote sélectionné.
-  </p>
-  <p>
-  L'état de la carte externe peut être surveillé par le <a
-  HardwareStatus>État du matériel</a> bouton. Ce bouton peut également être
-  utilisé pour connecter immédiatement du matériel déjà configuré sans
-  appeler le <term>Configuration</term> dialogue.
-  </p>
-
-
-  <p><footer>(Mise à jour : scidCommunity, avril 2026)</footer></p>
-
-}
-
-
-set helpTitle(F,HardwareStatus) "État du matériel externe"
-set helpText(F,HardwareStatus) {<h1>État du matériel externe </h1>
-   <p>
-   Ce bouton est situé à droite de la barre d'outils de scidCommunity. En fonction de
-   l'état du matériel externe, il affiche différentes icônes :
-   </p>
-   <ul>
-   <li><button tb_eng_disconnected>
-   C'est l'état normal après le démarrage du programme et montre qu'aucun
-   le matériel externe est actif pour le moment. Appuyer sur le bouton
-   branchez le matériel configuré.
-   </li>
-   <li><button tb_eng_connecting>
-   scidCommunity a démarré la communication avec le matériel externe,
-   l'initialisation est en cours. En fonction du pilote et du matériel
-   connecté, cela peut prendre quelques secondes pour que les choses se stabilisent.
-   </li>
-   <li><button tb_eng_error>
-   Lors de la communication avec le matériel externe, une erreur
-   s’est produit. Les sources habituelles de problèmes sont par ex. un autre programme
-   en accédant au matériel externe, le matériel n'est pas connecté à
-   le PC ou n'est tout simplement pas allumé. Dans de rares cas, une source externe
-   le matériel peut également se comporter de manière inattendue. Essayer de se connecter à nouveau pourrait
-   résolvez le problème car le matériel est généralement réinitialisé lors de la déconnexion.
-   Débrancher et/ou éteindre l'appareil est également une option dans
-   ce cas. En appuyant sur le bouton, vous tenterez à nouveau de brancher le
-   matériel configuré.
-   </li>
-   <li><button tb_eng_ok>
-   La communication est établie, l'appareil est prêt et peut être
-   utilisé pour l'entrée de déplacement. Appuyer sur le bouton déconnectera le
-   matériel externe.
-   </li>
-   <li><button tb_eng_dgt>
-   Dans le cas où un échiquier électronique DGT est connecté et prêt, ce
-   le bouton apparaît. Appuyer sur le bouton déconnectera le
-   matériel externe.
-   </li>
-   <li><button tb_eng_query>
-   La boîte de dialogue <a HardwareConfig</a> est ouverte. Terminer la configuration
-   avant de brancher le matériel.
-   </li>
-   </ul>
-
-  <p><footer>(Mise à jour : scidCommunity, avril 2026)</footer></p>
-}
-
-
-set helpTitle(F,InputEngine) "Console de pilotage du moteur d'entrée"
-set helpText(F,InputEngine) {<h1>Console de pilotage du moteur d'entrée</h1>
-   <p>
-   En haut de cette fenêtre, une console apparaît qui surveille le
-   communication entre scidCommunity et le moteur du pilote. Habituellement, c'est
-   sans intérêt pour l'utilisateur, mais il peut fournir des indications utiles
-   cas de dysfonctionnement. Toutes les commandes envoyées par scidCommunity sont précédées d'un
-   flèche vers la droite, toutes les réponses récupérées du moteur du pilote par
-   une flèche vers la gauche.  Sous la console, l'invocation réelle de
-   le pilote de scidCommunity apparaît pour information.
-   </p>
-   <p>
-   <term>Déménagements envoyés pour</term> permet de limiter les mouvements envoyés par le
-   matériel externe. Pour la saisie du jeu, le plateau doit bien sûr envoyer
-   les mouvements des deux côtés. Cependant, pour jouer réellement à un jeu, le
-   les mouvements effectués par l'adversaire doivent être ignorés, comme le ferait scidCommunity
-   sinon, notifiez-les comme « mouvements illégaux ».
-   </p>
-   <p>
-   Le petit tableau à droite indique la position actuelle.
-   </p>
-   <p>
-   Si un mouvement est effectué, dans la zone située entre les boutons et le petit
-   embarquer le coup effectué (<term>déplacer la zone</term>) sur l'extérieur
-   Le tableau est représenté en notation algébrique longue en figurine. Mouvements valides
-   se présenter sur un <green>vert</green> arrière-plan pendant les mouvements illégaux
-   se présenter sur un <red>rouge</red> arrière-plan. De plus, les mouvements illégaux
-   sont annoncés par le son d'alerte, si scidCommunity a activé le son.
-   En fonction des paramètres, les mouvements sont également annoncés.
-   </p>
-   <p>
-   Le <term>Informations</term> le bouton appelle les informations du conducteur
-   moteur. L'étendue de ces informations dépend du moteur, mais
-   il devrait généralement donner autant que possible sur l'extérieur
-   matériel et le pilote lui-même. De plus, le pilote externe
-   renverra la position actuelle sur la carte externe comme <term>MARAIS</term> lequel
-   est ensuite comparé à la représentation interne de scidCommunity. Écarts
-   apparaître dans la console et émettre une alerte.
-   </p>
-   <p>
-   Dans le cas où scidCommunity et la carte externe ne seraient pas synchronisés, le
-   <term>Synchroniser</term> Le bouton peut être utilisé. Un nouveau jeu est mis en place
-   et la position de départ est réglée sur la position sur le panneau externe
-   planche.  </p>
-   <p>
-   Le <term>Fermer</term> Le bouton déconnecte enfin l'externe
-   matériel et ferme la console.
-   </p>
-
-   <h2>Fonctionnalités spéciales</h2>
-   <p>
-   Les fonctionnalités suivantes dépendent du moteur du pilote et du matériel
-   qui est utilisé. Leur description est basée sur les fonctions disponibles
-   avec le <url http://www.dgt-projects.com>Échecs électroniques DGT
-   Conseil</url> et précisé dans le
-   <url http://dgtdrv.sourceforge.net>Protocole du moteur d'entrée</url>
-   description. Certaines de ces fonctions reposent cependant sur le fait que
-   le matériel est capable de reconnaître les pièces sur le plateau et leur
-   emplacement actuel.
-   </p>
-
-   <h3>Configuration du poste</h3>
-   <p>
-   Le mode de configuration de position est invoqué en retirant les deux rois du
-   planche. Dans ce mode, le <term>déplacer la zone</term> est de couleur jaune
-   et montre le roi blanc et la ficelle <b>Installation</b>.
-   </p>
-   <p>
-   En mode configuration, n'importe quelle position valide peut être configurée sur le
-   conseil d'administration, cependant la représentation interne de scidCommunity n'est pas mise à jour avant
-   terminé.
-   </p>
-   <p>
-   Pour terminer le mode de configuration, les deux rois sont remis sur le plateau. Remarque,
-   que le roi du côté à déplacer est en retrait <b>dernier</b>, c'est
-   si les blancs doivent être en mouvement, repoussez d'abord le roi noir, alors
-   le roi blanc. Maintenant, le <term>déplacer la zone</term> montre le noir
-   La reine et la ficelle <b>D'ACCORD</b>.
-   </p>
-
-   <h3>Terminer une partie</h3>
-   <p>
-   En entrée de jeu ou en jeu, on peut terminer le jeu en cours en définissant
-   les deux rois dans les cases centrales du plateau. Le résultat est
-   donné comme suit :
-   </p>
-   <ul>
-      <li><term>1-0</term> (victoire des blancs) : placez les deux rois sur les cases
-      e4 et d5 dans n'importe quel ordre, c'est-à-dire. aux carrés blancs du centre.
-      La zone de déplacement est colorée en blanc, montrant le roi blanc et
-      le résultat.
-      </li>
-      <li><term>0-1</term> (Gagnement des noirs) : placez les deux rois sur les cases
-      e5 et d4 dans n'importe quel ordre, c'est-à-dire. aux carrés noirs du centre.
-      La zone de déplacement est colorée en gris, montrant le roi noir et
-      le résultat.
-      </li>
-      <li><term>1/2-1/2</term> (Tirage au sort) : Placez un roi sur un blanc et un
-      sur un carré central noir dans n'importe quel ordre.
-      La zone de déplacement est colorée en noir et blanc, montrant le résultat.
-      </li>
-   </ul>
-   <p>
-   Dans les deux cas, le <term>Enregistrer/Ajouter un jeu</term> le dialogue apparaît
-   pour permettre de renseigner les tags du jeu et de stocker le jeu dans le
-   base de données actuelle.
-   </p>
-
-   <h3>Commencer un nouveau jeu</h3>
-   <p>
-   Une nouvelle partie peut être démarrée en entrant en mode configuration (c'est-à-dire en supprimant les deux
-   rois) et la mise en place de la position de départ. Pour notifier, que scidCommunity a
-   a reconnu l'appel pour un nouveau jeu le <term>déplacer la zone</term> est
-   coloré en bleu montrant le roi blanc et la ficelle
-   <term>D'ACCORD</term>.
-   </p>
-
-
-  <p><footer>(Mise à jour : scidCommunity, avril 2026)</footer></p>
-
-}
 
 
 set helpTitle(F,Metadata) "Métadonnées Dublin Core"

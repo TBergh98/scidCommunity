@@ -108,6 +108,12 @@ jobs:
       #   it hands over, and a cancel or a lost engine ending it cleanly. The
       #   engine and the database are stubbed, so it needs tclsh only.
       #
+      # tests/tcl/xfcc_escape.tcl
+      #   ::iccf::escapeXml and ::lss::escapeXml: the five XML specials as
+      #   before, every character above U+007F as a numeric reference (the SOAP
+      #   envelope reaches curl as pure ASCII, whatever the system encoding), a
+      #   non-BMP character as one code point. Tcl only, no Tk.
+      #
       # tests/tcl/comment_colors.tcl
       #   The provenance spans: Game Review's green verdicts, the coach's blue
       #   prose, and the strip that has to take a wrapper with its text.
@@ -229,6 +235,10 @@ jobs:
       # tests/tcl/updatecheck_download.tcl
       #   The downloader's failure and cancel paths: a failed curl/wget must not
       #   install a truncated file, and cancel must kill the child, not wait on it.
+      #
+      # tests/tcl/twic_download.tcl
+      #   A TWIC download that gets an HTTP error fails with curl's message
+      #   (-f -S), so the error page is never saved or extracted as an archive.
       #
       # tests/tcl/tree_cancel_training.tcl
       #   Cancelling a Tree refresh clears a pending training move on the
@@ -541,9 +551,12 @@ jobs:
         env:
           SCIDCOMMUNITY_VERSION: 5.1.4.0
         run: |
+          # BUILD_WEB_UI: scid-web is installed beside the app, as in the
+          # packages, for tests/tcl/web_menu.tcl (Windows > Web Interface).
           cmake -S . -B build \
                 -DCMAKE_BUILD_TYPE=Release \
-                -DCMAKE_INSTALL_PREFIX=/usr
+                -DCMAKE_INSTALL_PREFIX=/usr \
+                -DBUILD_WEB_UI=ON
           cmake --build build -j"$(nproc)"
           DESTDIR="$PWD/AppDir" cmake --install build
 
@@ -692,6 +705,11 @@ jobs:
       #   the board) reads the wrong game - which is why Evaluate's last game did
       #   not show its new move until it was double-clicked.
       #
+      # tests/tcl/engine_export_lines.tcl
+      #   The engine window's "add lines" and click-to-add against the binary's
+      #   own game: each line carries its score as a White-view [%eval], and
+      #   adding the same line again refreshes it instead of stacking a copy.
+      #
       # tests/tcl/search_moves.tcl
       #   The binary's own move-sequence search: the filter it leaves behind is
       #   what the game list opens at, so the ply is checked through sc_game.
@@ -772,6 +790,10 @@ jobs:
       #   and a move string longer than 25 characters, whose row is still
       #   coloured on its score, graphed and lined up with the others.
       #
+      # tests/tcl/tree_close_app.tcl
+      #   The tab of a docked window with a menu (the Tree window): the gear
+      #   half opens the menu, the X half closes the window.
+      #
 
   tcl9:
     name: Tcl 9.0
@@ -831,9 +853,11 @@ jobs:
           # objects - a static link then leaves the references unresolved.
           # CMAKE_CXX_STANDARD_LIBRARIES is placed at the end, after
           # target_link_libraries, which is where the Tcl/Tk archives sit.
+          # BUILD_WEB_UI: scid-web beside the app, for tests/tcl/web_menu.tcl.
           cmake -S . -B build-tcl9 \
                 -DCMAKE_BUILD_TYPE=Release \
                 -DCMAKE_INSTALL_PREFIX=/usr \
+                -DBUILD_WEB_UI=ON \
                 -DTCL_INCLUDE_PATH="$TCL9/inst/include" \
                 -DTK_INCLUDE_PATH="$TCL9/inst/include" \
                 -DTCL_LIBRARY="$TCL9/inst/lib/libtcl9.0.a" \

@@ -8,6 +8,8 @@
 namespace eval ::lichess_eval {
     variable apiUrl "https://lichess.org/api/cloud-eval"
     variable multiPv 5
+    # The lines the window shows: {fen rows}, see displayResult.
+    variable shown {}
     variable pvData
     array set pvData {}
     variable lastFen ""
@@ -156,10 +158,16 @@ proc ::lichess_eval::queryCloudEval {fen variant} {
 #   Unlike queryCloudEvalAsync this is not tied to the eval window and keeps its
 #   own buffer, so the window and a pass can be in flight at the same time.
 #
+#   `group` is who is asking, and it is what keeps two consumers apart: the
+#   worker keeps one pending request per group, so the newest position wins
+#   within the eval window's stream while a review pre-pass asking about its own
+#   position is not cancelled by it. The pipe fallback below is per request and
+#   has no queue to share.
+#
 #   Returns the channel it opened, or "" when curl could not start - in which
 #   case it falls back to the Tcl http package (see below), and the callback
 #   fires from the event loop either way.
-proc ::lichess_eval::cloudEvalAsync {fen variant mpv callback} {
+proc ::lichess_eval::cloudEvalAsync {fen variant mpv callback {group eval}} {
     variable asyncBuf
     variable asyncReq
     variable threadSeq
@@ -176,8 +184,13 @@ proc ::lichess_eval::cloudEvalAsync {fen variant mpv callback} {
     if {[llength [info commands sc_cloudEval]] > 0} {
         incr threadSeq
         set handle "cloud$threadSeq"
-        set threadReq($handle) [list $callback]
-        if {![catch {sc_cloudEval $url [list ::lichess_eval::onCloudEvalThread $handle]}]} {
+        # The callback is a command prefix - a list - and it is stored as one.
+        # Freezing it in another [list ...] made a two-word prefix one word, so
+        # the answer ran "::reviewcloud::arrived {pass1 0}" as a command name and
+        # died in the catch below; the pre-pass then never heard from the worker
+        # at all and searched every position locally.
+        set threadReq($handle) $callback
+        if {![catch {sc_cloudEval $url [list ::lichess_eval::onCloudEvalThread $handle] $group}]} {
             return $handle
         }
         unset -nocomplain threadReq($handle)
@@ -467,6 +480,7 @@ proc ::lichess_eval::doRefresh {} {
     set queryBuf ""
 
     # Clear existing display
+    set ::lichess_eval::shown {}
     if {[winfo exists $w.result]}  { destroy $w.result }
     if {[winfo exists $w.error]}   { destroy $w.error }
     if {[winfo exists $w.buttons]} { destroy $w.buttons }
@@ -653,6 +667,7 @@ proc ::lichess_eval::displayResult {w jsonData fen} {
     pack $w.result.lines -fill both -expand 1 -pady {0 10}
 
     set lineNum 1
+    set rows {}
     foreach pv $pvs {
         lassign $pv uciMoves cp mate
 
@@ -684,6 +699,12 @@ proc ::lichess_eval::displayResult {w jsonData fen} {
         # Tag the entire PV block for click detection
         $w.result.lines tag add pvline$lineNum $blockStart "end-2c"
 
+        if {$numberedMoves ne ""} {
+            lappend rows [list $numberedMoves \
+                [::lichess_eval::evalValue $cp $mate $depth] \
+                [lindex [split $uciMoves " "] 0]]
+        }
+
         incr lineNum
     }
 
@@ -691,10 +712,22 @@ proc ::lichess_eval::displayResult {w jsonData fen} {
 
     $w.result.lines configure -state disabled
 
-    # Close button
+    # The lines shown, for the Add buttons: the position they belong to and
+    # one {moves eval firstUCI} row per line, best first.
+    set ::lichess_eval::shown [list $fen $rows]
+
+    # Add Move / Add All Variations, as in the engine window, and Close
     ttk::frame $w.buttons
     pack $w.buttons -fill x -pady {10 0}
+    # The engine window's icons and tooltips, so the two read as the same act.
+    ttk::button $w.buttons.addmove -image ::icon::tb_eng_addbestmove \
+        -style Toolbutton -command ::lichess_eval::addBestMove
+    ::utils::tooltip::Set $w.buttons.addmove [tr AddMove]
+    ttk::button $w.buttons.addlines -image ::icon::tb_eng_addlines \
+        -style Toolbutton -command ::lichess_eval::addAllLines
+    ::utils::tooltip::Set $w.buttons.addlines [tr AddAllVariations]
     ttk::button $w.buttons.close -text "Close" -command "destroy $w"
+    pack $w.buttons.addmove $w.buttons.addlines -side left -padx {0 6}
     pack $w.buttons.close -side right
 
     bind $w <Escape> "destroy $w"
@@ -702,6 +735,63 @@ proc ::lichess_eval::displayResult {w jsonData fen} {
     focus $w.buttons.close
 
     bind $w <Destroy> [list ::lichess_eval::cleanupPvData $w.result.lines]
+}
+
+# ::lichess_eval::evalValue
+#   The [%eval] value for a Lichess line: "+0.85,42", "#3", "#-2,42". Lichess
+#   scores are White's view already, as [%eval] wants them. "" with no score.
+#
+proc ::lichess_eval::evalValue {cp mate depth} {
+    if {$mate ne ""} {
+        set eval "#$mate"
+    } elseif {$cp ne ""} {
+        set eval [format %+.2f [expr {$cp / 100.0}]]
+    } else {
+        return ""
+    }
+    if {[string is integer -strict $depth]} { append eval ",$depth" }
+    return $eval
+}
+
+# ::lichess_eval::shownRows
+#   The {moves eval firstUCI} rows the window shows, or "" when there are none or they
+#   belong to another position: the board moved and the window has not caught
+#   up yet (its refresh waits out a short debounce).
+#
+proc ::lichess_eval::shownRows {} {
+    variable shown
+    if {[llength $shown] != 2} { return "" }
+    lassign $shown fen rows
+    if {[lrange [split $fen] 0 3] ne [lrange [split [sc_pos fen]] 0 3]} {
+        return ""
+    }
+    return $rows
+}
+
+# ::lichess_eval::addBestMove
+#   The Add Move button: plays the first move of the best line. It goes through
+#   addMoveUCI, as a click on a line does, so it is a move entered on the board:
+#   in a game against the engine the opponent then takes its turn, and when it
+#   is not the reader's turn nothing is played.
+#
+proc ::lichess_eval::addBestMove {} {
+    if {[info exists ::finishgame::active] && $::finishgame::active} { return }
+    set rows [::lichess_eval::shownRows]
+    if {![llength $rows]} { return }
+    set first [lindex $rows 0 2]
+    if {$first eq ""} { return }
+    addMoveUCI $first
+}
+
+# ::lichess_eval::addAllLines
+#   The Add All Variations button: adds every line shown as a variation of the
+#   next move, each marked "Lichess" with its score, as the engine window's
+#   button does with the engine's lines.
+#
+proc ::lichess_eval::addAllLines {} {
+    set rows [::lichess_eval::shownRows]
+    if {![llength $rows]} { return }
+    ::enginewin::importLines $rows Lichess
 }
 
 # ::lichess_eval::handleClick
@@ -736,6 +826,7 @@ proc ::lichess_eval::cleanupPvData {textWidget} {
     foreach key [array names pvData "${textWidget},*"] {
         unset pvData($key)
     }
+    set ::lichess_eval::shown {}
     if {$pendingFd ne ""} {
         catch { close $pendingFd }
         set pendingFd ""

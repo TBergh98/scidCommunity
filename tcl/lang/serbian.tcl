@@ -248,11 +248,8 @@ menuText Y ToolsDownloadTWIC "Preuzmi TWIC igre" 0 {Preuzmi najnovije The Week I
 # ====== TODO To be translated ======
 menuText Y ToolsConnectHardware "Connect Hardware" 0 {Connect external hardware}
 # ====== TODO To be translated ======
-menuText Y ToolsConnectHardwareConfigure "Configure..." 0 {Configure external hardware and connection}
 # ====== TODO To be translated ======
-menuText Y ToolsConnectHardwareNovagCitrineConnect "Connect Novag Citrine" 0 {Connect Novag Citrine}
 # ====== TODO To be translated ======
-menuText Y ToolsConnectHardwareInputEngineConnect "Connect Input Engine" 0 {Connect Input Engine (e.g. DGT)}
 menuText Y ToolsPInfo "Informacije o igrau"  0 \
   {Otvori/osvei informacije o igrau}
 menuText Y ToolsPlayerReport "Player Report..." 3 \
@@ -379,6 +376,8 @@ menuText Y OptionsWindowsDock "Dock windows" 0 {Dock windows}
 menuText Y OptionsWindowsSaveLayout "Save layout" 0 {Save layout}
 # ====== TODO To be translated ======
 menuText Y OptionsWindowsRestoreLayout "Restore layout" 0 {Restore layout}
+# ====== TODO To be translated ======
+menuText Y OptionsResetGeometry "Reset Window Geometry" 0 "Forget every saved window position and size, and put the open windows back to the size their contents need"
 # ====== TODO To be translated ======
 menuText Y OptionsWindowsShowGameInfo "Show game info" 0 {Show game info}
 # ====== TODO To be translated ======
@@ -1321,6 +1320,7 @@ translate Y ReviewVarLines {Varijante za upis}
 translate Y ReviewVarCp {Granica varijanti (cp)}
 translate Y ReviewMoveWait {Čekaj dubinu pregleda}
 translate Y ReviewMovetime {Vremensko ograničenje (ms)}
+translate Y ReviewCloudAdopted {%s from the cloud}
 translate Y ReviewCloudEval {Cloud pre-pass}
 translate Y ReviewEstimatedRating {procena učinka (iz ove partije)}
 translate Y StopNow {Stop now}
@@ -1337,6 +1337,12 @@ translate Y ReviewCoachNoModel {Tekst trenera je uključen, ali model nije pode�
 translate Y ReviewCoachKept {Pregled otkazan: sačuvano je %s od %s trenerskih napomena.}
 translate Y ReviewCoachDiscarded {Pregled je završen, ali je tekst trenera odbačen: druga partija je otvorena dok je model pisao.}
 # ====== TODO To be translated ======
+translate Y ReviewCoachOpeningPhase {Opening phase}
+# ====== TODO To be translated ======
+translate Y ReviewCoachMiddlegamePhase {Middlegame phase}
+# ====== TODO To be translated ======
+translate Y ReviewCoachEndgamePhase {Endgame phase}
+# ====== TODO To be translated ======
 translate Y TimeMs {Time(ms)}
 # ====== TODO To be translated ======
 translate Y Book {Book}
@@ -1344,9 +1350,7 @@ translate Y Book {Book}
 translate Y OtherBookMoves {Opponent's book}
 # ====== TODO To be translated ======
 translate Y OtherBookMovesTooltip {Moves to which the opponent has a reply}
-# ====== TODO To be translated ======
 translate Y Alphabetical {Azbučno}
-# ====== TODO To be translated ======
 translate Y BookCount {Knjige}
 # ====== TODO To be translated ======
 translate Y EngineList {Configure Engines}
@@ -1979,6 +1983,8 @@ translate Y FilterAnd {AND (Restrict filter)}
 translate Y FilterOr {OR (Add to filter)}
 # ====== TODO To be translated ======
 translate Y FilterIgnore {IGNORE (Reset filter)}
+# ====== TODO To be translated ======
+translate Y FilterInvert {Invert}
 # ====== TODO To be translated ======
 translate Y SearchType {Search type:}
 # ====== TODO To be translated ======
@@ -3092,35 +3098,21 @@ translate Y CCDlgPassword   {Password:}
 # ====== TODO To be translated ======
 translate Y CCDlgShowPassword {Show password}
 # ====== TODO To be translated ======
-translate Y ExtHWConfigConnection {Configure external hardware}
 # ====== TODO To be translated ======
-translate Y ExtHWPort {Port}
 # ====== TODO To be translated ======
-translate Y ExtHWEngineCmd {Engine command}
 # ====== TODO To be translated ======
-translate Y ExtHWEngineParam {Engine parameter}
 # ====== TODO To be translated ======
-translate Y ExtHWShowButton {Show button}
 # ====== TODO To be translated ======
-translate Y ExtHWHardware {Hardware}
 # ====== TODO To be translated ======
-translate Y ExtHWNovag {Novag Citrine}
 # ====== TODO To be translated ======
-translate Y ExtHWInputEngine {Input Engine}
 # ====== TODO To be translated ======
-translate Y ExtHWNoBoard {No board}
 # ====== TODO To be translated ======
-translate Y NovagReferee {Referee}
 # ====== TODO To be translated ======
-translate Y IEConsole {Input Engine Console}
 # ====== TODO To be translated ======
-translate Y IESending {Moves sent for}
 # ====== TODO To be translated ======
-translate Y IESynchronise {Synchronise}
 # ====== TODO To be translated ======
 translate Y IERotate  {Rotate}
 # ====== TODO To be translated ======
-translate Y IEUnableToStart {Unable to start Input Engine:}
 # ====== TODO To be translated ======
 translate Y Board {Board}
 # ====== TODO To be translated ======
@@ -3173,7 +3165,6 @@ translate Y ResetSort {Reset sort}
 translate Y LayoutExists {Layout '%s' already exists.}
 # ====== TODO To be translated ======
 translate Y ConfirmDeleteLayout {Are you sure you want to delete the layout '%s'?}
-# ====== TODO To be translated ======
 translate Y ConfirmStripGames {Ukloniti napomene iz %d izabranih partija?}
 # ====== TODO To be translated ======
 translate Y ConvertNullMove {Convert null moves to comments}
@@ -3239,6 +3230,9 @@ translate Y Ambiguous {Ambiguous}
 translate Y OptionsToolbar "Toolbar"
 # ====== TODO To be translated ======
 translate Y OptionsBoard "Chessboard"
+# ====== TODO To be translated ======
+translate Y OptionsAnalysis {Analysis}
+translate Y OptionsEvalBarRange {Evaluation Bar Range}
 # ====== TODO To be translated ======
 translate Y OptionsBoardSize "Board size"
 # ====== TODO To be translated ======
@@ -3436,7 +3430,6 @@ translate Y LSSNoDatabase {No database is currently open. Please open a database
 translate Y LSSGameNumber {LSS}
 # ====== TODO To be translated ======
 translate Y LSSMyTime {My Time}
-# ====== TODO To be translated ======
 translate Y LSSOppTime {Opp Time}
 # ====== TODO To be translated ======
 translate Y LSSDrawOffered {Draw Offered}
@@ -3454,6 +3447,74 @@ translate Y RtfNotScidFile {This file was not exported by scidCommunity with com
 translate Y RtfImportSuccess {Game imported into clipboard database successfully.}
 # ====== TODO To be translated ======
 translate Y RtfImportSuccessMulti {%d games imported into clipboard database successfully.}
+# ====== TODO To be translated ======
+translate Y StackTitle {Edit stack}
+# ====== TODO To be translated ======
+translate Y StackEdit {Edit stack}
+# ====== TODO To be translated ======
+translate Y StackChain {Chain}
+# ====== TODO To be translated ======
+translate Y StackWholeChain {Applied to the whole chain}
+# ====== TODO To be translated ======
+translate Y StackEvaluates {Evaluates as}
+# ====== TODO To be translated ======
+translate Y StackStep {Step}
+# ====== TODO To be translated ======
+translate Y StackOperator {Operator}
+# ====== TODO To be translated ======
+translate Y StackGroup {Group}
+# ====== TODO To be translated ======
+translate Y StackUngroup {Ungroup}
+# ====== TODO To be translated ======
+translate Y StackGroupNeeds {Group wraps steps that stand in the same list; these are inside different brackets. Ungroup them first.}
+# ====== TODO To be translated ======
+translate Y StackMatchInverted {Match inverted}
+# ====== TODO To be translated ======
+translate Y StackNegate {Negate stack}
+# ====== TODO To be translated ======
+translate Y StackApply {Apply and re-run}
+# ====== TODO To be translated ======
+translate Y StackInvert {Invert}
+# ====== TODO To be translated ======
+translate Y StackInvertHint {complement of the result above}
+# ====== TODO To be translated ======
+translate Y StackRemoved {%s games removed}
+# ====== TODO To be translated ======
+translate Y StackRemovedOne {1 game}
+# ====== TODO To be translated ======
+translate Y StackRemove {Remove}
+# ====== TODO To be translated ======
+translate Y StackNone {Nothing is applied to the whole chain.}
+# ====== TODO To be translated ======
+translate Y StackNothing {Nothing to re-run.}
+# ====== TODO To be translated ======
+translate Y StackFreeTip {Nothing to re-run: the steps before the tip are already there, in %s databases.}
+# ====== TODO To be translated ======
+translate Y StackRerun {Re-runs %s of %s steps in %s databases.}
+# ====== TODO To be translated ======
+translate Y StackReplaying {Re-applying the stack}
+# ====== TODO To be translated ======
+translate Y StackReplayingBase {Re-applying the stack to %s}
+# ====== TODO To be translated ======
+translate Y StackReapplying {Re-applying step %s of %s: %s}
+# ====== TODO To be translated ======
+translate Y StackEarlier {… %s earlier}
+# ====== TODO To be translated ======
+translate Y StackInvertLine {invert that whole result}
+# ====== TODO To be translated ======
+translate Y StackRemoveLine {then remove %s games}
+# ====== TODO To be translated ======
+translate Y StackRemoveLineOne {then remove 1 game}
+# ====== TODO To be translated ======
+translate Y StackHeader {Header search}
+# ====== TODO To be translated ======
+translate Y StackPosition {Position}
+# ====== TODO To be translated ======
+translate Y StackCQL {CQL}
+# ====== TODO To be translated ======
+translate Y StackTags {Tags}
+# ====== TODO To be translated ======
+translate Y MergedRemoveFromFilter {Remove from filter}
 }
 # end of serbian.tcl
 

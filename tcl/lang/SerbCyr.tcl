@@ -191,6 +191,8 @@ menuText J WindowsTree "Трее Виндов" 0 {Отворите/затвор�
 menuText J WindowsBook "Боок Виндов" 0 {Отворите/затворите прозор књиге}
 menuText J WindowsCorrChess "Прозор за кореспонденцију" 0 {Отворите/затворите прозор Преписка}
 menuText J WindowsGraph "Аналисис Грапх" 0 {Отворите прозор Графикон са временима потеза и проценама}
+menuText J WindowsWebInterface "Веб Интерфаце" 0 {Покрените веб интерфејс и отворите га у свом веб претраживачу (он служи вашем основном директоријуму и недавно коришћеним базама података)}
+menuText J WindowsWebStop "Зауставите веб интерфејс" 1 {Зауставите веб интерфејс}
 menuText J WindowsPresentationBoard "Презентациони одбор" 0 {Отворите/затворите прозор само за плочу који прати главну плочу, за пројектор или други екран}
 menuText J WindowsPresentationFreeze "Фреезе Пресентатион Боард" 0 {Зауставите/наставите са презентацијом, тако да се игра може кретати а да је публика не види}
 translate J PresentationFrozen {Замрзнуто - презентациона табла не прати}
@@ -258,9 +260,6 @@ menuText J ToolsCtgConvert "Претвори CTG у OBR..." 0 {Претвори�
 menuText J ToolsRapidAnnotate "Забележите из графикона резултата" 0 {Упишите процене и напомене графика резултата мотора у тренутну игру (Цтрл+Схифт+А)}
 menuText J ToolsDownloadTWIC "Преузмите ТВИЦ игре" 0 {Преузмите најновије игре Тхе Веек Ин Цхесс (ТВИЦ).}
 menuText J ToolsConnectHardware "Повежите хардвер" 8 {Повежите спољни хардвер}
-menuText J ToolsConnectHardwareConfigure "Конфигуришите..." 0 {Конфигуришите спољни хардвер и везу}
-menuText J ToolsConnectHardwareNovagCitrineConnect "Повежите Новаг Цитрине" 8 {Повежите Новаг Цитрине са Сцидом}
-menuText J ToolsConnectHardwareInputEngineConnect "Повежите Инпут Енгине" 8 {Повежите Инпут Енгине (нпр. ДГТ плочу) са Сцид}
 
 menuText J ToolsPInfo "Информације о играчу"  0 \
   {Отворите/ажурирајте прозор са информацијама о играчу}
@@ -293,6 +292,9 @@ menuText J ToolsImportOne "Увези једну ПГН игру..." 0 \
 menuText J ToolsImportFile "Увезите игре из ПГН датотека..." 7 {Увезите игре из ПГН датотека}
 menuText J ToolsImportExportFolder "Увезите/извезите фасциклу база података..." 0 \
   {Претворите сваку ПГН и ЦхессБасе датотеку у фасцикли у Сцид базу података, или сваку Сцид базу података у ЦхессБасе}
+menuText J DbImportLumbra "Увезите Лумбра Гигабасе" 7 {Увезите Лумбрину Гигабасе у нову или отворену базу података, прескачући игре које већ има}
+menuText J DbImportAjedrezCorr "Импорт Аједрез Цорреспонденце" 8 {Преузмите дописне игре Аједрез Дата у нову или отворену базу података, прескачући игре које већ постоје}
+menuText J DbImportAjedrezOTB "Увоз Аједрез ОТБ" 16 {Преузмите игрице Аједрез Дата преко плоче у нову или отворену базу података, прескачући игре које већ има}
 menuText J FileImportRTF "Увези РТФ игру..." 0 \
   {Увезите игру из РТФ датотеке коју је креирао сцидЦоммунити}
 menuText J ToolsStartEngine1 "Покрените мотор 1" 13  {Покрените мотор 1}
@@ -355,6 +357,7 @@ menuText J OptionsRepetitionDialog "Искачући дијалог" 0 {Прик
 translate J RepetitionTwice {2 пута понављање}
 translate J RepetitionThreefold {Извлачење - 3 пута понављање}
 menuText J OptionsMovesSpace "Додајте размаке после броја потеза" 0 {Додајте размаке после броја потеза}
+menuText J OptionsMovesEngineMoveNumbers "Померите бројеве у прозору мотора" 0 {Прикажи бројеве потеза на линијама прозора мотора}
 menuText J OptionsMovesLichess "Лицхесс/ЦхессБасе формат за напомене" 0 {Користите Лицхесс/ЦхессБасе формат за квадратне маркере и стрелице}
 menuText J OptionsMovesKey "Завршетак тастатуре" 0 \
   {Укључите/искључите аутоматско довршавање померања тастатуре}
@@ -373,6 +376,7 @@ menuText J OptionsResources "Ресурси..." 0 {Изаберите датот
 menuText J OptionsWindowsDock "Прикључите прозоре" 0 {Укључите прозоре (потребно је поново покренути)}
 menuText J OptionsWindowsSaveLayout "Сачувај изглед" 0 {Сачувај изглед}
 menuText J OptionsWindowsRestoreLayout "Врати изглед" 0 {Врати изглед}
+menuText J OptionsResetGeometry "Ресетујте геометрију прозора" 0 "Forget every saved window position and size, and put the open windows back to the size their contents need"
 menuText J OptionsLayoutDefault "1 (подразумевано)" 0
 menuText J OptionsWindowsShowGameInfo "Прикажи информације о игри" 0 {Прикажи информације о игри}
 menuText J OptionsWindowsAutoLoadLayout "Аутоматско учитавање првог изгледа" 0 {Аутоматско учитавање првог изгледа при покретању}
@@ -930,6 +934,36 @@ translate J StartPos {Почетна позиција}
 translate J Total {Укупно}
 translate J readonly {само за читање}
 
+# Import a game collection (Database > Import Lumbra Gigabase, Import Ajedrez ...):
+translate J DbDlBusy {Колекција игара се већ увози. Сачекајте да се заврши.}
+translate J DbDlTarget {Ставите игре у:}
+translate J DbDlNewBase {Нова база података}
+translate J DbDlNoDuplicates {Игре које отворена база података већ има (исти играчи, датум, резултат и потези) се прескачу, тако да се поновним увозом касније додају само нове игре.}
+translate J DbDlNewBaseTitle {Именујте нову базу података}
+translate J DbDlBaseOpen {База података %s је отворен. Затворите га или изаберите друго име.}
+translate J DbDlConfirm {%d датотеке, %s све у свему, биће преузето и распаковано. Када се не распакују, игрицама је потребно неколико пута више слободног простора на диску док су увезене. Наставити?}
+translate J DbDlDownloading {Преузимање %s: %s оф %s}
+translate J DbDlDownloadingNoSize {Преузимање %s: %s}
+translate J DbDlUnpacking {Распакивање %s...}
+translate J DbDlFailed {%s није могуће преузети:
+%s}
+translate J DbDlUnreachable {Није могуће приступити серверу или више нема датотеку.}
+translate J DbDlIncomplete {Преузимање је заустављено пре него што је цела датотека стигла.}
+translate J DbDlNoDownloader {За преузимање је потребан цурл или Тцл тлс пакет.}
+translate J DbDlNo7z {За распакивање .7з датотеке потребан је 7-Зип (7зз, 7з или 7за) или бсдтар. Инсталирајте један од њих или сами распакујте датотеку и изаберите .пгн или .си5 датотеку унутар ње.}
+translate J DbDlUnpackFailed {%s не може се распаковати:
+%s}
+translate J DbDlNoGames {Није пронађена ниједна ПГН датотека или Сцид база података %s.}
+translate J DbDlNeedPgn {Ова датотека је Сцид база података, која може постати само нова база података. Да бисте додали игре у отворену базу података, преузмите једну од ПГН датотека.}
+translate J DbDlExists {%s већ постоји. Изаберите друго име за нову базу података.}
+translate J DbDlLumbraBrowser {Лумбрин Гигабасе се може преузети само са његове веб странице, која ће се сада отворити у вашем претраживачу.}
+translate J DbDlLumbraNew {За нову базу података, преузмите "Лумбра'с Гигабасе ОТБ, си5 - Сцид 5.0" (или "Онлине"), или једну од ПГН датотека.}
+translate J DbDlLumbraUpdate {Да бисте ажурирали базу података, преузмите ПГН датотеку као што је „ОТБ делимично %d". Игре које база података већ има су прескочене.}
+translate J DbDlLumbraThenChoose {Када се преузимање заврши, изаберите преузету датотеку.}
+translate J DbDlLumbraWaiting {Кликните на ОК када се преузимање заврши, а затим изаберите преузету датотеку.}
+translate J DbDlLumbraFiles {Лумбрине Гигабасе датотеке}
+translate J DbDlChooseFile {Изаберите преузету Лумбрину Гигабасе датотеку}
+
 # Import games (skip duplicates):
 translate J ImportInto {Увези у:}
 translate J ImportStripComments {Уклоните коментаре из увезених игара}
@@ -949,6 +983,10 @@ translate J ErrNotOpen {Ово није отворена база податак
 translate J ErrReadOnly {Ова база података је само за читање; не може се мењати.}
 translate J ErrSearchInterrupted {Претрага је прекинута; резултати су непотпуни.}
 translate J ErrNoClockComments {У овој игри нису пронађени [%цлк] коментари на сат.\n\nДодајте време сата преко прозора за коментаре (Цтрл+Е) да бисте користили ову функцију.}
+translate J WebInterfaceMissing {Веб интерфејс (сцид-веб) није део ове инсталације. Долази са пакетима издања након верзије 5.1.4.88.}
+translate J WebInterfaceFailed {Веб интерфејс није могао да се покрене:}
+translate J WebInterfaceOpenBases {Базе података отворене у сцидЦоммунити отворене само за читање у веб интерфејсу. Да бисте сачували игре из претраживача, прво затворите базу података овде.\н\нБаза података отворена у претраживачу не може да се отвори овде док се веб интерфејс не заустави.}
+translate J WebInterfaceOpenBasesWin {Базе података отворене у сцидЦоммунити не могу се отворити у веб интерфејсу. Да бисте га користили у прегледачу, прво га затворите овде.\н\нБаза података отворена у прегледачу не може се отворити овде док се веб интерфејс не заустави.}
 translate J ErrFileInUse {Грешка: датотека је већ у употреби. Затворите било коју другу апликацију која користи ову базу података.}
 
 # Drag and drop
@@ -1065,6 +1103,7 @@ translate J TreeFindStalePos {Тренутна позиција више не о
 translate J TreeTitleRow \
   {Мове                          ЕЦО       Фрекуенци     Сцоре АвЕло Перф avLen АвИеар %Draws     %Вин}
 translate J TreeTotal {ТОТАЛ}
+translate J TreeWindowTitle {Дрво}
 translate J DoYouWantToSaveFirst {Да ли желите прво да сачувате}
 translate J AddToMask {Додајте у маску}
 translate J RemoveFromMask {Уклоните из маске}
@@ -1248,6 +1287,7 @@ translate J ReviewVarLines {Варијанте за упис}
 translate J ReviewVarCp {Граница варијанти (cp)}
 translate J ReviewMoveWait {Чекај дубину прегледа}
 translate J ReviewMovetime {Временско ограничење (ms)}
+translate J ReviewCloudAdopted {%s from the cloud}
 translate J ReviewCloudEval {Cloud pre-pass}
 translate J ReviewEstimatedRating {процена учинка (из ове партије)}
 translate J ReviewOpeningMoves {Отварање потеза}
@@ -1261,14 +1301,17 @@ translate J ReviewWriting {Упис прегледа...}
 translate J ReviewCoachSettings {Подешавања тренера...}
 translate J ReviewCoachNoModel {Текст тренера је укључен, али модел није подешен. Отворите подешавања прегледа и притисните Подешавања тренера... да изаберете добављача и модел.}
 translate J ReviewCoachKept {Преглед отказан: сачувано је %s од %s тренерских напомена.}
+translate J ReviewCoachFailed {тренерска проза: %s оф %s одговори нису успели; %s вратио са прозом. Први неуспех је био: %s}
 translate J ReviewCoachDiscarded {Преглед је завршен, али је текст тренера одбачен: друга партија је отворена док је модел писао.}
 translate J ReviewCoachSummaryLabel {Резиме}
 translate J ReviewCoachLevelLabel {Ниво}
 translate J ReviewCoachOpeningLabel {Отварање}
+translate J ReviewCoachOpeningPhase {Фаза отварања}
+translate J ReviewCoachMiddlegamePhase {Мидгаме фаза}
+translate J ReviewCoachEndgamePhase {Финална фаза}
 translate J ReviewCoachPhase {потези %d-%d - тачност В %.1f%% Б %.1f%%, АЦПЛ В %d Б %d.}
 translate J ReviewReportMarker {Преглед игре}
 translate J ReviewReportSide {%s: %s%% тачност, АЦПЛ %d}
-translate J ReviewReportLabels {%s ознаке: %s}
 translate J ReviewReportKeyMoments {Кључни моменти: %s}
 translate J ReviewReportPhases {Фазе: %s}
 translate J ReviewReportPhase {%s се помера %d-%d (%s %.1f / %s %.1f)}
@@ -1323,6 +1366,8 @@ translate J EngineProtocol {Комуникациони протокол}
 translate J EngineNotation {Запис потеза}
 translate J EngineFlipEvaluation {Окрените перспективу евалуације}
 translate J EngineShowLog {Прикажи дневник комуникације}
+translate J EboardGuideReplay {Е-боард: вођена реприза}
+translate J EboardGuideReplayTip {Када направите потез, табла светли, пређите на следећи потез игре}
 translate J EngineNetworkd {Прихватите удаљене везе}
 translate J EngineSelect {Изаберите тренутни мотор}
 translate J EngineAddLocal {Додајте локални мотор}
@@ -1699,7 +1744,7 @@ translate J DBSelectSet {Виев}
 translate J DBSelectSetUse {Тражите овај приказ}
 translate J DBSelectSetClose {Цлосе виев}
 translate J MergedListTitle {Спојена листа игара}
-translate J MergedViewTitle {View %s}
+translate J MergedViewTitle {Виев %s}
 translate J MergedPrev {Претходна страница}
 translate J MergedNext {Следећа страница}
 translate J MergedStatus {%s базе података, %s игре; показујући %s}
@@ -1729,6 +1774,7 @@ translate J SearchResultGone {Партија из које потиче овај
 translate J FilterAnd {И (Ограничи филтер)}
 translate J FilterOr {ИЛИ (Додај у филтер)}
 translate J FilterIgnore {ИГНОРЕ (Ресетуј филтер)}
+translate J FilterInvert {Инверт}
 translate J SearchType {Тип претраге:}
 translate J SearchBoardExact {Тачан положај (сви делови на истим квадратима)}
 translate J SearchBoardPawns {Пијуни (исти материјал, сви пијуни на истим пољима)}
@@ -2096,6 +2142,7 @@ translate J SoundsAnnounceNew {Најавите нове потезе како �
 translate J SoundsMoveSoundOnly {Премести само звук (онемогући најаве)}
 translate J SoundsAnnounceForward {Најавите потезе када се крећете напред за један потез}
 translate J SoundsAnnounceBack {Најавите када повлачите или померате један потез уназад}
+translate J SoundsAnnotationCues {Звучни знакови за напомене (!!, !, !?, ?!, ?, ??) и коментаре када се крећете напред}
 translate J SoundsSoundDisabled {Сцид није могао да пронађе Снацк аудио пакет при покретању;\nЗвук је онемогућен.}
 
 # Upgrading databases:
@@ -2376,24 +2423,8 @@ translate J CCDlgLoginName  {Име за пријаву:}
 translate J CCDlgPassword   {Лозинка:}
 translate J CCDlgShowPassword {Прикажи лозинку}
 
-# Connect Hardware dialogs
-translate J ExtHWConfigConnection {Конфигуришите спољни хардвер}
-translate J ExtHWPort {Порт}
-translate J ExtHWEngineCmd {Команда мотора}
-translate J ExtHWEngineParam {Параметар мотора}
-translate J ExtHWShowButton {Дугме Прикажи}
-translate J ExtHWHardware {Хардвер}
-translate J ExtHWNovag {Новаг Цитрине}
-translate J ExtHWInputEngine {Инпут Енгине}
-translate J ExtHWNoBoard {Нема табле}
-translate J NovagReferee {Рефере}
-
-# Input Engine dialogs
-translate J IEConsole {Инпут Енгине Цонсоле}
-translate J IESending {Покрети послати}
-translate J IESynchronise {Синхронизујте}
+# Rotate the board (board context menu)
 translate J IERotate  {Ротирај}
-translate J IEUnableToStart {Није могуће покренути Инпут Енгине:}
 
 translate J Board {одбора}
 translate J showGameInfo {Прикажи информације о игри}
@@ -2429,6 +2460,7 @@ translate J NoSavedLayout {No saved layout yet: keeping this arrangement. Option
 translate J ConfirmStripGames {Уклонити напомене из %d изабраних игара?}
 
 translate J ConvertNullMove {Претворите нулте потезе у коментаре}
+translate J ExportNagComments {Напишите симболе које Лицхесс игнорише (бољи потез, лошији потез...) као коментаре}
 translate J SetupBoard {Сетуп Боард}
 translate J Rotate {Ротирај}
 translate J SwitchColors {Замените боје}
@@ -2487,6 +2519,8 @@ translate J Ambiguous {Двосмислено}
 #Preferences Dialog
 translate J OptionsToolbar "Тоолбар"
 translate J OptionsBoard "Шаховска табла"
+translate J OptionsAnalysis {Анализа}
+translate J OptionsEvalBarRange {Распон траке за евалуацију}
 translate J OptionsBoardSize "Величина плоче"
 translate J OptionsBoardPieces "Пиеце Стиле"
 translate J OptionsInternationalization "Интернационализација"
@@ -2648,6 +2682,41 @@ translate J CQLUnreadableGames {%d партија није могуће проч
 
 # A refused annotation symbol on a full move (addNag says so in the info line).
 translate J NagLimitReached {This move already carries the maximum number of annotation symbols}
+
+translate J StackTitle {Уреди стек}
+translate J StackEdit {Уреди стек}
+translate J StackChain {Ланац}
+translate J StackWholeChain {Примењено на цео ланац}
+translate J StackEvaluates {Оцењује као}
+translate J StackStep {Корак}
+translate J StackOperator {Оператер}
+translate J StackGroup {Група}
+translate J StackUngroup {Разгрупиши}
+translate J StackGroupNeeds {Група премотава кораке који стоје на истој листи; ово су унутар различитих заграда. Прво их разгрупишите.}
+translate J StackMatchInverted {Подударање обрнуто}
+translate J StackNegate {Негирати стек}
+translate J StackApply {Примените и поново покрените}
+translate J StackInvert {Инверт}
+translate J StackInvertHint {допуна претходног резултата}
+translate J StackRemoved {%s игре уклоњене}
+translate J StackRemovedOne {1 игра}
+translate J StackRemove {Уклони}
+translate J StackNone {Ништа се не примењује на цео ланац.}
+translate J StackNothing {Нема шта да се поново покрене.}
+translate J StackFreeTip {Нема шта да се поново покреће: кораци пре врха су већ ту, унутра %s базе података.}
+translate J StackRerun {Ре-рунс %s оф %s улази %s базе података.}
+translate J StackReplaying {Поновна примена стека}
+translate J StackReplayingBase {Поновна примена стека на %s}
+translate J StackReapplying {Корак поновне примене %s оф %s: %s}
+translate J StackEarlier {… %s раније}
+translate J StackInvertLine {обрни цео резултат}
+translate J StackRemoveLine {затим уклоните %s игрице}
+translate J StackRemoveLineOne {затим уклоните 1 игру}
+translate J StackHeader {Претрага заглавља}
+translate J StackPosition {Положај}
+translate J StackCQL {ЦКЛ}
+translate J StackTags {Ознаке}
+translate J MergedRemoveFromFilter {Уклоните из филтера}
 }
 # end of english.tcl
 

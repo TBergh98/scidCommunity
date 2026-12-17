@@ -189,6 +189,8 @@ menuText U WindowsTree "Puunäkymä" 3 {Avaa/sulje puunäkymä}
 menuText U WindowsBook "Avauskirja" 8 {Avaa/sulje avauskirja}
 menuText U WindowsCorrChess "Kirjeshakki" 6 {Avaa/sulje kirjeshakki-ikkuna}
 menuText U WindowsGraph "Analyysikaavio" 0 {Avaa Graafi-ikkuna, jossa on siirtoajat ja arvioinnit}
+menuText U WindowsWebInterface "Web-käyttöliittymä" 0 {Käynnistä verkkokäyttöliittymä ja avaa se selaimessasi (se palvelee peruskansiotasi ja äskettäin käytettyjä tietokantoja)}
+menuText U WindowsWebStop "Pysäytä verkkokäyttöliittymä" 1 {Pysäytä verkkokäyttöliittymä}
 menuText U WindowsPresentationBoard "Esittelylautakunta" 0 {Avaa/sulje vain taululle tarkoitettu ikkuna, joka seuraa emolevyä projektoria tai toista näyttöä varten}
 menuText U WindowsPresentationFreeze "Freeze-esitystaulu" 0 {Pysäytä / jatka esitystaulua, jotta peliä voidaan navigoida ilman, että yleisö näkee sitä}
 translate U PresentationFrozen {Jäätynyt - esitystaulu ei seuraa}
@@ -256,9 +258,6 @@ menuText U ToolsCtgConvert "Muunna CTG OBR:ksi..." 0 {Muunna ChessBase CTG -kirj
 menuText U ToolsRapidAnnotate "Merkitse tuloskaaviosta" 0 {Kirjoita moottorin tuloskaavion arviot ja huomautukset nykyiseen peliin (Ctrl+Shift+A)}
 menuText U ToolsDownloadTWIC "Lataa TWIC-pelejä" 0 {Lataa uusimmat The Week In Chess (TWIC) -pelit}
 menuText U ToolsConnectHardware "Liitä syöttölaite" 8 {Liitä ulkoinen syöttölaite (elektroninen lauta tms.)}
-menuText U ToolsConnectHardwareConfigure "Asetukset..." 0 {Säädä ulkoisen syöttölaitteen asetuksia}
-menuText U ToolsConnectHardwareNovagCitrineConnect "Liitä Novag Citrine" 0 {Liitä Novag Citrine shakkitietokone}
-menuText U ToolsConnectHardwareInputEngineConnect "Liitä muu syöttölaite" 0 {Esimerkiksi elektroninen DGT-lauta}
 
 menuText U ToolsPInfo "Pelaajatiedot"  0 \
   {Avaa/päivitä pelaajatiedot-ikkuna}
@@ -291,6 +290,9 @@ menuText U ToolsImportOne "Tuo yksi PGN-peli" 0 \
 menuText U ToolsImportFile "Tuo PGN pelitiedosto" 0 {Tuo yksi tai useampia pelejä sisältävä PGN-tiedosto}
 menuText U ToolsImportExportFolder "Tuo/vie tietokantakansio..." 0 \
   {Muuta jokainen kansiossa oleva PGN- ja ChessBase-tiedosto Scid-tietokannaksi tai jokainen Scid-tietokanta ChessBase-tiedostoksi}
+menuText U DbImportLumbra "Tuo Lumbra Gigabase" 7 {Tuo Lumbran Gigabase uuteen tai avoimeen tietokantaan ohittaen sillä jo olemassa olevat pelit}
+menuText U DbImportAjedrezCorr "Tuo Ajedrezin kirjeenvaihto" 8 {Lataa Ajedrez Data -kirjeenvaihtopelit uuteen tai avoimeen tietokantaan ohittaen jo olemassa olevat pelit}
+menuText U DbImportAjedrezOTB "Tuo Ajedrez OTB" 16 {Lataa Ajedrez Data over-the-board -pelit uuteen tai avoimeen tietokantaan ohittaen jo olemassa olevat pelit}
 menuText U FileImportRTF "Tuo RTF-peli..." 0 \
   {Tuo peli scidCommunityn luomasta RTF-tiedostosta}
 menuText U ToolsStartEngine1 "Käynnistä moottori 1" 19  {Käynnistä moottori 1}
@@ -353,6 +355,7 @@ menuText U OptionsRepetitionDialog "Ponnahdusikkuna" 0 {Näytä modaalinen valin
 translate U RepetitionTwice {2-kertainen toisto}
 translate U RepetitionThreefold {Piirrä - 3-kertainen toisto}
 menuText U OptionsMovesSpace "Välilyönti siirtoihin" 0 {Lisää välilyönti siirron numeron perään}  
+menuText U OptionsMovesEngineMoveNumbers "Siirrä numeroita moottoriikkunassa" 0 {Näytä siirtonumerot moottorin ikkunan riveillä}
 menuText U OptionsMovesLichess "Lichess/ChessBase-muoto huomautuksia varten" 0 {Käytä Lichess/ChessBase-muotoa neliömerkit ja nuolet}
 menuText U OptionsMovesKey "Automaattinen täydennys" 0 \
   {Kytek siirtojen automaattinen täydennys päälle/päältä}
@@ -371,6 +374,7 @@ menuText U OptionsResources "Resurssit..." 0 {Valitse resurssitiedostot ja kansi
 menuText U OptionsWindowsDock "Telakoi ikkunat" 0 {Telakoi irti olevat ikkunat (vaatii uudelleenkäynnistyksen)}
 menuText U OptionsWindowsSaveLayout "Tallenna layout" 0 {Tallenna nimelle ikkunoiden ja työkalupalkkien sijainti}
 menuText U OptionsWindowsRestoreLayout "Palauta layout" 0 {Palauta tallennettu layout}
+menuText U OptionsResetGeometry "Nollaa ikkunan geometria" 0 "Forget every saved window position and size, and put the open windows back to the size their contents need"
 menuText U OptionsLayoutDefault "1 (oletus)" 0
 menuText U OptionsWindowsShowGameInfo "Pelin tiedot" 0 {Näytä/piilota pelin tiedot (pelaajanimet, turnaus...)}
 menuText U OptionsWindowsAutoLoadLayout "Ensimmäinen layout automaattisesti" 0 {Lataa ensimmäinen tallennettu layout automaattisesti}
@@ -928,6 +932,36 @@ translate U StartPos {Alkuasema}
 translate U Total {Yhteensä}
 translate U readonly {vain luku}
 
+# Import a game collection (Database > Import Lumbra Gigabase, Import Ajedrez ...):
+translate U DbDlBusy {Pelikokoelmaa tuodaan jo. Odota sen päättymistä.}
+translate U DbDlTarget {Laita pelit:}
+translate U DbDlNewBase {Uusi tietokanta}
+translate U DbDlNoDuplicates {Pelit, jotka ovat jo avoimessa tietokannassa (samat pelaajat, päivämäärä, tulos ja siirrot), ohitetaan, joten tuonti myöhemmin uudelleen lisää vain uudet pelit.}
+translate U DbDlNewBaseTitle {Nimeä uusi tietokanta}
+translate U DbDlBaseOpen {Tietokanta %s on auki. Sulje se tai valitse toinen nimi.}
+translate U DbDlConfirm {%d tiedostoa, yhteensä %s ladataan ja puretaan. Purettuina pelit tarvitsevat monta kertaa enemmän vapaata levytilaa, kun ne tuodaan. Jatkaa?}
+translate U DbDlDownloading {Ladataan %s: %s / %s}
+translate U DbDlDownloadingNoSize {Ladataan %s: %s}
+translate U DbDlUnpacking {Puretaan %s...}
+translate U DbDlFailed {%s ei voitu ladata:
+%s}
+translate U DbDlUnreachable {Palvelimeen ei saada yhteyttä, tai sillä ei ole enää tiedostoa.}
+translate U DbDlIncomplete {Lataus pysähtyi ennen kuin koko tiedosto oli saapunut.}
+translate U DbDlNoDownloader {Lataus vaatii curl tai Tcl tls -paketin.}
+translate U DbDlNo7z {.7z-tiedoston purkamiseen tarvitaan 7-Zip (7zz, 7z tai 7za) tai bsdtar. Asenna jokin niistä tai pura tiedosto itse ja valitse sen sisältä .pgn- tai .si5-tiedosto.}
+translate U DbDlUnpackFailed {%s ei voitu purkaa:
+%s}
+translate U DbDlNoGames {PGN-tiedostoa tai Scid-tietokantaa ei löytynyt kohteesta %s.}
+translate U DbDlNeedPgn {Tämä tiedosto on Scid-tietokanta, josta voi tulla vain uusi tietokanta. Jos haluat lisätä pelejä avoimeen tietokantaan, lataa sen sijaan jokin PGN-tiedostoista.}
+translate U DbDlExists {%s on jo olemassa. Valitse uudelle tietokannalle toinen nimi.}
+translate U DbDlLumbraBrowser {Lumbran Gigabase voidaan ladata vain sen verkkosivulta, joka avautuu nyt selaimessasi.}
+translate U DbDlLumbraNew {Lataa uusi tietokanta "Lumbra's Gigabase OTB, si5 - Scid 5.0" (tai "Online") tai jokin PGN-tiedostoista.}
+translate U DbDlLumbraUpdate {Päivitä tietokanta lataamalla PGN-tiedosto, kuten "OTB partial %d". Tietokannassa jo olevat pelit ohitetaan.}
+translate U DbDlLumbraThenChoose {Kun lataus on valmis, valitset ladatun tiedoston.}
+translate U DbDlLumbraWaiting {Napsauta OK, kun lataus on valmis, ja valitse sitten ladattu tiedosto.}
+translate U DbDlLumbraFiles {Lumbran Gigabase-tiedostot}
+translate U DbDlChooseFile {Valitse ladattu Lumbran Gigabase-tiedosto}
+
 # Import games (skip duplicates):
 translate U ImportInto {Tuo kohteeseen:}
 translate U ImportStripComments {Poista kommentit tuoduista peleistä}
@@ -947,6 +981,10 @@ translate U ErrNotOpen {Tämä ei ole avoin tietokanta.}
 translate U ErrReadOnly {Tämä tietokanta on vain luku -moodissa; sitä ei voi muokata.}
 translate U ErrSearchInterrupted {Haku keskeytyi; tulokset ovat vaillinaiset.}
 translate U ErrNoClockComments {Tästä pelistä ei löytynyt [%clk] kellon kommentteja.    Lisää kelloajat kommenttiikkunan kautta (Ctrl+E) käyttääksesi tätä ominaisuutta.}
+translate U WebInterfaceMissing {Verkkokäyttöliittymä (scid-web) ei ole osa tätä asennusta. Se toimitetaan version 5.1.4.88 jälkeisten julkaisupakettien mukana.}
+translate U WebInterfaceFailed {Verkkokäyttöliittymä ei voinut käynnistyä:}
+translate U WebInterfaceOpenBases {ScidCommunityssa avautuvat tietokannat ovat vain luku -tilassa verkkoliittymässä. Tallentaaksesi pelejä selaimesta, sulje tietokanta ensin tästä.\n\nSelaimessa avattua tietokantaa ei voi avata täällä ennen kuin verkkokäyttöliittymä pysähtyy.}
+translate U WebInterfaceOpenBasesWin {ScidCommunityssa avattuja tietokantoja ei voi avata verkkoliittymässä. Jos haluat käyttää sellaista selaimessa, sulje se ensin tästä.\n\nSelaimessa avattua tietokantaa ei voi avata täällä ennen kuin verkkokäyttöliittymä pysähtyy.}
 translate U ErrFileInUse {Virhe: tiedosto on jo käytössä. Sulje kaikki muut tätä tietokantaa käyttävät sovellukset.}
 
 # Drag and drop
@@ -1063,6 +1101,7 @@ translate U TreeFindStalePos {Nykyinen asema ei enää vastaa puun kommentoitua 
 translate U TreeTitleRow \
 {Siirto                        ECO       Yleisyys     Tulos  AvElo Perf avLen AvYear %Draws     %Voittaa}
 translate U TreeTotal {TOTAL}
+translate U TreeWindowTitle {Puu}
 translate U DoYouWantToSaveFirst {Haluatko tallentaa ensin}
 translate U AddToMask {Lisää maskiin}
 translate U RemoveFromMask {Poista maskista}
@@ -1246,6 +1285,7 @@ translate U ReviewVarLines {Kirjoitettavat muunnelmat}
 translate U ReviewVarCp {Muunnelman raja (cp)}
 translate U ReviewMoveWait {Odota tarkastuksen syvyyttä}
 translate U ReviewMovetime {Aikaraja (ms)}
+translate U ReviewCloudAdopted {%s from the cloud}
 translate U ReviewCloudEval {Cloud pre-pass}
 translate U ReviewEstimatedRating {suoritustaso (tästä pelistä)}
 translate U ReviewOpeningMoves {Avausliikkeet}
@@ -1259,14 +1299,17 @@ translate U ReviewWriting {Kirjoitetaan analyysia...}
 translate U ReviewCoachSettings {Valmentajan asetukset...}
 translate U ReviewCoachNoModel {Valmentajan teksti on päällä, mutta mallia ei ole määritetty. Avaa analyysin asetukset ja paina Valmentajan asetukset... valitaksesi palveluntarjoajan ja mallin.}
 translate U ReviewCoachKept {Analyysi peruutettu: %s / %s valmentajan merkintää säilytettiin.}
+translate U ReviewCoachFailed {Valmentajan proosaa: %s / %s vastaukset epäonnistuivat; %s palasi proosan kanssa. Ensimmäinen epäonnistuminen oli: %s}
 translate U ReviewCoachDiscarded {Analyysi on valmis, mutta valmentajan teksti hylättiin: toinen peli avattiin mallin kirjoittaessa.}
 translate U ReviewCoachSummaryLabel {Yhteenveto}
 translate U ReviewCoachLevelLabel {Taso}
 translate U ReviewCoachOpeningLabel {Avaus}
+translate U ReviewCoachOpeningPhase {Avausvaihe}
+translate U ReviewCoachMiddlegamePhase {Keskipelin vaihe}
+translate U ReviewCoachEndgamePhase {Loppupelivaihe}
 translate U ReviewCoachPhase {siirrot %d-%d - tarkkuus W %.1f%% B %.1f%%, ACPL W %d B %d.}
 translate U ReviewReportMarker {Pelin tarkastus}
 translate U ReviewReportSide {%s: tarkkuus %s%%, ACPL %d}
-translate U ReviewReportLabels {%s: tunnisteet %s}
 translate U ReviewReportKeyMoments {Tärkeimmät hetket: %s}
 translate U ReviewReportPhases {Vaiheet: %s}
 translate U ReviewReportPhase {%s: siirrot %d-%d (%s %.1f / %s %.1f)}
@@ -1321,6 +1364,8 @@ translate U EngineProtocol {Viestintäprotokolla}
 translate U EngineNotation {Merkintä liikkeistä}
 translate U EngineFlipEvaluation {Käännä arvioinnin näkökulma}
 translate U EngineShowLog {Näytä viestintäloki}
+translate U EboardGuideReplay {E-board: ohjattu toisto}
+translate U EboardGuideReplayTip {Kun olet tehnyt liikkeen, laudalla syttyvät valot, siirry pelin seuraavaan siirtoon}
 translate U EngineNetworkd {Hyväksy etäyhteydet}
 translate U EngineSelect {Valitse nykyinen moottori}
 translate U EngineAddLocal {Lisää paikallinen moottori}
@@ -1704,7 +1749,7 @@ translate U DBSelectSet {Näytä}
 translate U DBSelectSetUse {Hae tästä näkymästä}
 translate U DBSelectSetClose {Sulje näkymä}
 translate U MergedListTitle {Yhdistetty pelilista}
-translate U MergedViewTitle {View %s}
+translate U MergedViewTitle {Näytä %s}
 translate U MergedPrev {Edellinen sivu}
 translate U MergedNext {Seuraava sivu}
 translate U MergedStatus {%s tietokannat, %s pelit; mieli %s}
@@ -1734,6 +1779,7 @@ translate U SearchResultGone {Peli, josta tämä tulos on peräisin, ei ole enä
 translate U FilterAnd {AND (rajoita suodatinta)}
 translate U FilterOr {OR (Lisää suodattimeen)}
 translate U FilterIgnore {IGNORE (Alusta suodatin)}
+translate U FilterInvert {Käänteinen}
 translate U SearchType {Hakutapa:}
 translate U SearchBoardExact {Täsmällinen (kaikki nappulat samoissa ruuduissa)}
 translate U SearchBoardPawns {Sotilaat (sama materiaali, sotilaat samoissa ruuduissa)}
@@ -2105,6 +2151,7 @@ translate U SoundsAnnounceNew {Ilmoita uudet siirrot}
 translate U SoundsMoveSoundOnly {Vain siirtoääni (poista ilmoitukset käytöstä)}
 translate U SoundsAnnounceForward {Ilmoita, kun siirrytään eteenpäin yksi siirto}
 translate U SoundsAnnounceBack {Ilmoita, kun siirrytään taaksepäin yksi siirto}
+translate U SoundsAnnotationCues {Äänimerkkejä huomautuksille (!!, !, !?, ?!, ?, ??) ja kommenteille eteenpäin siirryttäessä}
 translate U SoundsSoundDisabled {Scid ei löytänyt Snack-äänipakettia käynnistyksen yhteydessä;\nÄäni on poistettu käytöstä.}
 
 # Upgrading databases:
@@ -2388,24 +2435,8 @@ translate U CCDlgLoginName  {Käyttäjätunnus:}
 translate U CCDlgPassword   {Salasana:}
 translate U CCDlgShowPassword {Näytä salasana}
 
-# Connect Hardware dialogs
-translate U ExtHWConfigConnection {Ulkoisten laitteiden asetukset}
-translate U ExtHWPort {Portti}
-translate U ExtHWEngineCmd {Moottorin komento}
-translate U ExtHWEngineParam {Moottorin parametri}
-translate U ExtHWShowButton {Näytä painike}
-translate U ExtHWHardware {Hardware}
-translate U ExtHWNovag {Novag Citrine}
-translate U ExtHWInputEngine {Input Engine}
-translate U ExtHWNoBoard {Ei lautaa}
-translate U NovagReferee {Referee}
-
-# Input Engine dialogs
-translate U IEConsole {Input Engine Console}
-translate U IESending {Siirrot lähetetään}
-translate U IESynchronise {Synkronoi}
+# Rotate the board (board context menu)
 translate U IERotate  {Käännä}
-translate U IEUnableToStart {Input Engine ei voi käynnistyä:}
 
 translate U Board {Lauta}
 translate U showGameInfo {Näytä pelin tiedot}
@@ -2441,6 +2472,7 @@ translate U NoSavedLayout {No saved layout yet: keeping this arrangement. Option
 translate U ConfirmStripGames {Poistetaanko huomautukset %d valitusta pelistä?}
 
 translate U ConvertNullMove {Muunna nollasiirrot kommenteiksi}
+translate U ExportNagComments {Kirjoita symbolit Lichess huomioimatta (parempi liike, huonompi liike...) kommentteina}
 translate U SetupBoard {Asennustaulu}
 translate U Rotate {Kiertää}
 translate U SwitchColors {Vaihda värejä}
@@ -2499,6 +2531,8 @@ translate U Ambiguous {Epäselvä}
 #Preferences Dialog
 translate U OptionsToolbar "Työkalupalkki"
 translate U OptionsBoard "Shakkilauta"
+translate U OptionsAnalysis {Analyysi}
+translate U OptionsEvalBarRange {Arviointipalkin alue}
 translate U OptionsBoardSize "Koko"
 translate U OptionsBoardPieces "Nappulat"
 translate U OptionsInternationalization "Kansainvälistyminen"
@@ -2660,6 +2694,41 @@ translate U CQLUnreadableGames {%d peliä ei voitu lukea}
 
 # A refused annotation symbol on a full move (addNag says so in the info line).
 translate U NagLimitReached {This move already carries the maximum number of annotation symbols}
+
+translate U StackTitle {Muokkaa pinoa}
+translate U StackEdit {Muokkaa pinoa}
+translate U StackChain {Ketju}
+translate U StackWholeChain {Koskee koko ketjua}
+translate U StackEvaluates {Arvioi as}
+translate U StackStep {Vaihe}
+translate U StackOperator {Operaattori}
+translate U StackGroup {ryhmä}
+translate U StackUngroup {Pura ryhmittely}
+translate U StackGroupNeeds {Ryhmä rivittää vaiheet, jotka ovat samassa luettelossa; nämä ovat eri suluissa. Pura ne ensin.}
+translate U StackMatchInverted {Ottelu käännettynä}
+translate U StackNegate {Negata pino}
+translate U StackApply {Käytä ja suorita uudelleen}
+translate U StackInvert {Käänteinen}
+translate U StackInvertHint {täydentää yllä olevaa tulosta}
+translate U StackRemoved {%s peliä poistettu}
+translate U StackRemovedOne {1 peli}
+translate U StackRemove {Poistaa}
+translate U StackNone {Mitään ei sovelleta koko ketjuun.}
+translate U StackNothing {Ei mitään uudelleen ajamista.}
+translate U StackFreeTip {Ei mitään suoritettavaa uudelleen: vihjettä edeltävät vaiheet ovat jo olemassa %s-tietokannassa.}
+translate U StackRerun {Suorittaa uudelleen %s / %s astuu sisään %s tietokannat.}
+translate U StackReplaying {Pinon käyttäminen uudelleen}
+translate U StackReplayingBase {Pinoa käytetään uudelleen %s}
+translate U StackReapplying {Uudelleenasennusvaihe %s / %s: %s}
+translate U StackEarlier {… %s aikaisemmin}
+translate U StackInvertLine {kääntää koko tuloksen}
+translate U StackRemoveLine {poista sitten %s pelit}
+translate U StackRemoveLineOne {poista sitten 1 peli}
+translate U StackHeader {Otsikkohaku}
+translate U StackPosition {asema}
+translate U StackCQL {CQL}
+translate U StackTags {Tunnisteet}
+translate U MergedRemoveFromFilter {Poista suodattimesta}
 }
 # end of english.tcl
 

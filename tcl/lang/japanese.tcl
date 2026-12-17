@@ -191,6 +191,8 @@ menuText A WindowsTree "ツリーウィンドウ" 0 {ツリーウィンドウの
 menuText A WindowsBook "ブックウィンドウ" 0 {ブックウィンドウを開く/閉じる}
 menuText A WindowsCorrChess "通信窓口" 0 {通信ウィンドウの開閉}
 menuText A WindowsGraph "分析グラフ" 0 {グラフウィンドウを開き、移動時間と評価を表示します}
+menuText A WindowsWebInterface "ウェブインターフェース" 0 {Web インターフェースを起動し、Web ブラウザーで開きます (Base フォルダーと最近使用したデータベースを提供します)。}
+menuText A WindowsWebStop "Webインターフェースを停止する" 1 {Webインターフェースを停止する}
 menuText A WindowsPresentationBoard "プレゼンテーションボード" 0 {メインボードに続く、プロジェクターまたはセカンドスクリーン用のボード専用ウィンドウを開閉します。}
 menuText A WindowsPresentationFreeze "フリーズプレゼンテーションボード" 0 {プレゼンテーション ボードを停止/再開して、観客に見られずにゲームを操作できるようにします。}
 translate A PresentationFrozen {アナと雪の女王 - プレゼンテーションボードがフォローしていません}
@@ -258,9 +260,6 @@ menuText A ToolsCtgConvert "CTG を OBR に変換..." 0 {ChessBase CTG ブック
 menuText A ToolsRapidAnnotate "スコアグラフから注釈を付ける" 0 {エンジン スコア グラフの評価と注釈を現在のゲームに書き込みます (Ctrl+Shift+A)}
 menuText A ToolsDownloadTWIC "TWIC ゲームをダウンロード" 0 {最新の The Week In Chess (TWIC) ゲームをダウンロード}
 menuText A ToolsConnectHardware "ハードウェアを接続する" 8 {外部ハードウェアを接続する}
-menuText A ToolsConnectHardwareConfigure "設定..." 0 {外部ハードウェアと接続を構成する}
-menuText A ToolsConnectHardwareNovagCitrineConnect "ノヴァーグ シトリンを接続する" 8 {ノヴァグ シトリンを Scid に接続する}
-menuText A ToolsConnectHardwareInputEngineConnect "入力エンジンの接続" 8 {入力エンジン (DGT ボードなど) を Scid に接続します}
 
 menuText A ToolsPInfo "プレイヤー情報"  0 \
   {プレイヤー情報ウィンドウを開く/更新する}
@@ -293,6 +292,9 @@ menuText A ToolsImportOne "1 つの PGN ゲームをインポート..." 0 \
 menuText A ToolsImportFile "PGN ファイルからゲームをインポート..." 7 {PGN ファイルからゲームをインポートする}
 menuText A ToolsImportExportFolder "データベースのフォルダーをインポート/エクスポート..." 0 \
   {フォルダー内の各 PGN および ChessBase ファイルを Scid データベースに変換するか、各 Scid データベースを ChessBase データベースに変換します}
+menuText A DbImportLumbra "Lumbra ギガベースのインポート" 7 {Lumbra の Gigabase を新しいデータベースまたは開いているデータベースにインポートし、既存のゲームをスキップします}
+menuText A DbImportAjedrezCorr "アヘドレス通信の輸入" 8 {Ajedrez Data 対応ゲームを新しいデータベースまたはオープン データベースにダウンロードし、既存のゲームをスキップします}
+menuText A DbImportAjedrezOTB "アヘドレスOTBを輸入" 16 {アジェドレス データのオーバーザボード ゲームを新しいデータベースまたはオープン データベースにダウンロードし、既存のゲームをスキップします}
 menuText A FileImportRTF "RTF ゲームをインポート..." 0 \
   {scidCommunity によって作成された RTF ファイルからゲームをインポートする}
 menuText A ToolsStartEngine1 "エンジン1を開始" 13  {エンジン1を始動します}
@@ -355,6 +357,7 @@ menuText A OptionsRepetitionDialog "ポップアップダイアログ" 0 {閉じ
 translate A RepetitionTwice {2回繰り返し}
 translate A RepetitionThreefold {ドロー - 3 倍の繰り返し}
 menuText A OptionsMovesSpace "移動番号の後にスペースを追加します" 0 {移動番号の後にスペースを追加します}
+menuText A OptionsMovesEngineMoveNumbers "エンジン ウィンドウで番号を移動する" 0 {エンジンウィンドウの行に移動番号を表示します}
 menuText A OptionsMovesLichess "注釈の Lichess/ChessBase 形式" 0 {正方形のマーカーと矢印には Lichess/ChessBase 形式を使用します}
 menuText A OptionsMovesKey "キーボード補完" 0 \
   {キーボード移動の自動完了をオン/オフにする}
@@ -373,6 +376,7 @@ menuText A OptionsResources "リソース..." 0 {リソース ファイルとフ
 menuText A OptionsWindowsDock "ドックウィンドウ" 0 {ウィンドウをドックします (再起動が必要です)}
 menuText A OptionsWindowsSaveLayout "レイアウトの保存" 0 {レイアウトの保存}
 menuText A OptionsWindowsRestoreLayout "レイアウトを復元する" 0 {レイアウトを復元する}
+menuText A OptionsResetGeometry "ウィンドウのジオメトリをリセット" 0 "Forget every saved window position and size, and put the open windows back to the size their contents need"
 menuText A OptionsLayoutDefault "1 (デフォルト)" 0
 menuText A OptionsWindowsShowGameInfo "ゲーム情報を表示" 0 {ゲーム情報を表示}
 menuText A OptionsWindowsAutoLoadLayout "最初のレイアウトを自動ロードする" 0 {起動時に最初のレイアウトを自動ロードする}
@@ -930,6 +934,36 @@ translate A StartPos {開始位置}
 translate A Total {合計}
 translate A readonly {読み取り専用}
 
+# Import a game collection (Database > Import Lumbra Gigabase, Import Ajedrez ...):
+translate A DbDlBusy {ゲーム コレクションはすでにインポートされています。完了するまでお待ちください。}
+translate A DbDlTarget {ゲームを以下に入れます:}
+translate A DbDlNewBase {新しいデータベース}
+translate A DbDlNoDuplicates {開いているデータベースに既に存在するゲーム (同じプレイヤー、日付、結果、および動き) はスキップされるため、後で再度インポートすると、新しいゲームのみが追加されます。}
+translate A DbDlNewBaseTitle {新しいデータベースに名前を付けます}
+translate A DbDlBaseOpen {データベース %s が開いています。閉じるか、別の名前を選択してください。}
+translate A DbDlConfirm {%d ファイル、合計 %s がダウンロードされ、解凍されます。解凍した状態でゲームをインポートするには、その数倍の空きディスク容量が必要です。続く？}
+translate A DbDlDownloading {%s: %s/%s をダウンロード中}
+translate A DbDlDownloadingNoSize {%sをダウンロード中: %s}
+translate A DbDlUnpacking {%s を開梱しています...}
+translate A DbDlFailed {%s をダウンロードできませんでした:
+%s}
+translate A DbDlUnreachable {サーバーにアクセスできなかったか、サーバーにファイルが存在しません。}
+translate A DbDlIncomplete {ファイル全体が到着する前にダウンロードが停止しました。}
+translate A DbDlNoDownloader {ダウンロードには curl、または Tcl tls パッケージが必要です。}
+translate A DbDlNo7z {.7z ファイルを解凍するには、7-Zip (7zz、7z、または 7za) または bsdtar が必要です。これらのいずれかをインストールするか、自分でファイルを解凍して、その中にある .pgn または .si5 ファイルを選択します。}
+translate A DbDlUnpackFailed {%s を解凍できませんでした:
+%s}
+translate A DbDlNoGames {%s に PGN ファイルまたは Scid データベースが見つかりませんでした。}
+translate A DbDlNeedPgn {このファイルは Scid データベースであり、新しいデータベースになることしかできません。開いているデータベースにゲームを追加するには、代わりに PGN ファイルの 1 つをダウンロードします。}
+translate A DbDlExists {%sはすでに存在します。新しいデータベースに別の名前を選択します。}
+translate A DbDlLumbraBrowser {Lumbra の Gigabase は、Web ページからのみダウンロードできます。Web ページはブラウザで開きます。}
+translate A DbDlLumbraNew {新しいデータベースの場合は、「Lumbra の Gigabase OTB、si5 - Scid 5.0」（または「オンライン」）、または PGN ファイルの 1 つをダウンロードします。}
+translate A DbDlLumbraUpdate {データベースを最新の状態にするには、「OTB Partial %d」などの PGN ファイルをダウンロードします。データベースにすでに存在するゲームはスキップされます。}
+translate A DbDlLumbraThenChoose {ダウンロードが完了したら、ダウンロードしたファイルを選択します。}
+translate A DbDlLumbraWaiting {ダウンロードが完了したら「OK」をクリックし、ダウンロードしたファイルを選択します。}
+translate A DbDlLumbraFiles {Lumbra の Gigabase ファイル}
+translate A DbDlChooseFile {ダウンロードした Lumbra の Gigabase ファイルを選択します}
+
 # Import games (skip duplicates):
 translate A ImportInto {インポート先:}
 translate A ImportStripComments {インポートされたゲームからコメントを削除する}
@@ -949,6 +983,10 @@ translate A ErrNotOpen {これはオープンなデータベースではあり�
 translate A ErrReadOnly {このデータベースは読み取り専用です。変更することはできません。}
 translate A ErrSearchInterrupted {検索は中断されました。結果は不完全です。}
 translate A ErrNoClockComments {このゲームには [%clk] クロック コメントが見つかりませんでした。    この機能を使用するには、コメント ウィンドウ (Ctrl+E) を使用してクロック時間を追加します。}
+translate A WebInterfaceMissing {Web インターフェイス (scid-web) は、このインストールの一部ではありません。バージョン 5.1.4.88 以降のリリース パッケージに付属しています。}
+translate A WebInterfaceFailed {Web インターフェースを開始できませんでした:}
+translate A WebInterfaceOpenBases {scidCommunity で開かれるデータベースは、Web インターフェイスで読み取り専用で開きます。ブラウザからゲームを保存するには、まずここでデータベースを閉じてください。\n\nブラウザで開いたデータベースは、Web インターフェースが停止するまでここで開くことができません。}
+translate A WebInterfaceOpenBasesWin {scidCommunity で開いているデータベースは、Web インターフェイスでは開くことができません。ブラウザでデータベースを使用するには、まずここでデータベースを閉じます。\n\nブラウザで開いたデータベースは、Web インターフェースが停止するまでここで開くことができません。}
 translate A ErrFileInUse {エラー: ファイルはすでに使用されています。このデータベースを使用している他のアプリケーションを閉じてください。}
 
 # Drag and drop
@@ -1065,6 +1103,7 @@ translate A TreeFindStalePos {現在の局面がツリーの注釈付き局面�
 translate A TreeTitleRow \
 {移動                            ECO 頻度スコア AvElo Perf avLen Av Year %Draws     %勝つ}
 translate A TreeTotal {合計}
+translate A TreeWindowTitle {木}
 translate A DoYouWantToSaveFirst {最初に保存しますか?}
 translate A AddToMask {マスクに追加}
 translate A RemoveFromMask {マスクから外す}
@@ -1248,6 +1287,7 @@ translate A ReviewVarLines {書き込む変化}
 translate A ReviewVarCp {変化のしきい値 (cp)}
 translate A ReviewMoveWait {検討の深さを待つ}
 translate A ReviewMovetime {時間制限 (ms)}
+translate A ReviewCloudAdopted {%s from the cloud}
 translate A ReviewCloudEval {Cloud pre-pass}
 translate A ReviewEstimatedRating {パフォーマンス評価（この対局から）}
 translate A ReviewOpeningMoves {オープニングムーブ}
@@ -1261,14 +1301,17 @@ translate A ReviewWriting {レビューを書き込み中...}
 translate A ReviewCoachSettings {コーチ設定...}
 translate A ReviewCoachNoModel {コーチの解説は有効ですが、モデルが設定されていません。レビュー設定を開き、「コーチ設定...」を押してプロバイダーとモデルを選んでください。}
 translate A ReviewCoachKept {レビューは中止されました: コーチの解説 %s / %s 件を保持しました。}
+translate A ReviewCoachFailed {コーチの散文: %s の %s 答えは失敗しました。 %s 散文で帰ってきた。最初の失敗は次のとおりです。 %s}
 translate A ReviewCoachDiscarded {レビューは完了しましたが、コーチの解説は破棄されました: モデルが書いている間に別の対局が開かれました。}
 translate A ReviewCoachSummaryLabel {まとめ}
 translate A ReviewCoachLevelLabel {レベル}
 translate A ReviewCoachOpeningLabel {オープニング}
+translate A ReviewCoachOpeningPhase {オープニングフェーズ}
+translate A ReviewCoachMiddlegamePhase {中盤戦}
+translate A ReviewCoachEndgamePhase {エンドゲームフェーズ}
 translate A ReviewCoachPhase {移動 %d-%d - 精度 W %.1f%% B %.1f%%、ACPL W %d B %d。}
 translate A ReviewReportMarker {ゲームレビュー}
 translate A ReviewReportSide {%s: %s%% 精度、ACPL %d}
-translate A ReviewReportLabels {%s ラベル: %s}
 translate A ReviewReportKeyMoments {重要な瞬間: %s}
 translate A ReviewReportPhases {フェーズ: %s}
 translate A ReviewReportPhase {%s は %d-%d を移動します (%s %.1f / %s %.1f)}
@@ -1323,6 +1366,8 @@ translate A EngineProtocol {通信プロトコル}
 translate A EngineNotation {動きの表記}
 translate A EngineFlipEvaluation {評価の視点を反転する}
 translate A EngineShowLog {通信ログを表示する}
+translate A EboardGuideReplay {Eボード: ガイド付きリプレイ}
+translate A EboardGuideReplayTip {ボードが点灯したら、次のゲームに進みます。}
 translate A EngineNetworkd {リモート接続を受け入れる}
 translate A EngineSelect {現在のエンジンを選択してください}
 translate A EngineAddLocal {ローカルエンジンを追加する}
@@ -1699,7 +1744,7 @@ translate A DBSelectSet {見る}
 translate A DBSelectSetUse {このビューを検索}
 translate A DBSelectSetClose {ビューを閉じる}
 translate A MergedListTitle {統合されたゲームリスト}
-translate A MergedViewTitle {View %s}
+translate A MergedViewTitle {%s を表示する}
 translate A MergedPrev {前のページへ}
 translate A MergedNext {次のページ}
 translate A MergedStatus {%s データベース、%s ゲーム。 %s を表示中}
@@ -1729,6 +1774,7 @@ translate A SearchResultGone {この結果の元になった対局は、その�
 translate A FilterAnd {AND (制限フィルター)}
 translate A FilterOr {OR (フィルターに追加)}
 translate A FilterIgnore {IGNORE (フィルターをリセット)}
+translate A FilterInvert {反転}
 translate A SearchType {検索タイプ:}
 translate A SearchBoardExact {正確な位置 (すべてのピースが同じ正方形上にある)}
 translate A SearchBoardPawns {ポーン (同じ素材、同じマス上のすべてのポーン)}
@@ -2096,6 +2142,7 @@ translate A SoundsAnnounceNew {新しい動きが行われたときに発表す�
 translate A SoundsMoveSoundOnly {音声のみを移動（アナウンスを無効にする）}
 translate A SoundsAnnounceForward {一手進むときに手を宣言}
 translate A SoundsAnnounceBack {撤回または一手戻すときにアナウンス}
+translate A SoundsAnnotationCues {先に進むときの注釈 (!!、!、!?、?!、?、??) とコメントの音声キュー}
 translate A SoundsSoundDisabled {Scid は起動時に Snack オーディオ パッケージを見つけることができませんでした。\nサウンドは無効になっています。}
 
 # Upgrading databases:
@@ -2376,24 +2423,8 @@ translate A CCDlgLoginName  {ログイン名:}
 translate A CCDlgPassword   {パスワード：}
 translate A CCDlgShowPassword {パスワードを表示}
 
-# Connect Hardware dialogs
-translate A ExtHWConfigConnection {外部ハードウェアを構成する}
-translate A ExtHWPort {ポート}
-translate A ExtHWEngineCmd {エンジンコマンド}
-translate A ExtHWEngineParam {エンジンパラメータ}
-translate A ExtHWShowButton {表示ボタン}
-translate A ExtHWHardware {ハードウェア}
-translate A ExtHWNovag {ノヴァーグ シトリン}
-translate A ExtHWInputEngine {入力エンジン}
-translate A ExtHWNoBoard {ボードなし}
-translate A NovagReferee {審判}
-
-# Input Engine dialogs
-translate A IEConsole {入力エンジンコンソール}
-translate A IESending {送信された移動}
-translate A IESynchronise {同期する}
+# Rotate the board (board context menu)
 translate A IERotate  {回転}
-translate A IEUnableToStart {入力エンジンを開始できません:}
 
 translate A Board {ボード}
 translate A showGameInfo {ゲーム情報を表示}
@@ -2429,6 +2460,7 @@ translate A NoSavedLayout {No saved layout yet: keeping this arrangement. Option
 translate A ConfirmStripGames {選択した %d ゲームから注釈を削除します?}
 
 translate A ConvertNullMove {null 移動をコメントに変換する}
+translate A ExportNagComments {シンボル Lichess を無視する (より良い手、悪い手...) をコメントとして書き込みます}
 translate A SetupBoard {セットアップボード}
 translate A Rotate {回転}
 translate A SwitchColors {色の切り替え}
@@ -2487,6 +2519,8 @@ translate A Ambiguous {あいまいな}
 #Preferences Dialog
 translate A OptionsToolbar "ツールバー"
 translate A OptionsBoard "チェス盤"
+translate A OptionsAnalysis {分析}
+translate A OptionsEvalBarRange {評価バーの範囲}
 translate A OptionsBoardSize "基板サイズ"
 translate A OptionsBoardPieces "ピーススタイル"
 translate A OptionsInternationalization "国際化"
@@ -2648,6 +2682,41 @@ translate A CQLUnreadableGames {%d 局を読み込めませんでした}
 
 # A refused annotation symbol on a full move (addNag says so in the info line).
 translate A NagLimitReached {This move already carries the maximum number of annotation symbols}
+
+translate A StackTitle {スタックの編集}
+translate A StackEdit {スタックの編集}
+translate A StackChain {鎖}
+translate A StackWholeChain {チェーン全体に適用}
+translate A StackEvaluates {次のように評価します}
+translate A StackStep {ステップ}
+translate A StackOperator {オペレーター}
+translate A StackGroup {グループ}
+translate A StackUngroup {グループを解除する}
+translate A StackGroupNeeds {グループは、同じリスト内にあるステップをラップします。これらは異なる括弧内にあります。まずグループを解除してください。}
+translate A StackMatchInverted {反転した一致}
+translate A StackNegate {否定スタック}
+translate A StackApply {適用して再実行する}
+translate A StackInvert {反転}
+translate A StackInvertHint {上記の結果の補足}
+translate A StackRemoved {%s ゲームが削除されました}
+translate A StackRemovedOne {1ゲーム}
+translate A StackRemove {取り除く}
+translate A StackNone {チェーン全体には何も適用されません。}
+translate A StackNothing {再実行するものは何もありません。}
+translate A StackFreeTip {再実行するものはありません。ヒントの前のステップは %s データベースにすでに存在します。}
+translate A StackRerun {再放送 %s の %s ステップイン %s データベース。}
+translate A StackReplaying {スタックを再適用する}
+translate A StackReplayingBase {スタックを %s に再適用しています}
+translate A StackReapplying {再適用ステップ %s の %s: %s}
+translate A StackEarlier {… %s 前}
+translate A StackInvertLine {その結果全体を反転する}
+translate A StackRemoveLine {%s ゲームを削除します}
+translate A StackRemoveLineOne {その後、1 ゲームを削除します}
+translate A StackHeader {ヘッダー検索}
+translate A StackPosition {位置}
+translate A StackCQL {CQL}
+translate A StackTags {タグ}
+translate A MergedRemoveFromFilter {フィルターから外す}
 }
 # end of english.tcl
 

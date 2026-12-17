@@ -154,6 +154,8 @@ menuText T WindowsTree "Ağaç Penceresi" 0 {Ağaç penceresini aç/kapat}
 menuText T WindowsBook "Kitap Penceresi" 0 {Kitap penceresini aç/kapat}
 menuText T WindowsCorrChess "Yazışma Penceresi" 0 {Yazışma penceresini aç/kapat}
 menuText T WindowsGraph "Analiz Grafiği" 0 {Hareket sürelerini ve değerlendirmelerini içeren Grafik penceresini açın}
+menuText T WindowsWebInterface "Web Arayüzü" 0 {Web arayüzünü başlatın ve web tarayıcınızda açın (temel klasörünüze ve son kullanılan veritabanlarına hizmet eder)}
+menuText T WindowsWebStop "Web Arayüzünü Durdur" 1 {Web arayüzünü durdur}
 menuText T WindowsPresentationBoard "Sunum Panosu" 0 {Bir projektör veya ikinci bir ekran için ana kartı takip eden yalnızca karttan oluşan bir pencereyi açın/kapatın}
 menuText T WindowsPresentationFreeze "Sunum Panosunu Dondur" 0 {Sunum panosunu durdurun/devam ettirin, böylece seyirciler görmeden oyunda gezinebilirsiniz}
 translate T PresentationFrozen {Dondurulmuş - sunum panosu takip etmiyor}
@@ -221,9 +223,6 @@ menuText T ToolsCtgConvert "CTG'yi OBR'ye dönüştür..." 0 {ChessBase CTG kita
 menuText T ToolsRapidAnnotate "Puan grafiğinden açıklama ekleyin" 0 {Motor puanı grafiğinin değerlendirmelerini ve açıklamalarını mevcut oyuna yazın (Ctrl+Shift+A)}
 menuText T ToolsDownloadTWIC "TWIC Oyunlarını İndirin" 0 {En yeni The Week In Chess (TWIC) oyunlarını indirin}
 menuText T ToolsConnectHardware "Donanımı Bağlayın" 8 {Harici donanımı bağlayın}
-menuText T ToolsConnectHardwareConfigure "Yapılandır..." 0 {Harici donanımı ve bağlantıyı yapılandırma}
-menuText T ToolsConnectHardwareNovagCitrineConnect "Novag Sitrini bağlayın" 8 {Novag Citrine'i Scid'e bağlayın}
-menuText T ToolsConnectHardwareInputEngineConnect "Giriş Motorunu Bağlayın" 8 {Giriş Motorunu (örn. DGT kartı) Scid'e bağlayın}
 
 menuText T ToolsPInfo "Oyuncu Bilgileri"  0 \
   {Oyuncu Bilgileri penceresini aç/güncelle}
@@ -256,6 +255,9 @@ menuText T ToolsImportOne "Bir PGN Oyununu İçe Aktar..." 0 \
 menuText T ToolsImportFile "Oyunları PGN Dosyalarından İçe Aktar..." 7 {Oyunları PGN dosyalarından içe aktarın}
 menuText T ToolsImportExportFolder "Bir Veritabanları Klasörünü İçe/Dışa Aktar..." 0 \
   {Bir klasördeki her PGN ve ChessBase dosyasını bir Scid veritabanına veya her Scid veritabanını bir ChessBase veritabanına dönüştürün}
+menuText T DbImportLumbra "Lumbra Gigabase'i içe aktar" 7 {Lumbra'nın Gigabase'ini yeni veya açık bir veritabanına aktarın ve halihazırda sahip olduğu oyunları atlayın}
+menuText T DbImportAjedrezCorr "Ajedrez Yazışmalarını İçe Aktar" 8 {Ajedrez Data yazışma oyunlarını, halihazırda sahip olduğu oyunları atlayarak yeni veya açık bir veritabanına indirin}
+menuText T DbImportAjedrezOTB "Ajedrez OTB'yi içe aktar" 16 {Ajedrez Data'nın yerleşik oyunlarını yeni veya açık bir veritabanına indirin ve halihazırda sahip olduğu oyunları atlayın}
 menuText T FileImportRTF "RTF Oyununu İçe Aktar..." 0 \
   {ScidCommunity tarafından oluşturulan bir RTF dosyasından oyunu içe aktarın}
 menuText T ToolsStartEngine1 "Motor 1'i çalıştırın" 13  {Motor 1'i çalıştırın}
@@ -318,6 +320,7 @@ menuText T OptionsRepetitionDialog "Açılır iletişim kutusu" 0 {Kapatılması
 translate T RepetitionTwice {2 kat tekrarlama}
 translate T RepetitionThreefold {Çekiliş - 3 Katlı Tekrar}
 menuText T OptionsMovesSpace "Hareket numarasından sonra boşluk ekleyin" 0 {Hareket numarasından sonra boşluk ekleyin}
+menuText T OptionsMovesEngineMoveNumbers "Motor Penceresinde sayıları taşıma" 0 {Motor Penceresinin satırlarında hareket numaralarını göster}
 menuText T OptionsMovesLichess "Ek Açıklamalar İçin Lichess/ChessBase Formatı" 0 {Kare işaretleyiciler ve oklar için Lichess/ChessBase formatını kullanın}
 menuText T OptionsMovesKey "Klavye Tamamlama" 0 \
   {Klavye taşımayı otomatik tamamlamayı açma/kapatma}
@@ -336,6 +339,7 @@ menuText T OptionsResources "Kaynaklar..." 0 {Kaynak dosyalarını ve klasörler
 menuText T OptionsWindowsDock "Pencereleri yerleştirme" 0 {Pencereleri yerleştirme (yeniden başlatılması gerekiyor)}
 menuText T OptionsWindowsSaveLayout "Düzeni kaydet" 0 {Düzeni kaydet}
 menuText T OptionsWindowsRestoreLayout "Düzeni geri yükle" 0 {Düzeni geri yükle}
+menuText T OptionsResetGeometry "Pencere Geometrisini Sıfırla" 0 "Forget every saved window position and size, and put the open windows back to the size their contents need"
 menuText T OptionsLayoutDefault "1 (varsayılan)" 0
 menuText T OptionsWindowsShowGameInfo "Oyun bilgilerini göster" 0 {Oyun bilgilerini göster}
 menuText T OptionsWindowsAutoLoadLayout "İlk düzeni otomatik yükle" 0 {Başlangıçta ilk düzeni otomatik yükle}
@@ -893,6 +897,36 @@ translate T StartPos {Başlangıç ​​konumu}
 translate T Total {Toplam}
 translate T readonly {salt okunur}
 
+# Import a game collection (Database > Import Lumbra Gigabase, Import Ajedrez ...):
+translate T DbDlBusy {Bir oyun koleksiyonu zaten içe aktarılıyor. Lütfen bitmesini bekleyin.}
+translate T DbDlTarget {Oyunları yerleştirin:}
+translate T DbDlNewBase {Yeni bir veritabanı}
+translate T DbDlNoDuplicates {Açık bir veritabanında zaten bulunan oyunlar (aynı oyuncular, tarih, sonuç ve hamleler) atlanır, bu nedenle daha sonra tekrar içe aktarıldığında yalnızca yeni oyunlar eklenir.}
+translate T DbDlNewBaseTitle {Yeni veritabanını adlandırın}
+translate T DbDlBaseOpen {%s veritabanı açık. Kapatın veya başka bir ad seçin.}
+translate T DbDlConfirm {Toplam %d dosya, %s indirilecek ve paketten çıkarılacak. Paketlenmemiş oyunlar, içe aktarılırken bunun birkaç katı kadar boş disk alanına ihtiyaç duyar. Devam etmek?}
+translate T DbDlDownloading {%s indiriliyor: %s / %s}
+translate T DbDlDownloadingNoSize {%s indiriliyor: %s}
+translate T DbDlUnpacking {%s paketini açıyoruz...}
+translate T DbDlFailed {%s indirilemedi:
+%s}
+translate T DbDlUnreachable {Sunucuya ulaşılamadı veya dosya artık mevcut değil.}
+translate T DbDlIncomplete {Dosyanın tamamı ulaşmadan indirme işlemi durduruldu.}
+translate T DbDlNoDownloader {İndirmek için curl veya Tcl tls paketi gerekiyor.}
+translate T DbDlNo7z {Bir .7z dosyasının paketini açmak için 7-Zip (7zz, 7z veya 7za) veya bsdtar gerekir. Bunlardan birini yükleyin veya dosyayı kendiniz açın ve içindeki .pgn veya .si5 dosyasını seçin.}
+translate T DbDlUnpackFailed {%s paketi açılamadı:
+%s}
+translate T DbDlNoGames {%s içinde hiçbir PGN dosyası veya Scid veritabanı bulunamadı.}
+translate T DbDlNeedPgn {Bu dosya bir Scid veritabanıdır ve yalnızca yeni bir veritabanı haline gelebilir. Açık bir veritabanına oyun eklemek için bunun yerine PGN dosyalarından birini indirin.}
+translate T DbDlExists {%s zaten mevcut. Yeni veritabanı için başka bir ad seçin.}
+translate T DbDlLumbraBrowser {Lumbra'nın Gigabase'i yalnızca artık tarayıcınızda açılacak olan web sayfasından indirilebilir.}
+translate T DbDlLumbraNew {Yeni bir veritabanı için "Lumbra's Gigabase OTB, si5 - Scid 5.0" (veya "Online") veya PGN dosyalarından birini indirin.}
+translate T DbDlLumbraUpdate {Veritabanını güncel hale getirmek için "OTB kısmi %d" gibi bir PGN dosyası indirin. Veritabanında zaten bulunan oyunlar atlanır.}
+translate T DbDlLumbraThenChoose {İndirme işlemi bittiğinde indirilen dosyayı seçeceksiniz.}
+translate T DbDlLumbraWaiting {İndirme işlemi tamamlandığında Tamam'a tıklayın ve indirilen dosyayı seçin.}
+translate T DbDlLumbraFiles {Lumbra'nın Gigabase dosyaları}
+translate T DbDlChooseFile {İndirilen Lumbra'nın Gigabase dosyasını seçin}
+
 # Import games (skip duplicates):
 translate T ImportInto {Şuraya aktar:}
 translate T ImportStripComments {İçe aktarılan oyunlardaki yorumları kaldır}
@@ -912,6 +946,10 @@ translate T ErrNotOpen {Bu açık bir veritabanı değil.}
 translate T ErrReadOnly {Bu veritabanı salt okunurdur; değiştirilemez.}
 translate T ErrSearchInterrupted {Arama kesintiye uğradı; sonuçlar eksik.}
 translate T ErrNoClockComments {Bu oyunda [%clk] saat yorumu bulunamadı.    Bu özelliği kullanmak için Yorumlar Penceresini (Ctrl+E) kullanarak saat sürelerini ekleyin.}
+translate T WebInterfaceMissing {Web arayüzü (scid-web) bu ​​kurulumun bir parçası değildir. 5.1.4.88 sürümünden sonraki sürüm paketleriyle birlikte gelir.}
+translate T WebInterfaceFailed {Web arayüzü başlatılamadı:}
+translate T WebInterfaceOpenBases {ScidCommunity'de açılan veritabanları web arayüzünde salt okunur olarak açılır. Oyunları tarayıcıdan kaydetmek için önce veritabanını buradan kapatın.\n\nTarayıcıda açılan bir veritabanı, web arayüzü durana kadar burada açılamaz.}
+translate T WebInterfaceOpenBasesWin {ScidCommunity'de açık olan veritabanları web arayüzünde açılamaz. Tarayıcıda bir veritabanı kullanmak için önce burayı kapatın.\n\nTarayıcıda açılan bir veritabanı, web arayüzü durana kadar burada açılamaz.}
 translate T ErrFileInUse {Hata: Dosya zaten kullanımda. Lütfen bu veritabanını kullanan diğer uygulamaları kapatın.}
 
 # Drag and drop
@@ -1028,6 +1066,7 @@ translate T TreeFindStalePos {Geçerli konum artık açıklama eklenmiş ağaç 
 translate T TreeTitleRow \
 {                              ECO Frekans Puanını Taşı AvElo Perf avLen AvYıl %Çekimler      %Win}
 translate T TreeTotal {TOPLAM}
+translate T TreeWindowTitle {Ağaç}
 translate T DoYouWantToSaveFirst {Önce kaydetmek ister misiniz?}
 translate T AddToMask {Maskeye Ekle}
 translate T RemoveFromMask {Maskeden Kaldır}
@@ -1211,6 +1250,7 @@ translate T ReviewVarLines {Yazılacak varyantlar}
 translate T ReviewVarCp {Varyant aralığı (cp)}
 translate T ReviewMoveWait {İnceleme derinliğini bekle}
 translate T ReviewMovetime {Süre sınırı (ms)}
+translate T ReviewCloudAdopted {%s from the cloud}
 translate T ReviewCloudEval {Cloud pre-pass}
 translate T ReviewEstimatedRating {performans değerlendirmesi (bu partiden)}
 translate T ReviewOpeningMoves {Açılış hamleleri}
@@ -1224,14 +1264,17 @@ translate T ReviewWriting {İnceleme yazılıyor...}
 translate T ReviewCoachSettings {Antrenör ayarları...}
 translate T ReviewCoachNoModel {Antrenör metni açık, ancak model yapılandırılmamış. İnceleme ayarlarını açın ve sağlayıcı ile modeli seçmek için Antrenör ayarları... düğmesine basın.}
 translate T ReviewCoachKept {İnceleme iptal edildi: %s / %s antrenör notu korundu.}
+translate T ReviewCoachFailed {Koçun düzyazısı: %s / %s yanıtları başarısız oldu; %s düzyazıyla geri döndü. İlk başarısızlık şuydu: %s}
 translate T ReviewCoachDiscarded {İnceleme tamamlandı, ancak antrenör metni atıldı: model yazarken başka bir oyun açıldı.}
 translate T ReviewCoachSummaryLabel {Özet}
 translate T ReviewCoachLevelLabel {Seviye}
 translate T ReviewCoachOpeningLabel {Açılış}
+translate T ReviewCoachOpeningPhase {Açılış aşaması}
+translate T ReviewCoachMiddlegamePhase {Oyun ortası aşaması}
+translate T ReviewCoachEndgamePhase {Oyun sonu aşaması}
 translate T ReviewCoachPhase {%d-%d hareket eder - doğruluk W %.1f%% B %.1f%%, ACPL W %d B %d.}
 translate T ReviewReportMarker {Oyun incelemesi}
 translate T ReviewReportSide {%s: %s%% doğruluk, ACPL %d}
-translate T ReviewReportLabels {%s etiketleri: %s}
 translate T ReviewReportKeyMoments {Önemli anlar: %s}
 translate T ReviewReportPhases {Aşamalar: %s}
 translate T ReviewReportPhase {%s %d-%d hareket eder (%s %.1f / %s %.1f)}
@@ -1286,6 +1329,8 @@ translate T EngineProtocol {İletişim protokolü}
 translate T EngineNotation {Hareketlerin notasyonu}
 translate T EngineFlipEvaluation {Değerlendirme perspektifini çevir}
 translate T EngineShowLog {İletişim günlüğünü göster}
+translate T EboardGuideReplay {E-board: rehberli tekrar}
+translate T EboardGuideReplayTip {Hamleyi yaptıktan sonra tahta yanar, oyunun bir sonraki hamlesine geçin}
 translate T EngineNetworkd {Uzak bağlantıları kabul et}
 translate T EngineSelect {Mevcut motoru seçin}
 translate T EngineAddLocal {Yerel bir motor ekleyin}
@@ -1662,7 +1707,7 @@ translate T DBSelectSet {görüş}
 translate T DBSelectSetUse {Bu görünümde ara}
 translate T DBSelectSetClose {Görünümü kapat}
 translate T MergedListTitle {Birleştirilmiş oyun listesi}
-translate T MergedViewTitle {View %s}
+translate T MergedViewTitle {%s görüntüle}
 translate T MergedPrev {Önceki sayfa}
 translate T MergedNext {Sonraki sayfa}
 translate T MergedStatus {%s veritabanları, %s oyunları; %s gösteriliyor}
@@ -1692,6 +1737,7 @@ translate T SearchResultGone {Bu sonucun geldiği oyun artık o veritabanında d
 translate T FilterAnd {VE (Filtreyi kısıtla)}
 translate T FilterOr {VEYA (Filtreye ekle)}
 translate T FilterIgnore {IGNORE (Filtreyi sıfırla)}
+translate T FilterInvert {Ters çevir}
 translate T SearchType {Arama türü:}
 translate T SearchBoardExact {Tam konum (tüm parçalar aynı karelerde)}
 translate T SearchBoardPawns {Piyonlar (aynı malzeme, tüm piyonlar aynı karelerde)}
@@ -2059,6 +2105,7 @@ translate T SoundsAnnounceNew {Yeni hamleleri yapıldıkça duyurun}
 translate T SoundsMoveSoundOnly {Yalnızca sesi taşı (duyuruları devre dışı bırak)}
 translate T SoundsAnnounceForward {Bir hamle ileri giderken hamleleri duyurun}
 translate T SoundsAnnounceBack {Geri çekilirken veya bir hamle geri giderken duyurun}
+translate T SoundsAnnotationCues {İlerlerken ek açıklamalar (!!, !, !?, ?!, ?, ??) ve yorumlar için sesli ipuçları}
 translate T SoundsSoundDisabled {Scid başlangıçta Snack ses paketini bulamadı;\nSes devre dışı.}
 
 # Upgrading databases:
@@ -2339,24 +2386,8 @@ translate T CCDlgLoginName  {Giriş Adı:}
 translate T CCDlgPassword   {Şifre:}
 translate T CCDlgShowPassword {Şifreyi göster}
 
-# Connect Hardware dialogs
-translate T ExtHWConfigConnection {Harici donanımı yapılandırma}
-translate T ExtHWPort {Liman}
-translate T ExtHWEngineCmd {Motor komutu}
-translate T ExtHWEngineParam {Motor parametresi}
-translate T ExtHWShowButton {Göster düğmesi}
-translate T ExtHWHardware {Donanım}
-translate T ExtHWNovag {Novag Sitrin}
-translate T ExtHWInputEngine {Giriş Motoru}
-translate T ExtHWNoBoard {Tahta yok}
-translate T NovagReferee {Hakem}
-
-# Input Engine dialogs
-translate T IEConsole {Giriş Motoru Konsolu}
-translate T IESending {Gönderilen hamleler}
-translate T IESynchronise {Senkronize et}
+# Rotate the board (board context menu)
 translate T IERotate  {Döndür}
-translate T IEUnableToStart {Giriş Motoru başlatılamıyor:}
 
 translate T Board {Pano}
 translate T showGameInfo {Oyun bilgilerini göster}
@@ -2392,6 +2423,7 @@ translate T NoSavedLayout {No saved layout yet: keeping this arrangement. Option
 translate T ConfirmStripGames {Seçili %d oyundaki ek açıklamalar kaldırılsın mı?}
 
 translate T ConvertNullMove {Boş hareketleri yorumlara dönüştürün}
+translate T ExportNagComments {Yorum olarak Lichess göz ardı edilen sembolleri (daha iyi hamle, daha kötü hamle...) yazın}
 translate T SetupBoard {Kurulum Panosu}
 translate T Rotate {Döndür}
 translate T SwitchColors {Renkleri değiştir}
@@ -2450,6 +2482,8 @@ translate T Ambiguous {belirsiz}
 #Preferences Dialog
 translate T OptionsToolbar "Araç Çubuğu"
 translate T OptionsBoard "Satranç tahtası"
+translate T OptionsAnalysis {Analiz}
+translate T OptionsEvalBarRange {Değerlendirme Çubuğu Aralığı}
 translate T OptionsBoardSize "Tahta boyutu"
 translate T OptionsBoardPieces "Parça Stili"
 translate T OptionsInternationalization "Uluslararasılaşma"
@@ -2611,6 +2645,41 @@ translate T CQLUnreadableGames {%d oyun okunamadı}
 
 # A refused annotation symbol on a full move (addNag says so in the info line).
 translate T NagLimitReached {This move already carries the maximum number of annotation symbols}
+
+translate T StackTitle {Yığını düzenle}
+translate T StackEdit {Yığını düzenle}
+translate T StackChain {Zincir}
+translate T StackWholeChain {Tüm zincire uygulanır}
+translate T StackEvaluates {Olarak değerlendirir}
+translate T StackStep {Adım}
+translate T StackOperator {Operatör}
+translate T StackGroup {Grup}
+translate T StackUngroup {Grubu çöz}
+translate T StackGroupNeeds {Grup, aynı listede yer alan adımları tamamlar; bunlar farklı parantezlerin içindedir. İlk önce bunların grubunu çözün.}
+translate T StackMatchInverted {Maç tersine döndü}
+translate T StackNegate {Yığını reddet}
+translate T StackApply {Uygula ve yeniden çalıştır}
+translate T StackInvert {Ters çevir}
+translate T StackInvertHint {yukarıdaki sonucun tamamlayıcısı}
+translate T StackRemoved {%s oyun kaldırıldı}
+translate T StackRemovedOne {1 oyun}
+translate T StackRemove {Kaldırmak}
+translate T StackNone {Zincirin tamamına hiçbir şey uygulanmaz.}
+translate T StackNothing {Yeniden çalıştırılacak bir şey yok.}
+translate T StackFreeTip {Yeniden çalıştırılacak bir şey yok: ipucundan önceki adımlar zaten %s veritabanlarında mevcut.}
+translate T StackRerun {Yeniden çalıştırmalar %s ile ilgili %s içeri adım atmak %s veritabanları.}
+translate T StackReplaying {Yığını yeniden uygulama}
+translate T StackReplayingBase {Yığın %s öğesine yeniden uygulanıyor}
+translate T StackReapplying {Adımın yeniden uygulanması %s ile ilgili %s: %s}
+translate T StackEarlier {… %s daha önce}
+translate T StackInvertLine {tüm sonucu tersine çevir}
+translate T StackRemoveLine {daha sonra %s oyunu kaldırın}
+translate T StackRemoveLineOne {ardından 1 oyunu kaldırın}
+translate T StackHeader {Başlık araması}
+translate T StackPosition {Konum}
+translate T StackCQL {CQL}
+translate T StackTags {Etiketler}
+translate T MergedRemoveFromFilter {Filtreden kaldır}
 }
 # end of english.tcl
 

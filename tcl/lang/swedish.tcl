@@ -156,6 +156,8 @@ menuText W WindowsTree "Trädfönster" 2 {Öppna/ stäng variantträdets fönste
 menuText W WindowsBook "Bokfönster" 0 {Öppna/stäng Bokfönstret}
 menuText W WindowsCorrChess "Korrespondensfönster" 0 {Öppna/stäng Korrespondensfönstret}
 menuText W WindowsGraph "Analysdiagram" 0 {Öppna graffönstret med dragtider och utvärderingar}
+menuText W WindowsWebInterface "Webbgränssnitt" 0 {Starta webbgränssnittet och öppna det i din webbläsare (det tjänar din basmapp och nyligen använda databaser)}
+menuText W WindowsWebStop "Stoppa webbgränssnitt" 1 {Stoppa webbgränssnittet}
 menuText W WindowsPresentationBoard "Presentationstavla" 0 {Öppna/stäng ett fönster endast för kortet som följer huvudkortet, för en projektor eller en andra skärm}
 menuText W WindowsPresentationFreeze "Frys presentationstavla" 0 {Stoppa/återuppta presentationstavlan, så att spelet kan navigeras utan att publiken ser det}
 translate W PresentationFrozen {Fryst - presentationstavlan följer inte}
@@ -225,9 +227,6 @@ menuText W ToolsCtgConvert "Konvertera CTG till OBR..." 0 {Konvertera en ChessBa
 menuText W ToolsRapidAnnotate "Annotera från poängdiagram" 0 {Skriv in motorpoängdiagrammets utvärderingar och kommentarer i det aktuella spelet (Ctrl+Skift+A)}
 menuText W ToolsDownloadTWIC "Ladda ner TWIC-spel" 0 {Ladda ner de senaste spelen The Week In Chess (TWIC).}
 menuText W ToolsConnectHardware "Anslut Hårdvara" 0 {Anslut extern hårdvara}
-menuText W ToolsConnectHardwareConfigure  "Konfiguration" 0 {Konfiguration}
-menuText W ToolsConnectHardwareNovagCitrineConnect "Anslut Novag Citrine" 0 {Anslut Novag Citrine}
-menuText W ToolsConnectHardwareInputEngineConnect "Anslut Inmatningsschackmotor" 0 {Anslut Inmatningsschackmotor (t.ex. DGT)}
 
 menuText W ToolsPInfo "Spelarinformation"  0 \
   {Öppna/ uppdatera spelarinformation}
@@ -261,6 +260,9 @@ menuText W ToolsImportFile "Importera flera partier i PGN-format..." 16 \
   {Importera flera partier i PGN-format från en fil}
 menuText W ToolsImportExportFolder "Importera/exportera en mapp med databaser..." 0 \
   {Förvandla varje PGN- och ChessBase-fil i en mapp till en Scid-databas, eller varje Scid-databas till en ChessBase-fil}
+menuText W DbImportLumbra "Importera Lumbra Gigabase" 7 {Importera Lumbras Gigabase till en ny eller öppen databas och hoppa över spel som den redan har}
+menuText W DbImportAjedrezCorr "Importera Ajedrez-korrespondens" 8 {Ladda ner Ajedrez Data-korrespondensspelen till en ny eller öppen databas och hoppa över spel som redan har}
+menuText W DbImportAjedrezOTB "Importera Ajedrez OTB" 16 {Ladda ner Ajedrez Data över brädspelen till en ny eller öppen databas och hoppa över spel som redan har}
 menuText W FileImportRTF "Importera RTF-spel..." 0 \
   {Importera ett spel från en RTF-fil skapad av scidCommunity}
 menuText W ToolsStartEngine1 "Starta schackmotor 1" 0  {Starta schackmotor 1}
@@ -323,6 +325,7 @@ menuText W OptionsRepetitionDialog "Popup-dialog" 0 {Visa en modal dialogruta so
 translate W RepetitionTwice {2-faldig upprepning}
 translate W RepetitionThreefold {Rita - Upprepning av 3 gånger}
 menuText W OptionsMovesSpace "Lägg till mellanslag efter dragnummer" 0 {Lägg till mellanslag efter dragnummer}  
+menuText W OptionsMovesEngineMoveNumbers "Flytta nummer i motorfönstret" 0 {Visa dragnummer på motorfönstrets linjer}
 menuText W OptionsMovesLichess "Lichess/ChessBase-format för anteckningar" 0 {Använd formatet Lichess/ChessBase för fyrkantiga markörer och pilar}
 menuText W OptionsMovesKey "Tangentkomplettering" 0 \
   {Starta/ stäng av dragkomplettering vid tangentinmatning}
@@ -341,6 +344,7 @@ menuText W OptionsResources "Resurser..." 0 {Välj resursfiler och mappar}
 menuText W OptionsWindowsDock "Dockningsfönster" 0 {Dockningsfönster}
 menuText W OptionsWindowsSaveLayout "Spara layout" 0 {Sparar layout}
 menuText W OptionsWindowsRestoreLayout "Återställ layout" 0 {Återställer layout}
+menuText W OptionsResetGeometry "Återställ fönstergeometri" 0 "Forget every saved window position and size, and put the open windows back to the size their contents need"
 menuText W OptionsLayoutDefault "1 (standard)" 0
 menuText W OptionsWindowsShowGameInfo "Visa partiinformation" 0 {Visar partiinformation}
 menuText W OptionsWindowsAutoLoadLayout "Automatiskt öppna första layouten" 0 {Öppnar automatiskt första layouten vid uppstart}
@@ -900,6 +904,36 @@ translate W StartPos {Utgångsställning}
 translate W Total {Totalt}
 translate W readonly {bara läsbar} ;# ***
 
+# Import a game collection (Database > Import Lumbra Gigabase, Import Ajedrez ...):
+translate W DbDlBusy {En spelsamling importeras redan. Vänta tills det är klart.}
+translate W DbDlTarget {Lägg in spelen:}
+translate W DbDlNewBase {En ny databas}
+translate W DbDlNoDuplicates {Spel som en öppen databas redan har (samma spelare, datum, resultat och drag) hoppas över, så att importera igen senare lägger bara till de nya spelen.}
+translate W DbDlNewBaseTitle {Ge den nya databasen ett namn}
+translate W DbDlBaseOpen {Databasen %s är öppen. Stäng den eller välj ett annat namn.}
+translate W DbDlConfirm {%d filer, totalt %s kommer att laddas ner och packas upp. Uppackade behöver spelen flera gånger så mycket ledigt diskutrymme medan de importeras. Fortsätta?}
+translate W DbDlDownloading {Laddar ned %s: %s av %s}
+translate W DbDlDownloadingNoSize {Laddar ned %s: %s}
+translate W DbDlUnpacking {Packar upp %s...}
+translate W DbDlFailed {%s kunde inte laddas ned:
+%s}
+translate W DbDlUnreachable {Servern kunde inte nås eller så har den inte längre filen.}
+translate W DbDlIncomplete {Nedladdningen avbröts innan hela filen hade kommit.}
+translate W DbDlNoDownloader {Nedladdning kräver curl, eller Tcl tls-paketet.}
+translate W DbDlNo7z {Uppackning av en .7z-fil behöver 7-Zip (7zz, 7z eller 7za) eller bsdtar. Installera en av dem, eller packa upp filen själv och välj .pgn- eller .si5-filen i den.}
+translate W DbDlUnpackFailed {%s kunde inte packas upp:
+%s}
+translate W DbDlNoGames {Ingen PGN-fil eller Scid-databas hittades i %s.}
+translate W DbDlNeedPgn {Denna fil är en Scid-databas, som bara kan bli en ny databas. För att lägga till spel till en öppen databas, ladda ner en av PGN-filerna istället.}
+translate W DbDlExists {%s finns redan. Välj ett annat namn för den nya databasen.}
+translate W DbDlLumbraBrowser {Lumbras Gigabase kan bara laddas ner från dess webbsida, som nu öppnas i din webbläsare.}
+translate W DbDlLumbraNew {För en ny databas, ladda ner "Lumbra's Gigabase OTB, si5 - Scid 5.0" (eller "Online"), eller en av PGN-filerna.}
+translate W DbDlLumbraUpdate {Ladda ner en PGN-fil som "OTB partiell %d för att uppdatera databasen. Spel som databasen redan har hoppas över.}
+translate W DbDlLumbraThenChoose {När nedladdningen är klar väljer du den nedladdade filen.}
+translate W DbDlLumbraWaiting {Klicka på OK när nedladdningen är klar och välj sedan den nedladdade filen.}
+translate W DbDlLumbraFiles {Lumbras Gigabase-filer}
+translate W DbDlChooseFile {Välj den nedladdade Lumbras Gigabase-fil}
+
 # Import games (skip duplicates):
 translate W ImportInto {Importera till:}
 translate W ImportStripComments {Ta bort kommentarer från importerade spel}
@@ -919,6 +953,10 @@ translate W ErrNotOpen {Databasen är inte öppen.}
 translate W ErrReadOnly {Databasen är skrivskyddad. Du kan inte ändra i den.}
 translate W ErrSearchInterrupted {Sökningen avbröts; resultatet är inte fullständigt.}
 translate W ErrNoClockComments {Inga [%clk] klockkommentarer hittades i det här spelet.    Lägg till klocktider via kommentarsfönstret (Ctrl+E) för att använda den här funktionen.}
+translate W WebInterfaceMissing {Webbgränssnittet (scid-web) är inte en del av denna installation. Den kommer med releasepaketen efter version 5.1.4.88.}
+translate W WebInterfaceFailed {Webbgränssnittet kunde inte starta:}
+translate W WebInterfaceOpenBases {Databaser öppnas i scidCommunity öppnas skrivskyddat i webbgränssnittet. För att spara spel från webbläsaren, stäng databasen här först.\n\nEn databas som öppnats i webbläsaren kan inte öppnas här förrän webbgränssnittet slutar.}
+translate W WebInterfaceOpenBasesWin {Databaser öppna i scidCommunity kan inte öppnas i webbgränssnittet. För att använda en i webbläsaren, stäng den här först.\n\nEn databas som öppnats i webbläsaren kan inte öppnas här förrän webbgränssnittet slutar.}
 translate W ErrFileInUse {Fel: filen används redan. Stäng alla andra program som använder denna databas.}
 
 # Drag and drop
@@ -1035,6 +1073,7 @@ translate W TreeFindStalePos {Den aktuella ställningen matchar inte längre den
 translate W TreeTitleRow \
 {Drag                          ECO     Frekvens      Res.    Elo~  Nivå avLen  År~   %Remi      %Vinna} 
 translate W TreeTotal {TOTALT} 
+translate W TreeWindowTitle {Träd}
 translate W DoYouWantToSaveFirst {Vill du spara först}
 translate W AddToMask {Lägg till i sökmask}
 translate W RemoveFromMask {Ta bort från sökmask}
@@ -1218,6 +1257,7 @@ translate W ReviewVarLines {Varianter att skriva}
 translate W ReviewVarCp {Variantmarginal (cp)}
 translate W ReviewMoveWait {Vänta på granskningsdjupet}
 translate W ReviewMovetime {Tidsgräns (ms)}
+translate W ReviewCloudAdopted {%s from the cloud}
 translate W ReviewCloudEval {Cloud pre-pass}
 translate W ReviewEstimatedRating {prestationsvärdering (från detta parti)}
 translate W ReviewOpeningMoves {Öppningsrörelser}
@@ -1231,14 +1271,17 @@ translate W ReviewWriting {Skriver granskningen...}
 translate W ReviewCoachSettings {Tränarinställningar...}
 translate W ReviewCoachNoModel {Tränartexten är på, men ingen modell är konfigurerad. Öppna granskningsinställningarna och tryck på Tränarinställningar... för att välja leverantör och modell.}
 translate W ReviewCoachKept {Granskning avbruten: %s av %s tränarnoter behölls.}
+translate W ReviewCoachFailed {Coachprosa: %s av %s svar misslyckades; %s kom tillbaka med prosa. Det första felet var: %s}
 translate W ReviewCoachDiscarded {Granskningen är klar, men tränartexten kasserades: ett annat parti öppnades medan modellen skrev.}
 translate W ReviewCoachSummaryLabel {Sammanfattning}
 translate W ReviewCoachLevelLabel {Nivå}
 translate W ReviewCoachOpeningLabel {Öppning}
+translate W ReviewCoachOpeningPhase {Öppningsfas}
+translate W ReviewCoachMiddlegamePhase {Mellanspelsfas}
+translate W ReviewCoachEndgamePhase {Slutspelsfasen}
 translate W ReviewCoachPhase {flyttar %d-%d - noggrannhet W %.1f%% B %.1f%%, ACPL W %d B %d.}
 translate W ReviewReportMarker {Spelrecension}
 translate W ReviewReportSide {%s: %s%% noggrannhet, ACPL %d}
-translate W ReviewReportLabels {%s etiketter: %s}
 translate W ReviewReportKeyMoments {Viktiga ögonblick: %s}
 translate W ReviewReportPhases {Faser: %s}
 translate W ReviewReportPhase {%s flyttar %d-%d (%s %.1f / %s %.1f)}
@@ -1293,6 +1336,8 @@ translate W EngineProtocol {Kommunikationsprotokoll}
 translate W EngineNotation {Notering av rörelserna}
 translate W EngineFlipEvaluation {Flip utvärdering perspektiv}
 translate W EngineShowLog {Visa kommunikationslogg}
+translate W EboardGuideReplay {E-board: guidad repris}
+translate W EboardGuideReplayTip {När du har gjort draget tänds brädet, gå vidare till spelets nästa drag}
 translate W EngineNetworkd {Acceptera fjärranslutningar}
 translate W EngineSelect {Välj den aktuella motorn}
 translate W EngineAddLocal {Lägg till en lokal motor}
@@ -1676,7 +1721,7 @@ translate W DBSelectSet {Se}
 translate W DBSelectSetUse {Sök i den här vyn}
 translate W DBSelectSetClose {Närbild}
 translate W MergedListTitle {Sammanslagen spellista}
-translate W MergedViewTitle {View %s}
+translate W MergedViewTitle {Visa %s}
 translate W MergedPrev {Föregående sida}
 translate W MergedNext {Nästa sida}
 translate W MergedStatus {%s databas, %s spel; visar %s}
@@ -1706,6 +1751,7 @@ translate W SearchResultGone {Partiet som det här resultatet kommer från finns
 translate W FilterAnd {AND (Restriktivt filter)}
 translate W FilterOr {OR (Ackumulativt filter)}
 translate W FilterIgnore {IGNORE (Använd ej filter)}
+translate W FilterInvert {Invertera}
 translate W SearchType {Söktyp:}
 translate W SearchBoardExact {Exakt position (alla pjäser på samma rutor)}
 translate W SearchBoardPawns {Bönder (samma material, alla bönder på samma rutor)}
@@ -2078,6 +2124,7 @@ translate W SoundsAnnounceNew {Annonsera nya drag när de görs}
 translate W SoundsMoveSoundOnly {Flytta endast ljud (avaktivera meddelanden)}
 translate W SoundsAnnounceForward {Annonsera drag när du går fram ett drag}
 translate W SoundsAnnounceBack {Annonsera drag när du går fram eller tillbaka ett drag}
+translate W SoundsAnnotationCues {Ljudsignaler för kommentarer (!!, !, !?, ?!, ?, ??) och kommentarer när du går framåt}
 translate W SoundsSoundDisabled {Scid kunde inte hitta Snack-ljudpaketet vid start;\nLjudet är inaktiverat.}
 
 # Upgrading databases:
@@ -2363,24 +2410,8 @@ translate W CCDlgLoginName  {Inloggningsnamn:}
 translate W CCDlgPassword   {Lösenord:}
 translate W CCDlgShowPassword {Visa lösenord}
 
-# Connect Hardware dialogs
-translate W ExtHWConfigConnection {Konfigurera extern hårdvara}
-translate W ExtHWPort {Port}
-translate W ExtHWEngineCmd {Schackmotorkommando}
-translate W ExtHWEngineParam {Schackmotorparameter}
-translate W ExtHWShowButton {Visa knapp}
-translate W ExtHWHardware {Hårdvara}
-translate W ExtHWNovag {Novag Citrine}
-translate W ExtHWInputEngine {Inmatningsschackmotor}
-translate W ExtHWNoBoard {Inget bräde}
-translate W NovagReferee {Nedteckna bara dragen}
-
-# Input Engine dialogs
-translate W IEConsole {Inmatningsschackmotorkonsol}
-translate W IESending {Drag skickade för}
-translate W IESynchronise {Synkronisera}
+# Rotate the board (board context menu)
 translate W IERotate  {Rotera}
-translate W IEUnableToStart {Kunde inste starta Inmatningsschackmotor:}
 
 translate W Board {Bräde}
 translate W showGameInfo {Visa partiinformation}
@@ -2416,6 +2447,7 @@ translate W NoSavedLayout {No saved layout yet: keeping this arrangement. Option
 translate W ConfirmStripGames {Vill du ta bort kommentarer och varianter från %d valda spel?}
 
 translate W ConvertNullMove {Konvertera null-drag till kommentarer}
+translate W ExportNagComments {Skriv symboler Lichess ignorerar (bättre drag, sämre drag...) som kommentarer}
 translate W SetupBoard {Installationsbräda}
 translate W Rotate {Rotera}
 translate W SwitchColors {Byt färger}
@@ -2474,6 +2506,8 @@ translate W Ambiguous {Tvetydig}
 #Preferences Dialog
 translate W OptionsToolbar "Verktygsfält"
 translate W OptionsBoard "Brädet"
+translate W OptionsAnalysis {Analys}
+translate W OptionsEvalBarRange {Utvärdering Bar Range}
 translate W OptionsBoardSize "Brädstorlek"
 translate W OptionsBoardPieces "Pjäsutseende"
 translate W OptionsInternationalization "Internationalisering"
@@ -2635,6 +2669,41 @@ translate W CQLUnreadableGames {%d parti(er) kunde inte läsas}
 
 # A refused annotation symbol on a full move (addNag says so in the info line).
 translate W NagLimitReached {This move already carries the maximum number of annotation symbols}
+
+translate W StackTitle {Redigera stack}
+translate W StackEdit {Redigera stack}
+translate W StackChain {Kedja}
+translate W StackWholeChain {Appliceras på hela kedjan}
+translate W StackEvaluates {Utvärderar som}
+translate W StackStep {Steg}
+translate W StackOperator {Operatör}
+translate W StackGroup {Grupp}
+translate W StackUngroup {Dela upp gruppen}
+translate W StackGroupNeeds {Gruppen avslutar steg som står i samma lista; dessa är inom olika parentes. Dela upp dem först.}
+translate W StackMatchInverted {Match inverterad}
+translate W StackNegate {Negera stack}
+translate W StackApply {Applicera och kör igen}
+translate W StackInvert {Invertera}
+translate W StackInvertHint {komplement till resultatet ovan}
+translate W StackRemoved {%s spel har tagits bort}
+translate W StackRemovedOne {1 spel}
+translate W StackRemove {Ta bort}
+translate W StackNone {Ingenting tillämpas på hela kedjan.}
+translate W StackNothing {Inget att köra om.}
+translate W StackFreeTip {Inget att köra om: stegen före tipset finns redan där, i %s databaser.}
+translate W StackRerun {Kör om %s av %s steg i %s databaser.}
+translate W StackReplaying {Återapplicera stacken}
+translate W StackReplayingBase {Återapplicerar stacken på %s}
+translate W StackReapplying {Återtillämpar steg %s av %s: %s}
+translate W StackEarlier {… %s tidigare}
+translate W StackInvertLine {invertera hela resultatet}
+translate W StackRemoveLine {ta sedan bort %s spel}
+translate W StackRemoveLineOne {ta sedan bort 1 spel}
+translate W StackHeader {Sök rubrik}
+translate W StackPosition {Placera}
+translate W StackCQL {CQL}
+translate W StackTags {Taggar}
+translate W MergedRemoveFromFilter {Ta bort från filtret}
 }
 # end of english.tcl
 

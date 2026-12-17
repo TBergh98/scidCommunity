@@ -151,6 +151,8 @@ menuText Q WindowsTree "Вікно дерева" 0 {Відкрити/закри�
 menuText Q WindowsBook "Книжкове вікно" 0 {Відкрити/закрити вікно Книги}
 menuText Q WindowsCorrChess "Вікно листування" 0 {Відкрити/закрити вікно Листування}
 menuText Q WindowsGraph "Графік аналізу" 0 {Відкрийте вікно графіка з часом ходів і оцінками}
+menuText Q WindowsWebInterface "Веб-інтерфейс" 0 {Запустіть веб-інтерфейс і відкрийте його у веб-браузері (він обслуговує вашу папку баз і нещодавно використані бази даних)}
+menuText Q WindowsWebStop "Зупинити веб-інтерфейс" 1 {Зупиніть веб-інтерфейс}
 menuText Q WindowsPresentationBoard "Презентаційна дошка" 0 {Відкрити/закрити вікно лише для дошки, яке слідує за основною дошкою, для проектора чи другого екрана}
 menuText Q WindowsPresentationFreeze "Заморозити презентаційну дошку" 0 {Зупиніть/відновіть показ презентаційної дошки, щоб можна було переміщатися по грі, не бачивши її аудиторії}
 translate Q PresentationFrozen {Frozen - дошка презентацій не стежить}
@@ -218,9 +220,6 @@ menuText Q ToolsCtgConvert "Конвертувати CTG в OBR..." 0 {Пере�
 menuText Q ToolsRapidAnnotate "Анотація з графіка балів" 0 {Запишіть оцінки та анотації графіка оцінок двигуна в поточну гру (Ctrl+Shift+A)}
 menuText Q ToolsDownloadTWIC "Завантажити TWIC Games" 0 {Завантажте останні ігри The Week In Chess (TWIC).}
 menuText Q ToolsConnectHardware "Підключити обладнання" 8 {Підключіть зовнішнє обладнання}
-menuText Q ToolsConnectHardwareConfigure "Налаштувати..." 0 {Налаштуйте зовнішнє обладнання та підключення}
-menuText Q ToolsConnectHardwareNovagCitrineConnect "Підключіть Novag Citrine" 8 {З'єднайте Novag Citrine з Scid}
-menuText Q ToolsConnectHardwareInputEngineConnect "Підключіть Input Engine" 8 {Підключіть Input Engine (наприклад, плату DGT) до Scid}
 
 menuText Q ToolsPInfo "Інформація про гравця"  0 \
   {Відкрити/оновити вікно інформації про гравця}
@@ -253,6 +252,9 @@ menuText Q ToolsImportOne "Імпортувати одну гру PGN..." 0 \
 menuText Q ToolsImportFile "Імпортувати ігри з файлів PGN..." 7 {Імпортувати ігри з файлів PGN}
 menuText Q ToolsImportExportFolder "Імпорт/експорт папки баз даних..." 0 \
   {Перетворіть кожен файл PGN і ChessBase у папці на базу даних Scid або кожну базу даних Scid на базу даних ChessBase}
+menuText Q DbImportLumbra "Імпорт Lumbra Gigabase" 7 {Імпортуйте Lumbra Gigabase у нову або відкриту базу даних, пропускаючи вже наявні в ній ігри}
+menuText Q DbImportAjedrezCorr "Імпорт кореспонденції Ajedrez" 8 {Завантажте відповідні ігри Ajedrez Data у нову або відкриту базу даних, пропускаючи вже наявні ігри}
+menuText Q DbImportAjedrezOTB "Імпорт Ajedrez OTB" 16 {Завантажте настільні ігри Ajedrez Data у нову або відкриту базу даних, пропускаючи вже наявні ігри}
 menuText Q FileImportRTF "Імпорт гри RTF..." 0 \
   {Імпортуйте гру з файлу RTF, створеного scidCommunity}
 menuText Q ToolsStartEngine1 "Запустіть двигун 1" 13  {Запустіть двигун 1}
@@ -315,6 +317,7 @@ menuText Q OptionsRepetitionDialog "Спливаюче діалогове вік
 translate Q RepetitionTwice {2-кратне повторення}
 translate Q RepetitionThreefold {Жеребкування - 3-кратне повторення}
 menuText Q OptionsMovesSpace "Додайте пробіли після номера ходу" 0 {Додайте пробіли після номера ходу}
+menuText Q OptionsMovesEngineMoveNumbers "Переміщення чисел у вікні двигуна" 0 {Показувати номери ходів у рядках вікна двигуна}
 menuText Q OptionsMovesLichess "Формат Lichess/ChessBase для анотацій" 0 {Використовуйте формат Lichess/ChessBase для квадратних маркерів і стрілок}
 menuText Q OptionsMovesKey "Завершення клавіатури" 0 \
   {Увімкніть/вимкніть автозавершення переміщення клавіатури}
@@ -333,6 +336,7 @@ menuText Q OptionsResources "Ресурси..." 0 {Виберіть файли �
 menuText Q OptionsWindowsDock "Док-вікна" 0 {Закріпити вікна (потрібно перезапустити)}
 menuText Q OptionsWindowsSaveLayout "Зберегти макет" 0 {Зберегти макет}
 menuText Q OptionsWindowsRestoreLayout "Відновити макет" 0 {Відновити макет}
+menuText Q OptionsResetGeometry "Скинути геометрію вікна" 0 "Forget every saved window position and size, and put the open windows back to the size their contents need"
 menuText Q OptionsLayoutDefault "1 (за замовчуванням)" 0
 menuText Q OptionsWindowsShowGameInfo "Показати інформацію про гру" 0 {Показати інформацію про гру}
 menuText Q OptionsWindowsAutoLoadLayout "Автоматичне завантаження першого макета" 0 {Автоматичне завантаження першого макета під час запуску}
@@ -890,6 +894,36 @@ translate Q StartPos {Стартова позиція}
 translate Q Total {Всього}
 translate Q readonly {тільки для читання}
 
+# Import a game collection (Database > Import Lumbra Gigabase, Import Ajedrez ...):
+translate Q DbDlBusy {Колекція ігор уже імпортується. Будь ласка, зачекайте, поки він закінчиться.}
+translate Q DbDlTarget {Розмістіть ігри в:}
+translate Q DbDlNewBase {Нова база даних}
+translate Q DbDlNoDuplicates {Ігри, які вже містяться у відкритій базі даних (ті самі гравці, дата, результат і ходи), пропускаються, тому повторне імпортування пізніше додає лише нові ігри.}
+translate Q DbDlNewBaseTitle {Назвіть нову базу даних}
+translate Q DbDlBaseOpen {База даних %s відкрита. Закрийте його або виберіть іншу назву.}
+translate Q DbDlConfirm {Файли %d, загалом %s, буде завантажено та розпаковано. Розпаковані ігри потребують у кілька разів більше вільного місця на диску під час імпорту. Продовжити?}
+translate Q DbDlDownloading {Завантаження %s: %s з %s}
+translate Q DbDlDownloadingNoSize {Завантаження %s: %s}
+translate Q DbDlUnpacking {Розпакування %s...}
+translate Q DbDlFailed {%s не вдалося завантажити:
+%s}
+translate Q DbDlUnreachable {Неможливо отримати доступ до сервера, або на ньому більше немає файлу.}
+translate Q DbDlIncomplete {Завантаження зупинилося до того, як надійшов увесь файл.}
+translate Q DbDlNoDownloader {Для завантаження потрібен curl або пакет Tcl tls.}
+translate Q DbDlNo7z {Для розпакування файлу .7z потрібен 7-Zip (7zz, 7z або 7za) або bsdtar. Встановіть один із них або розпакуйте файл самостійно та виберіть у ньому файл .pgn або .si5.}
+translate Q DbDlUnpackFailed {%s не вдалося розпакувати:
+%s}
+translate Q DbDlNoGames {У %s файлу PGN або бази даних Scid не знайдено.}
+translate Q DbDlNeedPgn {Цей файл є базою даних Scid, яка може стати лише новою базою даних. Щоб додати ігри до відкритої бази даних, завантажте один із файлів PGN.}
+translate Q DbDlExists {%s вже існує. Виберіть іншу назву для нової бази даних.}
+translate Q DbDlLumbraBrowser {Lumbra Gigabase можна завантажити лише з її веб-сторінки, яка тепер відкриється у вашому браузері.}
+translate Q DbDlLumbraNew {Для нової бази даних завантажте "Lumbra's Gigabase OTB, si5 - Scid 5.0" (або "Онлайн") або один із файлів PGN.}
+translate Q DbDlLumbraUpdate {Щоб оновити базу даних, завантажте файл PGN, наприклад "OTB partial %d". Ігри, які вже є в базі даних, пропускаються.}
+translate Q DbDlLumbraThenChoose {Коли завантаження завершиться, ви виберете завантажений файл.}
+translate Q DbDlLumbraWaiting {Натисніть OK, коли завантаження завершиться, а потім виберіть завантажений файл.}
+translate Q DbDlLumbraFiles {Файли Lumbra Gigabase}
+translate Q DbDlChooseFile {Виберіть завантажений файл Lumbra Gigabase}
+
 # Import games (skip duplicates):
 translate Q ImportInto {Імпортувати в:}
 translate Q ImportStripComments {Видалити коментарі з імпортованих ігор}
@@ -909,6 +943,10 @@ translate Q ErrNotOpen {Це не відкрита база даних.}
 translate Q ErrReadOnly {Ця база даних доступна лише для читання; це не можна змінити.}
 translate Q ErrSearchInterrupted {Пошук було перервано; результати неповні.}
 translate Q ErrNoClockComments {У цій грі не знайдено коментарів щодо годинника [%clk].  Щоб скористатися цією функцією, додайте час за допомогою вікна коментарів (Ctrl+E).}
+translate Q WebInterfaceMissing {Веб-інтерфейс (scid-web) не є частиною цієї інсталяції. Він поставляється з пакетами випуску після версії 5.1.4.88.}
+translate Q WebInterfaceFailed {Не вдалося запустити веб-інтерфейс:}
+translate Q WebInterfaceOpenBases {Бази даних, відкриті в scidCommunity, відкриті лише для читання у веб-інтерфейсі. Щоб зберегти ігри з браузера, спочатку закрийте тут базу даних.\n\nБазу даних, відкриту в браузері, не можна відкрити тут, доки веб-інтерфейс не зупиниться.}
+translate Q WebInterfaceOpenBasesWin {Бази даних, відкриті в scidCommunity, не можна відкрити у веб-інтерфейсі. Щоб використовувати її у браузері, спочатку закрийте її тут.\n\nБазу даних, відкриту у браузері, не можна відкрити тут, доки веб-інтерфейс не зупиниться.}
 translate Q ErrFileInUse {Помилка: файл уже використовується. Закрийте будь-яку іншу програму, яка використовує цю базу даних.}
 
 # Drag and drop
@@ -1025,6 +1063,7 @@ translate Q TreeFindStalePos {Поточна позиція більше не в
 translate Q TreeTitleRow \
   {Ходи(-и) ECO Частота Оцінка AvElo Perf avLen AvYear %Ничії %Виграш}
 translate Q TreeTotal {РАЗОМ}
+translate Q TreeWindowTitle {дерево}
 translate Q DoYouWantToSaveFirst {Ви хочете спочатку зберегти}
 translate Q AddToMask {Додати до маски}
 translate Q RemoveFromMask {Видалити з маски}
@@ -1208,6 +1247,7 @@ translate Q ReviewVarLines {Варіанти для запису}
 translate Q ReviewVarCp {Поріг варіантів (cp)}
 translate Q ReviewMoveWait {Чекати глибину огляду}
 translate Q ReviewMovetime {Обмеження часу (ms)}
+translate Q ReviewCloudAdopted {%s from the cloud}
 translate Q ReviewCloudEval {Cloud pre-pass}
 translate Q ReviewEstimatedRating {оцінка рівня гри (за цією партією)}
 translate Q ReviewOpeningMoves {Розкриття ходів}
@@ -1221,14 +1261,17 @@ translate Q ReviewWriting {Запис огляду...}
 translate Q ReviewCoachSettings {Налаштування тренера...}
 translate Q ReviewCoachNoModel {Текст тренера ввімкнено, але модель не налаштована. Відкрийте налаштування огляду й натисніть Налаштування тренера..., щоб вибрати постачальника та модель.}
 translate Q ReviewCoachKept {Огляд скасовано: збережено %s з %s нотаток тренера.}
+translate Q ReviewCoachFailed {Проза тренера: %s з %s відповідей не вдалося; %s повернувся з прозою. Перша помилка: %s}
 translate Q ReviewCoachDiscarded {Огляд завершено, але текст тренера відкинуто: під час роботи моделі відкрито іншу партію.}
 translate Q ReviewCoachSummaryLabel {Резюме}
 translate Q ReviewCoachLevelLabel {Рівень}
 translate Q ReviewCoachOpeningLabel {відкриття}
+translate Q ReviewCoachOpeningPhase {Фаза відкриття}
+translate Q ReviewCoachMiddlegamePhase {Фаза миттельшпілю}
+translate Q ReviewCoachEndgamePhase {Ендшпільна фаза}
 translate Q ReviewCoachPhase {рухи %d-%d - точність W %.1f%% B %.1f%%, ACPL W %d B %d.}
 translate Q ReviewReportMarker {Огляд гри}
 translate Q ReviewReportSide {%s: точність %s%%, ACPL %d}
-translate Q ReviewReportLabels {%s міток: %s}
 translate Q ReviewReportKeyMoments {Ключові моменти: %s}
 translate Q ReviewReportPhases {Фази: %s}
 translate Q ReviewReportPhase {%s ходить %d-%d (%s %.1f / %s %.1f)}
@@ -1283,6 +1326,8 @@ translate Q EngineProtocol {Протокол зв'язку}
 translate Q EngineNotation {Нотація ходів}
 translate Q EngineFlipEvaluation {Перевернути перспективу оцінки}
 translate Q EngineShowLog {Показати журнал спілкування}
+translate Q EboardGuideReplay {Електронна дошка: керований повтор}
+translate Q EboardGuideReplayTip {Коли ви зробите хід, дошка засвітиться, перейдіть до наступного ходу гри}
 translate Q EngineNetworkd {Прийняти віддалені підключення}
 translate Q EngineSelect {Виберіть поточний двигун}
 translate Q EngineAddLocal {Додайте локальний двигун}
@@ -1659,7 +1704,7 @@ translate Q DBSelectSet {Переглянути}
 translate Q DBSelectSetUse {Пошук у цьому перегляді}
 translate Q DBSelectSetClose {Закрити вид}
 translate Q MergedListTitle {Об’єднаний список ігор}
-translate Q MergedViewTitle {View %s}
+translate Q MergedViewTitle {Переглянути %s}
 translate Q MergedPrev {Попередня сторінка}
 translate Q MergedNext {Наступна сторінка}
 translate Q MergedStatus {%s база даних, %s ігри; показ %s}
@@ -1689,6 +1734,7 @@ translate Q SearchResultGone {Партія, з якої отримано цей 
 translate Q FilterAnd {І (обмежити фільтр)}
 translate Q FilterOr {АБО (Додати до фільтра)}
 translate Q FilterIgnore {IGNORE (Скинути фільтр)}
+translate Q FilterInvert {Інвертувати}
 translate Q SearchType {Тип пошуку:}
 translate Q SearchBoardExact {Точна позиція (усі фігури на однакових квадратах)}
 translate Q SearchBoardPawns {Пішаки (однаковий матеріал, усі пішаки на однакових полях)}
@@ -2056,6 +2102,7 @@ translate Q SoundsAnnounceNew {Оголошуйте про нові кроки �
 translate Q SoundsMoveSoundOnly {Перемістити лише звук (вимкнути оголошення)}
 translate Q SoundsAnnounceForward {Оголошуйте ходи при переході на один хід вперед}
 translate Q SoundsAnnounceBack {Оголошувати при відводі або переміщенні на один хід назад}
+translate Q SoundsAnnotationCues {Звукові підказки для анотацій (!!, !, !?, ?!, ?, ??) і коментарів під час руху вперед}
 translate Q SoundsSoundDisabled {Scid не може знайти аудіопакет Snack під час запуску;\nЗвук вимкнено.}
 
 # Upgrading databases:
@@ -2336,24 +2383,8 @@ translate Q CCDlgLoginName  {Ім'я для входу:}
 translate Q CCDlgPassword   {Пароль:}
 translate Q CCDlgShowPassword {Показати пароль}
 
-# Connect Hardware dialogs
-translate Q ExtHWConfigConnection {Налаштувати зовнішнє обладнання}
-translate Q ExtHWPort {Порт}
-translate Q ExtHWEngineCmd {Команда двигуна}
-translate Q ExtHWEngineParam {Параметр двигуна}
-translate Q ExtHWShowButton {Показати кнопку}
-translate Q ExtHWHardware {Обладнання}
-translate Q ExtHWNovag {Новаг Цитрин}
-translate Q ExtHWInputEngine {Двигун введення}
-translate Q ExtHWNoBoard {Без дошки}
-translate Q NovagReferee {арбітр}
-
-# Input Engine dialogs
-translate Q IEConsole {Вхідна консоль двигуна}
-translate Q IESending {Ходи надіслані}
-translate Q IESynchronise {Синхронізувати}
+# Rotate the board (board context menu)
 translate Q IERotate  {Обертати}
-translate Q IEUnableToStart {Неможливо запустити Input Engine:}
 
 translate Q Board {дошка}
 translate Q showGameInfo {Показати інформацію про гру}
@@ -2389,6 +2420,7 @@ translate Q NoSavedLayout {No saved layout yet: keeping this arrangement. Option
 translate Q ConfirmStripGames {Видалити анотації з %d вибраних ігор?}
 
 translate Q ConvertNullMove {Перетворення нульових ходів на коментарі}
+translate Q ExportNagComments {Напишіть символи Lichess, які ігноруються (кращий хід, гірший хід...) як коментарі}
 translate Q SetupBoard {Налаштування дошки}
 translate Q Rotate {Обертати}
 translate Q SwitchColors {Перемикайте кольори}
@@ -2447,6 +2479,8 @@ translate Q Ambiguous {Неоднозначний}
 #Preferences Dialog
 translate Q OptionsToolbar "Панель інструментів"
 translate Q OptionsBoard "шахівниця"
+translate Q OptionsAnalysis {Аналіз}
+translate Q OptionsEvalBarRange {Діапазон шкали оцінки}
 translate Q OptionsBoardSize "Розмір дошки"
 translate Q OptionsBoardPieces "Стиль твору"
 translate Q OptionsInternationalization "Інтернаціоналізація"
@@ -2608,6 +2642,41 @@ translate Q CQLUnreadableGames {не вдалося прочитати %d пар
 
 # A refused annotation symbol on a full move (addNag says so in the info line).
 translate Q NagLimitReached {This move already carries the maximum number of annotation symbols}
+
+translate Q StackTitle {Редагувати стек}
+translate Q StackEdit {Редагувати стек}
+translate Q StackChain {ланцюг}
+translate Q StackWholeChain {Застосовується до всього ланцюга}
+translate Q StackEvaluates {Оцінює як}
+translate Q StackStep {Крок}
+translate Q StackOperator {Оператор}
+translate Q StackGroup {Група}
+translate Q StackUngroup {Розгрупувати}
+translate Q StackGroupNeeds {Групувати кроки, які знаходяться в одному списку; вони знаходяться в різних дужках. Спочатку розгрупуйте їх.}
+translate Q StackMatchInverted {Збіг перевернутий}
+translate Q StackNegate {Заперечення стека}
+translate Q StackApply {Застосуйте та запустіть повторно}
+translate Q StackInvert {Інвертувати}
+translate Q StackInvertHint {доповнення результату вище}
+translate Q StackRemoved {%s ігор видалено}
+translate Q StackRemovedOne {1 гра}
+translate Q StackRemove {видалити}
+translate Q StackNone {До всього ланцюжка нічого не застосовується.}
+translate Q StackNothing {Нічого для повторного запуску.}
+translate Q StackFreeTip {Немає нічого для повторного запуску: кроки до підказки вже є в базах даних %s.}
+translate Q StackRerun {Повторно виконує %s з %s кроків у базах даних %s.}
+translate Q StackReplaying {Повторне застосування стека}
+translate Q StackReplayingBase {Повторне застосування стека до %s}
+translate Q StackReapplying {Повторне застосування кроку %s з %s: %s}
+translate Q StackEarlier {… %s раніше}
+translate Q StackInvertLine {інвертувати весь результат}
+translate Q StackRemoveLine {потім видаліть %s ігор}
+translate Q StackRemoveLineOne {потім видаліть 1 гру}
+translate Q StackHeader {Пошук заголовка}
+translate Q StackPosition {Позиція}
+translate Q StackCQL {CQL}
+translate Q StackTags {Теги}
+translate Q MergedRemoveFromFilter {Зняти з фільтра}
 }
 # end of english.tcl
 

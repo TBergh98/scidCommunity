@@ -153,6 +153,8 @@ menuText H WindowsTree "Faszerkezet" 0 {Kinyitja/becsukja a faszerkezet-ablakot.
 menuText H WindowsBook "Megnyitástárablak" 3 {Kinyitja/becsukja a megnyitástárablakot.}
 menuText H WindowsCorrChess "Levelezési sakk" 14 {Open/close the Correspondence window}
 menuText H WindowsGraph "Elemzési grafikon" 0 {Nyissa meg a Grafikon ablakot a lépések idejével és értékelésével}
+menuText H WindowsWebInterface "Webes felület" 0 {Indítsa el a webes felületet, és nyissa meg a böngészőjében (az alapmappát és a legutóbb használt adatbázisokat szolgálja ki)}
+menuText H WindowsWebStop "Állítsa le a webes felületet" 1 {Állítsa le a webes felületet}
 menuText H WindowsPresentationBoard "Bemutató Testület" 0 {Nyissa meg/zárja be a csak táblára szolgáló ablakot, amely a fő táblát követi, projektor vagy második képernyő számára}
 menuText H WindowsPresentationFreeze "Freeze Presentation Board" 0 {Állítsa le/folytassa a bemutató táblát, hogy a játékban navigálni lehessen anélkül, hogy a közönség látná}
 translate H PresentationFrozen {Fagyott – a bemutató tábla nem követi}
@@ -222,9 +224,6 @@ menuText H ToolsCtgConvert "CTG konvertálása OBR-re..." 0 {Konvertálja a Ches
 menuText H ToolsRapidAnnotate "Jegyzet a pontszám grafikonjáról" 0 {Írja be a motor pontszám grafikonjának értékeléseit és megjegyzéseit az aktuális játékba (Ctrl+Shift+A)}
 menuText H ToolsDownloadTWIC "TWIC játékok letöltése" 0 {Töltse le a legújabb The Week In Chess (TWIC) játékokat}
 menuText H ToolsConnectHardware "Hardver csatlakoztatása" 8 {Külsõ hardver csatlakoztatása}
-menuText H ToolsConnectHardwareConfigure "Beállítás" 0 {Külsõ hardver és kapcsolat beállítása}
-menuText H ToolsConnectHardwareNovagCitrineConnect "Novag Citrine csatlakoztatása" 0 {Novag Citrine csatlakoztatása}
-menuText H ToolsConnectHardwareInputEngineConnect "Bejövõ motor csatlakoztatása" 7 {Bejövõ motor (pl. DGT) csatlakoztatása}
 
 menuText H ToolsPInfo "Játékosinformáció"  0 \
   {Kinyitja/frissíti a játékos adatait tartalmazó ablakot.}
@@ -258,6 +257,9 @@ menuText H ToolsImportFile "PGN-fájl importálása..." 2 \
   {PGN-fájl összes játszmájának importálása}
 menuText H ToolsImportExportFolder "Adatbázismappák importálása/exportálása..." 0 \
   {Minden egyes mappában lévő PGN és ChessBase fájlt alakítson Scid adatbázissá, vagy minden Scid adatbázist ChessBase adatbázissá}
+menuText H DbImportLumbra "Importálja a Lumbra Gigabase-t" 7 {Importálja a Lumbra Gigabase-jét egy új vagy egy nyitott adatbázisba, kihagyva a már meglévő játékokat}
+menuText H DbImportAjedrezCorr "Import Ajedrez levelezés" 8 {Töltse le az Ajedrez Data levelezési játékokat egy új vagy egy nyitott adatbázisba, kihagyva a már meglévő játékokat}
+menuText H DbImportAjedrezOTB "Import Ajedrez OTB" 16 {Töltse le az Ajedrez Data over-the-board játékokat egy új vagy egy nyílt adatbázisba, kihagyva a már meglévő játékokat}
 menuText H FileImportRTF "RTF játék importálása..." 0 \
   {Játék importálása a scidCommunity által létrehozott RTF-fájlból}
 menuText H ToolsStartEngine1 "Az 1. motor elindítása" 3  {Elindítja az 1. motort.}
@@ -320,6 +322,7 @@ menuText H OptionsRepetitionDialog "Felugró párbeszédpanel" 0 {Mutasson egy m
 translate H RepetitionTwice {2-szeres ismétlés}
 translate H RepetitionThreefold {Döntetlen – 3-szoros ismétlés}
 menuText H OptionsMovesSpace "Szóközök a lépés sorszáma után" 0 {Szóközökkel egészíti ki a lépés sorszámát.}  
+menuText H OptionsMovesEngineMoveNumbers "Számok mozgatása a motor ablakban" 0 {A mozgási számok megjelenítése a motorablak sorain}
 menuText H OptionsMovesLichess "Lichess/ChessBase formátum megjegyzésekhez" 0 {Használja a Lichess/ChessBase formátumot négyzetes jelölõkhöz és nyilakhoz}
 menuText H OptionsMovesKey "Billentyû-kiegészítés" 0 \
   {Be/kikapcsolja a billentyûzettel részlegesen bevitt lépések automatikus kiegészítését.}
@@ -338,6 +341,7 @@ menuText H OptionsResources "Erõforrás..." 0 {Válasszon erõforrásfájlokat 
 menuText H OptionsWindowsDock "Ablakok helyhez rögzítése" 8 {Dock windows}
 menuText H OptionsWindowsSaveLayout "Elrendezés mentése" 11 {Ablakelrendezés mentése}
 menuText H OptionsWindowsRestoreLayout "Elrendezés visszaállítása" 11 {Ablakelrendezés visszaállítása}
+menuText H OptionsResetGeometry "Állítsa vissza az ablak geometriáját" 0 "Forget every saved window position and size, and put the open windows back to the size their contents need"
 menuText H OptionsLayoutDefault "1 (alapértelmezett)" 0
 menuText H OptionsWindowsShowGameInfo "Játszmainformáció" 0 {Játszma adatainak megjelenítése ablakban}
 menuText H OptionsWindowsAutoLoadLayout "Az elsõ elrendezés automatikus betöltése" 19 {Induláskor automatikusan betölti az elsõ ablakelrendezést.}
@@ -897,6 +901,36 @@ translate H StartPos {Kezdõállás}
 translate H Total {Összesen}
 translate H readonly {read-only} ;# ***
 
+# Import a game collection (Database > Import Lumbra Gigabase, Import Ajedrez ...):
+translate H DbDlBusy {Már folyamatban van egy játékgyűjtemény importálása. Kérjük, várja meg, amíg befejeződik.}
+translate H DbDlTarget {Tedd be a játékokat:}
+translate H DbDlNewBase {Egy új adatbázis}
+translate H DbDlNoDuplicates {Azok a játékok, amelyek egy nyitott adatbázisban már vannak (ugyanazok a játékosok, dátum, eredmény és lépések), kimaradnak, így a későbbi újraimportálás csak az új játékokat adja hozzá.}
+translate H DbDlNewBaseTitle {Nevezze el az új adatbázist}
+translate H DbDlBaseOpen {Az adatbázis %s nyitva van. Zárja be, vagy válasszon másik nevet.}
+translate H DbDlConfirm {%d fájlok, %s összességében letölti és kicsomagolja. Kicsomagolva a játékoknak többszöröse szabad lemezterületre van szükségük az importálás során. Folytatja?}
+translate H DbDlDownloading {Letöltés %s: %s / %s}
+translate H DbDlDownloadingNoSize {Letöltés %s: %s}
+translate H DbDlUnpacking {Kicsomagolás %s...}
+translate H DbDlFailed {%s nem sikerült letölteni:
+%s}
+translate H DbDlUnreachable {A szervert nem lehetett elérni, vagy már nem rendelkezik a fájllal.}
+translate H DbDlIncomplete {A letöltés leállt, mielőtt a teljes fájl megérkezett volna.}
+translate H DbDlNoDownloader {A letöltéshez curl vagy a Tcl tls csomag szükséges.}
+translate H DbDlNo7z {A .7z fájl kicsomagolásához 7-Zip (7zz, 7z vagy 7za) vagy bsdtar szükséges. Telepítse valamelyiket, vagy csomagolja ki saját maga, és válassza ki a benne lévő .pgn vagy .si5 fájlt.}
+translate H DbDlUnpackFailed {%s nem lehetett kicsomagolni:
+%s}
+translate H DbDlNoGames {Nem található PGN fájl vagy Scid adatbázis itt: %s.}
+translate H DbDlNeedPgn {Ez a fájl egy Scid adatbázis, amely csak új adatbázissá válhat. Ha játékokat szeretne hozzáadni egy nyitott adatbázishoz, töltse le a PGN-fájlok egyikét.}
+translate H DbDlExists {%s már létezik. Válasszon másik nevet az új adatbázisnak.}
+translate H DbDlLumbraBrowser {A Lumbra Gigabase csak a weboldaláról tölthető le, amely most megnyílik a böngészőjében.}
+translate H DbDlLumbraNew {Új adatbázishoz töltse le a "Lumbra's Gigabase OTB, si5 - Scid 5.0" (vagy "Online") vagy a PGN-fájlok egyikét.}
+translate H DbDlLumbraUpdate {Az adatbázis frissítéséhez töltsön le egy PGN-fájlt, például "OTB részleges %d". Az adatbázisban már meglévő játékok kimaradnak.}
+translate H DbDlLumbraThenChoose {Amikor a letöltés befejeződött, kiválasztja a letöltött fájlt.}
+translate H DbDlLumbraWaiting {Kattintson az OK gombra, amikor a letöltés befejeződött, majd válassza ki a letöltött fájlt.}
+translate H DbDlLumbraFiles {Lumbra Gigabase fájljai}
+translate H DbDlChooseFile {Válassza ki a letöltött Lumbra Gigabase fájlját}
+
 # Import games (skip duplicates):
 translate H ImportInto {Importálás ide:}
 translate H ImportStripComments {Törölje le az importált játékok megjegyzéseit}
@@ -916,6 +950,10 @@ translate H ErrNotOpen {Ez az adatbázis nincs megnyitva.}
 translate H ErrReadOnly {Ez az adatbázis csak olvasható; nem lehet megváltoztatni.}
 translate H ErrSearchInterrupted {Keresés megszakítva; az eredmények hiányosak.}
 translate H ErrNoClockComments {Ebben a játékban nem találhatók [%clk] órára vonatkozó megjegyzések.    A funkció használatához adja hozzá az óraidõt a Megjegyzés ablakon keresztül (Ctrl+E).}
+translate H WebInterfaceMissing {A webes felület (scid-web) nem része ennek a telepítésnek. Az 5.1.4.88 utáni kiadási csomagokkal együtt érkezik.}
+translate H WebInterfaceFailed {A webes felület nem indul el:}
+translate H WebInterfaceOpenBases {A scidCommunity-ben megnyitott adatbázisok csak olvashatóak a webes felületen. Ha játékokat szeretne menteni a böngészőből, először zárja be az adatbázist itt.\n\nA böngészőben megnyitott adatbázis nem nyitható meg itt, amíg a webes felület le nem áll.}
+translate H WebInterfaceOpenBasesWin {A scidCommunityban megnyitott adatbázisok nem nyithatók meg a webes felületen. Az egyik böngészőben való használatához először zárja be itt.\n\nA böngészőben megnyitott adatbázis nem nyitható meg itt, amíg a webes felület le nem áll.}
 translate H ErrFileInUse {Hiba: a fájl már használatban van. Kérjük, zárjon be minden más alkalmazást, amely ezt az adatbázist használja.}
 
 # Drag and drop
@@ -1032,6 +1070,7 @@ translate H TreeFindStalePos {Az aktuális állás már nem egyezik a fa jegyzet
 translate H TreeTitleRow \
 {Lépés                         ECO       Gyakoriság  Eredm. ÁtlÉlõ Telj. avLen Átl.év %Döntetlen %Gyõzelem}
 translate H TreeTotal {ÖSSZESEN}
+translate H TreeWindowTitle {Fa}
 translate H DoYouWantToSaveFirst {Akarod elõbb menteni?}
 translate H AddToMask {Add hozzá a maszkhoz}
 translate H RemoveFromMask {Vedd ki a maszkból}
@@ -1215,6 +1254,7 @@ translate H ReviewVarLines {Kiírandó változatok}
 translate H ReviewVarCp {Változat-küszöb (cp)}
 translate H ReviewMoveWait {Várás az áttekintés mélységére}
 translate H ReviewMovetime {Időkorlát (ms)}
+translate H ReviewCloudAdopted {%s from the cloud}
 translate H ReviewCloudEval {Cloud pre-pass}
 translate H ReviewEstimatedRating {teljesítményértékelés (ebből a játszmából)}
 translate H ReviewOpeningMoves {Nyitási mozdulatok}
@@ -1228,14 +1268,17 @@ translate H ReviewWriting {A jelentés írása...}
 translate H ReviewCoachSettings {Edző beállításai...}
 translate H ReviewCoachNoModel {Az edzőszöveg be van kapcsolva, de nincs modell beállítva. Nyissa meg a jelentés beállításait, és nyomja meg az Edző beállításai... gombot a szolgáltató és a modell kiválasztásához.}
 translate H ReviewCoachKept {Jelentés megszakítva: %s / %s edzőmegjegyzés megmaradt.}
+translate H ReviewCoachFailed {Edzőpróza: %s / %s válasz sikertelen; %s prózával tért vissza. Az első hiba a következő volt: %s}
 translate H ReviewCoachDiscarded {A jelentés elkészült, de az edzőszöveg elveszett: a modell írása közben másik játszmát nyitott meg.}
 translate H ReviewCoachSummaryLabel {Összegzés}
 translate H ReviewCoachLevelLabel {Szint}
 translate H ReviewCoachOpeningLabel {Nyílás}
+translate H ReviewCoachOpeningPhase {Nyitási szakasz}
+translate H ReviewCoachMiddlegamePhase {Középjáték fázis}
+translate H ReviewCoachEndgamePhase {Végjáték fázis}
 translate H ReviewCoachPhase {mozog %d-%d - pontosság W %.1f%% B %.1f%%, ACPL W %d B %d.}
 translate H ReviewReportMarker {Játék ismertető}
 translate H ReviewReportSide {%s: %s%% pontosság, ACPL %d}
-translate H ReviewReportLabels {%s címkék: %s}
 translate H ReviewReportKeyMoments {Legfontosabb pillanatok: %s}
 translate H ReviewReportPhases {Fázisok: %s}
 translate H ReviewReportPhase {%s lépés: %d-%d (%s %.1f / %s %.1f)}
@@ -1290,6 +1333,8 @@ translate H EngineProtocol {Kommunikációs protokoll}
 translate H EngineNotation {A mozdulatok jelölése}
 translate H EngineFlipEvaluation {Fordítsa meg az értékelési perspektívát}
 translate H EngineShowLog {Kommunikációs napló megjelenítése}
+translate H EboardGuideReplay {E-board: irányított visszajátszás}
+translate H EboardGuideReplayTip {Miután megtetted a lépést, a tábla világít, folytasd a játék következő lépésével}
 translate H EngineNetworkd {Távoli kapcsolatok elfogadása}
 translate H EngineSelect {Válassza ki az aktuális motort}
 translate H EngineAddLocal {Adjon hozzá egy helyi motort}
@@ -1673,7 +1718,7 @@ translate H DBSelectSet {Kilátás}
 translate H DBSelectSetUse {Keresés ebben a nézetben}
 translate H DBSelectSetClose {Nézet bezárása}
 translate H MergedListTitle {Összevont játéklista}
-translate H MergedViewTitle {View %s}
+translate H MergedViewTitle {Megtekintés %s}
 translate H MergedPrev {Előző oldal}
 translate H MergedNext {Következő oldal}
 translate H MergedStatus {%s adatbázisok, %s játékok; mutatja %s}
@@ -1703,6 +1748,7 @@ translate H SearchResultGone {A játszma, amelyből ez az eredmény származik, 
 translate H FilterAnd {ÉS (Szûrõ szûkítése)}
 translate H FilterOr {VAGY (Szûrõ bõvítése)}
 translate H FilterIgnore {SEMMI (Szûrõ törlése)}
+translate H FilterInvert {Invert}
 translate H SearchType {A keresés fajtája:}
 translate H SearchBoardExact {Pontos állás (minden figura azonos mezõn)}
 translate H SearchBoardPawns {Gyalogok (azonos anyag, minden gyalog azonos mezõn)}
@@ -2073,6 +2119,7 @@ translate H SoundsAnnounceNew {Új lépés bemondása amint megtesszük}
 translate H SoundsMoveSoundOnly {Csak mozgatási hang (bejelentések letiltása)}
 translate H SoundsAnnounceForward {Lépés bemondása amikor egy lépést elõre lépünk}
 translate H SoundsAnnounceBack {Lépés bemondása amikor visszaveszünk vagy egy lépést hátra lépünk}
+translate H SoundsAnnotationCues {Hangjelzések a megjegyzésekhez (!!, !, !?, ?!, ?, ??) és megjegyzésekhez a továbblépéskor}
 translate H SoundsSoundDisabled {A Scid nem találta a Snack audiocsomagot indításkor;\nA hang le van tiltva.}
 
 # Upgrading databases:
@@ -2358,24 +2405,8 @@ translate H CCDlgLoginName  {Bejelentkezõ név:}
 translate H CCDlgPassword   {Jelszó:}
 translate H CCDlgShowPassword {Jelszó megjelenítése}
 
-# Connect Hardware dialogs
-translate H ExtHWConfigConnection {Külsõ hardver beállítás}
-translate H ExtHWPort {Port}
-translate H ExtHWEngineCmd {Motorparancs}
-translate H ExtHWEngineParam {Motorparaméter}
-translate H ExtHWShowButton {Mutasd meg a nyomógombot.}
-translate H ExtHWHardware {Hardver}
-translate H ExtHWNovag {Novag Citrine}
-translate H ExtHWInputEngine {Bemeneti motor}
-translate H ExtHWNoBoard {Nincs sakktábla}
-translate H NovagReferee {Játékvezetõ}
-
-# Input Engine dialogs
-translate H IEConsole {Bemeneti motor kezelõszerve}
-translate H IESending {Lépések bekérve}
-translate H IESynchronise {Szinkronizálás}
+# Rotate the board (board context menu)
 translate H IERotate  {Forgatás}
-translate H IEUnableToStart {Nem tudom elindítani ezt a bemeneti motort:}
 
 translate H Board {Sakktábla}
 translate H showGameInfo {A játszma adatai}
@@ -2411,6 +2442,7 @@ translate H NoSavedLayout {No saved layout yet: keeping this arrangement. Option
 translate H ConfirmStripGames {Töröljük %d kiválasztott játék megjegyzéseit és változatait?}
 
 translate H ConvertNullMove {Konvertálja a null mozgásokat megjegyzésekké}
+translate H ExportNagComments {Írjon megjegyzésként olyan szimbólumokat, amelyeket Lichess figyelmen kívül hagy (jobb lépés, rosszabb lépés...).}
 translate H SetupBoard {Beállítási tábla}
 translate H Rotate {Forog}
 translate H SwitchColors {Válts színeket}
@@ -2469,6 +2501,8 @@ translate H Ambiguous {Kétértelmû}
 #Preferences Dialog
 translate H OptionsToolbar "Eszköztár"
 translate H OptionsBoard "Sakktábla"
+translate H OptionsAnalysis {Elemzés}
+translate H OptionsEvalBarRange {Értékelési sáv tartomány}
 translate H OptionsBoardSize "Táblaméret"
 translate H OptionsBoardPieces "Figurák stílusa"
 translate H OptionsInternationalization "Nemzetközivé válás"
@@ -2630,6 +2664,41 @@ translate H CQLUnreadableGames {%d játszma nem olvasható}
 
 # A refused annotation symbol on a full move (addNag says so in the info line).
 translate H NagLimitReached {This move already carries the maximum number of annotation symbols}
+
+translate H StackTitle {Verem szerkesztése}
+translate H StackEdit {Verem szerkesztése}
+translate H StackChain {Lánc}
+translate H StackWholeChain {Az egész láncra vonatkozik}
+translate H StackEvaluates {Úgy értékeli, mint}
+translate H StackStep {Lépés}
+translate H StackOperator {Operátor}
+translate H StackGroup {Csoport}
+translate H StackUngroup {Csoportbontás feloldása}
+translate H StackGroupNeeds {Csoport tördeli azokat a lépéseket, amelyek ugyanabban a listában szerepelnek; ezek különböző zárójelben vannak. Először bontsa szét őket.}
+translate H StackMatchInverted {Egyezés megfordítva}
+translate H StackNegate {Negatív verem}
+translate H StackApply {Alkalmazza és futtassa újra}
+translate H StackInvert {Invert}
+translate H StackInvertHint {a fenti eredmény kiegészítése}
+translate H StackRemoved {%s játékok eltávolítva}
+translate H StackRemovedOne {1 játék}
+translate H StackRemove {Távolítsa el}
+translate H StackNone {Semmi sem vonatkozik az egész láncra.}
+translate H StackNothing {Nincs mit újra futtatni.}
+translate H StackFreeTip {Nincs mit újra futtatni: a tipp előtti lépések már ott vannak a %s adatbázisokban.}
+translate H StackRerun {Újra fut %s -ból %s lép be %s adatbázisok.}
+translate H StackReplaying {A verem újbóli alkalmazása}
+translate H StackReplayingBase {A verem újbóli alkalmazása a %s}
+translate H StackReapplying {Újbóli alkalmazás lépése %s -ból %s: %s}
+translate H StackEarlier {… %s korábban}
+translate H StackInvertLine {fordítsa meg az egész eredményt}
+translate H StackRemoveLine {majd távolítsa el %s játékok}
+translate H StackRemoveLineOne {majd távolíts el 1 játékot}
+translate H StackHeader {Fejléc keresés}
+translate H StackPosition {Pozíció}
+translate H StackCQL {CQL}
+translate H StackTags {Címkék}
+translate H MergedRemoveFromFilter {Vegye ki a szűrőből}
 }
 # end of english.tcl
 

@@ -154,6 +154,8 @@ menuText B WindowsTree "Árvore" 0 {Abre/fecha a janela da árvore de pesquisa}
 menuText B WindowsBook "Janela do Livro de Aberturas" 0 {Abre/Fecha  a janela do livro de aberturas}
 menuText B WindowsCorrChess "Janela de Correspondência" 0 {Abre/Fecha a janela de correspondência}
 menuText B WindowsGraph "Gráfico de análise" 0 {Abra a janela Gráfico com tempos e avaliações dos movimentos}
+menuText B WindowsWebInterface "Interface Web" 0 {Inicie a interface web e abra-a em seu navegador (ele atende sua pasta de bases e bancos de dados usados ​​recentemente)}
+menuText B WindowsWebStop "Parar interface web" 1 {Pare a interface da web}
 menuText B WindowsPresentationBoard "Quadro de apresentação" 0 {Abrir/fechar uma janela somente de placa que segue a placa principal, para um projetor ou uma segunda tela}
 menuText B WindowsPresentationFreeze "Congelar quadro de apresentação" 0 {Pare/retome o quadro de apresentação, para que o jogo possa ser navegado sem que o público veja}
 translate B PresentationFrozen {Congelado - o quadro de apresentação não está seguindo}
@@ -223,9 +225,6 @@ menuText B ToolsCtgConvert "Converter CTG em OBR..." 0 {Converter um livro Chess
 menuText B ToolsRapidAnnotate "Escrever no jogo as pontuações do gráfico" 0 {Escreva as avaliações e anotações do gráfico de pontuação do motor no jogo atual (Ctrl+Shift+A)}
 menuText B ToolsDownloadTWIC "Baixar Partidas TWIC" 0 {Baixar as partidas mais recentes The Week In Chess (TWIC)}
 menuText B ToolsConnectHardware "Conectar Hardware" 0 {Conectar hardware externo}
-menuText B ToolsConnectHardwareConfigure "Configurar..." 0 {Configurar hardware e conexão externa}
-menuText B ToolsConnectHardwareNovagCitrineConnect "Conectar Novag Citrine" 0 {Conectar Novag Citrine}
-menuText B ToolsConnectHardwareInputEngineConnect "Conectar Engine de Entrada" 0 {Conectar engine de entrada (ex. DGT)}
 
 menuText B ToolsPInfo "Informação do Jogador"  0 \
   {Abre/atualiza a janela de informação do jogador}
@@ -259,6 +258,9 @@ menuText B ToolsImportFile "Importa arquivo de jogos PGN..." 7 \
   {Importa jogos de um arquivo PGN}
 menuText B ToolsImportExportFolder "Importar/Exportar uma pasta de bancos de dados..." 0 \
   {Transforme cada arquivo PGN e ChessBase em uma pasta em um banco de dados Scid, ou cada banco de dados Scid em um ChessBase}
+menuText B DbImportLumbra "Importar Lumbra Gigabase" 7 {Importe o Gigabase do Lumbra para um banco de dados novo ou aberto, ignorando os jogos que ele já possui}
+menuText B DbImportAjedrezCorr "Importar correspondência de Ajedrez" 8 {Baixe os jogos de correspondência da Ajedrez Data em um banco de dados novo ou aberto, ignorando os jogos que já possui}
+menuText B DbImportAjedrezOTB "Importar Ajedrez OTB" 16 {Baixe os jogos over-the-board do Ajedrez Data em um banco de dados novo ou aberto, ignorando os jogos que ele já possui}
 menuText B FileImportRTF "Importar jogo RTF..." 0 \
   {Importe um jogo de um arquivo RTF criado por scidCommunity}
 menuText B ToolsStartEngine1 "Iniciar motor 1" 0  {Inicia engine 1}
@@ -321,6 +323,7 @@ menuText B OptionsRepetitionDialog "Caixa de diálogo pop-up" 0 {Mostrar uma cai
 translate B RepetitionTwice {Repetição de 2 vezes}
 translate B RepetitionThreefold {Empate - Repetição de 3 Dobras}
 menuText B OptionsMovesSpace "Adicionar espaços após o número do movimento" 0 {Adiciona espaços após o número do movimento}  
+menuText B OptionsMovesEngineMoveNumbers "Mover números na janela do mecanismo" 0 {Mostrar números de movimentos nas linhas da janela do mecanismo}
 menuText B OptionsMovesLichess "Formato Lichess/ChessBase para anotações" 0 {Use o formato Lichess/ChessBase para marcadores quadrados e setas}
 menuText B OptionsMovesKey "Autocompletar" 0 \
   {Liga/desliga auto completar a partir do que for digitado}
@@ -339,6 +342,7 @@ menuText B OptionsResources "Recursos..." 0 {Escolher pastas e arquivos de recur
 menuText B OptionsWindowsDock "Estacionar janelas" 0 {Estaciona as janelas}
 menuText B OptionsWindowsSaveLayout "Salvar layout" 0 {Salva o layout das janelas}
 menuText B OptionsWindowsRestoreLayout "Restaurar layout" 0 {Restaura layout}
+menuText B OptionsResetGeometry "Redefinir geometria da janela" 0 "Forget every saved window position and size, and put the open windows back to the size their contents need"
 menuText B OptionsLayoutDefault "1 (padrão)" 0
 menuText B OptionsWindowsShowGameInfo "Mostrar Informações do Jogo" 0 {Mostra informações do jogo}
 menuText B OptionsWindowsAutoLoadLayout "Carregar primeiro layout na entrada" 0 {Carrega automaticamente o primeiro layout ao entrar na aplicação}
@@ -898,6 +902,36 @@ translate B StartPos {Posição Inicial}
 translate B Total {Total}
 translate B readonly {apenas leitura}
 
+# Import a game collection (Database > Import Lumbra Gigabase, Import Ajedrez ...):
+translate B DbDlBusy {Uma coleção de jogos já está sendo importada. Por favor, espere que termine.}
+translate B DbDlTarget {Coloque os jogos em:}
+translate B DbDlNewBase {Um novo banco de dados}
+translate B DbDlNoDuplicates {Os jogos que um banco de dados aberto já possui (mesmos jogadores, data, resultado e jogadas) são ignorados, portanto, importar novamente posteriormente adiciona apenas os novos jogos.}
+translate B DbDlNewBaseTitle {Nomeie o novo banco de dados}
+translate B DbDlBaseOpen {O banco de dados %s está aberto. Feche-o ou escolha outro nome.}
+translate B DbDlConfirm {Os arquivos %d, %s ao todo, serão baixados e descompactados. Descompactados, os jogos precisam de muito mais espaço livre em disco enquanto são importados. Continuar?}
+translate B DbDlDownloading {Baixando %s: %s de %s}
+translate B DbDlDownloadingNoSize {Baixando %s: %s}
+translate B DbDlUnpacking {Descompactando %s...}
+translate B DbDlFailed {%s não pôde ser baixado:
+%s}
+translate B DbDlUnreachable {Não foi possível acessar o servidor ou ele não possui mais o arquivo.}
+translate B DbDlIncomplete {O download foi interrompido antes que todo o arquivo chegasse.}
+translate B DbDlNoDownloader {O download precisa de curl, ou do pacote Tcl tls.}
+translate B DbDlNo7z {Para descompactar um arquivo .7z é necessário 7-Zip (7zz, 7z ou 7za) ou bsdtar. Instale um deles ou descompacte o arquivo você mesmo e escolha o arquivo .pgn ou .si5 dentro dele.}
+translate B DbDlUnpackFailed {%s não pôde ser descompactado:
+%s}
+translate B DbDlNoGames {Nenhum arquivo PGN ou banco de dados Scid foi encontrado em %s.}
+translate B DbDlNeedPgn {Este arquivo é um banco de dados Scid, que só pode se tornar um novo banco de dados. Para adicionar jogos a um banco de dados aberto, baixe um dos arquivos PGN.}
+translate B DbDlExists {%s já existe. Escolha outro nome para o novo banco de dados.}
+translate B DbDlLumbraBrowser {O Gigabase da Lumbra só pode ser baixado de sua página web, que agora será aberta em seu navegador.}
+translate B DbDlLumbraNew {Para um novo banco de dados, baixe "Lumbra's Gigabase OTB, si5 - Scid 5.0" (ou "Online") ou um dos arquivos PGN.}
+translate B DbDlLumbraUpdate {Para atualizar o banco de dados, baixe um arquivo PGN como "OTB parcial %d". Os jogos que o banco de dados já possui são ignorados.}
+translate B DbDlLumbraThenChoose {Quando o download terminar, você escolherá o arquivo baixado.}
+translate B DbDlLumbraWaiting {Clique em OK quando o download terminar e escolha o arquivo baixado.}
+translate B DbDlLumbraFiles {Arquivos Gigabase de Lumbra}
+translate B DbDlChooseFile {Escolha o arquivo Gigabase do Lumbra baixado}
+
 # Import games (skip duplicates):
 translate B ImportInto {Importar para:}
 translate B ImportStripComments {Retirar comentários de jogos importados}
@@ -917,6 +951,10 @@ translate B ErrNotOpen {Esta base não está aberta.}
 translate B ErrReadOnly {Esta base serve apenas para leitura; não pode ser alterada.} 
 translate B ErrSearchInterrupted {Pesquisa interrompida; os resultados estão incompletos.} 
 translate B ErrNoClockComments {Nenhum comentário de relógio [%clk] foi encontrado neste jogo. Adicione horários de relógio através da janela de comentários (Ctrl+E) para usar este recurso.}
+translate B WebInterfaceMissing {A interface web (scid-web) não faz parte desta instalação. Ele vem com os pacotes de lançamento posteriores à versão 5.1.4.88.}
+translate B WebInterfaceFailed {A interface da web não pôde ser iniciada:}
+translate B WebInterfaceOpenBases {Os bancos de dados abertos no scidCommunity são somente leitura na interface da web. Para salvar jogos do navegador, feche o banco de dados aqui primeiro.\n\nUm banco de dados aberto no navegador não pode ser aberto aqui até que a interface da web pare.}
+translate B WebInterfaceOpenBasesWin {Os bancos de dados abertos no scidCommunity não podem ser abertos na interface web. Para usar um no navegador, feche-o aqui primeiro.\n\nUm banco de dados aberto no navegador não pode ser aberto aqui até que a interface da web pare.}
 translate B ErrFileInUse {Erro: o arquivo já está em uso. Feche qualquer outro aplicativo que use este banco de dados.}
 
 # Drag and drop
@@ -1037,6 +1075,7 @@ translate B TreeFindStalePos {A posição atual não coincide mais com a posiç�
 translate B TreeTitleRow \
 {Mov.                          ECO       Frequência   Score  AvElo Perf avLen AvAno %Empat   %Vitória}
 translate B TreeTotal {TOTAL}
+translate B TreeWindowTitle {Árvore}
 translate B DoYouWantToSaveFirst {Quer salvar primeiro?}
 translate B AddToMask {Adicionar  máscara}
 translate B RemoveFromMask {Remover da máscara}
@@ -1220,6 +1259,7 @@ translate B ReviewVarLines {Variantes a escrever}
 translate B ReviewVarCp {Margem das variantes (cp)}
 translate B ReviewMoveWait {Aguardar a profundidade da análise}
 translate B ReviewMovetime {Limite de tempo (ms)}
+translate B ReviewCloudAdopted {%s from the cloud}
 translate B ReviewCloudEval {Avaliador online}
 translate B ReviewEstimatedRating {avaliação de desempenho (desta partida)}
 translate B ReviewOpeningMoves {Movimentos de abertura}
@@ -1233,14 +1273,17 @@ translate B ReviewWriting {Escrevendo a análise...}
 translate B ReviewCoachSettings {Configurações do treinador...}
 translate B ReviewCoachNoModel {O texto do treinador está ativo, mas nenhum modelo está configurado. Abra as configurações da análise e pressione Configurações do treinador... para escolher um provedor e um modelo.}
 translate B ReviewCoachKept {Análise cancelada: %s de %s notas do treinador foram mantidas.}
+translate B ReviewCoachFailed {Prosa do treinador: %s de %s respostas falharam; %s voltou com prosa. A primeira falha foi: %s}
 translate B ReviewCoachDiscarded {A análise está completa, mas o texto do treinador foi descartado: outra partida foi aberta enquanto o modelo escrevia.}
 translate B ReviewCoachSummaryLabel {Resumo}
 translate B ReviewCoachLevelLabel {Nível}
 translate B ReviewCoachOpeningLabel {Abertura}
+translate B ReviewCoachOpeningPhase {Fase de abertura}
+translate B ReviewCoachMiddlegamePhase {Fase do meio-jogo}
+translate B ReviewCoachEndgamePhase {Fase final}
 translate B ReviewCoachPhase {move %d-%d - precisão W %.1f%% B %.1f%%, ACPL W %d B %d.}
 translate B ReviewReportMarker {Revisão do jogo}
 translate B ReviewReportSide {%s: %s%% precisão, ACPL %d}
-translate B ReviewReportLabels {%s rótulos: %s}
 translate B ReviewReportKeyMoments {Momentos-chave: %s}
 translate B ReviewReportPhases {Fases: %s}
 translate B ReviewReportPhase {%s move %d-%d (%s %.1f / %s %.1f)}
@@ -1295,6 +1338,8 @@ translate B EngineProtocol {Protocolo de comunicação}
 translate B EngineNotation {Notação dos movimentos}
 translate B EngineFlipEvaluation {Perspectiva de avaliação invertida}
 translate B EngineShowLog {Mostrar registro de comunicação}
+translate B EboardGuideReplay {E-board: repetição guiada}
+translate B EboardGuideReplayTip {Depois de fazer o movimento, as luzes do tabuleiro passam para o próximo movimento do jogo}
 translate B EngineNetworkd {Aceitar conexões remotas}
 translate B EngineSelect {Selecione o motor atual}
 translate B EngineAddLocal {Adicione um motor local}
@@ -1678,7 +1723,7 @@ translate B DBSelectSet {Visualizar}
 translate B DBSelectSetUse {Pesquisar esta visualização}
 translate B DBSelectSetClose {Fechar visualização}
 translate B MergedListTitle {Lista de jogos mesclada}
-translate B MergedViewTitle {View %s}
+translate B MergedViewTitle {Ver %s}
 translate B MergedPrev {Página anterior}
 translate B MergedNext {Próxima página}
 translate B MergedStatus {%s bancos de dados, %s jogos; mostrando %s}
@@ -1708,6 +1753,7 @@ translate B SearchResultGone {A partida de onde veio este resultado não está m
 translate B FilterAnd {E (Filtro restrito)}
 translate B FilterOr {OU (Adicionar ao filtro)}
 translate B FilterIgnore {IGNORAR (Limpar filtro)}
+translate B FilterInvert {Invertido}
 translate B SearchType {Tipo de pesquisa:}
 translate B SearchBoardExact {Posição exata (todas as peças nas mesmas casas)}
 translate B SearchBoardPawns {Peões (mesmo material, todos os peões nas mesmas casas)}
@@ -2080,6 +2126,7 @@ translate B SoundsAnnounceNew {Anuncia novos movimentos quando eles são feitos}
 translate B SoundsMoveSoundOnly {Mover apenas som (desativar anúncios)}
 translate B SoundsAnnounceForward {Anuncia movimentos quando avançar um movimento} 
 translate B SoundsAnnounceBack {Anuncia movimentos quando retroceder um movimento} 
+translate B SoundsAnnotationCues {Dicas sonoras para anotações (!!, !, !?, ?!, ?, ??) e comentários ao avançar}
 translate B SoundsSoundDisabled {O Scid não conseguiu encontrar o pacote de áudio Snack na inicialização;\nSound está desativado.}
 
 # Upgrading databases:
@@ -2365,24 +2412,8 @@ translate B CCDlgLoginName  {Login Name:}
 translate B CCDlgPassword   {Senha:}
 translate B CCDlgShowPassword {Mostra a Senha}
 
-# Connect Hardware dialogs
-translate B ExtHWConfigConnection {Configurar hardware externo}
-translate B ExtHWPort {Porta}
-translate B ExtHWEngineCmd {Comando do Engine}
-translate B ExtHWEngineParam {Parêmetro do Engine}
-translate B ExtHWShowButton {Mostrar botão}
-translate B ExtHWHardware {Hardware}
-translate B ExtHWNovag {Novag Citrine}
-translate B ExtHWInputEngine {Entrar com o Engine}
-translate B ExtHWNoBoard {Nenhum tabuleiro}
-translate B NovagReferee {Arbítro}
-
-# Input Engine dialogs
-translate B IEConsole {Entrar na console do Engine}
-translate B IESending {Movimentos enviados para}
-translate B IESynchronise {Sincronizar}
+# Rotate the board (board context menu)
 translate B IERotate  {Girar}
-translate B IEUnableToStart {Não é possível iniciar Engine:}
 
 translate B Board {Tabuleiro}
 translate B showGameInfo {Mostrar informações do jogo}
@@ -2418,6 +2449,7 @@ translate B NoSavedLayout {No saved layout yet: keeping this arrangement. Option
 translate B ConfirmStripGames {Remover anotações de %d jogos selecionados?}
 
 translate B ConvertNullMove {Converter movimentos nulos para comentários}
+translate B ExportNagComments {Escreva símbolos Lichess ignora (melhor movimento, pior movimento...) como comentários}
 translate B SetupBoard {Definir tabuleiro}
 translate B Rotate {Rodar}
 translate B SwitchColors {Trocar cores}
@@ -2476,6 +2508,8 @@ translate B Ambiguous {Ambíguo}
 #Preferences Dialog
 translate B OptionsToolbar "Barra de Ferramentas da Janela Principal"
 translate B OptionsBoard "Tabuleiro"
+translate B OptionsAnalysis {Análise}
+translate B OptionsEvalBarRange {Faixa de barras de avaliação}
 translate B OptionsBoardSize "Tamanho do Tabuleiro"
 translate B OptionsBoardPieces "Estilo de Peças no Tabuleiro"
 translate B OptionsInternationalization "Internacionalização"
@@ -2637,6 +2671,41 @@ translate B CQLUnreadableGames {%d partida(s) não puderam ser lidas}
 
 # A refused annotation symbol on a full move (addNag says so in the info line).
 translate B NagLimitReached {This move already carries the maximum number of annotation symbols}
+
+translate B StackTitle {Editar pilha}
+translate B StackEdit {Editar pilha}
+translate B StackChain {Corrente}
+translate B StackWholeChain {Aplicado a toda a cadeia}
+translate B StackEvaluates {Avalia como}
+translate B StackStep {Etapa}
+translate B StackOperator {Operador}
+translate B StackGroup {Grupo}
+translate B StackUngroup {Desagrupar}
+translate B StackGroupNeeds {O grupo agrupa etapas que estão na mesma lista; estes estão entre colchetes diferentes. Desagrupe-os primeiro.}
+translate B StackMatchInverted {Partida invertida}
+translate B StackNegate {Negar pilha}
+translate B StackApply {Aplicar e executar novamente}
+translate B StackInvert {Invertido}
+translate B StackInvertHint {complemento do resultado acima}
+translate B StackRemoved {%s jogos removidos}
+translate B StackRemovedOne {1 jogo}
+translate B StackRemove {Remover}
+translate B StackNone {Nada é aplicado a toda a cadeia.}
+translate B StackNothing {Nada para executar novamente.}
+translate B StackFreeTip {Nada para executar novamente: os passos anteriores à dica já estão lá, nos bancos de dados %s.}
+translate B StackRerun {Executa novamente %s de %s etapas em bancos de dados %s.}
+translate B StackReplaying {Reaplicando a pilha}
+translate B StackReplayingBase {Reaplicando a pilha em %s}
+translate B StackReapplying {Reaplicando a etapa %s de %s: %s}
+translate B StackEarlier {… %s antes}
+translate B StackInvertLine {inverter todo esse resultado}
+translate B StackRemoveLine {em seguida, remova os jogos %s}
+translate B StackRemoveLineOne {então remova 1 jogo}
+translate B StackHeader {Pesquisa de cabeçalho}
+translate B StackPosition {Posição}
+translate B StackCQL {CQL}
+translate B StackTags {Etiquetas}
+translate B MergedRemoveFromFilter {Remover do filtro}
 }
 # end of english.tcl
 

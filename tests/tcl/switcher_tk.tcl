@@ -139,14 +139,19 @@ check "every tile has a widget" \
 puts "\n== a closed database is named and drawn as itself =="
 # The tile reads the name, the icon and the format out of the file, so a
 # database that is not open is not just its file name.
-# The first listing must not wait for the files: a closed database answers with
-# its file name until the background read has been through it.
-set first [lindex [lmap t [::windows::switcher::Tiles] {
-    if {[dict get $t kind] ne "closed"} continue
-    set t
-}] 0]
-checkEq "a closed tile is drawn at once, from its file name" [dict get $first name] "folderbase"
-check "and its read is queued" [expr {[llength $::windows::switcher::pendingInfo] > 0}] 1
+# The first answer must not wait for the file: a closed database answers with
+# its file name and is queued. Asked of a path nothing is cached for, because a
+# window that took longer than the 20 ms schedule to map has already had its
+# cards read - the rule is what is under test, not how fast the machine is.
+set lazyDir [file join $_tmp "switcher-lazy-[pid]-[clock milliseconds]"]
+file mkdir $lazyDir
+set lazyPath [file join $lazyDir lazytile.si5]
+file copy [file join $::basesDir folderbase.si5] $lazyPath
+set lazyInfo [::windows::switcher::ClosedInfo $lazyPath 1]
+checkEq "a closed database is named at once, from its file name" \
+    [dict get $lazyInfo name] "lazytile"
+check "and its read is queued" \
+    [expr {[lsearch -exact $::windows::switcher::pendingInfo $lazyPath] >= 0}] 1
 # Let the queue empty: each read is one turn of the event loop.
 set ::drained 0
 after 5000 {set ::drained timeout}
@@ -225,6 +230,33 @@ set openId [dict get [lindex $tiles 0] id]
 ::windows::switcher::releaseMouseEvent $openId $cx $cy $w
 checkEq "a drag over a closed card opens nothing" $::openedPath ""
 
+puts "\n== a click on an open card resumes its game =="
+# Each open database keeps the game it last had loaded; sc_game number answers
+# for the current one, 0 when nothing is loaded.
+set ::stubGameNumber 0
+proc sc_game {cmd args} {
+    if {$cmd eq "number"} { return $::stubGameNumber }
+    return ""
+}
+set ::loaded {}
+set ::refreshed {}
+proc ::game::Load {args} { lappend ::loaded $args }
+proc ::windows::gamelist::Refresh {args} { lappend ::refreshed $args }
+update
+set on $w.c.f$openId.body.name
+set ox [expr {[winfo rootx $on] + [winfo width $on] / 2}]
+set oy [expr {[winfo rooty $on] + [winfo height $on] / 2}]
+::windows::switcher::releaseMouseEvent $openId $ox $oy $w
+checkEq "a database with no game loaded lands on game 1" $::loaded {1}
+checkEq "and switches to it" $::curr_db [dict get [lindex $tiles 0] base]
+set ::loaded {}
+set ::stubGameNumber 42
+::windows::switcher::releaseMouseEvent $openId $ox $oy $w
+checkEq "a database with a game loaded keeps it" $::loaded {}
+checkEq "and its game list is brought to that game" $::refreshed {2}
+proc ::game::Load {args} {}
+proc ::windows::gamelist::Refresh {args} {}
+
 puts "\n== the closed tile's menu opens it =="
 proc ::file::openBaseAsTree {args} { set ::treePath [lindex $args 0] }
 set ::treePath ""
@@ -299,6 +331,7 @@ check "the clipbase is one of them" [expr {[lsearch -exact $ids 9] >= 0}] 1
 
 destroy $w
 file delete -force $::basesDir
+catch { file delete -force $lazyDir }
 if {$fails} { puts "\nFAILED $fails of $::checks checks"; exit 1 }
 puts "\n$::checks checks, 0 failures"
 exit 0

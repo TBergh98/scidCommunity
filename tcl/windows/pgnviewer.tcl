@@ -140,15 +140,21 @@ namespace eval ::pgnviewer {
 
         # Update eval bar
         set evalBar ""
+        set evalText ""
         if {$evalIdx >= 0} {
             set movenr [expr {$evalIdx / 2.0 - 0.5}]
             set i [lsearch $::pgnviewer::_scores($n) $movenr]
             if { $i >= 0 && !($i % 2) } {
                 incr i
                 set evalBar [lindex $::pgnviewer::_scores($n) $i]
+                if {[info exists ::pgnviewer::_barMatch($n,$movenr)] &&
+                    $evalBar eq $::pgnviewer::_barMatch($n,$movenr)} {
+                    set evalBar $::pgnviewer::_barValue($n,$movenr)
+                    set evalText $::pgnviewer::_barText($n,$movenr)
+                }
             }
         }
-        ::board::updateEvalBar .pv$n.bd $evalBar
+        ::board::updateEvalBar .pv$n.bd $evalBar $evalText
     }
     proc ::pgnviewer::chartCallback {n ply value} {
         if {$value eq ""} {
@@ -214,6 +220,12 @@ namespace eval ::pgnviewer {
             lassign $move rav depth board nag comment san uci
             set ::pgnviewer::_score($n) [getScorefromComment $comment 12]
             insertScore $n
+            lassign [::board::evalBarScoreFromComment $comment] barValue barText
+            if {$barValue ne ""} {
+                set ::pgnviewer::_barValue($n,$::pgnviewer::_engply($n)) $barValue
+                set ::pgnviewer::_barText($n,$::pgnviewer::_engply($n)) $barText
+                set ::pgnviewer::_barMatch($n,$::pgnviewer::_engply($n)) $::pgnviewer::_score($n)
+            }
             lappend ::pgnviewer::_evalMove($n) $i
             set ::pgnviewer::_engply($n) [expr $::pgnviewer::_engply($n) + 0.5]
             set i [nextScoreMove $n $i]
@@ -436,6 +448,9 @@ namespace eval ::pgnviewer {
         set ::pgnviewer::_engine($n) ""
         set ::pgnviewer::_evalEngine($n) 0
         set ::pgnviewer::_scores($n) {}
+        foreach a {_barValue _barText _barMatch} {
+            catch {array unset ::pgnviewer::$a $n,*}
+        }
         set ::pgnviewer::_MaxY($n) 6
         set ::pgnviewer::_evalMove($n) {}
         set ::pgnviewer::_evalType($n) $::pgnviewer::evalType
@@ -731,7 +746,6 @@ namespace eval ::pgnviewer {
         if {! [winfo exists $w]} { return }
         switch $ply {
             "+1" { ; # next move in same line/variation
-                set san1 ""
                 set ply $::pgnviewer::_move($n)
                 set move [lindex $::pgnviewer::_game($n) $ply]
                 lassign $move rav depth board nag comment san uci
@@ -743,7 +757,10 @@ namespace eval ::pgnviewer {
                     if { ($rav == $rav1 && $depth == $depth1) } { break }
                     if { $rav1 == 0 && $rav > 0} { set ply $stop ; break }
                 }
-                if { $::pgnviewer::_sound($n) && $san1 ne "" } { ::utils::sound::AnnounceForward $san1 }
+                # Only a move the viewer steps onto is announced (san1 is the
+                # last one read): at the end of a variation it stays put, and
+                # san1 is a main-line move it skipped.
+                if { $::pgnviewer::_sound($n) && $ply != $stop } { ::utils::sound::AnnounceForwardFrom $san1 $nag1 $comment1 }
             }
             "-1" { ; # previous move in same line/variation
                 set ply $::pgnviewer::_move($n)

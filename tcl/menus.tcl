@@ -117,6 +117,11 @@ menu $m.importfile
 $m add cascade -label ToolsImportFile -menu $m.importfile
 $m add command -label ToolsImportExportFolder -command importFolder
 $m add separator
+$m add command -label ToolsDownloadTWIC -command "::twic::downloadWeek latest"
+$m add command -label DbImportLumbra -command ::dbdownload::importLumbra
+$m add command -label DbImportAjedrezCorr -command {::dbdownload::importAjedrez CORR}
+$m add command -label DbImportAjedrezOTB -command {::dbdownload::importAjedrez OTB}
+$m add separator
 menu $m.utils
   $m.utils add checkbutton -label FileMaintWin -accelerator "Ctrl+M" -variable maintWin -command ::maint::OpenClose
   $m.utils add command -label FileMaintCompact -command compactDB
@@ -251,7 +256,7 @@ $m add checkbutton -label WindowsComment -var ::windows::commenteditor::isOpen -
 # switches to constantly.
 $m add command -label ReviewProgressTitle -command ::reviewprogress::ui::open
 $m add checkbutton -label WindowsPGN -variable pgnWin -command ::pgn::OpenClose  -accelerator "Ctrl+P"
-$m add checkbutton -label OptionsWindowsShowGameInfo -variable showGameInfo -command ::toggleGameInfo
+$m add checkbutton -label OptionsWindowsShowGameInfo -variable showGameInfo -command {::toggleGameInfo; ::resizeMainBoard}
 $m add separator
 $m add command -label WindowsGList -command ::windows::gamelist::Open  -accelerator "Ctrl+L"
 # One list over the databases the last search used: the selection the selector
@@ -268,6 +273,10 @@ $m add checkbutton -label WindowsTree -variable treeWin -command ::tree::make -a
 $m add checkbutton -label WindowsBook -variable ::book::isOpen -command ::book::open -accelerator "F6"
 $m add checkbutton -label TablebaseWindow -variable ::tablebase::window::isOpen -command ::tablebase::window::Open -accelerator "Ctrl+="
 $m add checkbutton -label Board3D -variable ::windows::game3d::isOpen -command ::windows::game3d::toggle -accelerator "F12"
+# The browser interface (scid-web): start it and open its page; stop it.
+$m add command -label WindowsWebInterface -command ::windows::webserver::open
+$m add command -label WindowsWebStop -command ::windows::webserver::stop -state disabled
+set ::menuWebStop [$m index end]
 $m add checkbutton -label WindowsPresentationBoard -variable ::windows::present::isOpen -command ::windows::present::toggle -accelerator "Ctrl+Shift+W"
 $m add checkbutton -label WindowsPresentationFreeze -variable ::windows::present::frozen -command ::windows::present::freeze -accelerator "Ctrl+Shift+F"
 $m add command -label WindowsGraph -command ::tools::graphs::time::Open
@@ -306,12 +315,8 @@ $m add command -label ToolsTracker \
     -accelerator "Ctrl+Shift+K" -command ::ptrack::make
 $m add command -label ToolsBookTuning -command ::book::tuning
 $m add command -label ToolsCtgConvert -command ::book::convertCtg
-$m add command -label ToolsDownloadTWIC -command "::twic::downloadWeek latest"
-menu $m.hardware
-  $m.hardware add command -label ToolsConnectHardwareConfigure -command ::ExtHardware::config
-  $m.hardware add command -label ToolsConnectHardwareInputEngineConnect -command ::inputengine::connectdisconnect
-  $m.hardware add command -label ToolsConnectHardwareNovagCitrineConnect -command ::novag::connect
-$m add cascade -label ToolsConnectHardware -menu $m.hardware
+# E-boards are driven as engines (see ::uci::parseline); the entry says how.
+$m add command -label ToolsConnectHardware -command {helpWindow Eboards}
 $m add separator
 menu $m.pinfo
   $m.pinfo add command -label GraphOptionsWhite -command { ::pinfo::playerInfo [sc_game info white] }
@@ -356,6 +361,7 @@ $m add checkbutton -label FullScreen -variable optionFullScreen \
 $m add checkbutton -label OptionsWindowsDock -variable windowsDock
 $m add cascade -label OptionsWindowsSaveLayout -menu $m.savelayout
 $m add cascade -label OptionsWindowsRestoreLayout -menu $m.restorelayout
+$m add command -label OptionsResetGeometry -command ::win::resetAllGeometry
 $m add separator
 $m add command -label OptionsSave -command options.write
 $m add checkbutton -label OptionsAutoSave -variable optionsAutoSave \

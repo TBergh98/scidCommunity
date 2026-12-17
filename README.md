@@ -12,12 +12,11 @@ While it maintains compatibility with the original Scid database formats, **scid
 
 *Most recent changes:*
 
+- Thanks to [Tony Acero](https://github.com/aacero), the web interface can now connect directly from the browser to Chessnut electronic boards — Pro, Air, Air+ and Go over USB or Bluetooth, and the Chessnut Evo over WebSocket — with no driver to install, and it has a mobile-friendly single-pane layout for phones and the Chessnut Evo screen. ([PR #692](https://github.com/whelanh/scidCommunity/pull/692), [PR #694](https://github.com/whelanh/scidCommunity/pull/694), [PR #695](https://github.com/whelanh/scidCommunity/pull/695), [PR #697](https://github.com/whelanh/scidCommunity/pull/697))
+- Thanks to [Tony Acero](https://github.com/aacero), scidCommunity has a [web interface](https://github.com/whelanh/scidCommunity/discussions/673), `scid-web`: the game list and searches, the opening tree, opening books, engine analysis and game editing in your browser, served from your own computer. Pick **Windows ▸ Web Interface** and it opens in your default browser; every release download includes it. See [Web interface](#-web-interface-optional) below. ([PR #660](https://github.com/whelanh/scidCommunity/pull/660))
+- Thanks to [David Crandall](https://github.com/Triquetra), the searches that build a multi-database result are now a chain you can see and edit above its games: each search joins the ones before it with **AND** or **OR**, any step can be inverted, removed or walked to, and the new **Edit stack...** dialog can reorder, bracket, invert or negate the whole chain to show what it left out. Search windows also gain a **¬ Invert** box, and a replayed step searches the position it was made on. He also added **Options > Reset Window Geometry** for a window whose saved size is hiding its controls. ([PR #641](https://github.com/whelanh/scidCommunity/pull/641))
+- Thanks to the drivers written by [Graham O'Neill](https://goneill.co.nz/chess), scidCommunity now works with electronic chess boards (e-boards) — Certabo, Chessnut, DGT, DGT Pegasus, HOS, iChessOne, Millennium, Novag, Saitek, Square Off, Tabutronic and more — the same way *Scid vs. PC* does. Install Graham's UCI driver for your board, add it as an engine and open it in an engine window: moves made on the board go into the game, the board follows the game as you step through it, and making a game's next move on the board replays it. See **Tools/Connect Hardware...** for the details. On Linux the drivers need the deb, rpm or AppImage version of scidCommunity: the Flatpak and Snap versions cannot run them. With the new **Sound cues for annotations and comments** in **Options > Preferences > Sounds**, stepping onto a move plays a cue for its !!, !, !?, ?!, ? or ??, and a ding for its comment — useful when replaying a game on an e-board. ([PR #652](https://github.com/whelanh/scidCommunity/pull/652), [PR #654](https://github.com/whelanh/scidCommunity/pull/654), [Discussion #651](https://github.com/whelanh/scidCommunity/discussions/651))
 - Thanks to [David Crandall](https://github.com/Triquetra), searches across several databases got much more useful: the **Databases…** button in search windows lists every database in your bases folder to tick and save as a preset ([PR #584](https://github.com/whelanh/scidCommunity/pull/584)); **Windows > Merged game list** shows the results as one list ([PR #598](https://github.com/whelanh/scidCommunity/pull/598)); a new **Sets** tab keeps a multi-database result to search again inside it ([PR #599](https://github.com/whelanh/scidCommunity/pull/599)); and the Database Switcher shows a card for every database, open or not ([PR #597](https://github.com/whelanh/scidCommunity/pull/597)). He also fixed white panes under dark themes, made arrow-key stepping faster, and **Help > About** now names the configuration directory.
-- Thanks to [David Crandall](https://github.com/Triquetra), game review is more forgiving (a symbol a move has no room for is a warning, not a failure), plain-PGN export can draw a board for each **D** symbol, and **Tools/Configure Engines** gains **Depth** and **Time** fields that a review now uses. ([PR #585](https://github.com/whelanh/scidCommunity/pull/585))
-- Thanks to [Tommaso Bergamasco](https://github.com/TBergh98), scidCommunity can now import `.2cbh` and classic `.cbh` ChessBase databases and convert folders of PGN or ChessBase files into Scid databases. ([PR #570](https://github.com/whelanh/scidCommunity/pull/570))  He also added an ability for users to now also export .scid databases to `.2cbh` databases.
-- Thanks to [Erik Borgbjerg](https://github.com/eborgbjerg), Header, Board and Moves searches can now run across all open databases, with progress and cancellation. ([PR #571](https://github.com/whelanh/scidCommunity/pull/571)) Thanks to [David Crandall](https://github.com/Triquetra), CQL, Material and Comments searches can now do the same, and Comments hits jump to the database they were found in. ([PR #580](https://github.com/whelanh/scidCommunity/pull/580))
-- Thanks to [Hugh Whelan](https://github.com/whelanh), the ICCF and LSS game windows now include an **Evaluate** action that generates engine-selected moves for eligible **Your Turn** games. ([PR #572](https://github.com/whelanh/scidCommunity/pull/572))
-- Thanks to [Tommaso Bergamasco](https://github.com/TBergh98), scidCommunity now makes the "Woodpecker" chess training method available under the **Play** menu. See [Discussions](https://github.com/whelanh/scidCommunity/discussions/528) for details on this new feature. 
 
 
 
@@ -26,6 +25,11 @@ While it maintains compatibility with the original Scid database formats, **scid
 
 <br>
 
+- Thanks to [David Crandall](https://github.com/Triquetra), game review is more forgiving (a symbol a move has no room for is a warning, not a failure), plain-PGN export can draw a board for each **D** symbol, and **Tools/Configure Engines** gains **Depth** and **Time** fields that a review now uses. ([PR #585](https://github.com/whelanh/scidCommunity/pull/585))
+- Thanks to [Tommaso Bergamasco](https://github.com/TBergh98), scidCommunity can now import `.2cbh` and classic `.cbh` ChessBase databases and convert folders of PGN or ChessBase files into Scid databases. ([PR #570](https://github.com/whelanh/scidCommunity/pull/570))  He also added an ability for users to now also export .scid databases to `.2cbh` databases.
+- Thanks to [Erik Borgbjerg](https://github.com/eborgbjerg), Header, Board and Moves searches can now run across all open databases, with progress and cancellation. ([PR #571](https://github.com/whelanh/scidCommunity/pull/571)) Thanks to [David Crandall](https://github.com/Triquetra), CQL, Material and Comments searches can now do the same, and Comments hits jump to the database they were found in. ([PR #580](https://github.com/whelanh/scidCommunity/pull/580))
+- Thanks to [Hugh Whelan](https://github.com/whelanh), the ICCF and LSS game windows now include an **Evaluate** action that generates engine-selected moves for eligible **Your Turn** games. ([PR #572](https://github.com/whelanh/scidCommunity/pull/572))
+- Thanks to [Tommaso Bergamasco](https://github.com/TBergh98), scidCommunity now makes the "Woodpecker" chess training method available under the **Play** menu. See [Discussions](https://github.com/whelanh/scidCommunity/discussions/528) for details on this new feature. 
 - Thanks to [David Crandall](https://github.com/Triquetra), scidCommunity has adopted the CQL (Chess Query Language) for database searches starting with code from *Scid Vs. PC*. That includes *Scid Vs. PC*'s excellent interface with tabs for building CQL queries with checkboxes. The code has been modernized and significanlty sped up using parallel CPUs when available. [See Discussions](https://github.com/whelanh/scidCommunity/discussions/527)
 - Thanks to [Tommaso Bergamasco](https://github.com/TBergh98), scidCommunity can now publish games straight to a Lichess study (one chapter per game). Select one or more games in the **Game List**, right-click and choose *Publish to Lichess study*, or use **Tools/Publish Current Game to Lichess Study**. [See Discussions](https://github.com/whelanh/scidCommunity/discussions/454)
 - Thanks to [Tommaso Bergamasco](https://github.com/TBergh98), scidCommunity can now read ChessBase-style opening books. Load a CTG book converted to the open OpenBook Rich (`.obr`) format and the **Book Window** shows games, frequency, score, ratings, performance and the author's coloured moves for every move, as ChessBase does. [See Discussions](https://github.com/whelanh/scidCommunity/discussions/465) For users who would like to convert a CTG book file to an `.obr` file, there is a new item in the *Tools* menu called *Convert CTG to OBR...* authored by TBergh98 that will do this for you. HIARCS offers some [free CTG opening books](https://www.hiarcs.com/chess-opening-book-free.html) if you want to experiment with this.
@@ -105,7 +109,7 @@ Check latest **[Releases](https://github.com/whelanh/scidCommunity/releases)** f
 
 Every release is described in plain language, together with the changes it brought and the contributors behind them, in the [Changelog](Changelog.md).
 
-Linux users can install scidCommunity from [Flathub](https://flathub.org/en/apps/io.github.whelanh.scidCommunity), however the Flathub update process is slower. The Flatpak is installed with limited access to your file system.  You will probably want to grant it access to your home directories for storing preferences and accessing your stored database.  You can do that with the **Flatseal** flatpak, or with the terminal command `flatpak override --user io.github.whelanh.scidCommunity --filesystem=home` or `flatpak override --user io.github.whelanh.scidcommunity --filesystem=/path/to/directory`
+Linux users can install scidCommunity from [Flathub](https://flathub.org/en/apps/io.github.whelanh.scidCommunity), however the Flathub update process is slower. The Flatpak is installed with limited access to your file system.  You will probably want to grant it access to your home directories for storing preferences and accessing your stored database.  You can do that with the **Flatseal** flatpak, or with the terminal command `flatpak override --user io.github.whelanh.scidCommunity --filesystem=home` or `flatpak override --user io.github.whelanh.scidcommunity --filesystem=/path/to/directory`. The Flatpak cannot run the drivers for [electronic chess boards](https://goneill.co.nz/chess): its sandbox lacks the Qt Pascal library they need. Use the deb, rpm or AppImage for an e-board.
 
 For the most recent developments, see the **[Releases](https://github.com/whelanh/scidCommunity/releases)** section or:
 * For rpm based Linux systems, ScidCommunity is also available through the [Fedora Copr Repo](https://copr.fedorainfracloud.org/coprs/whelanh/scidcommunity/)
@@ -114,7 +118,25 @@ For the most recent developments, see the **[Releases](https://github.com/whelan
 
 **Windows Users** are advised to use the "setup.exe" in the **Releases** section.  You may need to use a browser other than Edge (e.g., Chrome or Firefox) to succesfully download the .exe file.
 
-**Ubuntu/Kubuntu Users**  If you try and install the .deb pacakage from **Releases** using the Kubuntu App Center (Discover) or Ubuntu App Center, recent Ubuntu/Kubuntu versions frequently intercepts local .deb files, searches its store, and installs the sandboxed Snap version instead.  The Snap version is sandboxed with limited permissions.  scidCommunity's file chooser in the Snap version, for example, can't see your home directory unless you run `sudo snap connect scidcommunity:home` in a terminal. To actually install the .deb file from **Releases**, open a terminal and run `sudo snap remove scidcommunity --purge` (if you used the App Center before) and then run `sudo apt install ./scidcommunity-5.1.3.97-Linux.deb` (using the correct version number) from the directory where you downloaded the .deb file (most likely `~/Downloads`). 
+**Ubuntu/Kubuntu Users**  If you try and install the .deb pacakage from **Releases** using the Kubuntu App Center (Discover) or Ubuntu App Center, recent Ubuntu/Kubuntu versions frequently intercepts local .deb files, searches its store, and installs the sandboxed Snap version instead.  The Snap version is sandboxed with limited permissions.  scidCommunity's file chooser in the Snap version, for example, can't see your home directory unless you run `sudo snap connect scidcommunity:home` in a terminal. To open files on a USB drive or another partition mounted under `/media`, `/run/media` or `/mnt`, also run `sudo snap connect scidcommunity:removable-media`. Like the Flatpak, the Snap cannot run the drivers for electronic chess boards. To actually install the .deb file from **Releases**, open a terminal and run `sudo snap remove scidcommunity --purge` (if you used the App Center before) and then run `sudo apt install ./scidcommunity-5.1.3.97-Linux.deb` (using the correct version number) from the directory where you downloaded the .deb file (most likely `~/Downloads`). 
+
+### 🌐 Web interface (optional)
+scidCommunity also has a browser interface, `scid-web`, contributed by Tony Acero: a game list, opening tree, books, engine analysis and game editing, served from your own computer. Releases after 5.1.4.88 include it in the deb, rpm, AppImage, Snap, macOS app and Windows installer. The easiest way to start it is **Windows ▸ Web Interface** in scidCommunity: it opens the page in your browser, shows your bases folder and recently used databases, and stops when scidCommunity closes. A database open in scidCommunity opens read-only in the browser (on Windows, not at all), so close it in scidCommunity to edit games in the browser. To run it on its own, name the folder that holds your databases, then open http://127.0.0.1:8780:
+
+```bash
+scid-web ~/chess                                          # deb or rpm
+./scidCommunity-<version>-x86_64.AppImage --web ~/chess   # AppImage
+scidcommunity.web ~/chess                                 # Snap
+/Applications/ScidCommunity.app/Contents/MacOS/scidCommunity --web ~/chess   # macOS
+```
+
+On Windows, in a Command Prompt (`%LOCALAPPDATA%\Programs\scidCommunity` instead of `%ProgramFiles%\scidCommunity` for a per-user install):
+
+```bat
+"%ProgramFiles%\scidCommunity\bin\scid-web.exe" "%USERPROFILE%\chess"
+```
+
+The Windows build finds the Stockfish it ships with. See [web_server/README.md](web_server/README.md) for the options and for building it from source.
 
 ## Building from Source
 
@@ -131,6 +153,8 @@ make install
 
 You can then invoke it from the scidCommunity folder using the terminal command `./scidCommunity`   You may need to run `./build_app.sh` several times for Apple to download the needed tcl/tk libraries.
 
+To include the `scid-web` browser interface in the bundle, use `build_app_web.sh` instead. It runs the same steps, then builds the React page and `scid-web`, installs both into `ScidCommunity.app/Contents/scid`, adds the `--web` launcher, signs the bundle and checks that the server answers. `--clean` starts from nothing, `--zip` also writes `scidCommunity-macos.zip`, and `-h` lists the other options. It needs CMake and Node.js 20 or newer in addition to the Xcode command line tools; `scid-web` starts from **Windows ▸ Web Interface** in the app, or from `ScidCommunity.app/Contents/MacOS/scidCommunity --web <database folder>`.
+
 ### Linux
 Requires: `tcl8.6-dev`, `tk8.6-dev` (or equivalent for your distribution). It will now compile against tk and tcl 9.0 libraries (e.g. Fedora Rawhide `tcl-devel` and `tk-devel`).
 
@@ -146,6 +170,8 @@ cd scidCommunity
 make
 sudo make install
 ```
+
+To install the `scid-web` browser interface as well, run `./install_web.sh` instead. It runs the same `make clean`, `./configure`, `make` and `sudo make install` steps, then builds the web page and `scid-web` and installs them beside `scidCommunity` (`SHAREDIR`, default `/usr/local/share/scidCommunity`) with a `scid-web` symlink in `BINDIR`. It needs CMake and Node.js 20 or newer in addition to the Tcl/Tk development packages; `./install_web.sh -h` lists the options.
 
 #### CMake Build
 ```sh
@@ -180,6 +206,7 @@ Adding or running a test harness, and what CI needs for a new one, is described 
 - **[Venkat Krishnamurthy](https://github.com/kayvee42)** — focuses on the macOS version (build, packaging and platform fixes) and redesigned the PGN Window buttons
 - **[David Crandall](https://github.com/Triquetra)** — AI provider channels for Game Comment (local, OpenAI-compatible and OpenCode models) and the game review feature.  He has also added other new features like CQL search, and he has taken the lead on simplifying scidCommunity to use one engine mode protocol. He extended all-open-databases search to CQL, Material and Comments. He added database presets for searches and refined game review, plain-PGN diagrams and engine-preset limits. Along the way he has cleaned up a significant amount of obsolete and/or inconsistent code.
 - **[Tommaso Bergamasco](https://github.com/TBergh98)** — designed the Lichess study publishing feature, the OpenBook Rich (.obr) opening-book reader, and the CTG to .obr converter. He is also the creator of the "Woodpecker" training module under the **Play** menu and has contributed to Tree View loading speedups. He recently created the import capability for .2cbh and classic .cbh ChessBase databases and folder conversion of PGN or ChessBase files into Scid databases. He authored the new .scid database to .2cbh export capability.
+- **[Tony Acero](https://github.com/aacero)** — created `scid-web`, the browser interface: a C++20 HTTP server over the Scid database code and a React web page with the game list, searches, opening tree, books, engine analysis and game editing.
 - **[Szustan](https://github.com/Szustan)** - Has faithfully maintained the Polish language translation file throughout the many changes in scidCommunity.
 - **[Ejner Borgbjerg](https://github.com/eborgbjerg)** — Danish interface translation, and searching all open databases from the Header, Board and Moves searches.
 - **[daSilva65](https://github.com/daSilva65)** - Portuguese translation.
@@ -201,6 +228,8 @@ catalogue in one spreadsheet instead of editing Tcl: see
 ### Acknowledgements
 
 Thanks to [Uwe Klimmek](https://codeberg.org/scid/scid) for the [scid](https://codeberg.org/scid/scid) source code from his fork which is responsible for the enhanced look of the buttons below the Chessboard, the engine settings dialog, and PGN Viewer.  Thanks also to [@steveannus](https://github.com/steveannus) and the *Scid vs. PC* codebase for features adopted like *My Player Names*, the ability to view multiple books in the **Book Window** and the CQL search code.
+
+Electronic chess board support relies on the free e-board drivers developed by [Graham O'Neill](https://goneill.co.nz) ([https://goneill.co.nz/chess](https://goneill.co.nz/chess)). The drivers are Graham's own work, are not part of scidCommunity and are downloaded from his site.
 
 
 
