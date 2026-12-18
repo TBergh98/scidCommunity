@@ -4,6 +4,10 @@ import {
   isMixedContentWsBlocked,
   normalizeEvoWsUrl,
 } from "../eboard/chessnutEvo";
+import {
+  GUIDE_DELAY_OPTIONS,
+  type AnnotationLedMode,
+} from "../eboard/studyPacing";
 import type {
   PhysicalOrientation,
   UseEboardResult,
@@ -24,6 +28,8 @@ interface TopBarProps {
   onOpenSearch: () => void;
   quizMode: boolean;
   onToggleQuiz: () => void;
+  annotationCuesEnabled: boolean;
+  onToggleAnnotationCues: () => void;
   eboard: UseEboardResult;
   theme: "auto" | "dark" | "light";
   onCycleTheme: () => void;
@@ -55,6 +61,8 @@ export function TopBar({
   onOpenSearch,
   quizMode,
   onToggleQuiz,
+  annotationCuesEnabled,
+  onToggleAnnotationCues,
   eboard,
   theme,
   onCycleTheme,
@@ -284,6 +292,40 @@ export function TopBar({
             </button>
             <button
               type="button"
+              className={`btn btn-icon ${annotationCuesEnabled ? "btn-active" : ""}`}
+              onClick={onToggleAnnotationCues}
+              aria-pressed={annotationCuesEnabled}
+              aria-label="Annotation sound cues"
+              title={`Annotation & comment sound cues (!!, !, !?, ?!, ?, ??, comments): ${annotationCuesEnabled ? "On" : "Off"}`}
+            >
+              <svg
+                width="15"
+                height="15"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+                style={{ display: "block" }}
+              >
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+                {annotationCuesEnabled ? (
+                  <>
+                    <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+                    <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+                  </>
+                ) : (
+                  <>
+                    <line x1="22" y1="9" x2="16" y2="15" />
+                    <line x1="16" y1="9" x2="22" y2="15" />
+                  </>
+                )}
+              </svg>
+            </button>
+            <button
+              type="button"
               className="btn"
               onClick={onCycleTheme}
               title="Switch color scheme"
@@ -380,6 +422,14 @@ export function TopBar({
             popoverTarget="layout-popover"
           >
             Layout Presets &amp; Reset…
+          </button>
+          <button
+            type="button"
+            className={`btn ${annotationCuesEnabled ? "btn-active" : ""}`}
+            aria-pressed={annotationCuesEnabled}
+            onClick={onToggleAnnotationCues}
+          >
+            Annotation Cues: {annotationCuesEnabled ? "On" : "Off"}
           </button>
           <button
             type="button"
@@ -635,6 +685,97 @@ export function TopBar({
                 : ""}
             </span>
           </label>
+          {eboard.prefs.guideNextMove && (
+            <div className="eboard-subprefs">
+              <label
+                className="eboard-select-row"
+                style={
+                  !eboard.prefs.ledsEnabled
+                    ? { opacity: 0.55, cursor: "not-allowed" }
+                    : undefined
+                }
+              >
+                <span>Move pause</span>
+                <select
+                  className="eboard-select"
+                  aria-label="Pause before guiding next move"
+                  disabled={!eboard.prefs.ledsEnabled}
+                  value={eboard.prefs.guideMoveDelayMs}
+                  onChange={(e) =>
+                    eboard.updatePrefs({
+                      guideMoveDelayMs: Number(e.target.value),
+                    })
+                  }
+                >
+                  {GUIDE_DELAY_OPTIONS.map((ms) => (
+                    <option key={ms} value={ms}>
+                      {ms === 0 ? "Instant" : `${ms / 1000}s`}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label
+                className="eboard-select-row"
+                style={
+                  !eboard.prefs.ledsEnabled
+                    ? { opacity: 0.55, cursor: "not-allowed" }
+                    : undefined
+                }
+              >
+                <span>From → To delay</span>
+                <select
+                  className="eboard-select"
+                  aria-label="Delay between lighting origin and destination squares"
+                  disabled={!eboard.prefs.ledsEnabled}
+                  value={eboard.prefs.guideDestDelayMs}
+                  onChange={(e) =>
+                    eboard.updatePrefs({
+                      guideDestDelayMs: Number(e.target.value),
+                    })
+                  }
+                >
+                  {GUIDE_DELAY_OPTIONS.map((ms) => (
+                    <option key={ms} value={ms}>
+                      {ms === 0 ? "Off (both)" : `${ms / 1000}s`}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              {quizMode && (
+                <p
+                  className="layout-popover-hint"
+                  style={{ margin: "2px 0 0 0" }}
+                >
+                  Pacing delays are skipped for opponent replies in Quiz mode.
+                </p>
+              )}
+            </div>
+          )}
+          <label
+            className="eboard-select-row"
+            style={
+              !eboard.prefs.ledsEnabled
+                ? { opacity: 0.55, cursor: "not-allowed" }
+                : undefined
+            }
+          >
+            <span>Annotation LED alert</span>
+            <select
+              className="eboard-select"
+              aria-label="Board LED alert for comments and annotations"
+              disabled={!eboard.prefs.ledsEnabled}
+              value={eboard.prefs.annotationLedMode}
+              onChange={(e) =>
+                eboard.updatePrefs({
+                  annotationLedMode: e.target.value as AnnotationLedMode,
+                })
+              }
+            >
+              <option value="off">Off</option>
+              <option value="corners">Corners (a1/h1/a8/h8)</option>
+              <option value="destination">Destination square</option>
+            </select>
+          </label>
           <label className="eboard-pref-item">
             <input
               type="checkbox"
@@ -664,6 +805,17 @@ export function TopBar({
               }
             />
             <span>Disconnect alert sound</span>
+          </label>
+          <label className="eboard-pref-item">
+            <input
+              type="checkbox"
+              checked={annotationCuesEnabled}
+              onChange={onToggleAnnotationCues}
+            />
+            <span>
+              Annotation &amp; comment sound cues (!!, !, !?, ?!, ?, ??,
+              comments)
+            </span>
           </label>
           <div className="eboard-orientation-group">
             <div className="eboard-orientation-head">
@@ -829,6 +981,8 @@ export function TopBar({
           <span>Switch sibling variation</span>
           <kbd>Home / End</kbd>
           <span>Start / End of line</span>
+          <kbd>PgUp / PgDn</kbd>
+          <span>Previous / Next game in active DB</span>
           <kbd>f</kbd>
           <span>Flip board</span>
           <kbd>Space</kbd>

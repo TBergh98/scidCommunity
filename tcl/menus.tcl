@@ -118,9 +118,7 @@ $m add cascade -label ToolsImportFile -menu $m.importfile
 $m add command -label ToolsImportExportFolder -command importFolder
 $m add separator
 $m add command -label ToolsDownloadTWIC -command "::twic::downloadWeek latest"
-$m add command -label DbImportLumbra -command ::dbdownload::importLumbra
-$m add command -label DbImportAjedrezCorr -command {::dbdownload::importAjedrez CORR}
-$m add command -label DbImportAjedrezOTB -command {::dbdownload::importAjedrez OTB}
+$m add command -label ToolsDownloadManager -command {::downloadmgr::open databases}
 $m add separator
 menu $m.utils
   $m.utils add checkbutton -label FileMaintWin -accelerator "Ctrl+M" -variable maintWin -command ::maint::OpenClose
@@ -325,6 +323,7 @@ $m add cascade -label ToolsPInfo -menu $m.pinfo
 $m add command -label ToolsPlayerReport -command ::preport::preportDlg
 $m add command -label ToolsRating -command {::tools::graphs::rating::Refresh both}
 $m add separator
+$m add command -label ToolsDownloadManager -command ::downloadmgr::open
 $m add command -label ToolsPublishLichessStudy -command ::lichstudy::publishCurrent
 
 
@@ -387,29 +386,8 @@ $m  add command -label HelpAbout -command helpAbout
 
 ##################################################
 # Store menu labels for translations and help messages
-set ::menuHelpMessage {}
 proc translateMenuLabels {m} {
-    bind $m <<MenuSelect>> {
-        set idx [%W index active]
-        if {$idx != "none"} {
-            # Tcl/Tk seems to generate strange window names for menus that
-            # are configured to be a toplevel window main menu, e.g.
-            # .menu.file get reported as ".#menu.#menu#file" and
-            # .menu.file.utils is ".#menu.#menu#file.#menu#file#utils"
-            # I have no idea why it does this, but to avoid it we
-            # convert a window paths with hashes to its true value:
-            regsub -all "\#" [winfo name %W] . win
-            set ::menuHelpMessage {}
-            catch {
-                set lbl $::MenuLabels($win,$idx)
-                set ::menuHelpMessage $::helpMessage($::language,$lbl)
-            }
-            updateStatusBar
-        } elseif {$::menuHelpMessage ne ""} {
-            set ::menuHelpMessage {}
-            updateStatusBar
-        }
-    }
+    ::menuHelp::bindMenu $m
 
     set n [$m index end]
     for {set i 0} {$n != "none" && $i <= $n} {incr i} {
