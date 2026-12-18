@@ -2,7 +2,16 @@ import type { Key } from "chessground/types";
 
 export type EboardTransport = "usb" | "ble" | "ws";
 
-export type EboardLedTone = "guide" | "mismatch";
+export type EboardLedTone =
+  | "guide"
+  | "guide-from"
+  | "mismatch"
+  | "quiz-hit"
+  | "quiz-miss"
+  | "annotation-comment"
+  | "annotation-good"
+  | "annotation-mixed"
+  | "annotation-bad";
 
 export type EboardConnectionState =
   | "disconnected"

@@ -1,5 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { Key } from "chessground/types";
+import {
+  classifyMoveAnnotations,
+  isForwardStep,
+} from "../chess/annotationCues";
+import {
+  quizFeedbackLedToneFor,
+  type QuizFeedback,
+} from "../chess/quiz";
 import { ChessnutBleAdapter, ChessnutUsbAdapter } from "./chessnut";
 import { ChessnutEvoAdapter } from "./chessnutEvo";
 import {
@@ -17,6 +25,14 @@ import {
   playMoveCue,
   playSyncCue,
 } from "./sound";
+import {
+  annotationLedSquares,
+  annotationLedToneFor,
+  parseAnnotationLedMode,
+  resolveDestinationSquare,
+  sanitizeGuideDelayMs,
+  type AnnotationLedMode,
+} from "./studyPacing";
 import type {
   EboardAdapter,
   EboardLedTone,
@@ -29,6 +45,9 @@ export type PhysicalOrientation = "white" | "black" | "auto";
 export interface EboardPrefs {
   ledsEnabled: boolean;
   guideNextMove: boolean;
+  guideMoveDelayMs: number;
+  guideDestDelayMs: number;
+  annotationLedMode: AnnotationLedMode;
   orientation: PhysicalOrientation;
   soundEnabled: boolean;
   disconnectSoundEnabled: boolean;
@@ -62,6 +81,9 @@ function getEvoSessionUrl(): string | null {
 const DEFAULT_PREFS: EboardPrefs = {
   ledsEnabled: true,
   guideNextMove: false,
+  guideMoveDelayMs: 0,
+  guideDestDelayMs: 0,
+  annotationLedMode: "off",
   orientation: "white",
   soundEnabled: true,
   disconnectSoundEnabled: true,
@@ -87,6 +109,9 @@ function loadPrefs(): EboardPrefs {
     return {
       ledsEnabled: parsed.ledsEnabled ?? DEFAULT_PREFS.ledsEnabled,
       guideNextMove: parsed.guideNextMove ?? DEFAULT_PREFS.guideNextMove,
+      guideMoveDelayMs: sanitizeGuideDelayMs(parsed.guideMoveDelayMs),
+      guideDestDelayMs: sanitizeGuideDelayMs(parsed.guideDestDelayMs),
+      annotationLedMode: parseAnnotationLedMode(parsed.annotationLedMode),
       orientation: parseOrientation(parsed.orientation, parsed.flipped),
       soundEnabled: parsed.soundEnabled ?? DEFAULT_PREFS.soundEnabled,
       disconnectSoundEnabled:
@@ -111,12 +136,23 @@ export interface UseEboardOptions {
   positionKey: string;
   currentFen: string;
   parentFen: string | null;
+  /** Game epoch + node metadata for forward-step annotation LED alerts */
+  gameEpoch?: number;
+  nodeId?: string;
+  parentNodeId?: string | null;
+  lastMoveUci?: string;
+  currentNags?: readonly string[];
+  currentComment?: string;
   /** Current on-screen board orientation (used when physical orientation is "auto") */
   screenOrientation?: "white" | "black";
   nextMainlineUci?: string;
   /** The side the user is guessing for in Quiz mode (independent of board display flip) */
   quizColor: "white" | "black" | null;
   quizMode: boolean;
+  /** Latest Quiz guess feedback, used for subtle Evo RGB confirmation LED flash */
+  quizFeedback?: QuizFeedback | null;
+  /** Invoked when a Quiz hint is revealed (Hint button or e-board king-lift gesture) */
+  onQuizHintRevealed?: (nodeId: string) => void;
   onBoardMove: (uci: string) => void;
   onBoardTakeback: () => void;
 }
@@ -144,6 +180,18 @@ const MOVE_DEBOUNCE_MS = 180;
 const CASTLE_ROOK_DEFER_MS = 1200;
 const MISMATCH_DEBOUNCE_MS = 450;
 const KING_LIFT_HINT_MS = 1000;
+// Two crisp annotation alert pulses (ON 240ms, OFF 180ms, ON 240ms, OFF 160ms)
+const ANNOTATION_PULSE_ON_MS = 240;
+const ANNOTATION_PULSE_GAP_MS = 180;
+const ANNOTATION_PULSE_TAIL_MS = 160;
+const ANNOTATION_FLASH_TOTAL_MS =
+  ANNOTATION_PULSE_ON_MS +
+  ANNOTATION_PULSE_GAP_MS +
+  ANNOTATION_PULSE_ON_MS +
+  ANNOTATION_PULSE_TAIL_MS;
+// Brief single RGB confirmation pulse on Chessnut Evo after a Quiz guess
+const QUIZ_FLASH_ON_MS = 450;
+const QUIZ_FLASH_GAP_MS = 120;
 
 function turnColorFromFen(fen: string): "white" | "black" {
   return fen.trim().split(/\s+/)[1] === "b" ? "black" : "white";
@@ -153,10 +201,18 @@ export function useEboard({
   positionKey,
   currentFen,
   parentFen,
+  gameEpoch = 0,
+  nodeId = "",
+  parentNodeId = null,
+  lastMoveUci = "",
+  currentNags,
+  currentComment = "",
   screenOrientation = "white",
   nextMainlineUci,
   quizColor,
   quizMode,
+  quizFeedback = null,
+  onQuizHintRevealed,
   onBoardMove,
   onBoardTakeback,
 }: UseEboardOptions): UseEboardResult {
@@ -183,16 +239,28 @@ export function useEboard({
   // Keep latest values in refs for async hardware callbacks
   const positionKeyRef = useRef(positionKey);
   positionKeyRef.current = positionKey;
+  const nodeIdRef = useRef(nodeId);
+  nodeIdRef.current = nodeId;
   const currentFenRef = useRef(currentFen);
   currentFenRef.current = currentFen;
   const parentFenRef = useRef(parentFen);
   parentFenRef.current = parentFen;
   const nextMainlineUciRef = useRef(nextMainlineUci);
   nextMainlineUciRef.current = nextMainlineUci;
+  const lastMoveUciRef = useRef(lastMoveUci);
+  lastMoveUciRef.current = lastMoveUci;
+  const currentNagsRef = useRef(currentNags);
+  currentNagsRef.current = currentNags;
+  const currentCommentRef = useRef(currentComment);
+  currentCommentRef.current = currentComment;
   const quizColorRef = useRef(quizColor);
   quizColorRef.current = quizColor;
   const quizModeRef = useRef(quizMode);
   quizModeRef.current = quizMode;
+  const quizFeedbackRef = useRef(quizFeedback);
+  quizFeedbackRef.current = quizFeedback;
+  const onQuizHintRevealedRef = useRef(onQuizHintRevealed);
+  onQuizHintRevealedRef.current = onQuizHintRevealed;
   const effectiveFlipped =
     prefs.orientation === "black" ||
     (prefs.orientation === "auto" && screenOrientation === "black");
@@ -211,6 +279,28 @@ export function useEboard({
   const moveTimerRef = useRef<number | null>(null);
   const mismatchTimerRef = useRef<number | null>(null);
   const kingLiftTimerRef = useRef<number | null>(null);
+  const guideDelayTimerRef = useRef<number | null>(null);
+  const guideDestTimerRef = useRef<number | null>(null);
+  const annotationFlashTimersRef = useRef<number[]>([]);
+  const annotationFlashActiveRef = useRef(false);
+  const quizFlashTimersRef = useRef<number[]>([]);
+  const quizFlashActiveRef = useRef(false);
+  const lastConsumedQuizFeedbackIdRef = useRef(0);
+  const prevNavRef = useRef<{ gameEpoch: number; nodeId: string | null }>({
+    gameEpoch,
+    nodeId: nodeId || null,
+  });
+  const pendingAnnotationFlashRef = useRef<{
+    positionKey: string;
+    tone: EboardLedTone;
+    lastMoveUci: string;
+    preMoveFen: string | null;
+  } | null>(null);
+  const pendingQuizFlashRef = useRef<{
+    positionKey: string;
+    tone: EboardLedTone;
+    square: Key;
+  } | null>(null);
   const quizHintRevealedRef = useRef(false);
   // Require the physical board to match the screen at least once per connection
   // before accepting moves or takebacks (prevents an old position on the board
@@ -248,6 +338,31 @@ export function useEboard({
     []
   );
 
+  const clearLedSequenceTimers = useCallback(() => {
+    if (guideDelayTimerRef.current !== null) {
+      window.clearTimeout(guideDelayTimerRef.current);
+      guideDelayTimerRef.current = null;
+    }
+    if (guideDestTimerRef.current !== null) {
+      window.clearTimeout(guideDestTimerRef.current);
+      guideDestTimerRef.current = null;
+    }
+    if (annotationFlashTimersRef.current.length > 0) {
+      for (const id of annotationFlashTimersRef.current) {
+        window.clearTimeout(id);
+      }
+      annotationFlashTimersRef.current = [];
+    }
+    annotationFlashActiveRef.current = false;
+    if (quizFlashTimersRef.current.length > 0) {
+      for (const id of quizFlashTimersRef.current) {
+        window.clearTimeout(id);
+      }
+      quizFlashTimersRef.current = [];
+    }
+    quizFlashActiveRef.current = false;
+  }, []);
+
   const clearTimers = useCallback(() => {
     if (moveTimerRef.current !== null) {
       window.clearTimeout(moveTimerRef.current);
@@ -261,7 +376,12 @@ export function useEboard({
       window.clearTimeout(kingLiftTimerRef.current);
       kingLiftTimerRef.current = null;
     }
-  }, []);
+    const wasQuizFlashing = quizFlashActiveRef.current;
+    clearLedSequenceTimers();
+    if (wasQuizFlashing) {
+      pushLeds([], "guide");
+    }
+  }, [clearLedSequenceTimers, pushLeds]);
 
   const isPlayersTurnInQuiz = useCallback((): boolean => {
     return (
@@ -271,22 +391,188 @@ export function useEboard({
     );
   }, []);
 
+  const scheduleGuideSequence = useCallback(
+    (moveDelayMs: number) => {
+      const p = prefsRef.current;
+      const nextUci = nextMainlineUciRef.current;
+      const playersTurn = isPlayersTurnInQuiz();
+      // In Quiz mode, keep LEDs off on the player's side (quizColor) until they
+      // explicitly request a hint (king-lift gesture or Hint button), while still
+      // guiding the opponent's replies automatically when Guide Next Move is on.
+      const shouldShowGuide =
+        Boolean(nextUci) &&
+        (quizHintRevealedRef.current || (p.guideNextMove && !playersTurn));
+      if (!shouldShowGuide || !nextUci) {
+        pushLeds([], "guide");
+        return;
+      }
+
+      const squares = moveHintSquares(nextUci, currentFenRef.current);
+      // Explicit Quiz hints and opponent replies in Quiz mode always light
+      // immediately without study pacing pauses.
+      if (quizHintRevealedRef.current || quizModeRef.current) {
+        pushLeds(squares, "guide");
+        return;
+      }
+
+      const myAttempt = attemptIdRef.current;
+      const myPosKey = positionKeyRef.current;
+
+      const showStage1 = () => {
+        if (
+          attemptIdRef.current !== myAttempt ||
+          positionKeyRef.current !== myPosKey ||
+          !wasSyncedRef.current
+        ) {
+          return;
+        }
+        const destDelayMs = prefsRef.current.guideDestDelayMs;
+        if (destDelayMs > 0 && squares.length === 2) {
+          pushLeds([squares[0]], "guide-from");
+          guideDestTimerRef.current = window.setTimeout(() => {
+            guideDestTimerRef.current = null;
+            if (
+              attemptIdRef.current !== myAttempt ||
+              positionKeyRef.current !== myPosKey ||
+              !wasSyncedRef.current
+            ) {
+              return;
+            }
+            pushLeds(squares, "guide");
+          }, destDelayMs);
+        } else {
+          pushLeds(squares, "guide");
+        }
+      };
+
+      if (moveDelayMs > 0) {
+        pushLeds([], "guide");
+        guideDelayTimerRef.current = window.setTimeout(() => {
+          guideDelayTimerRef.current = null;
+          showStage1();
+        }, moveDelayMs);
+      } else {
+        showStage1();
+      }
+    },
+    [isPlayersTurnInQuiz, pushLeds]
+  );
+
   const updateSyncedLeds = useCallback(() => {
+    clearLedSequenceTimers();
+
     const p = prefsRef.current;
-    const nextUci = nextMainlineUciRef.current;
-    const playersTurn = isPlayersTurnInQuiz();
-    // In Quiz mode, keep LEDs off on the player's side (quizColor) until they
-    // explicitly request a hint (king-lift gesture or Hint button), while still
-    // guiding the opponent's replies automatically when Guide Next Move is on.
-    const shouldShowGuide =
-      Boolean(nextUci) &&
-      (quizHintRevealedRef.current || (p.guideNextMove && !playersTurn));
-    if (shouldShowGuide && nextUci) {
-      pushLeds(moveHintSquares(nextUci, currentFenRef.current), "guide");
-      return;
+
+    const runAnnotationOrGuide = () => {
+      const pending = pendingAnnotationFlashRef.current;
+      if (
+        pending &&
+        pending.positionKey === positionKeyRef.current &&
+        !quizHintRevealedRef.current
+      ) {
+        pendingAnnotationFlashRef.current = null;
+        if (prefsRef.current.ledsEnabled && prefsRef.current.annotationLedMode !== "off") {
+          const flashSquares = annotationLedSquares(
+            prefsRef.current.annotationLedMode,
+            pending.lastMoveUci,
+            pending.preMoveFen
+          );
+          if (flashSquares.length > 0) {
+            const myAttempt = attemptIdRef.current;
+            const myPosKey = positionKeyRef.current;
+            const isStillValid = () =>
+              attemptIdRef.current === myAttempt &&
+              positionKeyRef.current === myPosKey &&
+              wasSyncedRef.current;
+
+            annotationFlashActiveRef.current = true;
+            pushLeds(flashSquares, pending.tone);
+
+            const t1 = ANNOTATION_PULSE_ON_MS;
+            const t2 = t1 + ANNOTATION_PULSE_GAP_MS;
+            const t3 = t2 + ANNOTATION_PULSE_ON_MS;
+            const tDone = ANNOTATION_FLASH_TOTAL_MS;
+
+            const timers: number[] = [];
+            timers.push(
+              window.setTimeout(() => {
+                if (!isStillValid()) return;
+                pushLeds([], "guide");
+              }, t1)
+            );
+            timers.push(
+              window.setTimeout(() => {
+                if (!isStillValid()) return;
+                pushLeds(flashSquares, pending.tone);
+              }, t2)
+            );
+            timers.push(
+              window.setTimeout(() => {
+                if (!isStillValid()) return;
+                pushLeds([], "guide");
+              }, t3)
+            );
+            timers.push(
+              window.setTimeout(() => {
+                annotationFlashTimersRef.current = [];
+                annotationFlashActiveRef.current = false;
+                if (!isStillValid()) return;
+                const remainingDelay = Math.max(
+                  0,
+                  prefsRef.current.guideMoveDelayMs - ANNOTATION_FLASH_TOTAL_MS
+                );
+                scheduleGuideSequence(remainingDelay);
+              }, tDone)
+            );
+            annotationFlashTimersRef.current = timers;
+            return;
+          }
+        }
+      }
+
+      scheduleGuideSequence(prefsRef.current.guideMoveDelayMs);
+    };
+
+    const pendingQuiz = pendingQuizFlashRef.current;
+    if (
+      pendingQuiz &&
+      pendingQuiz.positionKey === positionKeyRef.current &&
+      !quizHintRevealedRef.current
+    ) {
+      pendingQuizFlashRef.current = null;
+      if (p.ledsEnabled && activeAdapterRef.current?.transport === "ws") {
+        const myAttempt = attemptIdRef.current;
+        const myPosKey = positionKeyRef.current;
+        const isStillValid = () =>
+          attemptIdRef.current === myAttempt &&
+          positionKeyRef.current === myPosKey &&
+          wasSyncedRef.current;
+
+        quizFlashActiveRef.current = true;
+        pushLeds([pendingQuiz.square], pendingQuiz.tone);
+
+        const timers: number[] = [];
+        timers.push(
+          window.setTimeout(() => {
+            if (!isStillValid()) return;
+            pushLeds([], "guide");
+          }, QUIZ_FLASH_ON_MS)
+        );
+        timers.push(
+          window.setTimeout(() => {
+            quizFlashTimersRef.current = [];
+            quizFlashActiveRef.current = false;
+            if (!isStillValid()) return;
+            runAnnotationOrGuide();
+          }, QUIZ_FLASH_ON_MS + QUIZ_FLASH_GAP_MS)
+        );
+        quizFlashTimersRef.current = timers;
+        return;
+      }
     }
-    pushLeds([], "guide");
-  }, [isPlayersTurnInQuiz, pushLeds]);
+
+    runAnnotationOrGuide();
+  }, [clearLedSequenceTimers, pushLeds, scheduleGuideSequence]);
 
   const revealQuizHint = useCallback(() => {
     if (!quizModeRef.current) return;
@@ -297,15 +583,21 @@ export function useEboard({
       window.clearTimeout(kingLiftTimerRef.current);
       kingLiftTimerRef.current = null;
     }
+    clearLedSequenceTimers();
+    pendingAnnotationFlashRef.current = null;
+    pendingQuizFlashRef.current = null;
     quizHintRevealedRef.current = true;
     setQuizHintRevealed(true);
+    if (nodeIdRef.current) {
+      onQuizHintRevealedRef.current?.(nodeIdRef.current);
+    }
     if (prefsRef.current.soundEnabled) {
       playHintCue();
     }
     if (activeAdapterRef.current) {
       pushLeds(moveHintSquares(nextUci, currentFenRef.current), "guide");
     }
-  }, [pushLeds]);
+  }, [clearLedSequenceTimers, pushLeds]);
 
   const handlePhysicalPlacement = useCallback(
     (attemptId: number, placement: string) => {
@@ -488,9 +780,73 @@ export function useEboard({
     setQuizHintRevealed(false);
   }, [positionKey, quizMode, quizColor]);
 
-  // Cancel any pending move timers and re-evaluate sync/LEDs when the
-  // connection state or on-screen chess position changes.
+  // Track forward steps for optional e-board annotation LED alerts, cancel any
+  // pending move timers, and re-evaluate sync/LEDs when connection or position changes.
   useEffect(() => {
+    const prev = prevNavRef.current;
+    const nextNodeId = nodeId || null;
+    const navChanged =
+      prev.gameEpoch !== gameEpoch || prev.nodeId !== nextNodeId;
+    const forward = isForwardStep(
+      prev.gameEpoch,
+      prev.nodeId,
+      gameEpoch,
+      nextNodeId ? { id: nextNodeId, parentId: parentNodeId } : null
+    );
+    prevNavRef.current = { gameEpoch, nodeId: nextNodeId };
+
+    if (status.state !== "connected") {
+      pendingAnnotationFlashRef.current = null;
+      pendingQuizFlashRef.current = null;
+    } else if (forward) {
+      const p = prefsRef.current;
+      if (p.ledsEnabled && p.annotationLedMode !== "off") {
+        const tone = annotationLedToneFor(
+          classifyMoveAnnotations(currentNagsRef.current, currentCommentRef.current)
+        );
+        pendingAnnotationFlashRef.current = tone
+          ? {
+              positionKey,
+              tone,
+              lastMoveUci: lastMoveUciRef.current,
+              preMoveFen: parentFenRef.current,
+            }
+          : null;
+      } else {
+        pendingAnnotationFlashRef.current = null;
+      }
+
+      const fb = quizFeedbackRef.current;
+      const matchingNewFeedback =
+        fb &&
+        fb.id !== lastConsumedQuizFeedbackIdRef.current &&
+        fb.toNodeId === nextNodeId &&
+        fb.fromNodeId === parentNodeId
+          ? fb
+          : null;
+      if (matchingNewFeedback) {
+        lastConsumedQuizFeedbackIdRef.current = matchingNewFeedback.id;
+      }
+      if (
+        matchingNewFeedback &&
+        p.ledsEnabled &&
+        activeAdapterRef.current?.transport === "ws"
+      ) {
+        const quizTone = quizFeedbackLedToneFor(matchingNewFeedback.outcome);
+        const destSq = resolveDestinationSquare(
+          matchingNewFeedback.playedUci,
+          matchingNewFeedback.preMoveFen
+        );
+        pendingQuizFlashRef.current =
+          quizTone && destSq ? { positionKey, tone: quizTone, square: destSq } : null;
+      } else {
+        pendingQuizFlashRef.current = null;
+      }
+    } else if (navChanged) {
+      pendingAnnotationFlashRef.current = null;
+      pendingQuizFlashRef.current = null;
+    }
+
     clearTimers();
     quizHintRevealedRef.current = false;
     setQuizHintRevealed(false);
@@ -520,14 +876,22 @@ export function useEboard({
     status.state,
     positionKey,
     currentFen,
+    gameEpoch,
+    nodeId,
+    parentNodeId,
     clearTimers,
     pushLeds,
     updateSyncedLeds,
   ]);
 
   // Refresh LEDs when UI/guide preferences or Quiz mode change without
-  // canceling an in-flight physical move debounce timer.
+  // canceling an in-flight physical move debounce timer or duplicating the
+  // position-change effect above.
+  const prevPrefsEffectPosKeyRef = useRef(positionKey);
   useEffect(() => {
+    const posChanged = prevPrefsEffectPosKeyRef.current !== positionKey;
+    prevPrefsEffectPosKeyRef.current = positionKey;
+    if (posChanged) return;
     if (status.state !== "connected") return;
     if (moveTimerRef.current !== null || kingLiftTimerRef.current !== null) {
       return;
@@ -541,6 +905,14 @@ export function useEboard({
       return;
     }
     if (boardPlacement === screenPlacement) {
+      if (
+        (quizFlashActiveRef.current && prefs.ledsEnabled) ||
+        (annotationFlashActiveRef.current &&
+          prefs.ledsEnabled &&
+          prefs.annotationLedMode !== "off")
+      ) {
+        return;
+      }
       updateSyncedLeds();
     } else if (
       quizHintRevealedRef.current &&
@@ -563,12 +935,16 @@ export function useEboard({
     }
   }, [
     status.state,
+    positionKey,
     nextMainlineUci,
     quizColor,
     quizMode,
     quizHintRevealed,
     prefs.ledsEnabled,
     prefs.guideNextMove,
+    prefs.guideMoveDelayMs,
+    prefs.guideDestDelayMs,
+    prefs.annotationLedMode,
     effectiveFlipped,
     isPlayersTurnInQuiz,
     pushLeds,
@@ -591,6 +967,8 @@ export function useEboard({
 
   const teardownActiveAdapter = useCallback(async () => {
     clearTimers();
+    pendingAnnotationFlashRef.current = null;
+    pendingQuizFlashRef.current = null;
     wasConnectedRef.current = false;
     const adapter = activeAdapterRef.current;
     activeAdapterRef.current = null;
@@ -689,6 +1067,8 @@ export function useEboard({
               const droppedUnexpectedly = wasConnectedRef.current;
               wasConnectedRef.current = false;
               clearTimers();
+              pendingAnnotationFlashRef.current = null;
+              pendingQuizFlashRef.current = null;
               lastPlacementRef.current = null;
               lastQueuedLedKeyRef.current = "";
               ledWriteSeqRef.current++;
@@ -744,7 +1124,19 @@ export function useEboard({
   );
 
   const updatePrefs = useCallback((patch: Partial<EboardPrefs>) => {
-    setPrefs((prev) => ({ ...prev, ...patch }));
+    setPrefs((prev) => ({
+      ...prev,
+      ...patch,
+      ...(patch.guideMoveDelayMs !== undefined
+        ? { guideMoveDelayMs: sanitizeGuideDelayMs(patch.guideMoveDelayMs) }
+        : {}),
+      ...(patch.guideDestDelayMs !== undefined
+        ? { guideDestDelayMs: sanitizeGuideDelayMs(patch.guideDestDelayMs) }
+        : {}),
+      ...(patch.annotationLedMode !== undefined
+        ? { annotationLedMode: parseAnnotationLedMode(patch.annotationLedMode) }
+        : {}),
+    }));
   }, []);
 
   const dismissDisconnectAlert = useCallback(() => {

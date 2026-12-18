@@ -14,6 +14,7 @@ It leaves the classic Tcl/Tk `scid` binary completely untouched and is opt-in vi
 - **Opening Tree, Reference DB & Polyglot `.bin` Books:** Live W/D/L summary & move bars, average/performance Elo, ECO classification (`scid.eco`), independent Reference DB switcher, clickable Top Games list (jumps straight to the matching ply), and Polyglot opening book browser.
 - **Streaming UCI Engine Analysis:** Server-Sent Events (SSE) MultiPV analysis with evaluation bar, best-move & tree-move arrows, and multi-move PV click-through.
 - **Interactive Board, Editing & Saving to `.si5`:** Chessground board with pawn promotion picker, Paste FEN / Paste PGN loader, inline move comments & NAG chips, variation promotion/deletion/truncation, game header editor, and direct Save / Save as New persistence back to writable `.si5`/`.si4` databases.
+- **Annotation & Comment Sound Cues:** Optional desktop-parity sound cues (`v5.1.4.88` CC0 cue set) when stepping forward onto a move marked `!!`, `!`, `!?`, `?!`, `?`, `??` or carrying a human comment (ignoring data-only `[%clk]`/`[%eval]` tags), working with keyboard/mouse navigation as well as e-boards.
 - **Electronic Chess Boards, Guided OTB Replay & Quiz Mode:** Driver-free browser support for **Chessnut Pro / Air / Air+ / Go** (USB WebHID & Bluetooth LE) and **Chessnut Evo** (direct WebSocket with RGB LEDs), with square-by-square piece sync, Guided OTB Replay, and Quiz mode with a physical king-lift hint gesture.
 - **Resizable & Tabbed Workbench + Single-Pane Layout:** Drag any pane border to resize, drag `⋮⋮` pane headers (or tabs) to split panes along edges or stack them into tabbed groups, pick a 2-column tabbed preset (**Board + Tabs** for iPad / small laptops, or **SCID Tabs** with tabbed tools above Games), or switch to the responsive Single-Pane layout with bottom tab bar for phones and the Chessnut Evo screen.
 
@@ -160,15 +161,22 @@ The web page, `scid.eco` and the bundled books are found next to the program, so
 - **Sleep detection & auto-reconnect (Evo):** An idle heartbeat detects when a Chessnut Evo goes to sleep or drops Wi-Fi, alerts you with a one-click **Reconnect Evo** action, and automatically reconnects across browser reloads (`Ctrl+R`) while a session is active.
 - **LED color meanings (Chessnut Evo RGB):**
   - **Warm orange:** Out-of-sync / misplaced piece(s) to fix.
-  - **Sky blue → emerald green:** Guided move (`from` square in sky blue, `to` square in emerald green).
-  - *(Chessnut Pro / Air / Air+ / Go use their built-in single-color LEDs for both sync diffs and guided moves.)*
+  - **Sky blue → emerald green:** Guided move (`from` square in sky blue, `to` square in emerald green; in staged `From → To delay` mode, sky blue lights first to hint which piece moves).
+  - **Annotation alert pulses (optional):** **Violet** for comment-only notes, **cyan/teal** for `!`/`!!`, **gold** for `!?`/`?!`, and **crimson** for `?`/`??`.
+  - **Quiz guess confirmation (Evo):** Brief **emerald green** destination pulse on an unhinted mainline hit, or **warm amber** on a sideline / off-mainline guess.
+  - *(Chessnut Pro / Air / Air+ / Go use their built-in single-color LEDs for sync diffs, guided moves, and double-blink annotation alerts.)*
 
 ### Guided OTB Replay & Quiz Mode
 
 - **Guided OTB Replay:** Enable **Guide next game move (OTB replay)** in the **Board** popover to step through a loaded game on your physical board without constantly reading the move list — the board automatically lights the next mainline move as soon as each move lands.
+  - **Paced study delays (optional):** Configure **Move pause** (`Instant`, `1s`, `2s`, `3s`, `5s`) to give yourself thinking time before the next move lights up, and **From → To delay** (`Off`, `1s`, `2s`, `3s`, `5s`) to reveal which piece moves first before lighting its destination. Playing a move on the board ahead of the timer cancels the wait immediately.
+  - **Board LED annotation alerts (optional):** Set **Annotation LED alert** to **Corners (`a1/h1/a8/h8`)** or **Destination square** to pulse the board LEDs whenever you step forward onto a move with a human comment or move-quality mark (`!!`, `!`, `!?`, `?!`, `?`, `??`), so you know when to look up at the screen.
 - **Quiz Mode ("Guess the Move"):** Click **Quiz** in the top bar to hide arrows and notation, switch the Explorer to Polyglot Book, and orient the board to the side to move.
-  - With **Guide next game move** enabled in Quiz mode, `scid-web` keeps LEDs **off on your turn** (even if you flip the on-screen board with `F`) while automatically lighting the **opponent's replies** so you can play through a master game over the board.
+  - **Live feedback & session scoring:** A compact Quiz strip above the board transport bar tracks first-attempt accuracy per position across the Quiz session (`hits/attempts`, percentage, plus hinted and sideline counts — reset with `↺` or by toggling Quiz off), flashes a non-spoiling status pill (**Mainline**, **Hinted**, **Sideline**, or **Off-mainline** with a one-click **Back** retry button — allowing free variation branching), lets you switch the side to guess (**White / Black**), and provides a **Move 1** toggle that automatically plays move 1 on game load to highlight the opponent's prior move (skipped for 1-move drills).
+  - **Prev / Next game stepping:** Use the `« N/M »` buttons in the board transport bar (or `PageUp` / `PageDown`, or the inline **Next »** button when finishing a drill) to step directly through the active database in its current filter and sort order without leaving the Board view.
+  - With **Guide next game move** enabled in Quiz mode, `scid-web` keeps LEDs **off on your turn** (even if you flip the on-screen board with `F`) while automatically lighting the **opponent's replies** so you can play through a master game over the board. On a Chessnut Evo, each unhinted guess also briefly pulses the destination square green (mainline hit) or amber (sideline / off-mainline).
   - **Need a hint ("I give up!"):** On an e-board, **lift your own king and hold it off the board for 1 second** — after a soft chime, the board lights up the next game move (and draws a yellow hint arrow on screen), then stays lit when you set the king back down so you can play the move. You can also click the **Hint** button in the board toolbar (works with or without an e-board).
+- **Annotation & Comment Sound Cues:** Toggle the speaker button in the top bar (or **Annotation Cues** in the compact `☰` menu / **Board** popover) to hear desktop `scidCommunity`'s musical cues when stepping forward onto annotated moves (`!!`, `!`, `!?`, `?!`, `?`, `??`) or human comments — handy for replaying annotated games over the board without constantly looking up at the screen.
 
 ---
 
