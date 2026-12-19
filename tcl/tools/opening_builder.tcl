@@ -196,11 +196,27 @@ proc ::obuilder::tree::moves {path set} {
     return $res
 }
 
+# The FENs of up to n plies of the most played continuation from `path`.
+proc ::obuilder::tree::line {path n} {
+    set fens {}
+    for {set i 0} {$i < $n} {incr i} {
+        set best ""
+        foreach m [moves $path all] {
+            if {$best eq "" || [dict get $m games] > [dict get $best games]} { set best $m }
+        }
+        if {$best eq ""} break
+        lappend fens [dict get $best fen]
+        lappend path [dict get $best san]
+    }
+    return $fens
+}
+
 # The provider command the core calls (see opening_builder_core.tcl).
 proc ::obuilder::tree::provider {op args} {
     variable progressCmd
     switch -- $op {
         moves { return [moves {*}$args] }
+        line { return [line {*}$args] }
         progress {
             if {$progressCmd eq ""} { return 1 }
             return [{*}$progressCmd {*}$args]

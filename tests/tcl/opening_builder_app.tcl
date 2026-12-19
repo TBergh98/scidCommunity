@@ -92,6 +92,9 @@ checkEq "the recent set keeps the last trendYears years" \
     [lsort [lmap m $rc {list [dict get $m san] [dict get $m games]}]] {{e4 21}}
 set w [lsearch -inline -index 1 [::obuilder::tree::moves {e4 e5 Nf3 Nc6} all] Bb5]
 checkEq "the results come as White, draws, Black" [list [dict get $w w] [dict get $w d] [dict get $w l]] {10 0 0}
+set fens [::obuilder::tree::line {e4 e5} 3]
+checkEq "line follows the most played moves" [llength $fens] 3
+check "... and ends after 3.Bb5" [string match "r1bqkbnr/pppp1ppp/2n5/1B2p3/4P3/5N2/PPPP1PPP/RNBQK2R b*" [lindex $fens end]] [lindex $fens end]
 ::obuilder::tree::finish
 check "finish releases the state" [expr {![::obuilder::tree::isOpen]}]
 
@@ -124,6 +127,12 @@ set res [::obuilder::tree::run $b $p]
 set body [string trim [lindex [split [string map [list "\n\n" \x01] [dict get $res pgn]] \x01] 1]]
 set body [string map {"\n" " "} $body]
 check "the second road is marked as a transposition" [string match {*1... c5 2. Nf3 \{-> 2...d6 3.d4 cxd4\}*} $body] $body
+
+# Sharp prefers Bb5 (10 decisive games) to Bc4 (4 draws) anyway; Solid finds
+# no exchange within the look-ahead and says it fell back.
+set p [::obuilder::params tournament {color w theoryElo 2300 pCutoff 0.1 minGames 2 minGamesMine 2 style solid}]
+set res [::obuilder::tree::run $b $p]
+check "a style that finds nothing leaves a note" [expr {[llength [dict get $res notes]] == 1}] [dict get $res notes]
 
 # A root after moves: the prefix is written and the search starts there.
 sc_move addSan e4
