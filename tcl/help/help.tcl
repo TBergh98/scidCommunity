@@ -6421,6 +6421,9 @@ set helpText(OpeningBuilder) {<h1>Opening Builder</h1>
   starting position that reaches it (counting only the opponent's
   choices: your moves do not reduce it) is at least the <b>probability
   threshold</b>, and it rests on at least the <b>minimum games</b>.</li>
+  <li>The threshold decides where the file branches: below it a line goes
+  on with the most played reply until the <b>maximum depth</b> or the
+  minimum games stop it (<b>Continue lines</b>).</li>
   <li>The most probable positions are grown first, so the <b>maximum
   lines</b> cap cuts the rarest lines.</li>
   <li>Every line ends with your move.</li>

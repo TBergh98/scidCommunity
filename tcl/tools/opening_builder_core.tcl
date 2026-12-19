@@ -64,14 +64,16 @@ namespace eval ::obuilder {
     variable E
     variable evalDown 0
 
-    # Measured on ChessBase surveys (docs/opening-builder.md, "Calibration"):
-    # Club is the geometric mean of Easy and Tournament, Master a third of
-    # Tournament. minGamesMine is the floor for my own candidate moves.
+    # Tuned with the calibration dumps (docs/opening-builder.md,
+    # "Calibration"): Beginner on ChessBase's Easy surveys, Tournament on
+    # repertoire files deeper than ChessBase's Tournament surveys. Club is
+    # the geometric mean of the two, Master a third of Tournament; both are
+    # provisional. minGamesMine is the floor for my own candidate moves.
     variable PRESETS {
-        beginner   {pCutoff 0.08  minGames 20 minGamesMine 20 maxPly 16 maxLines 8  theoryElo 2000}
-        club       {pCutoff 0.03  minGames 10 minGamesMine 10 maxPly 22 maxLines 15 theoryElo 2200}
-        tournament {pCutoff 0.012 minGames 5  minGamesMine 5  maxPly 30 maxLines 30 theoryElo 2300}
-        master     {pCutoff 0.004 minGames 3  minGamesMine 3  maxPly 40 maxLines 60 theoryElo 2450}
+        beginner   {pCutoff 0.1   minGames 20 minGamesMine 20 maxPly 8  maxLines 3   theoryElo 2000}
+        club       {pCutoff 0.025 minGames 10 minGamesMine 10 maxPly 16 maxLines 15  theoryElo 2200}
+        tournament {pCutoff 0.006 minGames 3  minGamesMine 3  maxPly 30 maxLines 60  theoryElo 2300}
+        master     {pCutoff 0.002 minGames 3  minGamesMine 3  maxPly 40 maxLines 120 theoryElo 2450}
     }
     variable DEFAULTS {
         color w level tournament style main
@@ -82,6 +84,7 @@ namespace eval ::obuilder {
         sharpScore 0.45 gambitScore 0.42 solidScore 0.48
         book "" modelGames 1
         cloudEval 1 evalMargin 30 gambitEval -70 evalNags {0.5 1.5 2.5}
+        extendMain 1
         expectedElo 0 criticals 1
         sigmaBelow 133 reachBelow 400 halfAbove 200
         critFloor 0.25 critCands 3 critPerNode 2 maxCriticals 10
@@ -178,7 +181,8 @@ proc ::obuilder::newNode {parent m p q kind} {
         fen $fen key [fenKey $fen] stm [fenSide $fen] path $path \
         ply [expr {[dict get $pn ply] + 1}] p $p q $q games $games \
         move $m mover [dict get $pn stm] kind $kind kids {} expanded 0 \
-        comment {} nags {} target ""]
+        comment {} nags {} target "" \
+        cont [expr {$kind eq "cont" || ([dict exists $pn cont] && [dict get $pn cont])}]]
     dict lappend T($parent) kids $id
     return $id
 }
@@ -588,6 +592,16 @@ proc ::obuilder::expandTheirs {id} {
         incr added
     }
     if {$added} { incr lines [expr {[llength $have] ? $added : $added - 1}] }
+    # A line no reply branches from goes on with the most played reply,
+    # below the threshold, until maxPly or minGames stop it: the threshold
+    # decides where the file branches, not how long a line is.
+    if {!$added && ![llength $have] && [dict get $P extendMain]} {
+        set m [lindex $replies 0]
+        if {[dict get $m games] >= [dict get $P minGames]} {
+            set q [expr {[dict get $m games] / double($total)}]
+            addChild $id $m [expr {$p * $q}] $q cont
+        }
+    }
     if {[dict get $P criticals] && [dict size $kernel]} {
         addCriticals $id $below $total
     }
@@ -875,7 +889,7 @@ proc ::obuilder::expand {id} {
     dict set T($id) expanded 1
     if {[dict get $n ply] >= [dict get $P maxPly]} { return }
     if {$id != 0 && [dict get $n games] < [dict get $P minGames]} { return }
-    if {[dict get $n p] < [dict get $P pCutoff]} {
+    if {[dict get $n p] < [dict get $P pCutoff] && ![dict get $n cont]} {
         # Not expanded after all: a transposition may raise p later.
         dict set T($id) expanded $reExpand
         return
@@ -1144,7 +1158,7 @@ proc ::obuilder::build {provider params rootFen {rootGames 0}} {
     set T(0) [dict create id 0 parent "" san "" uci "" fen $rootFen \
         key [fenKey $rootFen] stm [fenSide $rootFen] path {} ply 0 p 1.0 q 1.0 \
         games $rootGames move {} mover "" kind root kids {} expanded 0 \
-        comment {} nags {} target ""]
+        comment {} nags {} target "" cont 0]
     set keys([fenKey $rootFen]) 0
     enqueue 0
     set status done
