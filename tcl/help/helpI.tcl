@@ -4917,6 +4917,15 @@ set helpText(I,OpeningBuilder) {<h1>Costruttore di aperture</h1>
   costruisce comunque.
   </p>
   <p>
+  L'<b>Elo atteso degli avversari</b> (Advanced, spento di default)
+  aggiunge le risposte abituali tra gli avversari attorno a quell'Elo;
+  nulla di ciò che giocano i forti viene tolto, ma il file diventa più
+  grande. Con esso, le <b>mosse critiche</b> - trappole, risposte dove la
+  tua mossa naturale fallisce, risposte con una sola buona replica, errori
+  che vale la pena punire - entrano con una linea corta e un commento anche
+  quando sono rare.
+  </p>
+  <p>
   La descrizione completa, le formule e la taratura dei livelli sono in
   <b>docs/opening-builder.md</b> nei sorgenti.
   </p>

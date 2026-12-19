@@ -615,6 +615,16 @@ translate E ObuilderOptTip_statComments {p is the share of games from the starti
 translate E ObuilderOpt_modelGames {Model games}
 translate E ObuilderOptHelp_modelGames {Ends every line with the strongest game won by your side (a draw if there is no win).}
 translate E ObuilderOptTip_modelGames {Strongest = highest average Elo, then the most recent. A lost game is never shown.}
+translate E ObuilderOpt_expectedElo {Expected opponents' Elo}
+translate E ObuilderOptHelp_expectedElo {0 = off. Adds the replies usual among opponents around this rating: the file gets bigger.}
+translate E ObuilderOptTip_expectedElo {A reply takes the larger of its share among the strong players and among the expected opponents, so nothing the strong players play is left out. The expected opponents are weighted around this rating, with a long tail above it. Each position is searched five more times.}
+translate E ObuilderOpt_criticals {Critical replies}
+translate E ObuilderOptHelp_criticals {With an expected Elo: rare replies that matter get a short marked line.}
+translate E ObuilderOptTip_criticals {A trap (who plays it scores above their rating), a reply where your natural answer fails, a reply with only one good answer, or a mistake worth punishing (a quick, not obvious win, or a sharp position). The last two need the cloud evaluation.}
+translate E ObuilderCritTrap {trap}
+translate E ObuilderCritNatural {the natural answer fails}
+translate E ObuilderCritOnly {only move}
+translate E ObuilderCritError {mistake}
 translate E ObuilderBuild {Build}
 translate E ObuilderOpenGame {Open as new game}
 translate E ObuilderCopyPgn {Copy PGN}
