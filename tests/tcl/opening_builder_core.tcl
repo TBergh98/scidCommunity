@@ -1,0 +1,305 @@
+#!/usr/bin/env tclsh
+# Copyright (C) 2026 Tommaso Bergamasco
+# SPDX-License-Identifier: GPL-2.0-or-later
+#
+# Opening Builder core: expansion, cutoffs, transpositions, PGN.
+#
+#   tclsh tests/tcl/opening_builder_core.tcl
+#
+# The positions are synthetic: a provider answers from a table written here,
+# so every number a check expects can be worked out by hand.
+
+set fails 0
+set checks 0
+proc check {name cond} {
+    global fails checks
+    incr checks
+    if {![uplevel 1 [list expr $cond]]} { incr fails; puts "FAIL $name" }
+}
+proc checkEq {name got want} {
+    global fails checks
+    incr checks
+    if {$got ne $want} { incr fails; puts "FAIL $name -- got '$got' want '$want'" }
+}
+proc near {a b {eps 1e-9}} { return [expr {abs($a - $b) < $eps}] }
+
+set root [file normalize [file join [file dirname [info script]] .. ..]]
+source [file join $root tcl utils chessboard.tcl]
+source [file join $root tcl tools opening_builder_core.tcl]
+
+# ------------------------------------------------------- synthetic provider ----
+# DB(<set>,<path>) is a list of {san games w d l ?fen?}; a missing "theory"
+# row falls back to the "all" row. A synthetic FEN names its position by the
+# path (underscores), so two paths transpose only when a row gives the same
+# fen explicitly.
+proc fenOf {path} {
+    set ply [llength $path]
+    set side [expr {$ply % 2 ? "b" : "w"}]
+    set name [expr {$ply ? [join $path _] : "root"}]
+    return "$name $side - - 0 [expr {$ply / 2 + 1}]"
+}
+proc prov {op args} {
+    global DB calls
+    switch -- $op {
+        moves {
+            lassign $args path set
+            incr calls(moves)
+            set k "$set,[join $path { }]"
+            if {![info exists DB($k)]} { set k "all,[join $path { }]" }
+            if {![info exists DB($k)]} { return {} }
+            set out {}
+            foreach r $DB($k) {
+                lassign $r san g w d l fen
+                if {$fen eq ""} { set fen [fenOf [concat $path [list $san]]] }
+                lappend out [dict create san $san uci "" fen $fen games $g \
+                    w $w d $d l $l elo 2400 perf 2400]
+            }
+            return $out
+        }
+        progress { return $::keepGoing }
+    }
+    error "unknown op $op"
+}
+set keepGoing 1
+proc reset {} { global DB calls ; array unset DB ; array set calls {moves 0} }
+proc row {set path rows} { set ::DB($set,$path) $rows }
+
+proc build {over {fen ""}} {
+    if {$fen eq ""} { set fen [fenOf {}] }
+    set p [::obuilder::params tournament $over]
+    return [::obuilder::build prov $p $fen 1000]
+}
+# The node at a path of SAN moves, or "".
+proc nodeAt {res path} {
+    dict for {id n} [dict get $res nodes] {
+        if {[dict get $n path] eq $path} { return $n }
+    }
+    return ""
+}
+proc kidsSan {res path} {
+    set n [nodeAt $res $path]
+    if {$n eq ""} { return "<none>" }
+    set out {}
+    foreach k [::obuilder::sortedKids [dict get $res nodes] [dict get $n id]] {
+        lappend out [dict get [dict get [dict get $res nodes] $k] san]
+    }
+    return $out
+}
+
+# ---------------------------------------------------------------- params ----
+set p [::obuilder::params beginner]
+checkEq "a preset fills the cutoff" [dict get $p pCutoff] 0.08
+checkEq "... and keeps the defaults" [dict get $p maxReplies] 8
+checkEq "a changed field wins over the preset" [dict get [::obuilder::params club {minGames 2}] minGames] 2
+check "an unknown level is refused" {[catch {::obuilder::params bogus}]}
+checkEq "the levels, smallest file first" [::obuilder::levels] {beginner club tournament master}
+
+checkEq "the key drops the clocks" [::obuilder::fenKey "a b c d 3 9"] "a b c d"
+checkEq "the mover's score for White" [::obuilder::moverScore {games 10 w 6 d 2 l 2} w] 0.7
+checkEq "... and for Black" [::obuilder::moverScore {games 10 w 6 d 2 l 2} b] 0.3
+checkEq "no games, no score" [::obuilder::moverScore {games 0 w 0 d 0 l 0} w] ""
+
+# ---------------------------------------------------- expansion and cutoff ----
+# White repertoire. 1.e4 is my move; Black's replies share 1000 games.
+reset
+row all {} {{e4 900 0 0 0} {d4 500 0 0 0}}
+row all e4 {{e5 600 0 0 0} {c5 300 0 0 0} {e6 90 0 0 0} {a6 10 0 0 0}}
+row all {e4 e5} {{Nf3 500 0 0 0}}
+row all {e4 c5} {{Nf3 250 0 0 0}}
+row all {e4 e6} {{d4 80 0 0 0}}
+set r [build {pCutoff 0.08 minGames 5 minGamesMine 5}]
+checkEq "my move is the most played" [kidsSan $r {}] e4
+checkEq "replies above the cutoff, most probable first" [kidsSan $r e4] {e5 c5 e6}
+check "p of a reply is its share" {[near [dict get [nodeAt $r {e4 e6}] p] 0.09]}
+checkEq "my move keeps p" [dict get [nodeAt $r {e4 e5 Nf3}] p] 0.6
+checkEq "every line ends with my move" [list [kidsSan $r {e4 e5}] [kidsSan $r {e4 c5}] [kidsSan $r {e4 e6}]] {Nf3 Nf3 d4}
+checkEq "a line ends where the replies stop" [kidsSan $r {e4 e5 Nf3}] {}
+checkEq "the build ran to the end" [dict get $r status] done
+checkEq "summary" [::obuilder::summary $r] {lines 3 nodes 7 depth 3}
+
+# The cutoff is relative to the root and multiplies down the line.
+reset
+row all {} {{e4 900 0 0 0}}
+row all e4 {{e5 500 0 0 0} {c5 500 0 0 0}}
+row all {e4 e5} {{Nf3 500 0 0 0}}
+row all {e4 e5 Nf3} {{Nc6 300 0 0 0} {d6 200 0 0 0}}
+row all {e4 e5 Nf3 Nc6} {{Bb5 200 0 0 0}}
+row all {e4 e5 Nf3 d6} {{d4 100 0 0 0}}
+row all {e4 c5} {{Nf3 400 0 0 0}}
+set r [build {pCutoff 0.25 minGames 5 minGamesMine 5}]
+checkEq "0.5 x 0.6 passes 0.25" [kidsSan $r {e4 e5 Nf3}] Nc6
+check "... with p 0.3" {[near [dict get [nodeAt $r {e4 e5 Nf3 Nc6}] p] 0.3]}
+checkEq "0.5 x 0.4 does not" [nodeAt $r {e4 e5 Nf3 d6}] ""
+
+# minGames: a reply that is common but rests on too few games stops.
+reset
+row all {} {{e4 900 0 0 0}}
+row all e4 {{e5 3 0 0 0} {c5 1 0 0 0}}
+set r [build {pCutoff 0.01 minGames 5 minGamesMine 5}]
+checkEq "a reply under minGames is left out" [kidsSan $r e4] {}
+
+# My move needs minGamesMine games in the theory set; else the reference set.
+reset
+row theory {} {{e4 2 0 0 0} {d4 1 0 0 0}}
+row all {} {{d4 900 0 0 0} {e4 800 0 0 0}}
+set r [build {pCutoff 0.01 minGames 5 minGamesMine 5 maxPly 1}]
+checkEq "too little theory falls back to the reference games" [kidsSan $r {}] d4
+reset
+row theory {} {{e4 20 0 0 0} {d4 10 0 0 0}}
+row all {} {{d4 900 0 0 0} {e4 800 0 0 0}}
+set r [build {pCutoff 0.01 minGames 5 minGamesMine 5 maxPly 1}]
+checkEq "theory picks my move over the reference count" [kidsSan $r {}] e4
+checkEq "... and the child counts the reference games" [dict get [nodeAt $r e4] games] 800
+
+# maxReplies caps the replies of one node.
+reset
+row all {} {{e4 900 0 0 0}}
+row all e4 {{a 300 0 0 0} {b 300 0 0 0} {c 200 0 0 0} {d 200 0 0 0}}
+set r [build {pCutoff 0.01 minGames 5 maxReplies 2 maxPly 2}]
+checkEq "maxReplies keeps the most played" [kidsSan $r e4] {a b}
+
+# Alternatives for my side start at p x altFactor.
+reset
+row all {} {{e4 900 0 0 0} {d4 600 0 0 0} {c4 100 0 0 0}}
+set r [build {pCutoff 0.01 minGames 5 minGamesMine 5 myAlternatives 1 altFactor 0.3 maxPly 1}]
+checkEq "one alternative, after the main move" [kidsSan $r {}] {e4 d4}
+checkEq "its p is p x altFactor" [dict get [nodeAt $r d4] p] 0.3
+set r [build {pCutoff 0.5 minGames 5 minGamesMine 5 myAlternatives 1 altFactor 0.3 maxPly 1}]
+checkEq "an alternative under the cutoff is left out" [kidsSan $r {}] e4
+
+# --------------------------------------------- best-first and the line cap ----
+# Two branches; with room for two lines the most probable ones stay, wherever
+# they are in the tree.
+reset
+row all {} {{e4 900 0 0 0}}
+row all e4 {{e5 700 0 0 0} {c5 300 0 0 0}}
+row all {e4 e5} {{Nf3 600 0 0 0}}
+row all {e4 e5 Nf3} {{Nc6 450 0 0 0} {d6 250 0 0 0}}
+row all {e4 c5} {{Nf3 300 0 0 0}}
+set r [build {pCutoff 0.01 minGames 5 minGamesMine 5 maxLines 2}]
+set s [::obuilder::summary $r]
+checkEq "maxLines caps the leaves" [dict get $s lines] 2
+checkEq "the most probable lines survive (0.45 and 0.3 beat 0.25)" \
+    [list [kidsSan $r e4] [kidsSan $r {e4 e5 Nf3}]] {{e5 c5} Nc6}
+
+# maxPly stops the line, and a line stopped on my turn still gets my move.
+reset
+row all {} {{e4 900 0 0 0}}
+row all e4 {{e5 700 0 0 0}}
+row all {e4 e5} {{Nf3 600 0 0 0}}
+row all {e4 e5 Nf3} {{Nc6 450 0 0 0}}
+row all {e4 e5 Nf3 Nc6} {{Bb5 400 0 0 0}}
+set r [build {pCutoff 0.01 minGames 5 minGamesMine 5 maxPly 2}]
+checkEq "stopped at maxPly, then my move closes the line" [kidsSan $r {e4 e5}] Nf3
+checkEq "the closing move is marked final" [dict get [nodeAt $r {e4 e5 Nf3}] kind] final
+
+# Black repertoire: the root is White's choice.
+reset
+row all {} {{e4 600 0 0 0} {d4 400 0 0 0}}
+row all e4 {{c5 500 0 0 0}}
+row all d4 {{Nf6 300 0 0 0}}
+set r [build {color b pCutoff 0.1 minGames 5 minGamesMine 5 maxPly 2}]
+checkEq "Black: the root's replies are White's moves" [kidsSan $r {}] {e4 d4}
+checkEq "Black: my answers" [list [kidsSan $r e4] [kidsSan $r d4]] {c5 Nf6}
+
+# ---------------------------------------------------------- transpositions ----
+# 1.d4 Nf6 2.c4 e6 and 1.c4 e6 2.d4 Nf6 reach the same position (Black
+# repertoire, so both orders are White's).
+set X "X w - - 0 3"
+reset
+row all {} {{d4 600 0 0 0} {c4 400 0 0 0}}
+row all d4 {{Nf6 500 0 0 0}}
+row all {d4 Nf6} {{c4 400 0 0 0} {Nf3 100 0 0 0}}
+row all {d4 Nf6 c4} [list [list e6 300 0 0 0 $X]]
+row all c4 {{e6 300 0 0 0}}
+row all {c4 e6} [list [list d4 200 0 0 0 $X]]
+set DB(all,d4\ Nf6\ c4\ e6) {{d5 150 0 0 0} {b6 50 0 0 0}}
+set r [build {color b pCutoff 0.1 minGames 5 minGamesMine 5}]
+set t [nodeAt $r {c4 e6 d4}]
+checkEq "the second road is a transposition" [dict get $t kind] transpos
+checkEq "it points at the first road's node" \
+    [dict get [dict get [dict get $r nodes] [dict get $t target]] path] {d4 Nf6 c4 e6}
+checkEq "the transposition stops the line" [dict get $t kids] {}
+check "p is summed at the node: 0.6 x 0.8 + 0.4" \
+    {[near [dict get [nodeAt $r {d4 Nf6 c4 e6}] p] 0.88]}
+checkEq "both replies of the joined node pass" \
+    [kidsSan $r {d4 Nf6 c4 e6}] {d5 b6}
+checkEq "games are summed too" [dict get [nodeAt $r {d4 Nf6 c4 e6}] games] 500
+
+# The second road is what lets b6 in at a higher cutoff: 0.88 x 0.25 passes
+# 0.15, the first road's 0.48 x 0.25 does not.
+set r [build {color b pCutoff 0.15 minGames 5 minGamesMine 5}]
+checkEq "with the summed p (0.22) b6 passes 0.15" [kidsSan $r {d4 Nf6 c4 e6}] {d5 b6}
+reset
+row all {} {{d4 600 0 0 0} {c4 400 0 0 0}}
+row all d4 {{Nf6 500 0 0 0}}
+row all {d4 Nf6} {{c4 400 0 0 0} {Nf3 100 0 0 0}}
+row all {d4 Nf6 c4} [list [list e6 300 0 0 0 $X]]
+set DB(all,d4\ Nf6\ c4\ e6) {{d5 150 0 0 0} {b6 50 0 0 0}}
+set r [build {color b pCutoff 0.15 minGames 5 minGamesMine 5}]
+checkEq "one road only: b6 (0.12) does not" [kidsSan $r {d4 Nf6 c4 e6}] d5
+
+# ------------------------------------------------------------------- PGN ----
+reset
+row all {} {{e4 900 0 0 0}}
+row all e4 {{e5 600 360 120 120} {c5 400 0 0 0}}
+row all {e4 e5} {{Nf3 500 0 0 0}}
+row all {e4 c5} {{Nf3 300 0 0 0}}
+set r [build {pCutoff 0.1 minGames 5 minGamesMine 5}]
+set pgn [::obuilder::pgn $r {opening "King's pawn" subtitle "Test" date 2026.12.19}]
+check "the Event tag reads colour/style/level" {[string match {*\[Event "White/Main lines/Tournament"\]*} $pgn]}
+check "the White tag carries the opening" {[string match {*\[White "King's pawn"\]*} $pgn]}
+check "the annotator" {[string match {*\[Annotator "Opening Builder"\]*} $pgn]}
+check "a standard start has no FEN tag" {![string match {*FEN*} $pgn]}
+set body [string trim [lindex [split [string map [list "\n\n" \x01] $pgn] \x01] 1]]
+checkEq "movetext: main line, then the variation" $body \
+    {1. e4 e5 ( 1... c5 2. Nf3 ) 2. Nf3 *}
+
+set pgn [::obuilder::pgn $r {prefix {d3 d6} startFen "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1"}]
+check "a start position gives SetUp and FEN" {[string match {*\[SetUp "1"\]*\[FEN "*} $pgn]}
+
+# A root after moves: the prefix is numbered from the start.
+set fen "R b - - 0 2"
+reset
+set DB(all,) {{e5 100 0 0 0}}
+set r [::obuilder::build prov [::obuilder::params tournament {color b pCutoff 0.1 minGames 5 minGamesMine 5 maxPly 1}] $fen 100]
+set pgn [::obuilder::pgn $r {prefix {e4 c6 d4}}]
+set body [string trim [lindex [split [string map [list "\n\n" \x01] $pgn] \x01] 1]]
+checkEq "the prefix comes first, numbered" $body {1. e4 c6 2. d4 e5 *}
+
+# Statistic comments.
+reset
+row all {} {{e4 900 0 0 0}}
+row all e4 {{e5 600 360 120 120} {c5 400 0 0 0}}
+set r [build {pCutoff 0.1 minGames 5 minGamesMine 5 statComments 1 maxPly 2}]
+set pgn [::obuilder::pgn $r {} {games partite}]
+check "a statistic comment: p, games, the mover's score" \
+    {[string first "e5 \{p 60% \u00b7 600 partite \u00b7 30%\}" $pgn] >= 0}
+
+# The transposition comment names the line it joins.
+reset
+row all {} {{d4 600 0 0 0} {c4 400 0 0 0}}
+row all d4 {{Nf6 500 0 0 0}}
+row all {d4 Nf6} {{c4 400 0 0 0}}
+row all {d4 Nf6 c4} [list [list e6 300 0 0 0 $X]]
+row all c4 {{e6 300 0 0 0}}
+row all {c4 e6} [list [list d4 200 0 0 0 $X]]
+set DB(all,d4\ Nf6\ c4\ e6) {{Nc3 150 0 0 0}}
+set DB(all,d4\ Nf6\ c4\ e6\ Nc3) {{Bb4 100 0 0 0}}
+set r [build {color b pCutoff 0.1 minGames 5 minGamesMine 5}]
+set pgn [::obuilder::pgn $r {}]
+check "the transposition comment shows where the line goes on" \
+    {[string first "d4 \{-> 3.Nc3 Bb4\}" $pgn] >= 0}
+
+# ---------------------------------------------------------------- cancel ----
+reset
+row all {} {{e4 900 0 0 0}}
+row all e4 {{e5 600 0 0 0}}
+set keepGoing 0
+set r [build {pCutoff 0.1 minGames 5}]
+set keepGoing 1
+checkEq "cancel stops the build" [dict get $r status] cancelled
+checkEq "nothing was asked of the database" $calls(moves) 0
+
+puts "$checks checks, $fails failures"
+exit [expr {$fails > 0}]
