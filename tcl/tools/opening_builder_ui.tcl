@@ -19,7 +19,7 @@ namespace eval ::obuilder::ui {
     variable ADVANCED {
         pCutoff real minGames int minGamesMine int maxPly int maxLines int
         maxReplies int myAlternatives int altFactor real theoryElo int
-        trendYears int statComments bool
+        trendYears int statComments bool modelGames bool
     }
     variable result ""
     variable frac 0.0

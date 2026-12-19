@@ -575,6 +575,9 @@ translate I ObuilderOptTip_trendYears {Contati a ritroso dall'anno in corso, tra
 translate I ObuilderOpt_statComments {Commenti statistici}
 translate I ObuilderOptHelp_statComments {Aggiunge a ogni mossa p, partite e punteggio.}
 translate I ObuilderOptTip_statComments {p è la quota di partite dalla posizione di partenza che arrivano alla mossa; il punteggio è di chi muove.}
+translate I ObuilderOpt_modelGames {Partite modello}
+translate I ObuilderOptHelp_modelGames {Chiude ogni linea con la partita più forte vinta dal tuo colore (una patta se non c'è una vittoria).}
+translate I ObuilderOptTip_modelGames {Più forte = Elo medio più alto, poi la più recente. Una partita persa non compare mai.}
 translate I ObuilderBuild {Costruisci}
 translate I ObuilderOpenGame {Apri come nuova partita}
 translate I ObuilderCopyPgn {Copia PGN}
