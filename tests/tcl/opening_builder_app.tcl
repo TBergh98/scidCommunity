@@ -1,0 +1,160 @@
+# Copyright (C) 2026 Tommaso Bergamasco
+# SPDX-License-Identifier: GPL-2.0-or-later
+#
+# opening_builder_app.tcl -- the Opening Builder against a real database: a
+# small base generated here, the tree provider's filters and counts, the
+# theory set, a transposition the database really has, and the PGN read back
+# into a game. It needs the sc_* commands, so it runs inside the built
+# application:
+#
+#   xvfb-run -a scidCommunity tests/tcl/opening_builder_app.tcl
+
+set fails 0
+set checks 0
+proc check {label cond {detail ""}} {
+    incr ::checks
+    if {$cond} {
+        puts "  ok   $label"
+    } else {
+        incr ::fails
+        if {$detail eq ""} { puts "  FAIL $label" } else { puts "  FAIL $label -- $detail" }
+    }
+}
+proc checkEq {label got want} {
+    check $label [expr {$got eq $want}] "got '$got' want '$want'"
+}
+
+set root [file normalize [file join [file dirname [info script]] .. ..]]
+foreach f {utils/chessboard.tcl tools/opening_builder_core.tcl tools/opening_builder.tcl} {
+    source -encoding utf-8 [file join $root tcl $f]
+}
+
+set tmp [file join [expr {[info exists ::env(TEMP)] ? $::env(TEMP) : "/tmp"}] obuilder_app_[pid]]
+file delete -force $tmp
+file mkdir $tmp
+
+# ----------------------------------------------------------- the database --
+# n games of each line: {n whiteElo blackElo year result moves}
+set lines {
+    {10 2500 2400 2024 1-0     {e4 e5 Nf3 Nc6 Bb5 a6}}
+    {4  2500 2400 2024 1/2-1/2 {e4 e5 Nf3 Nc6 Bc4 Bc5}}
+    {6  2450 2450 2023 0-1     {e4 c5 Nf3 d6 d4 cxd4}}
+    {3  2400 2400 2022 1-0     {Nf3 c5 e4 d6 d4 cxd4}}
+    {2  2400 2300 2021 1-0     {e4 e6 d4 d5}}
+    {8  1800 1800 2024 1-0     {d4 d5 c4 e6}}
+    {1  2600 2500 2025 1-0     {e4 a6 d4 b5}}
+}
+set pgn ""
+set g 0
+foreach l $lines {
+    lassign $l n we be year res moves
+    for {set i 0} {$i < $n} {incr i} {
+        incr g
+        append pgn "\[Event \"T\"\]\n\[Site \"?\"\]\n\[Date \"$year.01.0[expr {$i % 9 + 1}]\"\]\n"
+        append pgn "\[Round \"$g\"\]\n\[White \"W$g\"\]\n\[Black \"B$g\"\]\n"
+        append pgn "\[Result \"$res\"\]\n\[WhiteElo \"$we\"\]\n\[BlackElo \"$be\"\]\n\n"
+        set mv ""
+        set k 0
+        foreach san $moves {
+            if {$k % 2 == 0} { append mv "[expr {$k / 2 + 1}]. " }
+            append mv "$san "
+            incr k
+        }
+        append pgn "$mv$res\n\n"
+    }
+}
+set fd [open [file join $tmp games.pgn] w]
+puts -nonewline $fd $pgn
+close $fd
+set b [sc_base create SCID5 [file join $tmp base]]
+lassign [sc_base import $b [file join $tmp games.pgn]] count errors
+checkEq "the games were imported" $count $g
+sc_base switch $b
+sc_game new
+
+# --------------------------------------------------------------- provider --
+puts "provider"
+set p [::obuilder::params tournament {color w theoryElo 2300 trendYears 3}]
+::obuilder::tree::begin $b [sc_pos fen] $p "" 2025
+checkEq "the root holds every game" [::obuilder::tree::count {}] $g
+checkEq "a node counts the games through it" [::obuilder::tree::count {e4 e5}] 14
+checkEq "... and further down" [::obuilder::tree::count {e4 e5 Nf3 Nc6 Bb5}] 10
+set ms [::obuilder::tree::moves {} all]
+checkEq "the root's moves" [lsort [lmap m $ms {dict get $m san}]] {Nf3 d4 e4}
+set e4 [lsearch -inline -index 1 $ms e4]
+checkEq "a move carries its games" [dict get $e4 games] 23
+checkEq "... its UCI" [dict get $e4 uci] e2e4
+check "... and the FEN after it" [string match "rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq*" [dict get $e4 fen]] [dict get $e4 fen]
+set th [::obuilder::tree::moves {} theory]
+checkEq "the theory set drops the 1800 games" [lsort [lmap m $th {dict get $m san}]] {Nf3 e4}
+set rc [::obuilder::tree::moves {} recent]
+checkEq "the recent set keeps the last trendYears years" \
+    [lsort [lmap m $rc {list [dict get $m san] [dict get $m games]}]] {{e4 21}}
+set w [lsearch -inline -index 1 [::obuilder::tree::moves {e4 e5 Nf3 Nc6} all] Bb5]
+checkEq "the results come as White, draws, Black" [list [dict get $w w] [dict get $w d] [dict get $w l]] {10 0 0}
+::obuilder::tree::finish
+check "finish releases the state" [expr {![::obuilder::tree::isOpen]}]
+
+# The node filters are rebuilt from an ancestor once the oldest are dropped.
+set ::obuilder::tree::MAX_FILTERS 2
+::obuilder::tree::begin $b [sc_pos fen] $p "" 2025
+foreach path {{e4} {e4 e5} {e4 e5 Nf3} {e4 e5 Nf3 Nc6} {d4}} { ::obuilder::tree::count $path }
+checkEq "only MAX_FILTERS node filters are held" [llength $::obuilder::tree::S(lru)] 2
+checkEq "a dropped node is searched again" [::obuilder::tree::count {e4 e5}] 14
+::obuilder::tree::finish
+set ::obuilder::tree::MAX_FILTERS 48
+
+# ------------------------------------------------------------------ build --
+puts "build"
+set p [::obuilder::params tournament {color w theoryElo 2300 pCutoff 0.1 minGames 2 minGamesMine 2}]
+set res [::obuilder::tree::run $b $p {opening Test}]
+checkEq "the build ends" [dict get $res status] done
+set pgnOut [dict get $res pgn]
+set body [string trim [lindex [split [string map [list "\n\n" \x01] $pgnOut] \x01] 1]]
+checkEq "the skeleton" $body \
+    {1. e4 e5 ( 1... c5 2. Nf3 d6 3. d4 cxd4 ) 2. Nf3 Nc6 3. Bb5 a6 *}
+# 1...e6 (2 of 23 games, p 0.087) stays under the cutoff; 1...a6 under minGames.
+check "the user's game is untouched" [expr {[sc_game moves] eq "" && ![sc_game altered]}]
+
+# The transposition: with 1.Nf3 as White's second choice (p 0.5, built
+# before 1.e4 c5 at p 0.26), 1.e4 c5 2.Nf3 reaches the position of 1.Nf3 c5
+# 2.e4 and stops there with a pointer to how that line goes on.
+set p [::obuilder::params tournament {color w theoryElo 2300 pCutoff 0.1 minGames 2 minGamesMine 2 myAlternatives 1 altFactor 0.5}]
+set res [::obuilder::tree::run $b $p]
+set body [string trim [lindex [split [string map [list "\n\n" \x01] [dict get $res pgn]] \x01] 1]]
+set body [string map {"\n" " "} $body]
+check "the second road is marked as a transposition" [string match {*1... c5 2. Nf3 \{-> 2...d6 3.d4 cxd4\}*} $body] $body
+
+# A root after moves: the prefix is written and the search starts there.
+sc_move addSan e4
+sc_move addSan e5
+set p [::obuilder::params tournament {color w theoryElo 2300 pCutoff 0.1 minGames 2 minGamesMine 2}]
+set res [::obuilder::tree::run $b $p]
+set body [string trim [lindex [split [string map [list "\n\n" \x01] [dict get $res pgn]] \x01] 1]]
+checkEq "the prefix, then the tree from the root" $body {1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 *}
+set rootP [dict get [dict get [dict get $res nodes] 0] games]
+checkEq "the root counts only the games that reach it" $rootP 14
+
+# The Tree window's filter can stand in for the root search.
+set tf [sc_filter new $b]
+sc_filter search $b $tf board Exact 0 0 -filter AND
+set res [::obuilder::tree::run $b $p {} "" $tf]
+checkEq "a root filter gives the same skeleton" \
+    [string trim [lindex [split [string map [list "\n\n" \x01] [dict get $res pgn]] \x01] 1]] $body
+sc_filter release $b $tf
+
+# The PGN reads back as a game.
+sc_game new
+check "the skeleton imports" [expr {![catch { sc_game import [dict get $res pgn] } err]}] [expr {[info exists err] ? $err : ""}]
+checkEq "its Event tag" [sc_game tags get Event] "White/Main lines/Tournament"
+
+# Cancel from the progress callback.
+sc_game new
+set res [::obuilder::tree::run $b $p {} {apply {{d} { return 0 }}}]
+checkEq "cancel" [dict get $res status] cancelled
+check "nothing is left held after cancel" [expr {![::obuilder::tree::isOpen]}]
+
+sc_base close $b
+file delete -force $tmp
+puts "\n$checks checks, $fails failures"
+exit [expr {$fails ? 1 : 0}]
