@@ -30,6 +30,20 @@ namespace eval ::obuilder::tree {
     # The book slot the builder opens its book in, apart from the Book
     # window's and the annotator's (see the list in tcl/windows/book.tcl).
     variable BOOK_SLOT 6
+    # Lichess cloud evaluation: lines asked for, how long to wait for an
+    # answer, the pause between requests (one is in flight at a time).
+    variable EVAL_MPV 5
+    variable EVAL_TIMEOUT_MS 15000
+    variable EVAL_GAP_MS 250
+    # EV(<key>) the answer for a FEN key: {pvs ...}, "" (Lichess has none)
+    # or down; kept across builds, except down. evQueue: FENs to fetch;
+    # evBusy: a request is in flight; evDown: the service did not answer
+    # in this build, so nothing more is asked.
+    variable EV
+    variable evQueue {}
+    variable evBusy 0
+    variable evDown 0
+    variable evTick 0
 }
 
 # Opens a build on database `base` from position `rootFen`.
@@ -45,6 +59,10 @@ proc ::obuilder::tree::begin {base rootFen params {rootFilter ""} {today ""}} {
     set S(lru) {}
     set S(sets) [dict create]
     set S(params) $params
+    variable evDown
+    variable evQueue
+    set evDown 0
+    set evQueue {}
     if {$today eq ""} { set today [clock format [clock seconds] -format %Y] }
     set f [sc_filter new $base]
     if {$rootFilter ne ""} {
@@ -66,6 +84,122 @@ proc ::obuilder::tree::begin {base rootFen params {rootFilter ""} {today ""}} {
     if {[dict exists $params book] && [dict get $params book] ne ""} {
         openBook [dict get $params book]
     }
+}
+
+# ------------------------------------------------------ cloud evaluation --
+
+proc ::obuilder::tree::prefetch {fen} {
+    variable EV
+    variable evQueue
+    variable evDown
+    set key [::obuilder::fenKey $fen]
+    if {$evDown || [info exists EV($key)] || $fen in $evQueue} { return }
+    lappend evQueue $fen
+    pump
+}
+
+# Sends the next queued request when none is in flight.
+proc ::obuilder::tree::pump {} {
+    variable evQueue
+    variable evBusy
+    variable EVAL_MPV
+    if {$evBusy || ![llength $evQueue]} { return }
+    set fen [lindex $evQueue 0]
+    set evQueue [lrange $evQueue 1 end]
+    set evBusy 1
+    if {[catch {
+        ::lichess_eval::cloudEvalAsync $fen standard $EVAL_MPV \
+            [list ::obuilder::tree::arrived $fen] obuilder
+    }]} {
+        arrived $fen 0 "" "no transport"
+    }
+}
+
+# The answer for `fen` (see ::lichess_eval::cloudEvalAsync for ok/data):
+# an evaluation, Lichess' "no evaluation" (cached as ""), or no answer -
+# a failed transport or an error body such as 429 - after which this build
+# asks nothing more, which is also how Lichess' rate limit is respected.
+proc ::obuilder::tree::arrived {fen ok data {err ""}} {
+    variable EV
+    variable evBusy
+    variable evDown
+    variable evQueue
+    variable evTick
+    variable EVAL_GAP_MS
+    set evBusy 0
+    set key [::obuilder::fenKey $fen]
+    set kind [expr {$ok ? [::reviewcloud::classify $data] : "bad"}]
+    switch -- $kind {
+        eval { set EV($key) [toEval [::reviewcloud::parse $data $fen] $fen] }
+        none { set EV($key) "" }
+        default {
+            set evDown 1
+            set evQueue {}
+            if {![info exists EV($key)]} { set EV($key) down }
+        }
+    }
+    incr evTick
+    if {!$evDown} { after $EVAL_GAP_MS ::obuilder::tree::pump }
+}
+
+# A parsed reply (::reviewcloud::parse: White's view) as the core's
+# evaluation: {pvs {{uci cp} ...}} with cp for the side to move.
+proc ::obuilder::tree::toEval {parsed fen} {
+    if {$parsed eq ""} { return "" }
+    set flip [expr {[dict get $parsed stm] eq "b" ? -1 : 1}]
+    set pvs {}
+    foreach pv [dict get $parsed pvs] {
+        lassign $pv moves cp mate
+        if {$cp eq ""} { set cp [::movelabels::mateToCp $mate] }
+        lappend pvs [list [lindex $moves 0] [expr {$flip * $cp}]]
+    }
+    return [dict create pvs $pvs]
+}
+
+# The evaluation of `fen`, waiting for it (up to EVAL_TIMEOUT_MS) if it is
+# not there yet; down when the service did not answer.
+proc ::obuilder::tree::evalFen {fen} {
+    variable EV
+    variable evQueue
+    variable evDown
+    variable EVAL_TIMEOUT_MS
+    set key [::obuilder::fenKey $fen]
+    if {[info exists EV($key)] && $EV($key) ne "down"} { return $EV($key) }
+    if {$evDown} { return down }
+    unset -nocomplain EV($key)
+    # Asked for now: to the front of the queue.
+    set i [lsearch -exact $evQueue $fen]
+    if {$i >= 0} { set evQueue [lreplace $evQueue $i $i] }
+    set evQueue [linsert $evQueue 0 $fen]
+    pump
+    set timer [after $EVAL_TIMEOUT_MS [list ::obuilder::tree::timedOut $key]]
+    while {![info exists EV($key)]} { vwait ::obuilder::tree::evTick }
+    after cancel $timer
+    return $EV($key)
+}
+
+proc ::obuilder::tree::timedOut {key} {
+    variable EV
+    variable evDown
+    variable evQueue
+    variable evTick
+    set evDown 1
+    set evQueue {}
+    if {![info exists EV($key)]} { set EV($key) down }
+    incr evTick
+}
+
+# {san fen} of the UCI move `uci` from `fen`, or "" when it is not legal.
+proc ::obuilder::tree::play {fen uci} {
+    sc_game push
+    set code [catch {
+        sc_game startBoard $fen
+        sc_move addSan $uci
+        list [sc_game info previousMoveNT] [sc_pos fen]
+    } res]
+    sc_game pop
+    if {$code} { return "" }
+    return $res
 }
 
 proc ::obuilder::tree::openBook {file} {
@@ -309,6 +443,9 @@ proc ::obuilder::tree::provider {op args} {
         line { return [line {*}$args] }
         book { return [book {*}$args] }
         model { return [model {*}$args] }
+        prefetch { return [prefetch {*}$args] }
+        eval { return [evalFen {*}$args] }
+        play { return [play {*}$args] }
         progress {
             if {$progressCmd eq ""} { return 1 }
             return [{*}$progressCmd {*}$args]

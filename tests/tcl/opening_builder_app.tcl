@@ -25,7 +25,8 @@ proc checkEq {label got want} {
 }
 
 set root [file normalize [file join [file dirname [info script]] .. ..]]
-foreach f {utils/chessboard.tcl windows/book.tcl tools/opening_builder_core.tcl tools/opening_builder.tcl} {
+foreach f {utils/chessboard.tcl tools/move_labels.tcl tools/lichess_eval.tcl tools/review_cloud.tcl
+           windows/book.tcl tools/opening_builder_core.tcl tools/opening_builder.tcl} {
     source -encoding utf-8 [file join $root tcl $f]
 }
 
@@ -142,9 +143,69 @@ checkEq "OBR colours from the recommendation and the NAG" \
 rename sc_book {}
 rename sc_book_real sc_book
 
+# ------------------------------------------------------- cloud evaluation --
+# Replies in the shape of lichess.org/api/cloud-eval, served by a stand-in
+# for the transport so that no request leaves the machine. The first was
+# recorded on 2026-12-19 (pvs cut to two); the others are written for the
+# test.
+puts "cloud evaluation"
+set ::cloudReplies [dict create \
+    "r1bqkbnr/pppp1ppp/2n5/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq -" \
+    {{"fen":"r1bqkbnr/pppp1ppp/2n5/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 2 3","knodes":1,"depth":40,"pvs":[{"moves":"f1b5 g8f6","cp":22},{"moves":"f1c4 g8f6","cp":19}]}} \
+    "rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w KQkq -" \
+    {{"fen":"x","depth":50,"pvs":[{"moves":"g1f3 b8c6","cp":-35},{"moves":"b1c3 g8f6","cp":-40}]}} \
+    "rnbqkbnr/pppp1ppp/8/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R b KQkq -" \
+    {{"fen":"x","depth":45,"pvs":[{"moves":"b8c6 f1b5","cp":60}]}}]
+set ::cloudAsked {}
+set ::cloudMode recorded
+rename ::lichess_eval::cloudEvalAsync ::lichess_eval::cloudEvalAsync_real
+proc ::lichess_eval::cloudEvalAsync {fen variant mpv callback {group eval}} {
+    lappend ::cloudAsked [::obuilder::fenKey $fen]
+    set key [::obuilder::fenKey $fen]
+    if {$::cloudMode eq "offline"} {
+        after 5 [list {*}$callback 0 "" "Could not resolve host"]
+    } elseif {[dict exists $::cloudReplies $key]} {
+        after 5 [list {*}$callback 1 [dict get $::cloudReplies $key]]
+    } else {
+        after 5 [list {*}$callback 1 {{"error":"No cloud evaluation available for that position"}}]
+    }
+    return stub
+}
+set f3 "r1bqkbnr/pppp1ppp/2n5/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 2 3"
+set ev [::obuilder::tree::evalFen $f3]
+checkEq "an evaluation for the side to move" [dict get $ev pvs] {{f1b5 22} {f1c4 19}}
+set ev [::obuilder::tree::evalFen "rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2"]
+checkEq "White's view turned to the mover's (White to move: kept)" [lindex [dict get $ev pvs] 0] {g1f3 -35}
+checkEq "a position Lichess does not hold is empty" [::obuilder::tree::evalFen "8/8/8/8/8/8/k7/K7 w - - 0 1"] ""
+set n [llength $::cloudAsked]
+::obuilder::tree::evalFen $f3
+checkEq "answers are cached by position" [llength $::cloudAsked] $n
+checkEq "a UCI move is played as SAN" [::obuilder::tree::play $f3 f1b5] \
+    {Bb5 {r1bqkbnr/pppp1ppp/2n5/1B2p3/4P3/5N2/PPPP1PPP/RNBQK2R b KQkq - 3 3}}
+checkEq "an illegal one is refused" [::obuilder::tree::play $f3 e1e5] ""
+
+# The build with the evaluation on: the line ends get an evaluation NAG.
+set p [::obuilder::params tournament {color w theoryElo 2300 pCutoff 0.1 minGames 2 minGamesMine 2 maxPly 3}]
+set res [::obuilder::tree::run $b $p]
+set body [string map {"\n" " "} [dict get $res pgn]]
+check "a line ends with the evaluation's NAG (+0.6 for White)" [string match {*2. Nf3 $14 *} $body] $body
+
+# Offline: the build still ends, says so, and stops asking.
+set ::cloudMode offline
+array unset ::obuilder::tree::EV
+set ::cloudAsked {}
+set res [::obuilder::tree::run $b $p]
+checkEq "offline: the build ends" [dict get $res status] done
+check "... with a note" [expr {[lsearch -index 0 [dict get $res notes] EvalDown] >= 0}] [dict get $res notes]
+checkEq "... after one request" [llength $::cloudAsked] 1
+rename ::lichess_eval::cloudEvalAsync {}
+rename ::lichess_eval::cloudEvalAsync_real ::lichess_eval::cloudEvalAsync
+array unset ::obuilder::tree::EV
+
 # ------------------------------------------------------------------ build --
 puts "build"
-set p [::obuilder::params tournament {color w theoryElo 2300 pCutoff 0.1 minGames 2 minGamesMine 2}]
+# The rest runs without the cloud evaluation (it was checked above).
+set p [::obuilder::params tournament {color w theoryElo 2300 pCutoff 0.1 minGames 2 minGamesMine 2 cloudEval 0}]
 set res [::obuilder::tree::run $b $p {opening Test}]
 checkEq "the build ends" [dict get $res status] done
 set pgnOut [dict get $res pgn]
@@ -158,7 +219,7 @@ check "the user's game is untouched" [expr {[sc_game moves] eq "" && ![sc_game a
 # The transposition: with 1.Nf3 as White's second choice (p 0.5, built
 # before 1.e4 c5 at p 0.26), 1.e4 c5 2.Nf3 reaches the position of 1.Nf3 c5
 # 2.e4 and stops there with a pointer to how that line goes on.
-set p [::obuilder::params tournament {color w theoryElo 2300 pCutoff 0.1 minGames 2 minGamesMine 2 myAlternatives 1 altFactor 0.5}]
+set p [::obuilder::params tournament {color w theoryElo 2300 pCutoff 0.1 minGames 2 minGamesMine 2 myAlternatives 1 altFactor 0.5 cloudEval 0}]
 set res [::obuilder::tree::run $b $p]
 set body [string trim [lindex [split [string map [list "\n\n" \x01] [dict get $res pgn]] \x01] 1]]
 set body [string map {"\n" " "} $body]
@@ -166,14 +227,14 @@ check "the second road is marked as a transposition" [string match {*1... c5 2. 
 
 # Sharp prefers Bb5 (10 decisive games) to Bc4 (4 draws) anyway; Solid finds
 # no exchange within the look-ahead and says it fell back.
-set p [::obuilder::params tournament {color w theoryElo 2300 pCutoff 0.1 minGames 2 minGamesMine 2 style solid}]
+set p [::obuilder::params tournament {color w theoryElo 2300 pCutoff 0.1 minGames 2 minGamesMine 2 style solid cloudEval 0}]
 set res [::obuilder::tree::run $b $p]
 check "a style that finds nothing leaves a note" [expr {[llength [dict get $res notes]] == 1}] [dict get $res notes]
 
 # A root after moves: the prefix is written and the search starts there.
 sc_move addSan e4
 sc_move addSan e5
-set p [::obuilder::params tournament {color w theoryElo 2300 pCutoff 0.1 minGames 2 minGamesMine 2}]
+set p [::obuilder::params tournament {color w theoryElo 2300 pCutoff 0.1 minGames 2 minGamesMine 2 cloudEval 0}]
 set res [::obuilder::tree::run $b $p]
 set body [string trim [lindex [split [string map [list "\n\n" \x01] [dict get $res pgn]] \x01] 1]]
 checkEq "the prefix, then the tree from the root" $body {1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 {W9 2500 - B9 2400, 2024 1-0 (3)} *}
