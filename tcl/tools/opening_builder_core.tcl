@@ -29,6 +29,11 @@
 ###                        strong, which picks my moves), "recent" (theory
 ###                        games of the last years) or "band <i>" (games
 ###                        whose opponent falls in the i-th Elo band)
+###   book <path>          the book's moves at the node, a list of dicts
+###                        {san nag colour weight kind}: colour green, blue,
+###                        red or "" (OBR, docs/obr_format.md section 9),
+###                        kind obr or bin; {} when the book lacks the
+###                        position. Asked only when params book is set.
 ###   line <path> <n>      the FENs of up to n plies of the most played
 ###                        continuation from the node (for the material a
 ###                        style looks at)
@@ -63,7 +68,11 @@ namespace eval ::obuilder {
         minScore 0.30 styleCands 3 lookPlies 4
         sideMin 0.02 sideMax 0.15 bayesK 50
         sharpScore 0.45 gambitScore 0.42 solidScore 0.48
+        book ""
     }
+    # NAGs a book uses against a move (? ?? ?!) and for it (! !! !?).
+    variable BAD_NAGS {2 4 6}
+    variable GOOD_NAGS {1 3 5}
     # Names written into the Event tag, the way ChessBase spells its surveys.
     variable LEVEL_NAMES {beginner Beginner club Club tournament Tournament master Master}
     variable STYLE_NAMES {
@@ -295,12 +304,33 @@ proc ::obuilder::lineAfter {id m} {
     return [concat [list [dict get $m fen]] [call line $path [expr {[dict get $P lookPlies] - 1}]]]
 }
 
+# The book's moves at node id, cached on the node: a dict SAN -> row.
+proc ::obuilder::bookAt {id} {
+    variable T
+    variable P
+    if {[dict get $P book] eq ""} { return {} }
+    if {[dict exists $T($id) book]} { return [dict get $T($id) book] }
+    set out [dict create]
+    foreach r [call book [dict get $T($id) path]] { dict set out [dict get $r san] $r }
+    dict set T($id) book $out
+    return $out
+}
+
 # Facts a candidate is judged on that are not in its statistics: the extra
-# keys are added to the move dict.
+# keys are added to the move dict (book: the book's row, or {} when the book
+# has the position but not the move, or "" when it lacks the position).
 proc ::obuilder::withFacts {id m total} {
     variable T
     variable P
     set side [dict get $T($id) stm]
+    set bk [bookAt $id]
+    if {![dict size $bk]} {
+        dict set m book ""
+    } elseif {[dict exists $bk [dict get $m san]]} {
+        dict set m book [dict get $bk [dict get $m san]]
+    } else {
+        dict set m book {}
+    }
     dict set m share [expr {$total > 0 ? [dict get $m games] / double($total) : 0.0}]
     dict set m score [moverScore $m $side]
     dict set m draws [drawRate $m]
@@ -324,13 +354,31 @@ proc ::obuilder::acceptable {m} {
     return [expr {![refused $m]}]
 }
 
-# A book's red mark or a ? / ?! NAG on the move; filled in by the book.
-proc ::obuilder::refused {m} { return 0 }
+# A book's red mark or a ? / ?? / ?! NAG on the move.
+proc ::obuilder::refused {m} {
+    variable BAD_NAGS
+    if {![dict exists $m book]} { return 0 }
+    set b [dict get $m book]
+    if {![llength $b]} { return 0 }
+    return [expr {[dict get $b colour] eq "red" || [dict get $b nag] in $BAD_NAGS}]
+}
 
 # Whether a side line is at least as good as the main move, by the best
-# evidence there is: see ::obuilder::sideQuality.
+# evidence there is. An OBR book that has the position decides: green, or
+# a ! / !! / !? NAG. Otherwise the bayesian score and the performance, and
+# a Polyglot book that has the position must give the move some weight.
 proc ::obuilder::sideQuality {id m main side prior} {
     variable P
+    variable GOOD_NAGS
+    set bk [bookAt $id]
+    if {[dict size $bk]} {
+        set b [dict get $m book]
+        if {[dict get [lindex [dict values $bk] 0] kind] eq "obr"} {
+            if {![llength $b]} { return 0 }
+            return [expr {[dict get $b colour] eq "green" || [dict get $b nag] in $GOOD_NAGS}]
+        }
+        if {![llength $b] || [dict get $b weight] <= 0} { return 0 }
+    }
     set k [dict get $P bayesK]
     if {[bayesScore $m $side $prior $k] < [bayesScore $main $side $prior $k]} { return 0 }
     return [expr {[dict get $m perf] >= [dict get $main perf]}]
@@ -520,17 +568,37 @@ proc ::obuilder::finishLines {} {
         if {[dict get $n stm] ne [dict get $P color]} continue
         set m [finalMove $id]
         if {$m eq ""} continue
-        newNode $id $m [dict get $n p] 1.0 final
+        set k [newNode $id $m [dict get $n p] 1.0 final]
+        if {[dict exists $m source] && [dict get $m source] eq "book"} {
+            dict lappend T($k) comment book
+        }
         dict set T($id) expanded 1
     }
 }
 
+# My closing move at a leaf: the most played in the theory set, else in the
+# reference set, else the book's best move (green first, then by weight)
+# that it does not mark against.
 proc ::obuilder::finalMove {id} {
     foreach set {theory all} {
         set ms [lsort -integer -decreasing -command ::obuilder::byGames [movesOf $id $set]]
         if {[llength $ms]} { return [lindex $ms 0] }
     }
-    return ""
+    set best ""
+    set bestKey ""
+    dict for {san r} [bookAt $id] {
+        if {[refused [dict create book $r]]} continue
+        if {![dict exists $r fen] || [dict get $r fen] eq ""} continue
+        set key [list [expr {[dict get $r colour] eq "green"}] [dict get $r weight]]
+        if {$best eq "" || [lindex $key 0] > [lindex $bestKey 0] ||
+            ([lindex $key 0] == [lindex $bestKey 0] && [lindex $key 1] > [lindex $bestKey 1])} {
+            set best $r
+            set bestKey $key
+        }
+    }
+    if {$best eq ""} { return "" }
+    return [dict create san [dict get $best san] uci "" fen [dict get $best fen] \
+        games 0 w 0 d 0 l 0 elo 0 perf 0 source book]
 }
 
 proc ::obuilder::cancelled {} {
@@ -637,7 +705,7 @@ proc ::obuilder::mainLineText {nodes id plies} {
 proc ::obuilder::pct {x} { return [format %.0f [expr {100.0 * $x}]] }
 
 # The comment written after a node's move. `labels` translates the words of
-# the statistic comment (key games).
+# the statistic comment (key games) and the comment words of nodes (book).
 proc ::obuilder::nodeComment {nodes id params labels} {
     set n [dict get $nodes $id]
     set parts {}
@@ -653,7 +721,11 @@ proc ::obuilder::nodeComment {nodes id params labels} {
         if {$s ne ""} { append txt " \u00b7 [pct $s]%" }
         lappend parts $txt
     }
-    foreach c [dict get $n comment] { lappend parts $c }
+    # A comment word with a translation in `labels` (book) is written as such.
+    foreach c [dict get $n comment] {
+        if {[dict exists $labels $c]} { set c [dict get $labels $c] }
+        lappend parts $c
+    }
     return [join $parts "; "]
 }
 
