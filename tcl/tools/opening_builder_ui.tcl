@@ -12,7 +12,7 @@ namespace eval ::obuilder::ui {
     variable W .obuilderWin
     # The dialog's fields; the Advanced ones are the core's parameter names.
     variable opt
-    array set opt {color w level tournament style main base "" custom 0 book ""}
+    array set opt {color w level tournament style main base "" custom 0 book "" cloudEval 1}
     # The files behind the book combobox's entries, in its order.
     variable bookFiles {}
     # Advanced fields in the order they are shown, with the kind of entry.
@@ -190,7 +190,7 @@ proc ::obuilder::ui::build {} {
     bind $W <Destroy> [list ::obuilder::ui::destroyed %W]
 }
 
-# The book row: OBR books are offered (the Book window's first, then those
+# The book row and the cloud evaluation's switch. OBR books are offered (the Book window's first, then those
 # in the books folder); a Polyglot .bin only through "Other...", because it
 # carries weights and nothing else.
 proc ::obuilder::ui::sourceWidgets {r} {
@@ -205,6 +205,12 @@ proc ::obuilder::ui::sourceWidgets {r} {
     grid $r.book -sticky we
     grid $r.bookh -sticky w
     showBookHint
+    ttk::checkbutton $r.eval -text [tr ObuilderCloudEval] -variable ::obuilder::ui::opt(cloudEval)
+    ttk::label $r.evalh -text [tr ObuilderCloudEvalHelp] -wraplength 200 -justify left \
+        -foreground gray40
+    ::utils::tooltip::Set $r.eval [tr ObuilderCloudEvalTip]
+    grid $r.eval -sticky w -pady {8 0}
+    grid $r.evalh -sticky w
 }
 
 # The OBR books to offer: those open in the Book window, then the others
@@ -317,7 +323,12 @@ proc ::obuilder::ui::params {} {
     variable opt
     variable ADVANCED
     set preset [::obuilder::params $opt(level)]
-    set over [dict create color $opt(color) style $opt(style) book $opt(book)]
+    set over [dict create color $opt(color) style $opt(style) book $opt(book) \
+        cloudEval $opt(cloudEval)]
+    # The evaluation NAGs use the thresholds of the annotation options.
+    if {[info exists ::informant(+=)]} {
+        dict set over evalNags [list $::informant(+=) $::informant(+/-) $::informant(+-)]
+    }
     foreach {k kind} $ADVANCED {
         set v [string trim $opt($k)]
         if {$v eq "" || ($kind ne "bool" && ![string is double -strict $v])} {
@@ -380,7 +391,8 @@ proc ::obuilder::ui::run {} {
     set moves [sc_game moves]
     set info [dict create opening [openingName] \
         subtitle [expr {$moves eq "" ? [tr ObuilderFromStart] : $moves}] \
-        labels [dict create games [tr ObuilderGames] book [tr ObuilderBookMove]]]
+        labels [dict create games [tr ObuilderGames] book [tr ObuilderBookMove] \
+            eval [tr ObuilderEvalMove]]]
     set frac 0.0
     progressWindow [tr ObuilderTitle] [tr ObuilderSearching] [tr Cancel]
     set code [catch {

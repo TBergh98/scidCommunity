@@ -4910,6 +4910,13 @@ set helpText(I,OpeningBuilder) {<h1>Costruttore di aperture</h1>
   <a TreeMasks>maschera dell'Albero</a>.
   </p>
   <p>
+  La <b>cloud eval di Lichess</b> (attiva di default) invia le posizioni
+  (FEN) a lichess.org. Giudica le mosse degli stili Linee secondarie e
+  Gambetti, aggiunge un simbolo di valutazione in fondo a ogni linea e dà
+  la tua ultima mossa dove il database non ne ha. Senza rete il file si
+  costruisce comunque.
+  </p>
+  <p>
   La descrizione completa, le formule e la taratura dei livelli sono in
   <b>docs/opening-builder.md</b> nei sorgenti.
   </p>

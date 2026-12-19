@@ -573,6 +573,11 @@ translate E ObuilderOtherBook {Other...}
 translate E ObuilderCtgHint {A ChessBase CTG book can be converted with Tools: Convert CTG to OBR.}
 translate E ObuilderBinLimited {Polyglot book: limited information (weights only, no annotations or evaluations).}
 translate E ObuilderBookMove {book}
+translate E ObuilderCloudEval {Lichess cloud evaluation}
+translate E ObuilderCloudEvalHelp {The positions (FEN) are sent to lichess.org.}
+translate E ObuilderCloudEvalTip {Free and without an account. Used for the quality of Sidelines and Gambits, an evaluation symbol at the end of each line, and your last move where the database has no games. Deep positions are often missing; without a network the file is built anyway.}
+translate E ObuilderEvalDown {Lichess did not answer: the file was built without the cloud evaluation.}
+translate E ObuilderEvalMove {cloud evaluation}
 translate E ObuilderAdvanced {Advanced}
 translate E ObuilderOpt_pCutoff {Probability threshold}
 translate E ObuilderOptHelp_pCutoff {An opponent's reply is included only if at least this share of the games from the starting position reaches it. Lower = bigger file.}

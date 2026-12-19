@@ -541,6 +541,11 @@ translate I ObuilderOtherBook {Altro...}
 translate I ObuilderCtgHint {Un libro ChessBase CTG si converte con Strumenti: Converti CTG in OBR.}
 translate I ObuilderBinLimited {Libro Polyglot: informazioni limitate (solo pesi, niente annotazioni né valutazioni).}
 translate I ObuilderBookMove {libro}
+translate I ObuilderCloudEval {Cloud eval di Lichess}
+translate I ObuilderCloudEvalHelp {Le posizioni (FEN) vengono inviate a lichess.org.}
+translate I ObuilderCloudEvalTip {Gratis e senza account. Serve per la qualità di Linee secondarie e Gambetti, un simbolo di valutazione in fondo a ogni linea e la tua ultima mossa dove il database non ha partite. Le posizioni profonde spesso mancano; senza rete il file si costruisce comunque.}
+translate I ObuilderEvalDown {Lichess non ha risposto: il file è stato costruito senza la cloud eval.}
+translate I ObuilderEvalMove {cloud eval}
 translate I ObuilderAdvanced {Avanzate}
 translate I ObuilderOpt_pCutoff {Soglia di probabilità}
 translate I ObuilderOptHelp_pCutoff {Una risposta avversaria entra solo se la posizione si raggiunge in almeno questa quota di partite dalla posizione di partenza. Più bassa = file più grande.}

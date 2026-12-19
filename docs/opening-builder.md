@@ -94,6 +94,28 @@ tree (and from the cloud evaluation when it is on).
   window's.
 - No book is fine: every style has a proxy from the tree.
 
+## Lichess cloud evaluation
+
+On by default in every level: it is free and needs no account. The dialog
+says that the positions (FEN) are sent to lichess.org.
+
+- **Sidelines**: a move within `evalMargin` centipawns of the best line is
+  sound (this comes before the book and the bayesian score).
+- **Gambits**: refused when the move is worse than `gambitEval` for me.
+- **End of line**: an evaluation NAG for the position the line ends in, on
+  the thresholds of the annotation options (`::informant` +=, +/-, +-):
+  `=` `⩲` `±` `+-` and their mirrors.
+- **Closing move** where neither the database nor the book has one: the best
+  line's first move, commented "cloud evaluation".
+
+Requests go one at a time with a pause (`EVAL_GAP_MS`) through
+`::lichess_eval::cloudEvalAsync` (group `obuilder`), and positions the
+build will need are queued early, so the network wait overlaps the database
+searches. Answers are cached by position for the session; "no evaluation"
+(404) is an answer and cached too. A transport failure, an error body (429)
+or no answer within `EVAL_TIMEOUT_MS` stops the requests for the rest of the
+build, which goes on without them and says so.
+
 ## Parameters
 
 The level fills in every field; changing one shows "Custom".

@@ -36,6 +36,11 @@
 ###                        position. Asked only when params book is set.
 ###   model <path>         candidate model games of the node, a list of dicts
 ###                        {white welo black belo date result moves}
+###   prefetch <fen>       start fetching the evaluation of a position
+###   eval <fen>           the evaluation: {pvs {{uci cp} ...}} best first, cp
+###                        for the side to move; "" when there is none;
+###                        "down" when the service did not answer
+###   play <fen> <uci>     {san fen} of a move, "" if it is not legal
 ###   line <path> <n>      the FENs of up to n plies of the most played
 ###                        continuation from the node (for the material a
 ###                        style looks at)
@@ -53,6 +58,10 @@ namespace eval ::obuilder {
     variable P
     # Nodes where the style found no move and Main lines was used.
     variable fallbacks 0
+    # Evaluations by FEN key for one build; evalDown is set once the
+    # service did not answer.
+    variable E
+    variable evalDown 0
 
     # Measured on ChessBase surveys (docs/opening-builder.md, "Calibration"):
     # Club is the geometric mean of Easy and Tournament, Master a third of
@@ -71,6 +80,7 @@ namespace eval ::obuilder {
         sideMin 0.02 sideMax 0.15 bayesK 50
         sharpScore 0.45 gambitScore 0.42 solidScore 0.48
         book "" modelGames 1
+        cloudEval 1 evalMargin 30 gambitEval -70 evalNags {0.5 1.5 2.5}
     }
     # NAGs a book uses against a move (? ?? ?!) and for it (! !! !?).
     variable BAD_NAGS {2 4 6}
@@ -226,6 +236,10 @@ proc ::obuilder::addChild {parent m p q kind} {
     set id [newNode $parent $m $p $q $kind]
     set keys($key) $id
     enqueue $id
+    variable P
+    if {[dict get $T($id) stm] eq [dict get $P color] && [dict get $P style] in {sidelines gambits}} {
+        prefetch [dict get $m fen]
+    }
     return $id
 }
 
@@ -366,12 +380,18 @@ proc ::obuilder::refused {m} {
 }
 
 # Whether a side line is at least as good as the main move, by the best
-# evidence there is. An OBR book that has the position decides: green, or
+# evidence there is. The cloud evaluation first: within evalMargin of the
+# best line. Then an OBR book that has the position decides: green, or
 # a ! / !! / !? NAG. Otherwise the bayesian score and the performance, and
 # a Polyglot book that has the position must give the move some weight.
 proc ::obuilder::sideQuality {id m main side prior} {
     variable P
     variable GOOD_NAGS
+    set best [bestEval $id]
+    if {$best ne ""} {
+        set cp [evalOfMove $id $m]
+        if {$cp ne ""} { return [expr {$cp >= $best - [dict get $P evalMargin]}] }
+    }
     set bk [bookAt $id]
     if {[dict size $bk]} {
         set b [dict get $m book]
@@ -480,9 +500,14 @@ proc ::obuilder::chooseMine {id cands} {
     return $out
 }
 
-# Whether the evaluation lets a gambit through; filled in by the cloud
-# evaluation (no evaluation: yes).
-proc ::obuilder::evalAllows {id m} { return 1 }
+# Whether the evaluation lets a gambit through: not worse than gambitEval
+# for me. No evaluation: yes.
+proc ::obuilder::evalAllows {id m} {
+    variable P
+    set cp [evalOfMove $id $m]
+    if {$cp eq ""} { return 1 }
+    return [expr {$cp >= [dict get $P gambitEval]}]
+}
 
 proc ::obuilder::expandMine {id} {
     variable T
@@ -557,6 +582,113 @@ proc ::obuilder::expand {id} {
     } else {
         expandTheirs $id
     }
+}
+
+# -------------------------------------------------------- cloud evaluation ----
+
+# The evaluation of `fen` as {pvs {{uci cp} ...} best first, cp in
+# centipawns for the side to move}, or "" when there is none. Asked of the
+# provider once per position; with cloudEval off nothing is asked.
+proc ::obuilder::evalAt {fen} {
+    variable P
+    variable E
+    variable evalDown
+    if {![dict get $P cloudEval]} { return "" }
+    set key [fenKey $fen]
+    if {[info exists E($key)]} { return $E($key) }
+    set r [call eval $fen]
+    if {$r eq "down"} {
+        set evalDown 1
+        set r ""
+    }
+    set E($key) $r
+    return $r
+}
+
+# Starts the provider on the evaluation of `fen` while the database is
+# searched; ::obuilder::evalAt then waits for it, if it has not arrived.
+proc ::obuilder::prefetch {fen} {
+    variable P
+    variable E
+    if {![dict get $P cloudEval]} { return }
+    if {[info exists E([fenKey $fen])]} { return }
+    call prefetch $fen
+}
+
+# The evaluation of my candidate m at node id, for me, in centipawns: its
+# line in the node's evaluation, else minus the best line of the position
+# after it. "" when neither is known.
+proc ::obuilder::evalOfMove {id m} {
+    variable T
+    set ev [evalAt [dict get $T($id) fen]]
+    if {$ev ne ""} {
+        foreach pv [dict get $ev pvs] {
+            if {[lindex $pv 0] eq [dict get $m uci] && [dict get $m uci] ne ""} { return [lindex $pv 1] }
+        }
+    }
+    set after [evalAt [dict get $m fen]]
+    if {$after eq "" || ![llength [dict get $after pvs]]} { return "" }
+    return [expr {-[lindex [dict get $after pvs] 0 1]}]
+}
+
+# The best line's score at node id for the side to move, or "".
+proc ::obuilder::bestEval {id} {
+    variable T
+    set ev [evalAt [dict get $T($id) fen]]
+    if {$ev eq "" || ![llength [dict get $ev pvs]]} { return "" }
+    return [lindex [dict get $ev pvs] 0 1]
+}
+
+# The evaluation NAG of a score from White's point of view, on the
+# thresholds in params evalNags {equal clear winning} (pawns; the dialog
+# passes the Informant values of the options).
+proc ::obuilder::evalNag {cpWhite} {
+    variable P
+    lassign [dict get $P evalNags] eq clear win
+    set x [expr {$cpWhite / 100.0}]
+    if {$x >= $win} { return 18 }
+    if {$x >= $clear} { return 16 }
+    if {$x >= $eq} { return 14 }
+    if {$x <= -$win} { return 19 }
+    if {$x <= -$clear} { return 17 }
+    if {$x <= -$eq} { return 15 }
+    return 10
+}
+
+# An evaluation NAG after the last move of every line, from the position
+# the line ends in.
+proc ::obuilder::addEvalNags {} {
+    variable T
+    variable P
+    if {![dict get $P cloudEval]} { return }
+    set leaves {}
+    foreach id [lsort -integer [array names T]] {
+        set n $T($id)
+        if {$id == 0 || [llength [dict get $n kids]] || [dict get $n kind] eq "transpos"} continue
+        lappend leaves $id
+        prefetch [dict get $n fen]
+    }
+    foreach id $leaves {
+        set ev [evalAt [dict get $T($id) fen]]
+        if {$ev eq "" || ![llength [dict get $ev pvs]]} continue
+        set cp [lindex [dict get $ev pvs] 0 1]
+        if {[dict get $T($id) stm] eq "b"} { set cp [expr {-$cp}] }
+        dict lappend T($id) nags [evalNag $cp]
+    }
+}
+
+# A closing move from the evaluation, where neither the database nor the
+# book has one: the best line's first move, as the provider plays it.
+proc ::obuilder::evalMove {id} {
+    variable T
+    set ev [evalAt [dict get $T($id) fen]]
+    if {$ev eq "" || ![llength [dict get $ev pvs]]} { return "" }
+    set uci [lindex [dict get $ev pvs] 0 0]
+    set r [call play [dict get $T($id) fen] $uci]
+    if {$r eq ""} { return "" }
+    lassign $r san fen
+    return [dict create san $san uci $uci fen $fen games 0 w 0 d 0 l 0 \
+        elo 0 perf 0 source eval]
 }
 
 # The model game among `games`: the strongest with a result good for my
@@ -638,8 +770,8 @@ proc ::obuilder::finishLines {} {
         set m [finalMove $id]
         if {$m eq ""} continue
         set k [newNode $id $m [dict get $n p] 1.0 final]
-        if {[dict exists $m source] && [dict get $m source] eq "book"} {
-            dict lappend T($k) comment book
+        if {[dict exists $m source] && [dict get $m source] in {book eval}} {
+            dict lappend T($k) comment [dict get $m source]
         }
         dict set T($id) expanded 1
     }
@@ -647,7 +779,7 @@ proc ::obuilder::finishLines {} {
 
 # My closing move at a leaf: the most played in the theory set, else in the
 # reference set, else the book's best move (green first, then by weight)
-# that it does not mark against.
+# that it does not mark against, else the cloud evaluation's best move.
 proc ::obuilder::finalMove {id} {
     foreach set {theory all} {
         set ms [lsort -integer -decreasing -command ::obuilder::byGames [movesOf $id $set]]
@@ -665,7 +797,7 @@ proc ::obuilder::finalMove {id} {
             set bestKey $key
         }
     }
-    if {$best eq ""} { return "" }
+    if {$best eq ""} { return [evalMove $id] }
     return [dict create san [dict get $best san] uci "" fen [dict get $best fen] \
         games 0 w 0 d 0 l 0 elo 0 perf 0 source book]
 }
@@ -682,7 +814,7 @@ proc ::obuilder::cancelled {} {
 #   status  done | cancelled
 #   nodes   id -> node dict (id 0 is the root)
 #   params  the parameters used
-#   notes   {key args} for the dialog: StyleFallback <nodes>
+#   notes   {key args} for the dialog: StyleFallback <nodes>, EvalDown
 # A cancelled build returns what it had, without asking the database for
 # the closing moves.
 proc ::obuilder::build {provider params rootFen {rootGames 0}} {
@@ -693,10 +825,14 @@ proc ::obuilder::build {provider params rootFen {rootGames 0}} {
     variable prov
     variable P
     variable fallbacks
+    variable E
+    variable evalDown
     array unset T
     array unset keys
+    array unset E
     set queue {}
     set fallbacks 0
+    set evalDown 0
     set lines 1
     set prov $provider
     set P $params
@@ -714,11 +850,13 @@ proc ::obuilder::build {provider params rootFen {rootGames 0}} {
     if {$status eq "done"} {
         finishLines
         if {[dict get $P modelGames]} { addModels }
+        addEvalNags
     }
     set nodes [dict create]
     foreach id [lsort -integer [array names T]] { dict set nodes $id $T($id) }
     set notes {}
     if {$fallbacks} { lappend notes [list StyleFallback $fallbacks] }
+    if {$evalDown} { lappend notes [list EvalDown] }
     return [dict create status $status nodes $nodes params $P notes $notes]
 }
 
