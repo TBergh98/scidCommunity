@@ -6373,6 +6373,13 @@ set helpText(OpeningBuilder) {<h1>Opening Builder</h1>
   <a TreeMasks>Tree mask</a>.
   </p>
   <p>
+  <b>Lichess cloud evaluation</b> (on by default) sends the positions
+  (FEN) to lichess.org. It judges the moves of the Sidelines and Gambits
+  styles, adds an evaluation symbol at the end of each line and gives your
+  last move where the database has none. Without a network the file is
+  built anyway.
+  </p>
+  <p>
   The full description, the formulas and how the levels were tuned are in
   <b>docs/opening-builder.md</b> in the source tree.
   </p>

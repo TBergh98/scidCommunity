@@ -90,12 +90,27 @@ proc prov {op args} {
             if {![info exists DB($k)]} { return {} }
             return $DB($k)
         }
+        prefetch { lappend ::evalLog "prefetch [::obuilder::fenKey [lindex $args 0]]" ; return }
+        eval {
+            set k [::obuilder::fenKey [lindex $args 0]]
+            lappend ::evalLog "eval $k"
+            if {$::evalDownMode} { return down }
+            if {[info exists DB(eval,$k)]} { return [dict create pvs $DB(eval,$k)] }
+            return ""
+        }
+        play {
+            lassign $args fen uci
+            if {![info exists DB(play,$uci)]} { return "" }
+            return $DB(play,$uci)
+        }
         progress { return $::keepGoing }
     }
     error "unknown op $op"
 }
 set keepGoing 1
-proc reset {} { global DB calls ; array unset DB ; array set calls {moves 0} }
+set evalDownMode 0
+set evalLog {}
+proc reset {} { global DB calls ; array unset DB ; array set calls {moves 0} ; set ::evalLog {} }
 proc row {set path rows} { set ::DB($set,$path) $rows }
 
 proc build {over {fen ""}} {
@@ -481,6 +496,69 @@ set pgn [::obuilder::pgn $r {}]
 check "the model game closes the line" {[string first "Nf3 \{Kasparov 2800 - Karpov 2750, 1990 1-0 (41)\}" $pgn] >= 0}
 set r [build {pCutoff 0.1 minGames 5 minGamesMine 5 modelGames 0}]
 check "... unless switched off" {[string first Kasparov [::obuilder::pgn $r {}]] < 0}
+
+# ------------------------------------------------------- cloud evaluation ----
+set p [::obuilder::params tournament]
+set ::obuilder::P $p
+checkEq "equal" [::obuilder::evalNag 20] 10
+checkEq "a slight edge for White" [::obuilder::evalNag 60] 14
+checkEq "a clear edge for Black" [::obuilder::evalNag -160] 17
+checkEq "winning for White" [::obuilder::evalNag 300] 18
+
+# Sidelines with an evaluation: within evalMargin of the best line wins,
+# whatever the bayesian score says.
+proc pickEval {style rows pvs {more {}}} {
+    reset
+    row theory {} $rows
+    row all {} $rows
+    set ::DB(eval,[::obuilder::fenKey [fenOf {}]]) $pvs
+    uplevel 1 $more
+    set r [build [list style $style pCutoff 0.01 minGames 5 minGamesMine 5 maxPly 1]]
+    return [kidsSan $r {}]
+}
+proc urow {san uci g w d l {perf 2400}} { return [list $san $g $w $d $l "" $perf] }
+set rows {{e4 800 360 160 280 "" 2400} {d4 150 40 28 82 "" 2400} {b3 50 10 10 30 "" 2300}}
+# The synthetic moves carry no UCI, so the evaluation of the position after
+# each move is used: minus the opponent's best line there.
+proc evalAfter {san cp} { set ::DB(eval,[::obuilder::fenKey [fenOf [list $san]]]) [list [list x $cp]] }
+checkEq "sidelines: a move the evaluation finds as good is taken" \
+    [pickEval sidelines $rows {{e2e4 30}} { evalAfter d4 -10 ; evalAfter b3 100 }] d4
+checkEq "sidelines: one 0.6 worse is not" \
+    [pickEval sidelines $rows {{e2e4 30}} { evalAfter d4 30 ; evalAfter b3 100 }] e4
+
+# Gambits: not when the evaluation says it is worse than gambitEval.
+gambitRows $G 0.5
+set ::DB(eval,[::obuilder::fenKey [fenAfter $G b2b4]]) {{c5b4 150}}
+set r [build {style gambits pCutoff 0.01 minGames 5 minGamesMine 5 maxPly 1} $G]
+checkEq "gambits: an unsound gambit is refused" [kidsSan $r {}] c3
+set ::DB(eval,[::obuilder::fenKey [fenAfter $G b2b4]]) {{c5b4 40}}
+set r [build {style gambits pCutoff 0.01 minGames 5 minGamesMine 5 maxPly 1} $G]
+checkEq "gambits: a sound one is kept" [kidsSan $r {}] b4
+
+# End of line: an evaluation NAG for the position the line ends in, and a
+# closing move from the evaluation where nothing else has one.
+reset
+row all {} {{e4 900 0 0 0}}
+row all e4 {{e5 600 0 0 0}}
+set ::DB(eval,[::obuilder::fenKey [fenOf {e4 e5}]]) {{g1f3 40}}
+set ::DB(play,g1f3) [list Nf3 [fenOf {e4 e5 Nf3}]]
+set ::DB(eval,[::obuilder::fenKey [fenOf {e4 e5 Nf3}]]) {{b8c6 -60}}
+set r [build {pCutoff 0.1 minGames 5 minGamesMine 5}]
+checkEq "the closing move comes from the evaluation" [kidsSan $r {e4 e5}] Nf3
+set pgn [::obuilder::pgn $r {} {eval "engine"}]
+check "... marked, with the line's evaluation NAG (+0.6 for White: \$14)" \
+    {[string first "Nf3 \$14 \{engine\}" $pgn] >= 0}
+check "every leaf was prefetched before the NAGs were read" \
+    {[lsearch $::evalLog "prefetch [::obuilder::fenKey [fenOf {e4 e5 Nf3}]]"] >= 0}
+set evalLog {}
+set r [build {pCutoff 0.1 minGames 5 minGamesMine 5 cloudEval 0}]
+checkEq "with the evaluation off nothing is asked" [list [kidsSan $r {e4 e5}] $::evalLog] [list {} {}]
+
+set evalDownMode 1
+set r [build {pCutoff 0.1 minGames 5 minGamesMine 5}]
+set evalDownMode 0
+checkEq "no answer from the service: the build ends, and says so" \
+    [list [dict get $r status] [dict get $r notes]] {done EvalDown}
 
 # ---------------------------------------------------------------- cancel ----
 reset
