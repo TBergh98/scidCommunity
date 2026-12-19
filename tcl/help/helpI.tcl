@@ -4884,6 +4884,9 @@ set helpText(I,OpeningBuilder) {<h1>Costruttore di aperture</h1>
   posizione di partenza che la raggiunge (contando solo le scelte
   dell'avversario: le tue mosse non la riducono) è almeno la <b>soglia di
   probabilità</b>, e se ha almeno le <b>partite minime</b>.</li>
+  <li>La soglia decide dove il file si ramifica: sotto di essa una linea
+  prosegue con la risposta più giocata finché la <b>profondità massima</b>
+  o le partite minime non la fermano (<b>Prosegui le linee</b>).</li>
   <li>Le posizioni più probabili crescono per prime, così il tetto delle
   <b>linee massime</b> taglia le linee più rare.</li>
   <li>Ogni linea finisce con una tua mossa.</li>
