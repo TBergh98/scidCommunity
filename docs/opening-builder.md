@@ -75,6 +75,25 @@ node falls back to Main lines and the dialog says in how many positions.
 Without a book all styles still work: each has a proxy computed from the
 tree (and from the cloud evaluation when it is on).
 
+## Book
+
+- The dialog offers only OpenBook Rich (`.obr`) books: those open in the Book
+  window first, then the others of the books folder. A ChessBase CTG book can
+  be converted with **Tools > Convert CTG to OBR** (`sc_book ctg2obr`).
+- An OBR move's colour follows `docs/obr_format.md` section 9 (the Book
+  window's `::book::obrColour`). A red move, or one with `?`, `??` or `?!`,
+  is never chosen by any style. For Sidelines a book that has the position
+  decides the quality: green, or `!`, `!!`, `!?`.
+- A Polyglot `.bin` is accepted only through "Other...", with the note
+  "limited information": a weight above 0 means playable, and for Sidelines
+  a book that has the position must give the move some weight. It has no
+  NAGs or evaluations.
+- Where the database has no games for my closing move, the book gives it
+  (green first, then by weight) and the move is commented "book".
+- The builder opens its book in slot 6 (`BOOK_SLOT`), apart from the Book
+  window's.
+- No book is fine: every style has a proxy from the tree.
+
 ## Parameters
 
 The level fills in every field; changing one shows "Custom".

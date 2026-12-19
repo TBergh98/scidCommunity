@@ -71,6 +71,20 @@ proc prov {op args} {
             }
             return $fens
         }
+        book {
+            lassign $args path
+            set k "book,[join $path { }]"
+            if {![info exists DB($k)]} { return {} }
+            set out {}
+            foreach r $DB($k) {
+                lassign $r san nag colour weight kind fen
+                if {$kind eq ""} { set kind obr }
+                if {$fen eq ""} { set fen [fenOf [concat $path [list $san]]] }
+                lappend out [dict create san $san nag $nag colour $colour \
+                    weight $weight kind $kind fen $fen]
+            }
+            return $out
+        }
         progress { return $::keepGoing }
     }
     error "unknown op $op"
@@ -398,6 +412,40 @@ checkEq "main lines would play Ba4" [kidsSan $r {}] Ba4
 
 checkEq "opposite wings" [::obuilder::oppositeCastling "2kr3r/8/8/8/8/8/8/6K1 w - - 0 1"] 1
 checkEq "same wing" [::obuilder::oppositeCastling "6k1/8/8/8/8/8/8/6K1 w - - 0 1"] 0
+
+# ------------------------------------------------------------------ book ----
+proc pickBook {style rows book {kind obr}} {
+    reset
+    row theory {} $rows
+    row all {} $rows
+    set ::DB(book,) [lmap b $book { linsert $b 4 $kind }]
+    set r [build [list style $style pCutoff 0.01 minGames 5 minGamesMine 5 maxPly 1 book x.$kind]]
+    return [kidsSan $r {}]
+}
+set rows {{e4 800 360 160 280 "" 2400} {d4 150 70 28 52 "" 2400} {b3 50 30 10 10 "" 2450}}
+checkEq "a red book move is never chosen" [pickBook main $rows {{e4 0 red 10} {d4 0 green 5}}] d4
+checkEq "nor a ?! move" [pickBook main $rows {{e4 6 green 10} {d4 0 green 5}}] d4
+checkEq "a book without the position changes nothing" [pickBook main $rows {}] e4
+checkEq "sidelines: an OBR book that has the position decides (b3 not green)" \
+    [pickBook sidelines $rows {{e4 0 green 10} {d4 5 blue 5} {b3 0 "" 1}}] d4
+checkEq "sidelines: ... and a green side line wins" \
+    [pickBook sidelines $rows {{e4 0 green 10} {d4 0 "" 5} {b3 0 green 1}}] b3
+checkEq "sidelines: a Polyglot book must give the move some weight" \
+    [pickBook sidelines $rows {{e4 0 "" 10} {d4 0 "" 0}} bin] e4
+checkEq "sidelines: ... and then the bayesian score decides" \
+    [pickBook sidelines $rows {{e4 0 "" 10} {d4 0 "" 5} {b3 0 "" 1}} bin] b3
+
+# The book closes a line the database cannot.
+reset
+row all {} {{e4 900 0 0 0}}
+row all e4 {{e5 600 0 0 0}}
+set DB(book,e4\ e5) {{Nf3 0 green 50} {Bc4 0 green 80} {Qh5 2 red 99}}
+set r [build {pCutoff 0.1 minGames 5 minGamesMine 5 book x.obr}]
+checkEq "the closing move comes from the book: green, then by weight" [kidsSan $r {e4 e5}] Bc4
+set pgn [::obuilder::pgn $r {} {book "book move"}]
+check "... and says so" {[string first "Bc4 \{book move\}" $pgn] >= 0}
+set r [build {pCutoff 0.1 minGames 5 minGamesMine 5}]
+checkEq "without a book the line ends on the reply" [kidsSan $r {e4 e5}] {}
 
 # ---------------------------------------------------------------- cancel ----
 reset

@@ -2,8 +2,8 @@
 ### Copyright (C) 2026 Tommaso Bergamasco
 ### SPDX-License-Identifier: GPL-2.0-or-later
 ###
-### Colour, level and style on top; the database (and, when there, book and
-### cloud evaluation) beside them; every parameter of the core in a closed
+### Colour, level and style on top; the database, the book (and the cloud
+### evaluation) beside them; every parameter of the core in a closed
 ### Advanced box, each with a line of explanation and a tooltip. The build
 ### runs ::obuilder::tree::run on the board position; the result can be
 ### opened as a game in the Clipbase, copied or saved as PGN.
@@ -12,7 +12,9 @@ namespace eval ::obuilder::ui {
     variable W .obuilderWin
     # The dialog's fields; the Advanced ones are the core's parameter names.
     variable opt
-    array set opt {color w level tournament style main base "" custom 0}
+    array set opt {color w level tournament style main base "" custom 0 book ""}
+    # The files behind the book combobox's entries, in its order.
+    variable bookFiles {}
     # Advanced fields in the order they are shown, with the kind of entry.
     variable ADVANCED {
         pCutoff real minGames int minGamesMine int maxPly int maxLines int
@@ -188,8 +190,77 @@ proc ::obuilder::ui::build {} {
     bind $W <Destroy> [list ::obuilder::ui::destroyed %W]
 }
 
-# The book and cloud evaluation rows; filled in by the files that add them.
-proc ::obuilder::ui::sourceWidgets {r} {}
+# The book row: OBR books are offered (the Book window's first, then those
+# in the books folder); a Polyglot .bin only through "Other...", because it
+# carries weights and nothing else.
+proc ::obuilder::ui::sourceWidgets {r} {
+    ttk::label $r.bookl -text [tr ObuilderBook]
+    ttk::combobox $r.book -state readonly -width 22
+    ttk::label $r.bookh -textvariable ::obuilder::ui::bookHint -wraplength 200 \
+        -justify left -foreground gray40
+    fillBooks $r.book
+    bind $r.book <<ComboboxSelected>> [list ::obuilder::ui::bookPicked $r.book]
+    ::utils::tooltip::Set $r.book [tr ObuilderBookTip]
+    grid $r.bookl -sticky w -pady {8 0}
+    grid $r.book -sticky we
+    grid $r.bookh -sticky w
+    showBookHint
+}
+
+# The OBR books to offer: those open in the Book window, then the others
+# of the books folder.
+proc ::obuilder::ui::obrBooks {} {
+    set out {}
+    set dir [expr {[info exists ::book::bookPath] && $::book::bookPath ne "" ? $::book::bookPath : $::scidBooksDir}]
+    foreach v {currentBook1 currentBook2 currentBook3} {
+        if {![info exists ::book::$v]} continue
+        set name [set ::book::$v]
+        if {[string tolower [file extension $name]] ne ".obr"} continue
+        set f [expr {[file pathtype $name] eq "absolute" ? $name : [file join $dir $name]}]
+        if {$f ni $out} { lappend out $f }
+    }
+    foreach f [lsort -dictionary [glob -nocomplain -directory $::scidBooksDir *.obr]] {
+        if {$f ni $out} { lappend out $f }
+    }
+    return $out
+}
+
+proc ::obuilder::ui::fillBooks {cb} {
+    variable opt
+    variable bookFiles
+    set bookFiles [concat [list ""] [obrBooks]]
+    if {$opt(book) ni $bookFiles} { lappend bookFiles $opt(book) }
+    set labels [list [tr ObuilderNoBook]]
+    foreach f [lrange $bookFiles 1 end] { lappend labels [file tail $f] }
+    lappend labels [tr ObuilderOtherBook]
+    $cb configure -values $labels
+    $cb current [lsearch -exact $bookFiles $opt(book)]
+}
+
+proc ::obuilder::ui::bookPicked {cb} {
+    variable opt
+    variable bookFiles
+    set i [$cb current]
+    if {$i >= [llength $bookFiles]} {
+        set f [tk_getOpenFile -parent [winfo toplevel $cb] -title [tr ObuilderBook] \
+            -initialdir $::scidBooksDir \
+            -filetypes [list [list "OpenBook Rich" {.obr}] [list Polyglot {.bin}]]]
+        if {$f ne ""} { set opt(book) $f }
+        fillBooks $cb
+    } else {
+        set opt(book) [lindex $bookFiles $i]
+    }
+    showBookHint
+}
+
+proc ::obuilder::ui::showBookHint {} {
+    variable opt
+    if {[string tolower [file extension $opt(book)]] eq ".bin"} {
+        set ::obuilder::ui::bookHint [tr ObuilderBinLimited]
+    } else {
+        set ::obuilder::ui::bookHint [tr ObuilderCtgHint]
+    }
+}
 
 proc ::obuilder::ui::destroyed {w} {
     variable W
@@ -246,7 +317,7 @@ proc ::obuilder::ui::params {} {
     variable opt
     variable ADVANCED
     set preset [::obuilder::params $opt(level)]
-    set over [dict create color $opt(color) style $opt(style)]
+    set over [dict create color $opt(color) style $opt(style) book $opt(book)]
     foreach {k kind} $ADVANCED {
         set v [string trim $opt($k)]
         if {$v eq "" || ($kind ne "bool" && ![string is double -strict $v])} {
@@ -309,7 +380,7 @@ proc ::obuilder::ui::run {} {
     set moves [sc_game moves]
     set info [dict create opening [openingName] \
         subtitle [expr {$moves eq "" ? [tr ObuilderFromStart] : $moves}] \
-        labels [dict create games [tr ObuilderGames]]]
+        labels [dict create games [tr ObuilderGames] book [tr ObuilderBookMove]]]
     set frac 0.0
     progressWindow [tr ObuilderTitle] [tr ObuilderSearching] [tr Cancel]
     set code [catch {

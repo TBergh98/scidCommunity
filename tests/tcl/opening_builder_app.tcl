@@ -25,7 +25,7 @@ proc checkEq {label got want} {
 }
 
 set root [file normalize [file join [file dirname [info script]] .. ..]]
-foreach f {utils/chessboard.tcl tools/opening_builder_core.tcl tools/opening_builder.tcl} {
+foreach f {utils/chessboard.tcl windows/book.tcl tools/opening_builder_core.tcl tools/opening_builder.tcl} {
     source -encoding utf-8 [file join $root tcl $f]
 }
 
@@ -106,6 +106,41 @@ checkEq "only MAX_FILTERS node filters are held" [llength $::obuilder::tree::S(l
 checkEq "a dropped node is searched again" [::obuilder::tree::count {e4 e5}] 14
 ::obuilder::tree::finish
 set ::obuilder::tree::MAX_FILTERS 48
+
+# ------------------------------------------------------------------- book --
+puts "book"
+set p [::obuilder::params tournament [list color w theoryElo 2300 book [file join $root books gm2600.bin]]]
+::obuilder::tree::begin $b [sc_pos fen] $p "" 2025
+set bk [::obuilder::tree::book {}]
+set e4 [lsearch -inline -index 1 $bk e4]
+check "a Polyglot book answers at the root" [expr {$e4 ne "" && [dict get $e4 weight] > 0}] $bk
+checkEq "... as a .bin book" [dict get $e4 kind] bin
+check "... with the FEN after the move" [string match "*4P3*" [dict get $e4 fen]]
+::obuilder::tree::finish
+
+# An OBR book through the real provider code, with sc_book's answer
+# recorded: 1.e4 green (0x80), 1.d4 !? (blue), 1.f3 red (0x40).
+rename sc_book sc_book_real
+proc sc_book {op args} {
+    switch -- $op {
+        load - close { return }
+        obrmoves {
+            return {0 {100 40 30 30 2400 2400 0} {
+                {e4 0 0 1 55.0 60 30 18 12 2400 2420 128}
+                {d4 5 0 1 54.0 30 15 9 6 2400 2410 128}
+                {f3 0 0 1 30.0 10 2 2 6 2200 2100 64}}}
+        }
+    }
+    return [sc_book_real $op {*}$args]
+}
+set p [::obuilder::params tournament [list color w theoryElo 2300 book x.obr]]
+::obuilder::tree::begin $b [sc_pos fen] $p "" 2025
+set bk [::obuilder::tree::book {}]
+checkEq "OBR colours from the recommendation and the NAG" \
+    [lmap r $bk { list [dict get $r san] [dict get $r colour] [dict get $r nag] }] {{e4 green 0} {d4 blue 5} {f3 red 0}}
+::obuilder::tree::finish
+rename sc_book {}
+rename sc_book_real sc_book
 
 # ------------------------------------------------------------------ build --
 puts "build"
