@@ -6380,6 +6380,14 @@ set helpText(OpeningBuilder) {<h1>Opening Builder</h1>
   built anyway.
   </p>
   <p>
+  <b>Expected opponents' Elo</b> (Advanced, off by default) adds the
+  replies usual among opponents around that rating; nothing the strong
+  players play is dropped, but the file gets bigger. With it, <b>critical
+  replies</b> - traps, replies where your natural answer fails, replies
+  with only one good answer, mistakes worth punishing - enter with a short
+  line and a comment even when they are rare.
+  </p>
+  <p>
   The full description, the formulas and how the levels were tuned are in
   <b>docs/opening-builder.md</b> in the source tree.
   </p>
