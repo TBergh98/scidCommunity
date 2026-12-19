@@ -607,6 +607,9 @@ translate E ObuilderOptTip_trendYears {Counted back from the current year, among
 translate E ObuilderOpt_statComments {Statistic comments}
 translate E ObuilderOptHelp_statComments {Adds p, games and score to every move.}
 translate E ObuilderOptTip_statComments {p is the share of games from the starting position that reach the move; the score is the mover's.}
+translate E ObuilderOpt_modelGames {Model games}
+translate E ObuilderOptHelp_modelGames {Ends every line with the strongest game won by your side (a draw if there is no win).}
+translate E ObuilderOptTip_modelGames {Strongest = highest average Elo, then the most recent. A lost game is never shown.}
 translate E ObuilderBuild {Build}
 translate E ObuilderOpenGame {Open as new game}
 translate E ObuilderCopyPgn {Copy PGN}

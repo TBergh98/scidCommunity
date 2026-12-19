@@ -34,6 +34,8 @@
 ###                        red or "" (OBR, docs/obr_format.md section 9),
 ###                        kind obr or bin; {} when the book lacks the
 ###                        position. Asked only when params book is set.
+###   model <path>         candidate model games of the node, a list of dicts
+###                        {white welo black belo date result moves}
 ###   line <path> <n>      the FENs of up to n plies of the most played
 ###                        continuation from the node (for the material a
 ###                        style looks at)
@@ -68,7 +70,7 @@ namespace eval ::obuilder {
         minScore 0.30 styleCands 3 lookPlies 4
         sideMin 0.02 sideMax 0.15 bayesK 50
         sharpScore 0.45 gambitScore 0.42 solidScore 0.48
-        book ""
+        book "" modelGames 1
     }
     # NAGs a book uses against a move (? ?? ?!) and for it (! !! !?).
     variable BAD_NAGS {2 4 6}
@@ -557,6 +559,73 @@ proc ::obuilder::expand {id} {
     }
 }
 
+# The model game among `games`: the strongest with a result good for my
+# side `color` - a win, else a draw, never a loss. Strongest is the highest
+# average Elo, then the most recent. "" when there is none.
+proc ::obuilder::pickModel {games color} {
+    set win [expr {$color eq "w" ? "1-0" : "0-1"}]
+    foreach want [list $win 1/2-1/2] {
+        set best ""
+        foreach g $games {
+            if {[dict get $g result] ne $want} continue
+            set key [list [avgElo $g] [dict get $g date]]
+            if {$best eq "" || [lindex $key 0] > [lindex $bestKey 0] ||
+                ([lindex $key 0] == [lindex $bestKey 0] && [string compare [lindex $key 1] [lindex $bestKey 1]] > 0)} {
+                set best $g
+                set bestKey $key
+            }
+        }
+        if {$best ne ""} { return $best }
+    }
+    return ""
+}
+
+proc ::obuilder::avgElo {g} {
+    set n 0
+    set sum 0
+    foreach k {welo belo} {
+        set e [dict get $g $k]
+        if {[string is integer -strict $e] && $e > 0} { incr sum $e ; incr n }
+    }
+    return [expr {$n ? $sum / $n : 0}]
+}
+
+# "Carlsen 2837 - So 2745, 2025 1-0 (75)": players, Elo when known, year,
+# result and moves.
+proc ::obuilder::modelText {g} {
+    set side {}
+    foreach {who elo} {white welo black belo} {
+        set t [dict get $g $who]
+        set e [dict get $g $elo]
+        if {[string is integer -strict $e] && $e > 0} { append t " $e" }
+        lappend side $t
+    }
+    set year [string range [dict get $g date] 0 3]
+    set out [join $side " - "]
+    if {[string is integer -strict $year]} { append out ", $year" }
+    append out " [dict get $g result]"
+    if {[string is integer -strict [dict get $g moves]] && [dict get $g moves] > 0} {
+        append out " ([dict get $g moves])"
+    }
+    return $out
+}
+
+# A model game at the end of every line, from the last node of the line
+# that has games (a closing move from the book has none).
+proc ::obuilder::addModels {} {
+    variable T
+    variable P
+    foreach id [lsort -integer [array names T]] {
+        set n $T($id)
+        if {$id == 0 || [llength [dict get $n kids]] || [dict get $n kind] eq "transpos"} continue
+        set at $id
+        while {$at != 0 && [dict get $T($at) games] <= 0} { set at [dict get $T($at) parent] }
+        if {$at == 0} continue
+        set g [pickModel [call model [dict get $T($at) path]] [dict get $P color]]
+        if {$g ne ""} { dict lappend T($id) comment [modelText $g] }
+    }
+}
+
 # Every line ends with my move: a leaf where it is my turn gets the move my
 # side plays most there, from the theory set or else the reference set.
 proc ::obuilder::finishLines {} {
@@ -642,7 +711,10 @@ proc ::obuilder::build {provider params rootFen {rootGames 0}} {
         if {[cancelled]} { set status cancelled ; break }
         expand [dequeue]
     }
-    if {$status eq "done"} { finishLines }
+    if {$status eq "done"} {
+        finishLines
+        if {[dict get $P modelGames]} { addModels }
+    }
     set nodes [dict create]
     foreach id [lsort -integer [array names T]] { dict set nodes $id $T($id) }
     set notes {}

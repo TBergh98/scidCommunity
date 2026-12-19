@@ -85,6 +85,11 @@ proc prov {op args} {
             }
             return $out
         }
+        model {
+            set k "model,[join [lindex $args 0] { }]"
+            if {![info exists DB($k)]} { return {} }
+            return $DB($k)
+        }
         progress { return $::keepGoing }
     }
     error "unknown op $op"
@@ -446,6 +451,36 @@ set pgn [::obuilder::pgn $r {} {book "book move"}]
 check "... and says so" {[string first "Bc4 \{book move\}" $pgn] >= 0}
 set r [build {pCutoff 0.1 minGames 5 minGamesMine 5}]
 checkEq "without a book the line ends on the reply" [kidsSan $r {e4 e5}] {}
+
+# ------------------------------------------------------------ model game ----
+proc g {w we b be date res moves} {
+    return [dict create white $w welo $we black $b belo $be date $date result $res moves $moves]
+}
+set games [list [g A 2700 B 2700 2020.01.01 1/2-1/2 30] [g C 2500 D 2500 2021.01.01 1-0 40] \
+    [g E 2800 F 2800 2024.01.01 0-1 50]]
+checkEq "a win is preferred to a stronger draw" [dict get [::obuilder::pickModel $games w] white] C
+checkEq "for Black, Black's win" [dict get [::obuilder::pickModel $games b] white] E
+set games [list [g A 2700 B 2700 2020.01.01 1/2-1/2 30] [g E 2800 F 2800 2024.01.01 0-1 50]]
+checkEq "no win: the strongest draw" [dict get [::obuilder::pickModel $games w] white] A
+checkEq "never a loss" [::obuilder::pickModel [list [g E 2800 F 2800 2024.01.01 0-1 50]] w] ""
+set games [list [g A 2600 B 2600 2019.05.01 1-0 30] [g C 2600 D 2600 2023.01.01 1-0 40]]
+checkEq "equal strength: the most recent" [dict get [::obuilder::pickModel $games w] white] C
+set games [list [g A 2600 B 0 2019.05.01 1-0 30] [g C 2500 D 2500 2023.01.01 1-0 40]]
+checkEq "an unknown Elo does not count as 0" [dict get [::obuilder::pickModel $games w] white] A
+checkEq "the model game's text" [::obuilder::modelText [g Carlsen 2837 So 2745 2025.03.01 1-0 75]] \
+    "Carlsen 2837 - So 2745, 2025 1-0 (75)"
+checkEq "... without Elo" [::obuilder::modelText [g X 0 Y "" 2025.??.?? 1/2-1/2 0]] "X - Y, 2025 1/2-1/2"
+
+reset
+row all {} {{e4 900 0 0 0}}
+row all e4 {{e5 600 0 0 0}}
+row all {e4 e5} {{Nf3 500 0 0 0}}
+set DB(model,e4\ e5\ Nf3) [list [g Kasparov 2800 Karpov 2750 1990.01.01 1-0 41]]
+set r [build {pCutoff 0.1 minGames 5 minGamesMine 5}]
+set pgn [::obuilder::pgn $r {}]
+check "the model game closes the line" {[string first "Nf3 \{Kasparov 2800 - Karpov 2750, 1990 1-0 (41)\}" $pgn] >= 0}
+set r [build {pCutoff 0.1 minGames 5 minGamesMine 5 modelGames 0}]
+check "... unless switched off" {[string first Kasparov [::obuilder::pgn $r {}]] < 0}
 
 # ---------------------------------------------------------------- cancel ----
 reset

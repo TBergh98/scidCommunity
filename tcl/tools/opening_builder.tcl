@@ -271,6 +271,36 @@ proc ::obuilder::tree::line {path n} {
     return $fens
 }
 
+# Candidates for the model game of the node at `path`: the strongest win of
+# my side and the strongest draw (highest average Elo, then the most
+# recent), as dicts {white welo black belo date result moves}.
+proc ::obuilder::tree::model {path} {
+    variable S
+    set f [filterFor $path]
+    set win [expr {[dict get $S(params) color] eq "w" ? "1" : "0"}]
+    set out {}
+    foreach res [list $win =] {
+        set tmp [sc_filter new $S(base)]
+        set code [catch {
+            sc_filter copy $S(base) $tmp $f
+            sc_filter search $S(base) $tmp header -filter AND -result $res
+            set rows {}
+            if {[sc_filter count $S(base) $tmp]} {
+                set rows [sc_base gameslist $S(base) 0 1 $tmp R-d-]
+            }
+            foreach {id info deleted} $rows {
+                lassign $info gnum result moves white welo black belo date
+                lappend out [dict create white $white welo [string trim $welo ()] \
+                    black $black belo [string trim $belo ()] date $date \
+                    result $result moves $moves]
+            }
+        } err opts]
+        sc_filter release $S(base) $tmp
+        if {$code} { return -options $opts $err }
+    }
+    return $out
+}
+
 # The provider command the core calls (see opening_builder_core.tcl).
 proc ::obuilder::tree::provider {op args} {
     variable progressCmd
@@ -278,6 +308,7 @@ proc ::obuilder::tree::provider {op args} {
         moves { return [moves {*}$args] }
         line { return [line {*}$args] }
         book { return [book {*}$args] }
+        model { return [model {*}$args] }
         progress {
             if {$progressCmd eq ""} { return 1 }
             return [{*}$progressCmd {*}$args]
