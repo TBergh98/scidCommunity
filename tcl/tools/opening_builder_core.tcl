@@ -37,8 +37,9 @@
 ###   model <path>         candidate model games of the node, a list of dicts
 ###                        {white welo black belo date result moves}
 ###   prefetch <fen>       start fetching the evaluation of a position
-###   eval <fen>           the evaluation: {pvs {{uci cp} ...}} best first, cp
-###                        for the side to move; "" when there is none;
+###   eval <fen>           the evaluation: {pvs {{uci cp ?pv?} ...}} best first,
+###                        cp for the side to move, pv the line's UCI moves
+###                        from uci on; "" when there is none;
 ###                        "down" when the service did not answer
 ###   play <fen> <uci>     {san fen} of a move, "" if it is not legal
 ###   line <path> <n>      the FENs of up to n plies of the most played
@@ -81,7 +82,20 @@ namespace eval ::obuilder {
         sharpScore 0.45 gambitScore 0.42 solidScore 0.48
         book "" modelGames 1
         cloudEval 1 evalMargin 30 gambitEval -70 evalNags {0.5 1.5 2.5}
+        expectedElo 0 criticals 1
+        sigmaBelow 133 reachBelow 400 halfAbove 200
+        critFloor 0.25 critCands 3 critPerNode 2 maxCriticals 10
+        trapPerf 150 trapGames 10 naturalScore 0.45 onlyGap 25
+        errorCp 200 quickPlies 6 quickGain 2 sharpGames 30 sharpDecisive 0.7
     }
+    # The Elo bands of the expected opponents: {low high centre}. The
+    # provider's set "band <i>" holds the games whose opponent is in band i.
+    variable BANDS {
+        {1 1599 1450} {1600 1899 1750} {1900 2199 2050}
+        {2200 2499 2350} {2500 4000 2650}
+    }
+    # Critical replies added so far in this build.
+    variable criticals 0
     # NAGs a book uses against a move (? ?? ?!) and for it (! !! !?).
     variable BAD_NAGS {2 4 6}
     variable GOOD_NAGS {1 3 5}
@@ -138,8 +152,13 @@ proc ::obuilder::call {args} {
 # The moves of a node from one set, with "[end]" rows dropped.
 proc ::obuilder::movesOf {id set} {
     variable T
+    return [movesAt [dict get $T($id) path] $set]
+}
+
+# The moves at `path`, for a position not in the tree yet.
+proc ::obuilder::movesAt {path set} {
     set out {}
-    foreach m [call moves [dict get $T($id) path] $set] {
+    foreach m [call moves $path $set] {
         if {[dict get $m san] eq {[end]}} continue
         lappend out $m
     }
@@ -546,21 +565,305 @@ proc ::obuilder::expandTheirs {id} {
     set total 0
     foreach m $replies { incr total [dict get $m games] }
     if {$total <= 0} { return }
+    set kernel [kernelShares $id]
     set have {}
     foreach k [dict get $n kids] { lappend have [dict get $T($k) san] }
     set room [expr {[dict get $P maxLines] - $lines + ([llength $have] ? 0 : 1)}]
     set added 0
+    set below {}
     foreach m $replies {
-        if {[llength $have] + $added >= [dict get $P maxReplies]} break
-        if {[dict get $m san] in $have} continue
+        set san [dict get $m san]
+        if {$san in $have} continue
         set q [expr {[dict get $m games] / double($total)}]
-        if {$p * $q < [dict get $P pCutoff]} continue
-        if {[dict get $m games] < [dict get $P minGames]} continue
-        if {$added >= $room} break
+        # The expected opponents can only add replies: the larger share wins.
+        if {[dict exists $kernel $san] && [dict get $kernel $san] > $q} {
+            set q [dict get $kernel $san]
+        }
+        if {$p * $q < [dict get $P pCutoff] || [dict get $m games] < [dict get $P minGames] ||
+            [llength $have] + $added >= [dict get $P maxReplies] || $added >= $room} {
+            if {[dict exists $kernel $san]} { lappend below [list $m [dict get $kernel $san]] }
+            continue
+        }
         addChild $id $m [expr {$p * $q}] $q normal
         incr added
     }
     if {$added} { incr lines [expr {[llength $have] ? $added : $added - 1}] }
+    if {[dict get $P criticals] && [dict size $kernel]} {
+        addCriticals $id $below $total
+    }
+}
+
+# ------------------------------------------------- expected opponents ----
+
+# The weight of Elo band centre c for opponents expected around `target`:
+# a normal curve below (sigmaBelow, nothing past reachBelow) and a long
+# tail above, halving every halfAbove points.
+proc ::obuilder::bandWeight {c target} {
+    variable P
+    set d [expr {$c - $target}]
+    if {$d >= 0} { return [expr {pow(0.5, $d / double([dict get $P halfAbove]))}] }
+    if {-$d > [dict get $P reachBelow]} { return 0.0 }
+    set s [dict get $P sigmaBelow]
+    return [expr {exp(-($d * $d) / (2.0 * $s * $s))}]
+}
+
+# The share of each reply at node id among the expected opponents, as a
+# dict san -> share: the shares within each Elo band, averaged with the
+# band weights. Averaging shares, not games, keeps a database rich in
+# strong players from outweighing the bands near the target. Empty when
+# params expectedElo is 0 or no band has enough games.
+proc ::obuilder::kernelShares {id} {
+    variable P
+    variable BANDS
+    set target [dict get $P expectedElo]
+    if {$target <= 0} { return {} }
+    set sum [dict create]
+    set wsum 0.0
+    set i 0
+    foreach band $BANDS {
+        set w [bandWeight [lindex $band 2] $target]
+        set ms [movesOf $id "band $i"]
+        incr i
+        if {$w <= 0} continue
+        set tot 0
+        foreach m $ms { incr tot [dict get $m games] }
+        if {$tot < [dict get $P minGames]} continue
+        foreach m $ms {
+            set san [dict get $m san]
+            set x [expr {[dict exists $sum $san] ? [dict get $sum $san] : 0.0}]
+            dict set sum $san [expr {$x + $w * [dict get $m games] / double($tot)}]
+        }
+        set wsum [expr {$wsum + $w}]
+    }
+    if {$wsum <= 0} { return {} }
+    set out [dict create]
+    dict for {san x} $sum { dict set out $san [expr {$x / $wsum}] }
+    return $out
+}
+
+# ------------------------------------------------------ critical replies ----
+
+# Replies of the expected opponents below the threshold that deserve a
+# short marked line (docs/opening-builder.md, "Critical replies"). `below`
+# holds {move kernelShare} of the replies left out, `total` the node's games.
+proc ::obuilder::addCriticals {id below total} {
+    variable T
+    variable P
+    variable keys
+    variable criticals
+    set p [dict get $T($id) p]
+    set floor [expr {[dict get $P pCutoff] * [dict get $P critFloor]}]
+    set cands {}
+    foreach b [lsort -real -decreasing -index 1 $below] {
+        lassign $b m qk
+        if {$p * $qk < $floor || [dict get $m games] < [dict get $P minGames]} continue
+        if {[info exists keys([fenKey [dict get $m fen]])]} continue
+        lappend cands $b
+        if {[llength $cands] >= [dict get $P critCands]} break
+    }
+    foreach b $cands { prefetch [dict get [lindex $b 0] fen] }
+    set added 0
+    foreach b $cands {
+        if {$added >= [dict get $P critPerNode] || $criticals >= [dict get $P maxCriticals]} break
+        lassign $b m qk
+        set c [criticalOf $id $m]
+        if {$c eq ""} continue
+        addCritical $id $m [expr {$p * [dict get $m games] / double($total)}] $c
+        incr added
+        incr criticals
+    }
+}
+
+# The kind of a critical reply m at opponent node id, as
+# {kind detail answer pv}: answer is my move (a move dict, or "" for the
+# closing move rule), pv the UCI moves that follow it in the line. "" when
+# the reply is not critical. The checks without the engine come first.
+proc ::obuilder::criticalOf {id m} {
+    variable T
+    variable P
+    # 1. A trap: who plays it scores well above their rating.
+    if {[dict get $m games] >= [dict get $P trapGames] &&
+        [dict get $m elo] > 0 && [dict get $m perf] > 0} {
+        set gain [expr {round([dict get $m perf] - [dict get $m elo])}]
+        if {$gain >= [dict get $P trapPerf]} {
+            return [list trap "+$gain" [bestScoring $id $m] {}]
+        }
+    }
+    # 2. My natural answer, the one played most, scores badly.
+    set path [dict get $T($id) path]
+    lappend path [dict get $m san]
+    set mine [lsort -integer -decreasing -command ::obuilder::byGames [movesAt $path all]]
+    set nat [lindex $mine 0]
+    if {$nat ne "" && [dict get $nat games] >= [dict get $P minGames]} {
+        set s [moverScore $nat [dict get $P color]]
+        if {$s ne "" && $s < [dict get $P naturalScore]} {
+            set better [bestScoring $id $m]
+            if {$better ne "" && [dict get $better san] ne [dict get $nat san]} {
+                return [list natural "[dict get $nat san] [pct $s]%" $better {}]
+            }
+        }
+    }
+    set ev [evalAt [dict get $m fen]]
+    if {$ev eq "" || ![llength [dict get $ev pvs]]} { return "" }
+    set pvs [dict get $ev pvs]
+    lassign [lindex $pvs 0] uci cp pv
+    # 3. Only one move holds: the win% gap to the second line.
+    if {[llength $pvs] >= 2 && [onlyMove $ev]} {
+        set r [call play [dict get $m fen] $uci]
+        if {$r ne ""} {
+            return [list only [lindex $r 0] [evalAnswer $m $uci $r] {}]
+        }
+    }
+    # 4. A mistake to punish, if punishing it is worth the space.
+    if {$cp >= [dict get $P errorCp]} {
+        set quick [quickWin [dict get $m fen] [concat [list $uci] [lrange $pv 1 end]]]
+        set worth 0
+        if {$quick ne "" && ![obviousMove $m $uci $mine]} { set worth 1 }
+        if {!$worth && [sharpAfter $m $pv]} { set worth 1 ; set quick 1 }
+        if {$worth} {
+            set r [call play [dict get $m fen] $uci]
+            if {$r ne ""} {
+                set plies [expr {$quick eq "" ? 1 : $quick}]
+                set rest [lrange [concat [list $uci] [lrange $pv 1 end]] 1 [expr {$plies - 1}]]
+                return [list error [format %+.1f [expr {$cp / 100.0}]] [evalAnswer $m $uci $r] $rest]
+            }
+        }
+    }
+    return ""
+}
+
+# My move after reply m with the best score among those with enough games,
+# as a move dict, or "".
+proc ::obuilder::bestScoring {id m} {
+    variable T
+    variable P
+    set path [dict get $T($id) path]
+    lappend path [dict get $m san]
+    set best ""
+    set bestS -1
+    foreach c [movesAt $path all] {
+        if {[dict get $c games] < [dict get $P minGames]} continue
+        set s [moverScore $c [dict get $P color]]
+        if {$s ne "" && $s > $bestS} { set best $c ; set bestS $s }
+    }
+    return $best
+}
+
+proc ::obuilder::evalAnswer {m uci played} {
+    lassign $played san fen
+    return [dict create san $san uci $uci fen $fen games 0 w 0 d 0 l 0 \
+        elo 0 perf 0 source eval]
+}
+
+# Lichess' win% of a score for the side to move (lila, WinPercent.scala).
+proc ::obuilder::winPct {cp} {
+    if {$cp > 10000} { set cp 10000 }
+    if {$cp < -10000} { set cp -10000 }
+    return [expr {50 + 50 * (2 / (1 + exp(-0.00368208 * $cp)) - 1)}]
+}
+
+# Whether the best line of evaluation ev leads the second by onlyGap win%.
+proc ::obuilder::onlyMove {ev} {
+    variable P
+    set pvs [dict get $ev pvs]
+    if {[llength $pvs] < 2} { return 0 }
+    set gap [expr {[winPct [lindex $pvs 0 1]] - [winPct [lindex $pvs 1 1]]}]
+    return [expr {$gap >= [dict get $P onlyGap]}]
+}
+
+# The plies of `ucis` from `fen` (my move first) after which I am
+# quickGain points of material up or the line mates, counted to end on my
+# move, within quickPlies; "" when the advantage does not come that soon.
+proc ::obuilder::quickWin {fen ucis} {
+    variable P
+    variable T
+    set me [dict get $P color]
+    set ev [evalAt $fen]
+    if {$ev ne "" && abs([lindex [dict get $ev pvs] 0 1]) >= 10000} { return 1 }
+    if {[catch { lassign [::chessboard::material [::chessboard::fromFen $fen]] w0 b0 }]} { return "" }
+    set base [expr {$me eq "w" ? $w0 - $b0 : $b0 - $w0}]
+    set cur $fen
+    set k 0
+    foreach uci [lrange $ucis 0 [expr {[dict get $P quickPlies] - 1}]] {
+        set r [call play $cur $uci]
+        if {$r eq ""} { return "" }
+        set cur [lindex $r 1]
+        incr k
+        if {[catch { lassign [::chessboard::material [::chessboard::fromFen $cur]] w1 b1 }]} { return "" }
+        set now [expr {$me eq "w" ? $w1 - $b1 : $b1 - $w1}]
+        if {$now - $base >= [dict get $P quickGain]} {
+            # Lines end with my move: one more ply after the opponent's.
+            if {$k % 2 == 0} {
+                if {$k < [llength $ucis]} { incr k } else { return "" }
+            }
+            return $k
+        }
+    }
+    return ""
+}
+
+# Whether my winning move `uci` after reply m is one nobody needs told:
+# it takes a piece left hanging (::facts::hangingPieces), or it is already
+# the answer played most, scoring at least 70%.
+proc ::obuilder::obviousMove {m uci mine} {
+    variable P
+    set to [string range $uci 2 3]
+    set them [expr {[dict get $P color] eq "w" ? "b" : "w"}]
+    if {![catch { ::facts::hangingPieces [dict get $m fen] $them } hang]} {
+        foreach h $hang { if {[lindex $h 1] eq $to} { return 1 } }
+    }
+    set top [lindex $mine 0]
+    if {$top ne "" && [dict exists $top uci] && [dict get $top uci] eq $uci} {
+        set s [moverScore $top [dict get $P color]]
+        if {$s ne "" && $s >= 0.70} { return 1 }
+    }
+    return 0
+}
+
+# Whether the position stays sharp after the refutation: another only
+# move two plies down the best line, or few games with decisive results.
+proc ::obuilder::sharpAfter {m pv} {
+    variable P
+    set g [dict get $m games]
+    if {$g > 0 && $g <= [dict get $P sharpGames] &&
+        ([dict get $m w] + [dict get $m l]) / double($g) >= [dict get $P sharpDecisive]} {
+        return 1
+    }
+    if {[llength $pv] < 3} { return 0 }
+    set fen [dict get $m fen]
+    foreach uci [lrange $pv 0 1] {
+        set r [call play $fen $uci]
+        if {$r eq ""} { return 0 }
+        set fen [lindex $r 1]
+    }
+    set ev [evalAt $fen]
+    if {$ev eq ""} { return 0 }
+    return [onlyMove $ev]
+}
+
+# Adds critical reply m below node id with its short line: my answer and,
+# for a mistake, the moves of the best line up to the clear advantage.
+# The line is not grown further; the closing move rule ends it when the
+# answer is not known.
+proc ::obuilder::addCritical {id m p c} {
+    variable T
+    variable keys
+    lassign $c kind detail answer rest
+    set k [newNode $id $m $p [expr {$p / max([dict get $T($id) p], 1e-12)}] critical]
+    set keys([fenKey [dict get $m fen]]) $k
+    dict set T($k) expanded 1
+    dict lappend T($k) comment [list critical $kind $detail]
+    if {$answer eq ""} { return }
+    set at [newNode $k $answer $p 1.0 final]
+    dict set T($at) expanded 1
+    set fen [dict get $answer fen]
+    foreach uci $rest {
+        set r [call play $fen $uci]
+        if {$r eq ""} break
+        set at [newNode $at [evalAnswer {} $uci $r] $p 1.0 final]
+        dict set T($at) expanded 1
+        set fen [lindex $r 1]
+    }
 }
 
 proc ::obuilder::expand {id} {
@@ -827,6 +1130,8 @@ proc ::obuilder::build {provider params rootFen {rootGames 0}} {
     variable fallbacks
     variable E
     variable evalDown
+    variable criticals
+    set criticals 0
     array unset T
     array unset keys
     array unset E
@@ -933,6 +1238,12 @@ proc ::obuilder::nodeComment {nodes id params labels} {
     }
     # A comment word with a translation in `labels` (book) is written as such.
     foreach c [dict get $n comment] {
+        if {[llength $c] == 3 && [lindex $c 0] eq "critical"} {
+            set word crit[string totitle [lindex $c 1]]
+            set w [expr {[dict exists $labels $word] ? [dict get $labels $word] : [lindex $c 1]}]
+            lappend parts "$w: [lindex $c 2]"
+            continue
+        }
         if {[dict exists $labels $c]} { set c [dict get $labels $c] }
         lappend parts $c
     }

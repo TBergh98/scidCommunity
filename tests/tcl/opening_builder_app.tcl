@@ -99,6 +99,17 @@ check "... and ends after 3.Bb5" [string match "r1bqkbnr/pppp1ppp/2n5/1B2p3/4P3/
 ::obuilder::tree::finish
 check "finish releases the state" [expr {![::obuilder::tree::isOpen]}]
 
+# The Elo bands of the expected opponents, on Black's Elo for White.
+set p [::obuilder::params tournament {color w theoryElo 2300 expectedElo 1800}]
+::obuilder::tree::begin $b [sc_pos fen] $p "" 2025
+checkEq "the 1600-1899 band holds the 1800 games" \
+    [lmap m [::obuilder::tree::moves {} "band 1"] {list [dict get $m san] [dict get $m games]}] {{d4 8}}
+checkEq "... the 2500+ band the 2500 game" \
+    [lmap m [::obuilder::tree::moves {e4} "band 4"] {list [dict get $m san] [dict get $m games]}] {{a6 1}}
+checkEq "... nothing below 1600" [::obuilder::tree::moves {} "band 0"] {}
+::obuilder::tree::finish
+set p [::obuilder::params tournament {color w theoryElo 2300 trendYears 3}]
+
 # The node filters are rebuilt from an ancestor once the oldest are dropped.
 set ::obuilder::tree::MAX_FILTERS 2
 ::obuilder::tree::begin $b [sc_pos fen] $p "" 2025
@@ -173,9 +184,9 @@ proc ::lichess_eval::cloudEvalAsync {fen variant mpv callback {group eval}} {
 }
 set f3 "r1bqkbnr/pppp1ppp/2n5/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 2 3"
 set ev [::obuilder::tree::evalFen $f3]
-checkEq "an evaluation for the side to move" [dict get $ev pvs] {{f1b5 22} {f1c4 19}}
+checkEq "an evaluation for the side to move, with its lines" [dict get $ev pvs] {{f1b5 22 {f1b5 g8f6}} {f1c4 19 {f1c4 g8f6}}}
 set ev [::obuilder::tree::evalFen "rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2"]
-checkEq "White's view turned to the mover's (White to move: kept)" [lindex [dict get $ev pvs] 0] {g1f3 -35}
+checkEq "White's view turned to the mover's (White to move: kept)" [lindex [dict get $ev pvs] 0] {g1f3 -35 {g1f3 b8c6}}
 checkEq "a position Lichess does not hold is empty" [::obuilder::tree::evalFen "8/8/8/8/8/8/k7/K7 w - - 0 1"] ""
 set n [llength $::cloudAsked]
 ::obuilder::tree::evalFen $f3

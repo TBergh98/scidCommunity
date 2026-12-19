@@ -20,6 +20,7 @@ namespace eval ::obuilder::ui {
         pCutoff real minGames int minGamesMine int maxPly int maxLines int
         maxReplies int myAlternatives int altFactor real theoryElo int
         trendYears int statComments bool modelGames bool
+        expectedElo int criticals bool
     }
     variable result ""
     variable frac 0.0
@@ -392,7 +393,9 @@ proc ::obuilder::ui::run {} {
     set info [dict create opening [openingName] \
         subtitle [expr {$moves eq "" ? [tr ObuilderFromStart] : $moves}] \
         labels [dict create games [tr ObuilderGames] book [tr ObuilderBookMove] \
-            eval [tr ObuilderEvalMove]]]
+            eval [tr ObuilderEvalMove] critTrap [tr ObuilderCritTrap] \
+            critNatural [tr ObuilderCritNatural] critOnly [tr ObuilderCritOnly] \
+            critError [tr ObuilderCritError]]]
     set frac 0.0
     progressWindow [tr ObuilderTitle] [tr ObuilderSearching] [tr Cancel]
     set code [catch {

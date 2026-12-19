@@ -583,6 +583,16 @@ translate I ObuilderOptTip_statComments {p è la quota di partite dalla posizion
 translate I ObuilderOpt_modelGames {Partite modello}
 translate I ObuilderOptHelp_modelGames {Chiude ogni linea con la partita più forte vinta dal tuo colore (una patta se non c'è una vittoria).}
 translate I ObuilderOptTip_modelGames {Più forte = Elo medio più alto, poi la più recente. Una partita persa non compare mai.}
+translate I ObuilderOpt_expectedElo {Elo atteso degli avversari}
+translate I ObuilderOptHelp_expectedElo {0 = spento. Aggiunge le risposte abituali tra gli avversari attorno a questo Elo: il file diventa più grande.}
+translate I ObuilderOptTip_expectedElo {Una risposta prende la quota più alta tra quella dei giocatori forti e quella degli avversari attesi, quindi nulla di ciò che giocano i forti resta fuori. Gli avversari attesi sono pesati attorno a questo Elo, con una coda lunga verso l'alto. Ogni posizione viene cercata altre cinque volte.}
+translate I ObuilderOpt_criticals {Mosse critiche}
+translate I ObuilderOptHelp_criticals {Con un Elo atteso: le risposte rare che contano hanno una linea corta e marcata.}
+translate I ObuilderOptTip_criticals {Una trappola (chi la gioca segna sopra il proprio Elo), una risposta dove la tua mossa naturale fallisce, una risposta con una sola buona replica, o un errore che vale la pena punire (una vittoria veloce e non ovvia, o una posizione tagliente). Le ultime due usano la cloud eval.}
+translate I ObuilderCritTrap {trappola}
+translate I ObuilderCritNatural {la mossa naturale fallisce}
+translate I ObuilderCritOnly {unica mossa}
+translate I ObuilderCritError {errore}
 translate I ObuilderBuild {Costruisci}
 translate I ObuilderOpenGame {Apri come nuova partita}
 translate I ObuilderCopyPgn {Copia PGN}

@@ -14,7 +14,8 @@
 ###   S(f,<path>)      the filter of the node at <path> (a SAN list)
 ###   S(m,<set>,<path>) the cached answer of `moves`
 ###   S(lru)           the paths whose filters are held, oldest first
-###   S(sets)          set name -> global filter (theory, recent)
+###   S(sets)          set name -> global filter (theory, recent, and
+###                    "band <i>" with params expectedElo)
 ###   S(book)          obr | bin when a book is open in BOOK_SLOT
 ###   S(b,<path>)      the cached answer of `book`
 ### Filters are released by ::obuilder::tree::finish, and the oldest node
@@ -81,6 +82,16 @@ proc ::obuilder::tree::begin {base rootFen params {rootFilter ""} {today ""}} {
     sc_filter search $base $rf header -filter AND \
         -date "[expr {$today - $years + 1}].01.01 $today.12.31"
     dict set S(sets) recent $rf
+    # The Elo bands of the expected opponents, on the opponent's colour.
+    if {[dict exists $params expectedElo] && [dict get $params expectedElo] > 0} {
+        set opp [expr {$side eq "w" ? "belo" : "welo"}]
+        set i 0
+        foreach band $::obuilder::BANDS {
+            lassign $band lo hi
+            dict set S(sets) "band $i" [headerFilter [list -$opp "$lo $hi"]]
+            incr i
+        }
+    }
     if {[dict exists $params book] && [dict get $params book] ne ""} {
         openBook [dict get $params book]
     }
@@ -143,7 +154,7 @@ proc ::obuilder::tree::arrived {fen ok data {err ""}} {
 }
 
 # A parsed reply (::reviewcloud::parse: White's view) as the core's
-# evaluation: {pvs {{uci cp} ...}} with cp for the side to move.
+# evaluation: {pvs {{uci cp pv} ...}} with cp for the side to move.
 proc ::obuilder::tree::toEval {parsed fen} {
     if {$parsed eq ""} { return "" }
     set flip [expr {[dict get $parsed stm] eq "b" ? -1 : 1}]
@@ -151,7 +162,7 @@ proc ::obuilder::tree::toEval {parsed fen} {
     foreach pv [dict get $parsed pvs] {
         lassign $pv moves cp mate
         if {$cp eq ""} { set cp [::movelabels::mateToCp $mate] }
-        lappend pvs [list [lindex $moves 0] [expr {$flip * $cp}]]
+        lappend pvs [list [lindex $moves 0] [expr {$flip * $cp}] $moves]
     }
     return [dict create pvs $pvs]
 }

@@ -25,10 +25,11 @@ proc near {a b {eps 1e-9}} { return [expr {abs($a - $b) < $eps}] }
 
 set root [file normalize [file join [file dirname [info script]] .. ..]]
 source [file join $root tcl utils chessboard.tcl]
+source [file join $root tcl tools comment_facts.tcl]
 source [file join $root tcl tools opening_builder_core.tcl]
 
 # ------------------------------------------------------- synthetic provider ----
-# DB(<set>,<path>) is a list of {san games w d l ?fen? ?perf?}; a missing
+# DB(<set>,<path>) is a list of {san games w d l ?fen? ?perf? ?elo?}; a missing
 # "theory" row falls back to the "all" row, other sets are empty. A synthetic FEN names its position by the
 # path (underscores), so two paths transpose only when a row gives the same
 # fen explicitly.
@@ -49,11 +50,12 @@ proc prov {op args} {
             if {![info exists DB($k)]} { return {} }
             set out {}
             foreach r $DB($k) {
-                lassign $r san g w d l fen perf
+                lassign $r san g w d l fen perf elo
                 if {$fen eq ""} { set fen [fenOf [concat $path [list $san]]] }
                 if {$perf eq ""} { set perf 2400 }
+                if {$elo eq ""} { set elo 2400 }
                 lappend out [dict create san $san uci "" fen $fen games $g \
-                    w $w d $d l $l elo 2400 perf $perf]
+                    w $w d $d l $l elo $elo perf $perf]
             }
             return $out
         }
@@ -559,6 +561,129 @@ set r [build {pCutoff 0.1 minGames 5 minGamesMine 5}]
 set evalDownMode 0
 checkEq "no answer from the service: the build ends, and says so" \
     [list [dict get $r status] [dict get $r notes]] {done EvalDown}
+
+# ---------------------------------------------------- expected opponents ----
+# Band weights: 1 at the target, a normal curve below it that stops at
+# reachBelow, halving every halfAbove points above it.
+set p [::obuilder::params tournament {expectedElo 1500}]
+set ::obuilder::P $p
+check "band weight at the target" {[near [::obuilder::bandWeight 1500 1500] 1.0]}
+check "band weight one sigma below" {[near [::obuilder::bandWeight 1367 1500] [expr {exp(-0.5)}]]}
+checkEq "no weight past reachBelow" [::obuilder::bandWeight 1050 1500] 0.0
+check "the weight halves 200 above" {[near [::obuilder::bandWeight 1700 1500] 0.5]}
+
+# After 1.e4 the strong players answer e5 and c5; among the opponents
+# around 1500 (band 0 only has games) d5 is the usual reply.
+proc kernelBase {} {
+    reset
+    row all {} {{e4 1000 400 300 300}}
+    row all e4 {{e5 600 200 200 200} {c5 300 100 100 100} {d5 60 20 20 20} {Nc6 40 10 10 20}}
+    row "band 0" e4 {{e5 12 4 4 4} {c5 5 2 1 2} {d5 30 10 10 10} {Nc6 3 1 1 1}}
+}
+kernelBase
+set over {pCutoff 0.1 minGames 5 minGamesMine 5 maxLines 10 cloudEval 0}
+set r [build $over]
+checkEq "without expected Elo only the strong players' replies" [kidsSan $r e4] {e5 c5}
+checkEq "no band is asked" [info exists DB(band\ 1,e4)] 0
+set r [build [dict merge $over {expectedElo 1500}]]
+checkEq "expected opponents add their usual reply" [kidsSan $r e4] {e5 d5 c5}
+check "d5 takes the band share" {[near [dict get [nodeAt $r {e4 d5}] p] 0.6]}
+check "e5 keeps the larger share" {[near [dict get [nodeAt $r {e4 e5}] p] 0.6]}
+# Shares are averaged per band: a band with many more games does not
+# outweigh the others.
+row "band 1" e4 {{e5 1000 300 300 400}}
+set ::obuilder::P [::obuilder::params tournament [dict merge $over {expectedElo 1500}]]
+set ::obuilder::T(9) [dict create path e4]
+set ks [::obuilder::kernelShares 9]
+set w0 [::obuilder::bandWeight 1450 1500]
+set w1 [::obuilder::bandWeight 1750 1500]
+check "kernel averages the band shares" {[near [dict get $ks d5] [expr {0.6 * $w0 / ($w0 + $w1)}]]}
+check "kernel shares of a band with many games" {[near [dict get $ks e5] [expr {(0.24 * $w0 + $w1) / ($w0 + $w1)}]]}
+
+# ------------------------------------------------------ critical replies ----
+# 1.e4 and then X, a reply of the 1500 players below the threshold (5% of
+# all games, 2 of 47 in band 0, which is above critFloor * pCutoff).
+set START "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1"
+proc critBase {x {mine {{Nf3 30 15 10 5} {d4 20 4 6 10}}}} {
+    reset
+    row all {} {{e4 1000 400 300 300}}
+    row all e4 [list {e5 600 200 200 200} {c5 300 100 100 100} $x]
+    row "band 0" e4 {{e5 20 7 7 6} {c5 25 8 8 9} {X 2 1 0 1}}
+    row all {e4 X} $mine
+}
+set cover {pCutoff 0.1 minGames 5 minGamesMine 5 maxLines 10 expectedElo 1500 cloudEval 1}
+proc critComment {r} {
+    set n [nodeAt $r {e4 X}]
+    if {$n eq ""} { return <none> }
+    return [::obuilder::nodeComment [dict get $r nodes] [dict get $n id] [dict get $r params] \
+        {critTrap Trap}]
+}
+
+critBase {X 50 10 10 30 {} 1700 1500}
+set r [build $cover]
+checkEq "a trap enters below the threshold" [kidsSan $r e4] {e5 c5 X}
+checkEq "a trap is marked" [critComment $r] {Trap: +200}
+checkEq "the trap's answer is my best scoring move" [kidsSan $r {e4 X}] Nf3
+checkEq "a critical line is short" [kidsSan $r {e4 X Nf3}] {}
+set r [build [dict merge $cover {criticals 0}]]
+checkEq "criticals can be turned off" [kidsSan $r e4] {e5 c5}
+set r [build [dict merge $cover {expectedElo 0}]]
+checkEq "no criticals without expected Elo" [kidsSan $r e4] {e5 c5}
+
+critBase {X 50 10 10 30 {} 1500 1500} {{d4 30 6 6 18} {Nf3 10 6 2 2}}
+set r [build $cover]
+checkEq "the natural answer fails" [critComment $r] {natural: d4 30%}
+checkEq "a better answer is given" [kidsSan $r {e4 X}] Nf3
+
+critBase {X 50 10 10 30 {} 1500 1500}
+set xkey [::obuilder::fenKey [fenOf {e4 X}]]
+set DB(eval,$xkey) {{g1f3 50 {g1f3 g8f6}} {d2d4 -250}}
+set DB(play,g1f3) [list Nf3 [fenOf {e4 X Nf3}]]
+set r [build $cover]
+checkEq "only one move holds" [critComment $r] {only: Nf3}
+checkEq "the only move is the answer" [kidsSan $r {e4 X}] Nf3
+critBase {X 50 10 10 30 {} 1500 1500}
+set DB(eval,$xkey) {{g1f3 50 {g1f3 g8f6}} {d2d4 -150}}
+set DB(play,g1f3) [list Nf3 [fenOf {e4 X Nf3}]]
+set r [build $cover]
+checkEq "a small gap is no only move" [kidsSan $r e4] {e5 c5}
+
+# A mistake: real FENs, so that material and hanging pieces can be read.
+# The win is quick (a rook after three plies) and not a hanging piece.
+set XFEN $START
+set FEN1 "rnbqkbnr/pppppppp/8/8/8/P7/1PPPPPPP/RNBQKBNR b KQkq - 0 1"
+set FEN2 "rnbqkbnr/1ppppppp/p7/8/8/P7/1PPPPPPP/RNBQKBNR w KQkq - 0 2"
+set FEN3 "rnbqkbn1/1ppppppp/p7/8/8/PP6/2PPPPPP/RNBQKBNR b KQq - 0 2"
+proc errorBase {} {
+    critBase [list X 50 10 10 30 $::XFEN 1500 1500]
+    set ::DB(eval,[::obuilder::fenKey $::XFEN]) {{a2a3 300 {a2a3 a7a6 b2b3}} {g1f3 280}}
+    set ::DB(play,a2a3) [list a3 $::FEN1]
+    set ::DB(play,a7a6) [list a6 $::FEN2]
+    set ::DB(play,b2b3) [list b3 $::FEN3]
+}
+errorBase
+set r [build $cover]
+checkEq "a non-trivial quick win is kept" [critComment $r] {error: +3.0}
+checkEq "the line runs to the clear advantage" [kidsSan $r {e4 X a3 a6}] b3
+checkEq "and stops there" [kidsSan $r {e4 X a3 a6 b3}] {}
+errorBase
+set DB(eval,[::obuilder::fenKey $XFEN]) {{a2a3 300 {a2a3 a7a6 b2b4}} {g1f3 280}}
+set DB(play,b2b4) [list b4 "rnbqkbnr/1ppppppp/p7/8/1P6/P7/2PPPPPP/RNBQKBNR b KQkq - 0 2"]
+set r [build $cover]
+checkEq "a slow advantage is left out" [kidsSan $r e4] {e5 c5}
+# A trivial one: the queen on h4 hangs to the knight.
+set HFEN "rnb1kbnr/pppppppp/8/8/7q/5N2/PPPPPPPP/RNBQKB1R w KQkq - 0 1"
+critBase [list X 50 10 10 30 $HFEN 1500 1500]
+set DB(eval,[::obuilder::fenKey $HFEN]) {{f3h4 900 {f3h4}} {d2d4 850}}
+set DB(play,f3h4) [list Nxh4 "rnb1kbnr/pppppppp/8/8/7N/8/PPPPPPPP/RNBQKB1R b KQkq - 0 1"]
+set r [build $cover]
+checkEq "a trivial win is left out" [kidsSan $r e4] {e5 c5}
+# The same, sharp: few games and decisive results.
+critBase [list X 20 10 0 10 $HFEN 1500 1500]
+set DB(eval,[::obuilder::fenKey $HFEN]) {{f3h4 900 {f3h4}} {d2d4 850}}
+set DB(play,f3h4) [list Nxh4 "rnb1kbnr/pppppppp/8/8/7N/8/PPPPPPPP/RNBQKB1R b KQkq - 0 1"]
+set r [build [dict merge $cover {pCutoff 0.05}]]
+checkEq "a sharp position after the refutation is kept" [lindex [split [critComment $r] :] 0] error
 
 # ---------------------------------------------------------------- cancel ----
 reset

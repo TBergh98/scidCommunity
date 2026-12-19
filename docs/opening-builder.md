@@ -116,6 +116,73 @@ searches. Answers are cached by position for the session; "no evaluation"
 or no answer within `EVAL_TIMEOUT_MS` stops the requests for the rest of the
 build, which goes on without them and says so.
 
+## Expected opponents
+
+Off by default (`expectedElo` 0). The strong players' share of a reply
+says what theory is; the expected opponents' share says what you will
+meet. A reply's share is the larger of the two,
+
+    q = max(q_theory, q_kernel)
+
+so the option can only add replies: nothing the strong players play is
+dropped. What grows is the file, which the dialog says.
+
+`q_kernel` comes from five Elo bands of the opponent's colour (`BANDS` in
+the core: below 1600, 1600-1899, 1900-2199, 2200-2499, 2500 and up; the
+provider holds one header filter per band, built once). At each opponent
+node the reply's share is taken inside each band and the shares are
+averaged with the band weights:
+
+    q_kernel(m) = sum_i w_i · n_i(m) / N_i  /  sum_i w_i
+
+over the bands with at least `minGames` games. Averaging shares rather
+than games corrects for the database's make-up: a base full of masters'
+games does not drown the bands near the target. The weight of a band
+centred at `c` for a target `t`:
+
+- below the target, a normal curve, `exp(-(c-t)² / (2·133²))`, and nothing
+  past 400 points (`sigmaBelow`, `reachBelow`);
+- above it a long tail that halves every 200 points (`halfAbove`): stronger
+  opponents than expected are met often enough in open tournaments.
+
+The cost is five more tree searches per opponent position.
+
+## Critical replies
+
+With an expected Elo (and `criticals` on, the default), replies of the
+expected opponents that fall below the threshold can still enter, with a
+short line and a comment naming why. Candidates are the `critCands`
+replies with the largest kernel share whose `p` is at least
+`critFloor × pCutoff` and that have `minGames` games; at most
+`critPerNode` per position and `maxCriticals` per file. The first test
+that holds names the reply:
+
+1. **Trap**: who plays it scores well above their rating:
+   `perf − avgElo ≥ trapPerf` (150) over at least `trapGames` (10) games.
+   Comment `trap: +180`; my answer is my best scoring move.
+2. **The natural answer fails**: my most played answer scores below
+   `naturalScore` (45%) and another answer scores better. Comment
+   `the natural answer fails: Nxe5 38%`; the line gives the better answer.
+3. **Only move** (cloud evaluation): the best line leads the second by at
+   least `onlyGap` (25) win% points, with Lichess' win% of a score,
+   `50 + 50·(2/(1+e^(−0.00368208·cp)) − 1)`. Comment `only move: Nf3`.
+4. **Mistake** (cloud evaluation), only when it is worth the space: the
+   best line gives me at least `errorCp` (200) **and** either
+   - the win is quick and not obvious: I am `quickGain` (2) points of
+     material up within `quickPlies` (6) plies of the best line, or it
+     mates, and the first move neither takes a piece left hanging
+     (`::facts::hangingPieces`, tools/comment_facts.tcl) nor is already
+     the answer played most with a score of 70% or more; or
+   - the position stays sharp after the refutation: another only move two
+     plies down the best line, or at most `sharpGames` (30) games with at
+     least `sharpDecisive` (70%) decisive results.
+
+   The line follows the best line up to the clear advantage, ending on my
+   move. Comment `mistake: +2.5`.
+
+A trivial punishment (a hanging queen taken) stays out. Critical lines are
+not grown further.
+
 ## Parameters
 
 The level fills in every field; changing one shows "Custom".
@@ -134,6 +201,8 @@ The level fills in every field; changing one shows "Custom".
 | Years for Trending | `trendYears` | How many recent years the Trending style looks at. |
 | Model games | `modelGames` | Ends every line with the strongest game won by my side (a draw if none was won). |
 | Statistic comments | `statComments` | Adds `p 12% · 3456 games · 54%` (the mover's score) to every move. |
+| Expected opponents' Elo | `expectedElo` | 0 = off. Adds the replies usual among opponents around this rating; the file gets bigger. |
+| Critical replies | `criticals` | With an expected Elo: rare replies that matter get a short marked line. |
 
 ### Presets
 
