@@ -221,6 +221,7 @@ menuText I ToolsEngineTournament "Torneo fra motori"  0 {Inizia un torneo fra mo
 menuText I ToolsTimeAnalysis "Analisi del tempo" 0 {Mostra il grafico temporale dell'orologio per il gioco corrente}
 menuText I ToolsBookTuning "Raffina il libro delle aperture" 5 {Raffina il libro delle aperture}
 menuText I ToolsCtgConvert "Converti CTG in OBR..." 0 {Converti un libro ChessBase CTG in un libro OpenBook Rich (.obr).}
+menuText I ToolsOpeningBuilder "Costruttore di aperture..." 0 {Costruisci lo scheletro di un repertorio dalla posizione sulla scacchiera: le linee da studiare, in una partita con varianti}
 menuText I ToolsRapidAnnotate "Annota dal grafico del punteggio" 0 {Scrivi le valutazioni e le annotazioni del grafico del punteggio del motore nel gioco corrente (Ctrl+Shift+A)}
 menuText I ToolsDownloadTWIC "Scarica partite TWIC" 0 {Scarica le ultime partite The Week In Chess (TWIC)}
 menuText I ToolsConnectHardware "Connetti dispositivo" 0 {Connette un dispositivo esterno}
@@ -499,6 +500,68 @@ translate I LichessPuzzlesClock {Orologio}
 translate I LichessPuzzlesRated {Valutato}
 translate I LichessPuzzlesGame {Gioco}
 translate I LichessPuzzlesNoNew {Nessun nuovo puzzle trovato per queste impostazioni.\n\nProva a cambiare il tema, la difficoltà o il colore del puzzle.}
+# Opening Builder (tcl/tools/opening_builder_ui.tcl)
+translate I ObuilderTitle {Costruttore di aperture}
+translate I ObuilderIntro {Costruisce dalla posizione sulla scacchiera le linee essenziali da studiare, in una partita con varianti: le tue mosse sono quelle scelte dai giocatori forti, le risposte dell'avversario quelle che è probabile incontrare.}
+translate I ObuilderRepertoire {Repertorio}
+translate I ObuilderLevel {Livello}
+translate I ObuilderLevelTip {Quanto diventa grande il file. Ogni livello riempie i campi Avanzate; Principiante e Torneo sono tarati sugli Opening survey di ChessBase, Club e Maestro sono provvisori.}
+translate I ObuilderLevel_beginner {Principiante}
+translate I ObuilderLevel_club {Club}
+translate I ObuilderLevel_tournament {Torneo}
+translate I ObuilderLevel_master {Maestro}
+translate I ObuilderCustom {Personalizzato}
+translate I ObuilderStyle {Stile delle tue mosse}
+translate I ObuilderStyle_main {Linee principali}
+translate I ObuilderStyleDesc_main {Le mosse più giocate dai giocatori forti}
+translate I ObuilderStyleTip_main {A ogni tua mossa, quella giocata più spesso nelle partite in cui il tuo colore ha almeno l'Elo teoria.}
+translate I ObuilderSources {Fonti}
+translate I ObuilderDatabase {Database di riferimento}
+translate I ObuilderDatabaseTip {Le partite da cui vengono le statistiche. Si sceglie prima il database di una finestra Albero aperta.}
+translate I ObuilderAdvanced {Avanzate}
+translate I ObuilderOpt_pCutoff {Soglia di probabilità}
+translate I ObuilderOptHelp_pCutoff {Una risposta avversaria entra solo se la posizione si raggiunge in almeno questa quota di partite dalla posizione di partenza. Più bassa = file più grande.}
+translate I ObuilderOptTip_pCutoff {La quota conta solo le scelte dell'avversario: le tue mosse non la riducono. 0,08 dà poche linee corte, 0,012 il file di un giocatore di torneo.}
+translate I ObuilderOpt_minGames {Partite minime}
+translate I ObuilderOptHelp_minGames {Sotto questo numero di partite le percentuali non sono affidabili: la linea si ferma.}
+translate I ObuilderOptTip_minGames {Contate nel database di riferimento per la posizione a cui arriva la linea.}
+translate I ObuilderOpt_minGamesMine {Partite minime per le tue mosse}
+translate I ObuilderOptHelp_minGamesMine {Una tua mossa è candidata solo se i giocatori forti l'hanno giocata almeno tante volte.}
+translate I ObuilderOptTip_minGamesMine {Se nessuna mossa ci arriva tra le partite dei forti, si usano tutte le partite del database.}
+translate I ObuilderOpt_maxPly {Profondità massima}
+translate I ObuilderOptHelp_maxPly {Semimosse oltre la posizione di partenza.}
+translate I ObuilderOptTip_maxPly {Una linea che si ferma quando tocca a te riceve comunque la tua mossa in fondo.}
+translate I ObuilderOpt_maxLines {Linee massime}
+translate I ObuilderOptHelp_maxLines {Tetto al numero di linee: restano le più probabili.}
+translate I ObuilderOptTip_maxLines {Le linee crescono partendo dalla posizione più probabile, così il tetto taglia le più rare, ovunque siano.}
+translate I ObuilderOpt_maxReplies {Risposte per posizione}
+translate I ObuilderOptHelp_maxReplies {Quante risposte avversarie al massimo per ogni posizione.}
+translate I ObuilderOptTip_maxReplies {Vengono prima le risposte più giocate.}
+translate I ObuilderOpt_myAlternatives {Tue alternative}
+translate I ObuilderOptHelp_myAlternatives {Seconde scelte per la tua parte, accanto alla mossa principale.}
+translate I ObuilderOptTip_myAlternatives {0 = una sola mossa. Un'alternativa parte con la probabilità moltiplicata per il peso qui sotto, quindi le sue linee sono più corte.}
+translate I ObuilderOpt_altFactor {Peso delle alternative}
+translate I ObuilderOptHelp_altFactor {Tra 0 e 1: più è basso, più sono corte le linee delle seconde scelte.}
+translate I ObuilderOptTip_altFactor {La probabilità di un'alternativa è quella della posizione per questo peso.}
+translate I ObuilderOpt_theoryElo {Elo teoria}
+translate I ObuilderOptHelp_theoryElo {Chi conta come "forte" per scegliere le tue mosse.}
+translate I ObuilderOptTip_theoryElo {Le tue mosse si scelgono tra le partite in cui il tuo colore ha almeno questo Elo.}
+translate I ObuilderOpt_trendYears {Anni per Di tendenza}
+translate I ObuilderOptHelp_trendYears {Quanti anni recenti guarda lo stile Di tendenza.}
+translate I ObuilderOptTip_trendYears {Contati a ritroso dall'anno in corso, tra le partite dei giocatori forti.}
+translate I ObuilderOpt_statComments {Commenti statistici}
+translate I ObuilderOptHelp_statComments {Aggiunge a ogni mossa p, partite e punteggio.}
+translate I ObuilderOptTip_statComments {p è la quota di partite dalla posizione di partenza che arrivano alla mossa; il punteggio è di chi muove.}
+translate I ObuilderBuild {Costruisci}
+translate I ObuilderOpenGame {Apri come nuova partita}
+translate I ObuilderCopyPgn {Copia PGN}
+translate I ObuilderSavePgn {Salva PGN...}
+translate I ObuilderSearching {Ricerca nel database...}
+translate I ObuilderProgress {Posizioni: %s, linee: %s}
+translate I ObuilderCancelled {Annullato}
+translate I ObuilderSummary {%s linee, %s mosse, profondità %s semimosse}
+translate I ObuilderFromStart {Dalla posizione iniziale}
+translate I ObuilderGames {partite}
 # Woodpecker Method trainer (tcl/tools/woodpecker_ui.tcl)
 translate I WoodpeckerTitle {Metodo del Picchio}
 translate I WoodpeckerColName {Set}

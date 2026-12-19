@@ -212,7 +212,8 @@ proc ::obuilder::tree::provider {op args} {
 # Builds a skeleton from the board position of the current game on
 # database `base`. Returns the core's result with the PGN added (key pgn).
 #   params   the core's parameters
-#   info     extra header fields for ::obuilder::pgn (opening, subtitle)
+#   info     extra header fields for ::obuilder::pgn (opening, subtitle),
+#            and labels, its translations for the comments
 #   progress command prefix called with the core's progress dict; returns 0
 #            to cancel
 #   rootFilter  see ::obuilder::tree::begin
@@ -232,7 +233,8 @@ proc ::obuilder::tree::run {base params {info {}} {progress ""} {rootFilter ""}}
         if {![dict exists $info date]} {
             dict set info date [clock format [clock seconds] -format %Y.%m.%d]
         }
-        dict set res pgn [::obuilder::pgn $res $info]
+        set labels [expr {[dict exists $info labels] ? [dict get $info labels] : {}}]
+        dict set res pgn [::obuilder::pgn $res $info $labels]
         set res
     } res opts]
     finish

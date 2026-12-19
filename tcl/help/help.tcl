@@ -208,6 +208,7 @@ set helpText(Index) {<h1>scidCommunity Help Topic Index</h1>
   <h3>O</h3>
   <ul>
   <li><a ECO>Opening classification (ECO)</a></li>
+  <li><a OpeningBuilder>Opening Builder</a></li>
   <li><a Reports Opening>Opening report</a> window</li>
   <li><a OpeningTrainer>Training: Openings</a></li>
   <li><a Options>Options</a></li>
@@ -6402,4 +6403,48 @@ set helpText(CQL) {<h1>Chess Query Language (CQL)</h1>
   </ul>
 
   <p><footer>(Updated: scidCommunity, November 2026)</footer></p>
+}
+
+set helpTitle(OpeningBuilder) "Opening Builder"
+set helpText(OpeningBuilder) {<h1>Opening Builder</h1>
+  <p>
+  <b>Tools: Opening Builder</b> builds, from the board position, the
+  essential lines of a repertoire as one game with variations, in the
+  spirit of ChessBase's opening surveys. Open it on the position where
+  your opening starts to branch.
+  </p>
+  <h3>How the lines are chosen</h3>
+  <ul>
+  <li>Your moves are the ones played most in the games where your side is
+  rated at least the <b>theory Elo</b>.</li>
+  <li>An opponent's reply enters when the share of games from the
+  starting position that reaches it (counting only the opponent's
+  choices: your moves do not reduce it) is at least the <b>probability
+  threshold</b>, and it rests on at least the <b>minimum games</b>.</li>
+  <li>The most probable positions are grown first, so the <b>maximum
+  lines</b> cap cuts the rarest lines.</li>
+  <li>Every line ends with your move.</li>
+  <li>A move order that reaches a position already in the file stops
+  with a comment such as <b>-> 7.Bb2 Nc6</b>, the line it joins.</li>
+  </ul>
+  <h3>The dialog</h3>
+  <p>
+  Choose your colour, the <b>level</b> (it fills in the Advanced fields:
+  Beginner gives a few short lines, Master a large file) and the
+  <b>style</b> of your moves. The reference database is the one of an
+  open <a Tree>Tree window</a> if there is one. Each field in
+  <b>Advanced</b> has a line of explanation and a tooltip; changing one
+  shows "Custom".
+  </p>
+  <p>
+  When the file is built, <b>Open as new game</b> puts it in the
+  <a Clipbase>Clipbase</a>, <b>Copy PGN</b> puts it on the clipboard and
+  <b>Save PGN</b> writes it to a file. From the Clipbase it can fill a
+  <a TreeMasks>Tree mask</a>.
+  </p>
+  <p>
+  The full description, the formulas and how the levels were tuned are in
+  <b>docs/opening-builder.md</b> in the source tree.
+  </p>
+  <p><footer>(Updated: scidCommunity, December 2026)</footer></p>
 }

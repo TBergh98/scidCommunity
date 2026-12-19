@@ -50,7 +50,7 @@ namespace eval ::obuilder {
     }
     variable DEFAULTS {
         color w level tournament style main
-        maxReplies 8 myAlternatives 0 altFactor 0.3
+        maxReplies 8 myAlternatives 0 altFactor 0.3 trendYears 5
         statComments 0
     }
     # Names written into the Event tag, the way ChessBase spells its surveys.
@@ -65,6 +65,12 @@ proc ::obuilder::params {level {over {}}} {
     variable DEFAULTS
     if {![dict exists $PRESETS $level]} { error "unknown level \"$level\"" }
     return [dict merge $DEFAULTS [dict get $PRESETS $level] [dict create level $level] $over]
+}
+
+# The styles that pick my moves, in the order the dialog shows them.
+proc ::obuilder::styleList {} {
+    variable STYLE_NAMES
+    return [dict keys $STYLE_NAMES]
 }
 
 proc ::obuilder::levels {} {

@@ -1,0 +1,391 @@
+### opening_builder_ui.tcl: Opening Builder - the dialog (Tools menu).
+### Copyright (C) 2026 Tommaso Bergamasco
+### SPDX-License-Identifier: GPL-2.0-or-later
+###
+### Colour, level and style on top; the database (and, when there, book and
+### cloud evaluation) beside them; every parameter of the core in a closed
+### Advanced box, each with a line of explanation and a tooltip. The build
+### runs ::obuilder::tree::run on the board position; the result can be
+### opened as a game in the Clipbase, copied or saved as PGN.
+
+namespace eval ::obuilder::ui {
+    variable W .obuilderWin
+    # The dialog's fields; the Advanced ones are the core's parameter names.
+    variable opt
+    array set opt {color w level tournament style main base "" custom 0}
+    # Advanced fields in the order they are shown, with the kind of entry.
+    variable ADVANCED {
+        pCutoff real minGames int minGamesMine int maxPly int maxLines int
+        maxReplies int myAlternatives int altFactor real theoryElo int
+        trendYears int statComments bool
+    }
+    variable result ""
+    variable frac 0.0
+    # Set while a preset writes the fields, so the traces do not take that
+    # for a change by hand.
+    variable loading 0
+}
+
+proc ::obuilder::ui::open {} {
+    variable W
+    variable opt
+    if {[winfo exists $W]} {
+        raise $W
+        focus $W
+        return
+    }
+    if {$opt(base) eq "" || $opt(base) ni [sc_base list]} { set opt(base) [defaultBase] }
+    loadPreset $opt(level)
+    build
+}
+
+# The database of an open Tree window, else the current one.
+proc ::obuilder::ui::defaultBase {} {
+    set cur [sc_base current]
+    if {[winfo exists .treeWin$cur]} { return $cur }
+    foreach b [sc_base list] {
+        if {[winfo exists .treeWin$b]} { return $b }
+    }
+    return $cur
+}
+
+proc ::obuilder::ui::baseLabel {b} {
+    set name [file tail [sc_base filename $b]]
+    if {$b == $::clipbase_db} { set name [tr Clipbase] }
+    return "$b: $name"
+}
+
+proc ::obuilder::ui::loadPreset {level} {
+    variable opt
+    variable ADVANCED
+    variable loading
+    set p [::obuilder::params $level]
+    set loading 1
+    foreach {k kind} $ADVANCED { set opt($k) [dict get $p $k] }
+    set loading 0
+    set opt(custom) 0
+}
+
+proc ::obuilder::ui::fieldChanged {args} {
+    variable loading
+    variable opt
+    if {!$loading} { set opt(custom) 1 }
+}
+
+proc ::obuilder::ui::build {} {
+    variable W
+    variable opt
+    variable ADVANCED
+    win::createDialog $W
+    wm title $W [tr ObuilderTitle]
+    wm protocol $W WM_DELETE_WINDOW [list destroy $W]
+    set f [ttk::frame $W.f -padding 10]
+    grid $f -sticky news
+    grid columnconfigure $W 0 -weight 1
+    grid rowconfigure $W 0 -weight 1
+
+    ttk::label $f.intro -text [tr ObuilderIntro] -wraplength 640 -justify left
+    grid $f.intro -row 0 -column 0 -columnspan 3 -sticky w -pady {0 8}
+
+    # Left: whose repertoire, how deep.
+    set l [ttk::labelframe $f.side -text [tr ObuilderRepertoire] -padding 8]
+    ttk::radiobutton $l.w -text [tr White] -variable ::obuilder::ui::opt(color) -value w
+    ttk::radiobutton $l.b -text [tr Black] -variable ::obuilder::ui::opt(color) -value b
+    ttk::label $l.levl -text [tr ObuilderLevel]
+    set names {}
+    foreach lv [::obuilder::levels] { lappend names [tr ObuilderLevel_$lv] }
+    ttk::combobox $l.level -state readonly -width 14 -values $names
+    $l.level current [lsearch -exact [::obuilder::levels] $opt(level)]
+    bind $l.level <<ComboboxSelected>> [list ::obuilder::ui::levelPicked $l.level]
+    ttk::label $l.custom -textvariable ::obuilder::ui::customText -foreground gray40
+    ::utils::tooltip::Set $l.level [tr ObuilderLevelTip]
+    grid $l.w $l.b -sticky w
+    grid $l.levl -columnspan 2 -sticky w -pady {8 0}
+    grid $l.level -columnspan 2 -sticky we
+    grid $l.custom -columnspan 2 -sticky w
+    grid $l -row 1 -column 0 -sticky news -padx {0 8}
+
+    # Centre: the style cards, two rows facing each other.
+    set s [ttk::labelframe $f.styles -text [tr ObuilderStyle] -padding 8]
+    set i 0
+    foreach st [::obuilder::styleList] {
+        set c [ttk::frame $s.c$st -padding 4 -relief groove -borderwidth 1]
+        ttk::radiobutton $c.r -text [tr ObuilderStyle_$st] \
+            -variable ::obuilder::ui::opt(style) -value $st
+        ttk::label $c.d -text [tr ObuilderStyleDesc_$st] -wraplength 170 \
+            -justify left -foreground gray30
+        grid $c.r -sticky w
+        grid $c.d -sticky w -padx {18 0}
+        foreach w [list $c $c.r $c.d] {
+            ::utils::tooltip::Set $w [tr ObuilderStyleTip_$st]
+            bind $w <Button-1> [list set ::obuilder::ui::opt(style) $st]
+        }
+        grid $c -row [expr {$i / 3}] -column [expr {$i % 3}] -sticky news -padx 2 -pady 2
+        incr i
+    }
+    grid $s -row 1 -column 1 -sticky news
+
+    # Right: where the facts come from.
+    set r [ttk::labelframe $f.src -text [tr ObuilderSources] -padding 8]
+    ttk::label $r.dbl -text [tr ObuilderDatabase]
+    ttk::combobox $r.db -state readonly -width 22
+    fillBases $r.db
+    bind $r.db <<ComboboxSelected>> [list ::obuilder::ui::basePicked $r.db]
+    ::utils::tooltip::Set $r.db [tr ObuilderDatabaseTip]
+    grid $r.dbl -sticky w
+    grid $r.db -sticky we
+    grid $r -row 1 -column 2 -sticky news -padx {8 0}
+    sourceWidgets $r
+
+    # Advanced, closed: one row per parameter with its explanation below.
+    set a [ttk::frame $f.adv]
+    ttk::checkbutton $a.toggle -style Toolbutton -text "\u25b8 [tr ObuilderAdvanced]" \
+        -command [list ::obuilder::ui::toggleAdvanced $a]
+    grid $a.toggle -sticky w
+    set g [ttk::frame $a.g -padding {12 4 0 0}]
+    set i 0
+    foreach {k kind} $ADVANCED {
+        set row [expr {($i / 2) * 2}]
+        set col [expr {($i % 2) * 2}]
+        if {$kind eq "bool"} {
+            ttk::checkbutton $g.$k -text [tr ObuilderOpt_$k] -variable ::obuilder::ui::opt($k)
+            grid $g.$k -row $row -column $col -columnspan 2 -sticky w -padx {0 16}
+        } else {
+            ttk::label $g.l$k -text [tr ObuilderOpt_$k]
+            ttk::entry $g.$k -width 8 -textvariable ::obuilder::ui::opt($k) \
+                -validate key -validatecommand [list ::obuilder::ui::validNumber %P $kind]
+            grid $g.l$k -row $row -column $col -sticky w
+            grid $g.$k -row $row -column [expr {$col + 1}] -sticky w -padx {4 16}
+        }
+        ttk::label $g.h$k -text [tr ObuilderOptHelp_$k] -wraplength 300 -justify left \
+            -foreground gray40
+        grid $g.h$k -row [expr {$row + 1}] -column $col -columnspan 2 -sticky nw -pady {0 6} -padx {0 16}
+        foreach w [list $g.$k $g.h$k] { ::utils::tooltip::Set $w [tr ObuilderOptTip_$k] }
+        if {[winfo exists $g.l$k]} { ::utils::tooltip::Set $g.l$k [tr ObuilderOptTip_$k] }
+        trace add variable ::obuilder::ui::opt($k) write ::obuilder::ui::fieldChanged
+        incr i
+    }
+    grid $a -row 2 -column 0 -columnspan 3 -sticky we -pady {8 0}
+
+    # Bottom: the result and what to do with it.
+    set b [ttk::frame $f.bottom]
+    ttk::label $b.summary -textvariable ::obuilder::ui::summaryText
+    ttk::button $b.build -text [tr ObuilderBuild] -command ::obuilder::ui::run
+    ttk::button $b.open -text [tr ObuilderOpenGame] -command ::obuilder::ui::openGame -state disabled
+    ttk::button $b.copy -text [tr ObuilderCopyPgn] -command ::obuilder::ui::copyPgn -state disabled
+    ttk::button $b.save -text [tr ObuilderSavePgn] -command ::obuilder::ui::savePgn -state disabled
+    ttk::button $b.help -text [tr Help] -command {helpWindow OpeningBuilder}
+    ttk::button $b.close -text [tr Close] -command [list destroy $W]
+    grid $b.summary -row 0 -column 0 -columnspan 6 -sticky w -pady {0 6}
+    grid $b.build $b.open $b.copy $b.save x $b.help $b.close -row 1 -padx 2
+    grid columnconfigure $b 4 -weight 1
+    grid $b -row 3 -column 0 -columnspan 3 -sticky we -pady {10 0}
+    grid columnconfigure $f 1 -weight 1
+
+    trace add variable ::obuilder::ui::opt(custom) write ::obuilder::ui::showCustom
+    showCustom
+    set ::obuilder::ui::summaryText ""
+    bind $W <Destroy> [list ::obuilder::ui::destroyed %W]
+}
+
+# The book and cloud evaluation rows; filled in by the files that add them.
+proc ::obuilder::ui::sourceWidgets {r} {}
+
+proc ::obuilder::ui::destroyed {w} {
+    variable W
+    if {$w ne $W} { return }
+    foreach {k kind} $::obuilder::ui::ADVANCED {
+        trace remove variable ::obuilder::ui::opt($k) write ::obuilder::ui::fieldChanged
+    }
+    trace remove variable ::obuilder::ui::opt(custom) write ::obuilder::ui::showCustom
+}
+
+proc ::obuilder::ui::showCustom {args} {
+    variable opt
+    set ::obuilder::ui::customText [expr {$opt(custom) ? [tr ObuilderCustom] : ""}]
+}
+
+proc ::obuilder::ui::toggleAdvanced {a} {
+    if {[winfo ismapped $a.g]} {
+        grid remove $a.g
+        $a.toggle configure -text "\u25b8 [tr ObuilderAdvanced]"
+    } else {
+        grid $a.g -sticky we
+        $a.toggle configure -text "\u25be [tr ObuilderAdvanced]"
+    }
+}
+
+proc ::obuilder::ui::validNumber {v kind} {
+    if {$v eq ""} { return 1 }
+    if {$kind eq "int"} { return [string is digit $v] }
+    return [regexp {^[0-9]*[.]?[0-9]*$} $v]
+}
+
+proc ::obuilder::ui::levelPicked {cb} {
+    variable opt
+    set opt(level) [lindex [::obuilder::levels] [$cb current]]
+    loadPreset $opt(level)
+}
+
+proc ::obuilder::ui::fillBases {cb} {
+    variable opt
+    set bases [sc_base list]
+    $cb configure -values [lmap b $bases { baseLabel $b }]
+    set i [lsearch -exact $bases $opt(base)]
+    if {$i >= 0} { $cb current $i }
+}
+
+proc ::obuilder::ui::basePicked {cb} {
+    variable opt
+    set opt(base) [lindex [sc_base list] [$cb current]]
+}
+
+# The parameters for the core from the dialog's fields. A field left empty
+# takes the level's value.
+proc ::obuilder::ui::params {} {
+    variable opt
+    variable ADVANCED
+    set preset [::obuilder::params $opt(level)]
+    set over [dict create color $opt(color) style $opt(style)]
+    foreach {k kind} $ADVANCED {
+        set v [string trim $opt($k)]
+        if {$v eq "" || ($kind ne "bool" && ![string is double -strict $v])} {
+            set v [dict get $preset $k]
+        }
+        dict set over $k $v
+    }
+    return [::obuilder::params $opt(level) $over]
+}
+
+# The opening's name at the board position: the ECO book's entry of the
+# last position of the game's moves up to here that has one.
+proc ::obuilder::ui::openingName {} {
+    set name ""
+    sc_game push copyfast
+    catch {
+        while {1} {
+            set name [sc_game info ECO]
+            if {$name ne "" || [sc_pos isAt start]} break
+            sc_move back
+        }
+    }
+    sc_game pop
+    return $name
+}
+
+# The Tree window's filter of `base` when it was refreshed on the board
+# position, else "" (the provider then searches the root itself).
+proc ::obuilder::ui::treeFilter {base} {
+    if {![winfo exists .treeWin$base] || $base != [sc_base current]} { return "" }
+    if {![info exists ::tree(lastFen$base)]} { return "" }
+    if {$::tree(stale$base) || !$::tree(allgames$base)} { return "" }
+    if {[::obuilder::fenKey $::tree(lastFen$base)] ne [::obuilder::fenKey [sc_pos fen]]} { return "" }
+    return tree
+}
+
+# The core's progress callback: the phase in the window's text, the share of
+# the queue done on its bar; 0 once Cancel was pressed.
+proc ::obuilder::ui::progress {d} {
+    variable frac
+    set done [expr {[dict get $d nodes] - [dict get $d queued]}]
+    set f [expr {$done / double(max(1, [dict get $d nodes]))}]
+    if {$f > $frac} { set frac $f }
+    changeProgressWindow [format [tr ObuilderProgress] [dict get $d nodes] [dict get $d lines]]
+    if {[catch { ::progressCallBack $frac }] || $::progressCanvas(cancel)} { return 0 }
+    return 1
+}
+
+proc ::obuilder::ui::run {} {
+    variable W
+    variable opt
+    variable result
+    variable frac
+    if {$opt(base) ni [sc_base list]} {
+        set opt(base) [defaultBase]
+        fillBases $W.f.src.db
+    }
+    set params [params]
+    set base $opt(base)
+    set moves [sc_game moves]
+    set info [dict create opening [openingName] \
+        subtitle [expr {$moves eq "" ? [tr ObuilderFromStart] : $moves}] \
+        labels [dict create games [tr ObuilderGames]]]
+    set frac 0.0
+    progressWindow [tr ObuilderTitle] [tr ObuilderSearching] [tr Cancel]
+    set code [catch {
+        ::obuilder::tree::run $base $params $info ::obuilder::ui::progress [treeFilter $base]
+    } res opts]
+    closeProgressWindow true
+    if {$code} {
+        if {[info exists ::ERROR::UserCancel] && $::errorCode == $::ERROR::UserCancel} {
+            set ::obuilder::ui::summaryText [tr ObuilderCancelled]
+            return
+        }
+        tk_messageBox -parent $W -icon error -type ok -title [tr ObuilderTitle] -message $res
+        return
+    }
+    set result $res
+    set s [::obuilder::summary $res]
+    set text [format [tr ObuilderSummary] [dict get $s lines] [dict get $s nodes] [dict get $s depth]]
+    if {[dict get $res status] eq "cancelled"} { append text " \u2014 " [tr ObuilderCancelled] }
+    foreach note [resultNotes $res] { append text "\n" $note }
+    set ::obuilder::ui::summaryText $text
+    set state [expr {[dict get $s nodes] ? "normal" : "disabled"}]
+    foreach b {open copy save} { $W.f.bottom.$b configure -state $state }
+}
+
+# Lines shown under the summary (a style that fell back, a source that did
+# not answer); the core's result carries them as notes.
+proc ::obuilder::ui::resultNotes {res} {
+    set out {}
+    if {[dict exists $res notes]} {
+        foreach n [dict get $res notes] { lappend out [tr Obuilder$n] }
+    }
+    return $out
+}
+
+proc ::obuilder::ui::openGame {} {
+    variable result
+    if {$result eq ""} { return }
+    ::file::SwitchToBase $::clipbase_db
+    if {[::game::Clear] eq "cancel"} { return }
+    if {[catch {
+        sc_game import [dict get $result pgn]
+        sc_game save 0 $::clipbase_db
+        sc_game load [sc_base numGames $::clipbase_db]
+    } err]} {
+        tk_messageBox -icon error -type ok -title [tr ObuilderTitle] -message $err
+        return
+    }
+    ::notify::GameChanged
+    ::notify::DatabaseModified $::clipbase_db
+}
+
+proc ::obuilder::ui::copyPgn {} {
+    variable result
+    if {$result eq ""} { return }
+    ::utils::setClipboardText [dict get $result pgn]
+}
+
+# Writes the PGN to a temporary file next to the target and renames it over
+# the target, so a failed write never leaves half a file there.
+proc ::obuilder::ui::savePgn {} {
+    variable W
+    variable result
+    if {$result eq ""} { return }
+    set file [tk_getSaveFile -parent $W -title [tr ObuilderSavePgn] \
+        -defaultextension .pgn -filetypes {{PGN {.pgn}} {All {*}}}]
+    if {$file eq ""} { return }
+    set tmp "$file.tmp[pid][clock clicks]"
+    if {[catch {
+        set fd [::open $tmp {WRONLY CREAT EXCL}]
+        fconfigure $fd -encoding utf-8
+        puts -nonewline $fd [dict get $result pgn]
+        ::close $fd
+        file rename -force $tmp $file
+    } err]} {
+        catch { ::close $fd }
+        catch { file delete $tmp }
+        tk_messageBox -parent $W -icon error -type ok -title [tr ObuilderTitle] -message $err
+    }
+}
