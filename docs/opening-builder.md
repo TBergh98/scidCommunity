@@ -283,8 +283,9 @@ Two scores, on the nodes below the root:
 | Enriched files (5) | Tournament | 0.16 | 0.43 | 0.68 |
 | ChessBase Tournament surveys (9) | Tournament | 0.20 | 0.60 | 0.67 |
 
-The old presets (0.08 / 16 plies / 8 lines and 0.012 / 30 / 30) scored
-0.43 and 0.12 node Jaccard. "Bound" is the best node Jaccard any fixed
+The old presets (0.08 / 16 plies / 8 lines and 0.012 / 30 / 30, lines
+stopping at the threshold) scored 0.49 and 0.12 node Jaccard, 0.79 and 0.64
+reply F1. "Bound" is the best node Jaccard any fixed
 depth could reach with the survey's own branching: lines cut or grown to
 one depth. The surveys' lines do not end at a depth, a `p` or a number of
 games (no threshold on any of them separates the last move of a line from
