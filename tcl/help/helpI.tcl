@@ -203,6 +203,7 @@ set helpText(I,Index) {<h1>scidIndice degli argomenti della guida della communit
   <h3>O</h3>
   <ul>
   <li><a ECO>Classificazione di apertura (ECO)</a></li>
+  <li><a OpeningBuilder>Costruttore di aperture</a></li>
   <li><a Reports Opening>Finestra rapporto di apertura</a></li>
   <li><a OpeningTrainer>Formazione: Aperture</a></li>
   <li><a Options>Opzioni</a></li>
@@ -4867,3 +4868,46 @@ set helpText(I,Metadata) {<h1>Metadati del centro di Dublino</h1>
   <p><footer>(Aggiornato: scidCommunity, aprile 2026)</footer></p>
 }
 
+set helpTitle(I,OpeningBuilder) "Costruttore di aperture"
+set helpText(I,OpeningBuilder) {<h1>Costruttore di aperture</h1>
+  <p>
+  <b>Strumenti: Costruttore di aperture</b> costruisce dalla posizione
+  sulla scacchiera le linee essenziali di un repertorio, in una partita
+  con varianti, sul modello degli Opening survey di ChessBase. Aprilo
+  sulla posizione in cui la tua apertura comincia a ramificarsi.
+  </p>
+  <h3>Come si scelgono le linee</h3>
+  <ul>
+  <li>Le tue mosse sono le più giocate nelle partite in cui il tuo colore
+  ha almeno l'<b>Elo teoria</b>.</li>
+  <li>Una risposta avversaria entra se la quota di partite dalla
+  posizione di partenza che la raggiunge (contando solo le scelte
+  dell'avversario: le tue mosse non la riducono) è almeno la <b>soglia di
+  probabilità</b>, e se ha almeno le <b>partite minime</b>.</li>
+  <li>Le posizioni più probabili crescono per prime, così il tetto delle
+  <b>linee massime</b> taglia le linee più rare.</li>
+  <li>Ogni linea finisce con una tua mossa.</li>
+  <li>Un ordine di mosse che arriva a una posizione già nel file si ferma
+  con un commento come <b>-> 7.Bb2 Nc6</b>, la linea a cui si unisce.</li>
+  </ul>
+  <h3>Il dialogo</h3>
+  <p>
+  Scegli il colore, il <b>livello</b> (riempie i campi Avanzate:
+  Principiante dà poche linee corte, Maestro un file grande) e lo
+  <b>stile</b> delle tue mosse. Il database di riferimento è quello di una
+  <a Tree>finestra Albero</a> aperta, se c'è. Ogni campo delle
+  <b>Avanzate</b> ha una riga di spiegazione e un tooltip; se ne cambi
+  uno compare "Personalizzato".
+  </p>
+  <p>
+  A file costruito, <b>Apri come nuova partita</b> lo mette nella
+  <a Clipbase>Clipbase</a>, <b>Copia PGN</b> lo copia negli appunti e
+  <b>Salva PGN</b> lo scrive in un file. Dalla Clipbase può riempire una
+  <a TreeMasks>maschera dell'Albero</a>.
+  </p>
+  <p>
+  La descrizione completa, le formule e la taratura dei livelli sono in
+  <b>docs/opening-builder.md</b> nei sorgenti.
+  </p>
+  <p><footer>(Aggiornato: scidCommunity, dicembre 2026)</footer></p>
+}
