@@ -139,7 +139,7 @@ proc kidsSan {res path} {
 
 # ---------------------------------------------------------------- params ----
 set p [::obuilder::params beginner]
-checkEq "a preset fills the cutoff" [dict get $p pCutoff] 0.08
+checkEq "a preset fills the cutoff" [dict get $p pCutoff] 0.1
 checkEq "... and keeps the defaults" [dict get $p maxReplies] 8
 checkEq "a changed field wins over the preset" [dict get [::obuilder::params club {minGames 2}] minGames] 2
 check "an unknown level is refused" {[catch {::obuilder::params bogus}]}
@@ -181,6 +181,24 @@ set r [build {pCutoff 0.25 minGames 5 minGamesMine 5}]
 checkEq "0.5 x 0.6 passes 0.25" [kidsSan $r {e4 e5 Nf3}] Nc6
 check "... with p 0.3" {[near [dict get [nodeAt $r {e4 e5 Nf3 Nc6}] p] 0.3]}
 checkEq "0.5 x 0.4 does not" [nodeAt $r {e4 e5 Nf3 d6}] ""
+
+# Below the cutoff a line goes on with the most played reply (extendMain),
+# until minGames stops it; it never branches there.
+reset
+row all {} {{e4 900 0 0 0}}
+row all e4 {{e5 500 0 0 0} {c5 500 0 0 0}}
+row all {e4 e5} {{Nf3 500 0 0 0}}
+row all {e4 e5 Nf3} {{Nc6 300 0 0 0} {d6 200 0 0 0}}
+row all {e4 e5 Nf3 Nc6} {{Bb5 200 0 0 0}}
+row all {e4 e5 Nf3 Nc6 Bb5} {{a6 4 0 0 0}}
+row all {e4 c5} {{Nf3 400 0 0 0}}
+set r [build {pCutoff 0.4 minGames 5 minGamesMine 5}]
+checkEq "the most played reply continues below the cutoff" [kidsSan $r {e4 e5 Nf3}] Nc6
+check "... keeping its own p" {[near [dict get [nodeAt $r {e4 e5 Nf3 Nc6}] p] 0.3]}
+checkEq "... and my move after it" [kidsSan $r {e4 e5 Nf3 Nc6}] Bb5
+checkEq "minGames ends it" [kidsSan $r {e4 e5 Nf3 Nc6 Bb5}] {}
+set r [build {pCutoff 0.4 minGames 5 minGamesMine 5 extendMain 0}]
+checkEq "without extendMain the line stops at the cutoff" [kidsSan $r {e4 e5 Nf3}] {}
 
 # minGames: a reply that is common but rests on too few games stops.
 reset

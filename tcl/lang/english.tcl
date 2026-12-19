@@ -537,7 +537,7 @@ translate E ObuilderTitle {Opening Builder}
 translate E ObuilderIntro {Builds the essential lines to study from the board position, as one game with variations: your moves are the ones strong players choose, the opponent's replies are the ones you are likely to meet.}
 translate E ObuilderRepertoire {Repertoire}
 translate E ObuilderLevel {Level}
-translate E ObuilderLevelTip {How big the file gets. Each level fills in the Advanced fields; Beginner and Tournament are tuned on ChessBase opening surveys, Club and Master are provisional.}
+translate E ObuilderLevelTip {How big the file gets. Each level fills in the Advanced fields; Beginner is tuned on ChessBase's Easy opening surveys, Tournament on repertoire files enriched by hand, deeper than the Tournament surveys; Club and Master are provisional.}
 translate E ObuilderLevel_beginner {Beginner}
 translate E ObuilderLevel_club {Club}
 translate E ObuilderLevel_tournament {Tournament}
@@ -581,7 +581,7 @@ translate E ObuilderEvalMove {cloud evaluation}
 translate E ObuilderAdvanced {Advanced}
 translate E ObuilderOpt_pCutoff {Probability threshold}
 translate E ObuilderOptHelp_pCutoff {An opponent's reply is included only if at least this share of the games from the starting position reaches it. Lower = bigger file.}
-translate E ObuilderOptTip_pCutoff {The share counts only the opponent's choices: your own moves do not reduce it. 0.08 gives a few short lines, 0.012 a tournament player's file.}
+translate E ObuilderOptTip_pCutoff {The share counts only the opponent's choices: your own moves do not reduce it. Beginner's value gives a few short lines, Tournament's a tournament player's file.}
 translate E ObuilderOpt_minGames {Minimum games}
 translate E ObuilderOptHelp_minGames {Below this number of games the percentages are not reliable: the line stops.}
 translate E ObuilderOptTip_minGames {Counted in the reference database for the position the line reaches.}
@@ -615,6 +615,9 @@ translate E ObuilderOptTip_statComments {p is the share of games from the starti
 translate E ObuilderOpt_modelGames {Model games}
 translate E ObuilderOptHelp_modelGames {Ends every line with the strongest game won by your side (a draw if there is no win).}
 translate E ObuilderOptTip_modelGames {Strongest = highest average Elo, then the most recent. A lost game is never shown.}
+translate E ObuilderOpt_extendMain {Continue lines}
+translate E ObuilderOptHelp_extendMain {Below the threshold a line goes on with the most played reply instead of stopping.}
+translate E ObuilderOptTip_extendMain {The threshold then decides where the file branches; the lines go on until the maximum depth or the minimum games, as in ChessBase's surveys.}
 translate E ObuilderOpt_expectedElo {Expected opponents' Elo}
 translate E ObuilderOptHelp_expectedElo {0 = off. Adds the replies usual among opponents around this rating: the file gets bigger.}
 translate E ObuilderOptTip_expectedElo {A reply takes the larger of its share among the strong players and among the expected opponents, so nothing the strong players play is left out. The expected opponents are weighted around this rating, with a long tail above it. Each position is searched five more times.}

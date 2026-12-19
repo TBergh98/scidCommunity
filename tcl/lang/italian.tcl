@@ -505,7 +505,7 @@ translate I ObuilderTitle {Costruttore di aperture}
 translate I ObuilderIntro {Costruisce dalla posizione sulla scacchiera le linee essenziali da studiare, in una partita con varianti: le tue mosse sono quelle scelte dai giocatori forti, le risposte dell'avversario quelle che è probabile incontrare.}
 translate I ObuilderRepertoire {Repertorio}
 translate I ObuilderLevel {Livello}
-translate I ObuilderLevelTip {Quanto diventa grande il file. Ogni livello riempie i campi Avanzate; Principiante e Torneo sono tarati sugli Opening survey di ChessBase, Club e Maestro sono provvisori.}
+translate I ObuilderLevelTip {Quanto diventa grande il file. Ogni livello riempie i campi Avanzate; Principiante è tarato sugli Opening survey Easy di ChessBase, Torneo su file di repertorio arricchiti a mano, più profondi dei survey Tournament; Club e Maestro sono provvisori.}
 translate I ObuilderLevel_beginner {Principiante}
 translate I ObuilderLevel_club {Club}
 translate I ObuilderLevel_tournament {Torneo}
@@ -549,7 +549,7 @@ translate I ObuilderEvalMove {cloud eval}
 translate I ObuilderAdvanced {Avanzate}
 translate I ObuilderOpt_pCutoff {Soglia di probabilità}
 translate I ObuilderOptHelp_pCutoff {Una risposta avversaria entra solo se la posizione si raggiunge in almeno questa quota di partite dalla posizione di partenza. Più bassa = file più grande.}
-translate I ObuilderOptTip_pCutoff {La quota conta solo le scelte dell'avversario: le tue mosse non la riducono. 0,08 dà poche linee corte, 0,012 il file di un giocatore di torneo.}
+translate I ObuilderOptTip_pCutoff {La quota conta solo le scelte dell'avversario: le tue mosse non la riducono. Il valore di Principiante dà poche linee corte, quello di Torneo il file di un giocatore di torneo.}
 translate I ObuilderOpt_minGames {Partite minime}
 translate I ObuilderOptHelp_minGames {Sotto questo numero di partite le percentuali non sono affidabili: la linea si ferma.}
 translate I ObuilderOptTip_minGames {Contate nel database di riferimento per la posizione a cui arriva la linea.}
@@ -583,6 +583,9 @@ translate I ObuilderOptTip_statComments {p è la quota di partite dalla posizion
 translate I ObuilderOpt_modelGames {Partite modello}
 translate I ObuilderOptHelp_modelGames {Chiude ogni linea con la partita più forte vinta dal tuo colore (una patta se non c'è una vittoria).}
 translate I ObuilderOptTip_modelGames {Più forte = Elo medio più alto, poi la più recente. Una partita persa non compare mai.}
+translate I ObuilderOpt_extendMain {Prosegui le linee}
+translate I ObuilderOptHelp_extendMain {Sotto la soglia una linea prosegue con la risposta più giocata invece di fermarsi.}
+translate I ObuilderOptTip_extendMain {La soglia decide allora dove il file si ramifica; le linee vanno avanti fino alla profondità massima o alle partite minime, come nei survey di ChessBase.}
 translate I ObuilderOpt_expectedElo {Elo atteso degli avversari}
 translate I ObuilderOptHelp_expectedElo {0 = spento. Aggiunge le risposte abituali tra gli avversari attorno a questo Elo: il file diventa più grande.}
 translate I ObuilderOptTip_expectedElo {Una risposta prende la quota più alta tra quella dei giocatori forti e quella degli avversari attesi, quindi nulla di ciò che giocano i forti resta fuori. Gli avversari attesi sono pesati attorno a questo Elo, con una coda lunga verso l'alto. Ogni posizione viene cercata altre cinque volte.}

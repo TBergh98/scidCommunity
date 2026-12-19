@@ -25,6 +25,14 @@ only the opponent's choices. A reply enters the skeleton when `p(child) ≥
 pCutoff` and it has at least `minGames` games; below that number its share
 is not reliable, which is what stops rare lines.
 
+**The threshold decides where the file branches, not how long a line is**
+(`extendMain`, on by default). Where no reply passes the cutoff, the line
+goes on with the most played reply, with its own lower `p`, until
+`maxPly` or `minGames` stops it; it never branches there. Surveys do the
+same: their lines end well below their branching threshold (the leaves'
+median `p` is a tenth of it), and no count of games or `p` tells where a
+survey line ends ("Calibration").
+
 My move is the one strong players play most: the "theory" games are those
 where my side is rated at least `theoryElo`. When no move there has
 `minGamesMine` games, all the games of the database decide.
@@ -200,6 +208,7 @@ The level fills in every field; changing one shows "Custom".
 | Theory Elo | `theoryElo` | Who counts as strong when choosing my moves. |
 | Years for Trending | `trendYears` | How many recent years the Trending style looks at. |
 | Model games | `modelGames` | Ends every line with the strongest game won by my side (a draw if none was won). |
+| Continue lines | `extendMain` | Below the threshold a line goes on with the most played reply instead of stopping. |
 | Statistic comments | `statComments` | Adds `p 12% · 3456 games · 54%` (the mover's score) to every move. |
 | Expected opponents' Elo | `expectedElo` | 0 = off. Adds the replies usual among opponents around this rating; the file gets bigger. |
 | Critical replies | `criticals` | With an expected Elo: rare replies that matter get a short marked line. |
@@ -208,13 +217,13 @@ The level fills in every field; changing one shows "Custom".
 
 | Level | `pCutoff` | `minGames` | `maxPly` | `maxLines` | `theoryElo` | Basis |
 | --- | --- | --- | --- | --- | --- | --- |
-| Beginner | 0.08 | 20 | 16 | 8 | 2000 | measured (Easy surveys) |
-| Club | 0.03 | 10 | 22 | 15 | 2200 | geometric mean of Easy and Tournament |
-| Tournament | 0.012 | 5 | 30 | 30 | 2300 | measured (Tournament surveys) |
-| Master | 0.004 | 3 | 40 | 60 | 2450 | extrapolated (a third of Tournament) |
+| Beginner | 0.1 | 20 | 8 | 3 | 2000 | tuned on ChessBase Easy surveys |
+| Club | 0.025 | 10 | 16 | 15 | 2200 | geometric mean of Beginner and Tournament |
+| Tournament | 0.006 | 3 | 30 | 60 | 2300 | tuned on hand-enriched repertoire files |
+| Master | 0.002 | 3 | 40 | 120 | 2450 | extrapolated (a third of Tournament) |
 
 Club and Master are provisional until they are measured on untouched surveys
-of those levels.
+of those levels. `minGamesMine` equals `minGames`.
 
 ## Calibration
 
@@ -247,6 +256,45 @@ searched for.
 - ChessBase goes on with very few games (median 0-40 games at the leaves), so
   `minGames` stays low.
 - The Master survey's root is too small to constrain the threshold.
+
+### Tuning the presets
+
+A frozen dump of the reference base around each survey's root (the moves,
+games, results, Elo and Elo bands of every node the survey or a low
+threshold reaches) stands in for the database, so the builder runs on it
+in a second and every preset can be scored. The targets were ChessBase's
+Easy surveys for Beginner and, for Tournament, five repertoire files
+enriched by hand, about twice as deep as ChessBase's Tournament surveys,
+which stay the lower bound. In the scored runs my moves follow the survey
+where it has one, so that the score measures what a preset decides (which
+replies, how deep, how many lines) apart from the style.
+
+Two scores, on the nodes below the root:
+
+- **node Jaccard** of the skeleton and the survey, without each line's
+  closing move;
+- **reply F1**: at the opponent's positions in both trees, the replies both
+  include against those only one includes, whatever the length of the
+  lines.
+
+| Target | Preset | Node Jaccard | Bound | Reply F1 |
+| --- | --- | --- | --- | --- |
+| Easy surveys (4) | Beginner | 0.51 | 0.80 | 0.82 |
+| Enriched files (5) | Tournament | 0.16 | 0.43 | 0.68 |
+| ChessBase Tournament surveys (9) | Tournament | 0.20 | 0.60 | 0.67 |
+
+The old presets (0.08 / 16 plies / 8 lines and 0.012 / 30 / 30) scored
+0.43 and 0.12 node Jaccard. "Bound" is the best node Jaccard any fixed
+depth could reach with the survey's own branching: lines cut or grown to
+one depth. The surveys' lines do not end at a depth, a `p` or a number of
+games (no threshold on any of them separates the last move of a line from
+the moves that go on), and one reply different from the survey's in a long
+line costs every node below it. So the node Jaccard of 0.7 aimed for is out
+of reach for the enriched files; the reply F1 is what the threshold
+controls, and Tournament's threshold is the one that maximises it there.
+`minGames` is not tuned beyond the values above: the values the dump
+prefers (around 2000 for Beginner) are counts on a 13-million-game base
+and would stop every line on a smaller one.
 
 ## Output
 
