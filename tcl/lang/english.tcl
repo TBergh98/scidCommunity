@@ -566,6 +566,13 @@ translate E ObuilderStyleFallback {In %s positions the style found no move: Main
 translate E ObuilderSources {Sources}
 translate E ObuilderDatabase {Reference database}
 translate E ObuilderDatabaseTip {The games the statistics come from. The database of an open Tree window is chosen first.}
+translate E ObuilderBook {Book}
+translate E ObuilderBookTip {An OpenBook Rich (.obr) book: its red and ? / ?! moves are never chosen, its green and ! / !? moves count as sound for Sidelines, and it ends a line where the database has no games.}
+translate E ObuilderNoBook {No book}
+translate E ObuilderOtherBook {Other...}
+translate E ObuilderCtgHint {A ChessBase CTG book can be converted with Tools: Convert CTG to OBR.}
+translate E ObuilderBinLimited {Polyglot book: limited information (weights only, no annotations or evaluations).}
+translate E ObuilderBookMove {book}
 translate E ObuilderAdvanced {Advanced}
 translate E ObuilderOpt_pCutoff {Probability threshold}
 translate E ObuilderOptHelp_pCutoff {An opponent's reply is included only if at least this share of the games from the starting position reaches it. Lower = bigger file.}

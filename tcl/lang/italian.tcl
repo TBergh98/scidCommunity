@@ -534,6 +534,13 @@ translate I ObuilderStyleFallback {In %s posizioni lo stile non ha trovato mosse
 translate I ObuilderSources {Fonti}
 translate I ObuilderDatabase {Database di riferimento}
 translate I ObuilderDatabaseTip {Le partite da cui vengono le statistiche. Si sceglie prima il database di una finestra Albero aperta.}
+translate I ObuilderBook {Libro}
+translate I ObuilderBookTip {Un libro OpenBook Rich (.obr): le sue mosse rosse e ? / ?! non vengono mai scelte, quelle verdi e ! / !? contano come solide per Linee secondarie, e chiude una linea dove il database non ha partite.}
+translate I ObuilderNoBook {Nessun libro}
+translate I ObuilderOtherBook {Altro...}
+translate I ObuilderCtgHint {Un libro ChessBase CTG si converte con Strumenti: Converti CTG in OBR.}
+translate I ObuilderBinLimited {Libro Polyglot: informazioni limitate (solo pesi, niente annotazioni né valutazioni).}
+translate I ObuilderBookMove {libro}
 translate I ObuilderAdvanced {Avanzate}
 translate I ObuilderOpt_pCutoff {Soglia di probabilità}
 translate I ObuilderOptHelp_pCutoff {Una risposta avversaria entra solo se la posizione si raggiunge in almeno questa quota di partite dalla posizione di partenza. Più bassa = file più grande.}

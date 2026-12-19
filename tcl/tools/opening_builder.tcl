@@ -15,6 +15,8 @@
 ###   S(m,<set>,<path>) the cached answer of `moves`
 ###   S(lru)           the paths whose filters are held, oldest first
 ###   S(sets)          set name -> global filter (theory, recent)
+###   S(book)          obr | bin when a book is open in BOOK_SLOT
+###   S(b,<path>)      the cached answer of `book`
 ### Filters are released by ::obuilder::tree::finish, and the oldest node
 ### filters already while building, because each one holds a byte per game
 ### of the database.
@@ -25,6 +27,9 @@ namespace eval ::obuilder::tree {
     # the nearest held ancestor when asked for again.
     variable MAX_FILTERS 48
     variable progressCmd ""
+    # The book slot the builder opens its book in, apart from the Book
+    # window's and the annotator's (see the list in tcl/windows/book.tcl).
+    variable BOOK_SLOT 6
 }
 
 # Opens a build on database `base` from position `rootFen`.
@@ -58,6 +63,59 @@ proc ::obuilder::tree::begin {base rootFen params {rootFilter ""} {today ""}} {
     sc_filter search $base $rf header -filter AND \
         -date "[expr {$today - $years + 1}].01.01 $today.12.31"
     dict set S(sets) recent $rf
+    if {[dict exists $params book] && [dict get $params book] ne ""} {
+        openBook [dict get $params book]
+    }
+}
+
+proc ::obuilder::tree::openBook {file} {
+    variable S
+    variable BOOK_SLOT
+    sc_book load $file $BOOK_SLOT
+    set S(book) [expr {[string tolower [file extension $file]] eq ".obr" ? "obr" : "bin"}]
+}
+
+# The book's moves at `path` for the core (see opening_builder_core.tcl).
+proc ::obuilder::tree::book {path} {
+    variable S
+    variable BOOK_SLOT
+    if {![info exists S(book)]} { return {} }
+    if {[info exists S(b,$path)]} { return $S(b,$path) }
+    set out {}
+    atPath $path {
+        if {$S(book) eq "obr"} {
+            set rows {}
+            if {![catch { sc_book obrmoves $BOOK_SLOT } data] && [llength $data] == 3} {
+                set rows [lindex $data 2]
+            }
+            foreach r $rows {
+                lassign $r san nag flags hasStats score games w d l elo perf rec
+                set colour [::book::obrColour $rec $nag]
+                if {$colour ni {green blue red}} { set colour "" }
+                lappend out [list $san $nag $colour $games]
+            }
+        } else {
+            set moves {}
+            catch { lassign [sc_book moves $BOOK_SLOT] moves }
+            foreach {san weight} $moves {
+                if {$san ne ""} { lappend out [list $san 0 "" $weight] }
+            }
+        }
+        set res {}
+        foreach r $out {
+            lassign $r san nag colour weight
+            set fen ""
+            if {![catch { sc_move addSan $san }]} {
+                set fen [sc_pos fen]
+                sc_move back
+            }
+            lappend res [dict create san $san nag $nag colour $colour \
+                weight $weight kind $S(book) fen $fen]
+        }
+        set out $res
+    }
+    set S(b,$path) $out
+    return $out
 }
 
 # A new filter of the games that match header criteria `crit`.
@@ -70,7 +128,9 @@ proc ::obuilder::tree::headerFilter {crit} {
 
 proc ::obuilder::tree::finish {} {
     variable S
+    variable BOOK_SLOT
     if {![info exists S(base)]} { return }
+    if {[info exists S(book)]} { catch { sc_book close $BOOK_SLOT } }
     foreach k [array names S f,*] { catch { sc_filter release $S(base) $S($k) } }
     if {[info exists S(sets)]} {
         dict for {name f} $S(sets) { catch { sc_filter release $S(base) $f } }
@@ -217,6 +277,7 @@ proc ::obuilder::tree::provider {op args} {
     switch -- $op {
         moves { return [moves {*}$args] }
         line { return [line {*}$args] }
+        book { return [book {*}$args] }
         progress {
             if {$progressCmd eq ""} { return 1 }
             return [{*}$progressCmd {*}$args]
