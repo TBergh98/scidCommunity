@@ -148,10 +148,11 @@ set p [::obuilder::params tournament {color w theoryElo 2300 pCutoff 0.1 minGame
 set res [::obuilder::tree::run $b $p {opening Test}]
 checkEq "the build ends" [dict get $res status] done
 set pgnOut [dict get $res pgn]
-set body [string trim [lindex [split [string map [list "\n\n" \x01] $pgnOut] \x01] 1]]
+set body [string map {"\n" " "} [string trim [lindex [split [string map [list "\n\n" \x01] $pgnOut] \x01] 1]]]
 checkEq "the skeleton" $body \
-    {1. e4 e5 ( 1... c5 2. Nf3 d6 3. d4 cxd4 ) 2. Nf3 Nc6 3. Bb5 a6 *}
-# 1...e6 (2 of 23 games, p 0.087) stays under the cutoff; 1...a6 under minGames.
+    {1. e4 e5 ( 1... c5 2. Nf3 d6 3. d4 cxd4 ) 2. Nf3 Nc6 3. Bb5 a6 {W9 2500 - B9 2400, 2024 1-0 (3)} *}
+# 1...e6 (2 of 23 games, p 0.087) stays under the cutoff; 1...a6 under
+# minGames. Only the main line has a model game: 3...cxd4 was a Black win.
 check "the user's game is untouched" [expr {[sc_game moves] eq "" && ![sc_game altered]}]
 
 # The transposition: with 1.Nf3 as White's second choice (p 0.5, built
@@ -175,7 +176,9 @@ sc_move addSan e5
 set p [::obuilder::params tournament {color w theoryElo 2300 pCutoff 0.1 minGames 2 minGamesMine 2}]
 set res [::obuilder::tree::run $b $p]
 set body [string trim [lindex [split [string map [list "\n\n" \x01] [dict get $res pgn]] \x01] 1]]
-checkEq "the prefix, then the tree from the root" $body {1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 *}
+checkEq "the prefix, then the tree from the root" $body {1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 {W9 2500 - B9 2400, 2024 1-0 (3)} *}
+# The model game: of the ten 1-0 games after 3.Bb5 a6 (all 2500 - 2400, same
+# year), the most recent date wins the tie: W9 played on 2024.01.09.
 set rootP [dict get [dict get [dict get $res nodes] 0] games]
 checkEq "the root counts only the games that reach it" $rootP 14
 

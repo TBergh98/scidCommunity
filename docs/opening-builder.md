@@ -110,6 +110,7 @@ The level fills in every field; changing one shows "Custom".
 | Weight of the alternatives | `altFactor` | See above. |
 | Theory Elo | `theoryElo` | Who counts as strong when choosing my moves. |
 | Years for Trending | `trendYears` | How many recent years the Trending style looks at. |
+| Model games | `modelGames` | Ends every line with the strongest game won by my side (a draw if none was won). |
 | Statistic comments | `statComments` | Adds `p 12% · 3456 games · 54%` (the mover's score) to every move. |
 
 ### Presets
@@ -164,6 +165,10 @@ searched for.
   to the root are included; a game that starts from a set-up position gets
   `SetUp` and `FEN`.
 - The main line is the most probable; variations follow in order of `p`.
+- **Model game** (`modelGames`, on by default) at the end of every line: the
+  strongest game of the line's last node with a result good for my side -
+  a win, else a draw, never a loss. Strongest is the highest average Elo,
+  then the most recent. Written "Carlsen 2837 - So 2745, 2025 1-0 (75)".
 - **Open as new game** (in the Clipbase), **Copy PGN**, **Save PGN**. A
   game opened in the Clipbase can fill a Tree mask with
   `::tree::mask::fillWithGame`.
