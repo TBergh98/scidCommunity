@@ -515,6 +515,22 @@ translate I ObuilderStyle {Stile delle tue mosse}
 translate I ObuilderStyle_main {Linee principali}
 translate I ObuilderStyleDesc_main {Le mosse più giocate dai giocatori forti}
 translate I ObuilderStyleTip_main {A ogni tua mossa, quella giocata più spesso nelle partite in cui il tuo colore ha almeno l'Elo teoria.}
+translate I ObuilderStyle_trending {Di tendenza}
+translate I ObuilderStyleDesc_trending {Le scelte più frequenti dei forti negli ultimi anni}
+translate I ObuilderStyleTip_trending {La mossa con la quota più alta tra le partite dei giocatori forti degli ultimi anni (Avanzate: Anni per Di tendenza).}
+translate I ObuilderStyle_sidelines {Linee secondarie}
+translate I ObuilderStyleDesc_sidelines {Mosse meno giocate ma solide: sorprendono l'avversario}
+translate I ObuilderStyleTip_sidelines {Una mossa con il 2-15 % delle partite e almeno buona quanto la principale: secondo la cloud eval (entro 0,3 dalla migliore) se c'è, altrimenti una mossa verde o ! / !? del libro, altrimenti un punteggio corretto per il numero di partite e una performance pari.}
+translate I ObuilderStyle_sharp {Tagliente}
+translate I ObuilderStyleDesc_sharp {Posizioni complesse e risultati decisivi}
+translate I ObuilderStyleTip_sharp {Poche patte e almeno il 45 % di punteggio; i re arroccati su lati opposti contano a favore.}
+translate I ObuilderStyle_gambits {Gambetti}
+translate I ObuilderStyleDesc_gambits {Si sacrifica materiale per iniziativa e sviluppo}
+translate I ObuilderStyleTip_gambits {Lungo la continuazione più giocata il tuo colore ha almeno un pedone in meno entro poche semimosse; deve comunque segnare almeno il 42 % e, con la cloud eval, non stare peggio di circa -0,7.}
+translate I ObuilderStyle_solid {Solido}
+translate I ObuilderStyleDesc_solid {Posizioni tranquille, scambi e poco rischio}
+translate I ObuilderStyleTip_solid {Molte patte, almeno il 48 % di punteggio e pezzi scambiati entro poche semimosse.}
+translate I ObuilderStyleFallback {In %s posizioni lo stile non ha trovato mosse: lì si è usato Linee principali.}
 translate I ObuilderSources {Fonti}
 translate I ObuilderDatabase {Database di riferimento}
 translate I ObuilderDatabaseTip {Le partite da cui vengono le statistiche. Si sceglie prima il database di una finestra Albero aperta.}

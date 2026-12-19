@@ -339,7 +339,9 @@ proc ::obuilder::ui::run {} {
 proc ::obuilder::ui::resultNotes {res} {
     set out {}
     if {[dict exists $res notes]} {
-        foreach n [dict get $res notes] { lappend out [tr Obuilder$n] }
+        foreach n [dict get $res notes] {
+            lappend out [format [tr Obuilder[lindex $n 0]] {*}[lrange $n 1 end]]
+        }
     }
     return $out
 }

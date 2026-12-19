@@ -547,6 +547,22 @@ translate E ObuilderStyle {Style of your moves}
 translate E ObuilderStyle_main {Main lines}
 translate E ObuilderStyleDesc_main {The moves strong players play most}
 translate E ObuilderStyleTip_main {At each of your moves, the one played most often in the games where your side is rated at least the theory Elo.}
+translate E ObuilderStyle_trending {Trending}
+translate E ObuilderStyleDesc_trending {What strong players choose most in recent years}
+translate E ObuilderStyleTip_trending {The move with the highest share among the strong players' games of the last years (Advanced: Years for Trending).}
+translate E ObuilderStyle_sidelines {Sidelines}
+translate E ObuilderStyleDesc_sidelines {Less played but sound moves: they surprise the opponent}
+translate E ObuilderStyleTip_sidelines {A move with 2-15 % of the games that is at least as good as the main move: by the cloud evaluation (within 0.3 of the best) when there is one, else a green or ! / !? book move, else a score corrected for the number of games and a performance as high.}
+translate E ObuilderStyle_sharp {Sharp}
+translate E ObuilderStyleDesc_sharp {Complex positions and decisive results}
+translate E ObuilderStyleTip_sharp {Few draws and a score of at least 45 %; kings castled on opposite wings count in its favour.}
+translate E ObuilderStyle_gambits {Gambits}
+translate E ObuilderStyleDesc_gambits {Material given for initiative and development}
+translate E ObuilderStyleTip_gambits {Along the most played continuation your side is at least a pawn down within a few half-moves; it must still score at least 42 % and, with the cloud evaluation, not be worse than about -0.7.}
+translate E ObuilderStyle_solid {Solid}
+translate E ObuilderStyleDesc_solid {Quiet positions, exchanges and little risk}
+translate E ObuilderStyleTip_solid {Many draws, a score of at least 48 % and pieces exchanged within a few half-moves.}
+translate E ObuilderStyleFallback {In %s positions the style found no move: Main lines was used there.}
 translate E ObuilderSources {Sources}
 translate E ObuilderDatabase {Reference database}
 translate E ObuilderDatabaseTip {The games the statistics come from. The database of an open Tree window is chosen first.}

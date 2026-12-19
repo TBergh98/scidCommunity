@@ -28,8 +28,8 @@ source [file join $root tcl utils chessboard.tcl]
 source [file join $root tcl tools opening_builder_core.tcl]
 
 # ------------------------------------------------------- synthetic provider ----
-# DB(<set>,<path>) is a list of {san games w d l ?fen?}; a missing "theory"
-# row falls back to the "all" row. A synthetic FEN names its position by the
+# DB(<set>,<path>) is a list of {san games w d l ?fen? ?perf?}; a missing
+# "theory" row falls back to the "all" row, other sets are empty. A synthetic FEN names its position by the
 # path (underscores), so two paths transpose only when a row gives the same
 # fen explicitly.
 proc fenOf {path} {
@@ -45,16 +45,31 @@ proc prov {op args} {
             lassign $args path set
             incr calls(moves)
             set k "$set,[join $path { }]"
-            if {![info exists DB($k)]} { set k "all,[join $path { }]" }
+            if {![info exists DB($k)] && $set eq "theory"} { set k "all,[join $path { }]" }
             if {![info exists DB($k)]} { return {} }
             set out {}
             foreach r $DB($k) {
-                lassign $r san g w d l fen
+                lassign $r san g w d l fen perf
                 if {$fen eq ""} { set fen [fenOf [concat $path [list $san]]] }
+                if {$perf eq ""} { set perf 2400 }
                 lappend out [dict create san $san uci "" fen $fen games $g \
-                    w $w d $d l $l elo 2400 perf 2400]
+                    w $w d $d l $l elo 2400 perf $perf]
             }
             return $out
+        }
+        line {
+            lassign $args path n
+            set fens {}
+            for {set i 0} {$i < $n} {incr i} {
+                set best ""
+                foreach m [prov moves $path all] {
+                    if {$best eq "" || [dict get $m games] > [dict get $best games]} { set best $m }
+                }
+                if {$best eq ""} break
+                lappend fens [dict get $best fen]
+                lappend path [dict get $best san]
+            }
+            return $fens
         }
         progress { return $::keepGoing }
     }
@@ -290,6 +305,99 @@ set r [build {color b pCutoff 0.1 minGames 5 minGamesMine 5}]
 set pgn [::obuilder::pgn $r {}]
 check "the transposition comment shows where the line goes on" \
     {[string first "d4 \{-> 3.Nc3 Bb4\}" $pgn] >= 0}
+
+# ---------------------------------------------------------------- styles ----
+# A real position, so that the material along a line can be counted.
+proc fenAfter {fen ucis} {
+    set pos [::chessboard::fromFen $fen]
+    foreach u $ucis { set pos [::chessboard::makeMove $pos $u] }
+    return [::chessboard::toFen $pos]
+}
+# Registers a chain of single moves (the most played continuation) from
+# `path`, each row {san uci}, with real FENs from `fen`.
+proc chain {path fen moves} {
+    foreach mv $moves {
+        lassign $mv san uci
+        set fen [fenAfter $fen [list $uci]]
+        row all $path [list [list $san 100 40 20 40 $fen]]
+        lappend path $san
+    }
+}
+set START "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1"
+proc pick {style rows {more {}}} {
+    reset
+    row theory {} $rows
+    row all {} $rows
+    uplevel 1 $more
+    set r [build [dict merge [list style $style pCutoff 0.01 minGames 5 minGamesMine 5 maxPly 1] {}]]
+    return [list [kidsSan $r {}] [dict get $r notes]]
+}
+
+checkEq "the style names are known" [::obuilder::styleList] {main trending sidelines sharp gambits solid}
+
+# Main lines: the most played move that scores enough.
+checkEq "main: the most played" [lindex [pick main {{e4 800 400 200 200} {d4 200 100 50 50}}] 0] e4
+checkEq "main: a move under minScore is passed over" \
+    [lindex [pick main {{e4 800 100 100 600} {d4 200 100 50 50}}] 0] d4
+
+# Trending: the highest share among the recent theory games.
+checkEq "trending: the recent favourite" \
+    [pick trending {{e4 800 400 200 200} {d4 200 100 50 50}} {row recent {} {{d4 30 0 0 0} {e4 10 0 0 0}}}] \
+    {d4 {}}
+checkEq "trending: no recent games falls back, and says so" \
+    [pick trending {{e4 800 400 200 200} {d4 200 100 50 50}}] {e4 {{StyleFallback 1}}}
+
+# Sidelines: 2-15 % of the games, at least as good as the main move.
+set rows {{e4 800 360 160 280 "" 2400} {d4 150 70 28 52 "" 2400} {b3 50 30 10 10 "" 2450}}
+checkEq "sidelines: the side line that scores better (bayesian) and performs as well" \
+    [lindex [pick sidelines $rows] 0] b3
+set rows {{e4 800 360 160 280 "" 2400} {d4 150 70 28 52 "" 2400} {b3 50 30 10 10 "" 2300}}
+checkEq "sidelines: a weaker performance is not enough" [lindex [pick sidelines $rows] 0] d4
+set rows {{e4 800 360 160 280 "" 2400} {d4 150 40 28 82 "" 2400} {b3 50 10 10 30 "" 2450}}
+checkEq "sidelines: nothing as good falls back to the main move" \
+    [pick sidelines $rows] {e4 {{StyleFallback 1}}}
+set k [::obuilder::bayesScore {games 50 w 30 d 10 l 10} w 0.5 50]
+check "the bayesian score shrinks to the prior" {[near $k 0.6]}
+
+# Sharp: decisive results, a score that holds.
+checkEq "sharp: fewer draws" [lindex [pick sharp {{e4 800 300 400 100} {d4 200 100 20 80}}] 0] d4
+checkEq "sharp: but not with a losing score" [lindex [pick sharp {{e4 800 300 400 100} {d4 200 60 20 120}}] 0] e4
+
+# Gambits: 1.e4 e5 2.Nf3 Nc6 3.Bc4 Bc5 4.b4 Bxb4 5.c3 leaves White a pawn down.
+set G [fenAfter $START {e2e4 e7e5 g1f3 b8c6 f1c4 f8c5}]
+proc gambitRows {G evansScore} {
+    reset
+    set c3 [fenAfter $G c2c3]
+    set b4 [fenAfter $G b2b4]
+    row theory {} [list [list c3 600 300 150 150 $c3] [list b4 100 [expr {int(100 * $evansScore)}] 0 [expr {100 - int(100 * $evansScore)}] $b4]]
+    row all {} [list [list c3 600 300 150 150 $c3] [list b4 100 50 0 50 $b4]]
+    chain c3 $c3 {{Nf6 g8f6} {d3 d2d3} {d6 d7d6}}
+    chain b4 $b4 {{Bxb4 c5b4} {c3 c2c3} {Ba5 b4a5}}
+}
+gambitRows $G 0.5
+set r [build {style gambits pCutoff 0.01 minGames 5 minGamesMine 5 maxPly 1} $G]
+checkEq "gambits: the move that gives a pawn" [kidsSan $r {}] b4
+gambitRows $G 0.3
+set r [build {style gambits pCutoff 0.01 minGames 5 minGamesMine 5 maxPly 1} $G]
+checkEq "gambits: not when it scores too little" [kidsSan $r {}] c3
+checkEq "... and the fallback is noted" [dict get $r notes] {{StyleFallback 1}}
+
+# Solid: 1.e4 e5 2.Nf3 Nc6 3.Bb5 a6 4.Bxc6 dxc6 trades a bishop for a knight.
+set R [fenAfter $START {e2e4 e7e5 g1f3 b8c6 f1b5 a7a6}]
+reset
+set ba4 [fenAfter $R b5a4]
+set bxc6 [fenAfter $R b5c6]
+row theory {} [list [list Ba4 800 320 240 240 $ba4] [list Bxc6 150 45 60 45 $bxc6]]
+row all {} [list [list Ba4 800 320 240 240 $ba4] [list Bxc6 150 45 60 45 $bxc6]]
+chain Ba4 $ba4 {{Nf6 g8f6} {O-O e1g1} {Be7 f8e7}}
+chain Bxc6 $bxc6 {{dxc6 d7c6} {O-O e1g1} {f6 f7f6}}
+set r [build {style solid pCutoff 0.01 minGames 5 minGamesMine 5 maxPly 1} $R]
+checkEq "solid: the exchange line with more draws" [kidsSan $r {}] Bxc6
+set r [build {style main pCutoff 0.01 minGames 5 minGamesMine 5 maxPly 1} $R]
+checkEq "main lines would play Ba4" [kidsSan $r {}] Ba4
+
+checkEq "opposite wings" [::obuilder::oppositeCastling "2kr3r/8/8/8/8/8/8/6K1 w - - 0 1"] 1
+checkEq "same wing" [::obuilder::oppositeCastling "6k1/8/8/8/8/8/8/6K1 w - - 0 1"] 0
 
 # ---------------------------------------------------------------- cancel ----
 reset

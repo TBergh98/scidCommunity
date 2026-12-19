@@ -18,6 +18,9 @@
 ###   path      the SAN moves from the root to a node; the provider's address
 ###   key       the first four FEN fields: positions that transpose share it
 ###
+### Styles pick my move among the candidates (docs/opening-builder.md,
+### "Styles"); the opponent's replies always follow the probabilities.
+###
 ### Provider operations used here
 ###   moves <path> <set>   the moves played from the node, a list of dicts
 ###                        {san uci fen games w d l elo perf}; w d l are
@@ -26,6 +29,9 @@
 ###                        strong, which picks my moves), "recent" (theory
 ###                        games of the last years) or "band <i>" (games
 ###                        whose opponent falls in the i-th Elo band)
+###   line <path> <n>      the FENs of up to n plies of the most played
+###                        continuation from the node (for the material a
+###                        style looks at)
 ###   progress <dict>      called before each expansion; returns 0 to cancel
 ###
 ### Nodes live in the array T of the namespace for the duration of one build
@@ -38,6 +44,8 @@ namespace eval ::obuilder {
     variable lines 0
     variable prov ""
     variable P
+    # Nodes where the style found no move and Main lines was used.
+    variable fallbacks 0
 
     # Measured on ChessBase surveys (docs/opening-builder.md, "Calibration"):
     # Club is the geometric mean of Easy and Tournament, Master a third of
@@ -52,10 +60,16 @@ namespace eval ::obuilder {
         color w level tournament style main
         maxReplies 8 myAlternatives 0 altFactor 0.3 trendYears 5
         statComments 0
+        minScore 0.30 styleCands 3 lookPlies 4
+        sideMin 0.02 sideMax 0.15 bayesK 50
+        sharpScore 0.45 gambitScore 0.42 solidScore 0.48
     }
     # Names written into the Event tag, the way ChessBase spells its surveys.
     variable LEVEL_NAMES {beginner Beginner club Club tournament Tournament master Master}
-    variable STYLE_NAMES {main {Main lines}}
+    variable STYLE_NAMES {
+        main {Main lines} trending Trending sidelines Sidelines
+        sharp Sharp gambits Gambits solid Solid
+    }
 }
 
 # The parameters of a level, merged over the defaults and then over `over`
@@ -231,11 +245,200 @@ proc ::obuilder::bySan {id set} {
     return $out
 }
 
+# ---------------------------------------------------------------- styles ----
+
+# The share of draws among a move's games.
+proc ::obuilder::drawRate {m} {
+    set g [dict get $m games]
+    if {$g <= 0} { return 0.0 }
+    return [expr {[dict get $m d] / double($g)}]
+}
+
+# The mover's score shrunk towards `prior` by k imaginary games: a move with
+# few games cannot beat a well-tested one on luck.
+proc ::obuilder::bayesScore {m side prior k} {
+    set g [dict get $m games]
+    set won [expr {$side eq "w" ? [dict get $m w] : [dict get $m l]}]
+    return [expr {($won + 0.5 * [dict get $m d] + $k * $prior) / double($g + $k)}]
+}
+
+# Material after a candidate, from the FENs of the most played continuation:
+# {myBefore theirBefore myAfter theirAfter} for my side `side`, or "" when a
+# FEN cannot be read (the synthetic positions of the tests).
+proc ::obuilder::materialSwing {fenBefore fens side} {
+    if {![llength $fens]} { return "" }
+    if {[catch {
+        lassign [::chessboard::material [::chessboard::fromFen $fenBefore]] w0 b0
+        lassign [::chessboard::material [::chessboard::fromFen [lindex $fens end]]] w1 b1
+    }]} { return "" }
+    if {$side eq "w"} { return [list $w0 $b0 $w1 $b1] }
+    return [list $b0 $w0 $b1 $w1]
+}
+
+# Kings on opposite wings (files a-c against f-h) in a FEN, 0 when not or
+# when the FEN cannot be read.
+proc ::obuilder::oppositeCastling {fen} {
+    if {[catch {
+        set pos [::chessboard::fromFen $fen]
+        set wk [::chessboard::fileOf [::chessboard::kingSquare $pos w]]
+        set bk [::chessboard::fileOf [::chessboard::kingSquare $pos b]]
+    }]} { return 0 }
+    return [expr {($wk <= 2 && $bk >= 5) || ($wk >= 5 && $bk <= 2)}]
+}
+
+# The FENs of the continuation after my candidate m at node id.
+proc ::obuilder::lineAfter {id m} {
+    variable T
+    variable P
+    set path [dict get $T($id) path]
+    lappend path [dict get $m san]
+    return [concat [list [dict get $m fen]] [call line $path [expr {[dict get $P lookPlies] - 1}]]]
+}
+
+# Facts a candidate is judged on that are not in its statistics: the extra
+# keys are added to the move dict.
+proc ::obuilder::withFacts {id m total} {
+    variable T
+    variable P
+    set side [dict get $T($id) stm]
+    dict set m share [expr {$total > 0 ? [dict get $m games] / double($total) : 0.0}]
+    dict set m score [moverScore $m $side]
+    dict set m draws [drawRate $m]
+    return $m
+}
+
+proc ::obuilder::withLine {id m} {
+    variable T
+    set fens [lineAfter $id $m]
+    dict set m swing [materialSwing [dict get $T($id) fen] $fens [dict get $T($id) stm]]
+    dict set m opposite [expr {[llength $fens] ? [oppositeCastling [lindex $fens end]] : 0}]
+    return $m
+}
+
+# A candidate every style may pick: enough of a score, and no mark against
+# it from a book or an evaluation (see ::obuilder::refused).
+proc ::obuilder::acceptable {m} {
+    variable P
+    set s [dict get $m score]
+    if {$s eq "" || $s < [dict get $P minScore]} { return 0 }
+    return [expr {![refused $m]}]
+}
+
+# A book's red mark or a ? / ?! NAG on the move; filled in by the book.
+proc ::obuilder::refused {m} { return 0 }
+
+# Whether a side line is at least as good as the main move, by the best
+# evidence there is: see ::obuilder::sideQuality.
+proc ::obuilder::sideQuality {id m main side prior} {
+    variable P
+    set k [dict get $P bayesK]
+    if {[bayesScore $m $side $prior $k] < [bayesScore $main $side $prior $k]} { return 0 }
+    return [expr {[dict get $m perf] >= [dict get $main perf]}]
+}
+
+# My candidates at node id ordered for the style: the style's pick first,
+# then the others by games. A style that finds nothing falls back to Main
+# lines and counts the node in `fallbacks`.
+proc ::obuilder::chooseMine {id cands} {
+    variable T
+    variable P
+    variable fallbacks
+    if {![llength $cands]} { return {} }
+    set style [dict get $P style]
+    set side [dict get $T($id) stm]
+    set total 0
+    foreach m $cands { incr total [dict get $m games] }
+    set cands [lmap m $cands { withFacts $id $m $total }]
+    set ok [lmap m $cands { expr {[acceptable $m] ? $m : [continue]} }]
+    if {![llength $ok]} { set ok $cands }
+    set main [lindex $ok 0]
+    set pick ""
+    switch -- $style {
+        main { set pick $main }
+        trending {
+            set recent [bySan $id recent]
+            set rt 0
+            dict for {san r} $recent { incr rt [dict get $r games] }
+            set best -1.0
+            foreach m $ok {
+                set san [dict get $m san]
+                if {![dict exists $recent $san] || $rt <= 0} continue
+                set g [dict get [dict get $recent $san] games]
+                if {$g < [dict get $P minGamesMine]} continue
+                set q [expr {$g / double($rt)}]
+                if {$q > $best} { set best $q ; set pick $m }
+            }
+        }
+        sidelines {
+            set prior 0.0
+            foreach m $ok { set prior [expr {$prior + [dict get $m score] * [dict get $m share]}] }
+            set k [dict get $P bayesK]
+            set best -1.0
+            foreach m [lrange $ok 1 end] {
+                set sh [dict get $m share]
+                if {$sh < [dict get $P sideMin] || $sh > [dict get $P sideMax]} continue
+                if {![sideQuality $id $m $main $side $prior]} continue
+                set b [bayesScore $m $side $prior $k]
+                if {$b > $best} { set best $b ; set pick $m }
+            }
+        }
+        sharp {
+            set best -1.0
+            foreach m [lrange $ok 0 [expr {[dict get $P styleCands] - 1}]] {
+                if {[dict get $m score] < [dict get $P sharpScore]} continue
+                set m [withLine $id $m]
+                set v [expr {1.0 - [dict get $m draws] + 0.1 * [dict get $m opposite]}]
+                if {$v > $best} { set best $v ; set pick $m }
+            }
+        }
+        gambits {
+            foreach m [lrange $ok 0 [expr {[dict get $P styleCands] - 1}]] {
+                if {[dict get $m score] < [dict get $P gambitScore]} continue
+                set m [withLine $id $m]
+                set sw [dict get $m swing]
+                if {$sw eq ""} continue
+                lassign $sw my0 th0 my1 th1
+                if {($my1 - $th1) - ($my0 - $th0) > -1} continue
+                if {![evalAllows $id $m]} continue
+                set pick $m
+                break
+            }
+        }
+        solid {
+            set best -1.0
+            foreach m [lrange $ok 0 [expr {[dict get $P styleCands] - 1}]] {
+                if {[dict get $m score] < [dict get $P solidScore]} continue
+                set m [withLine $id $m]
+                set sw [dict get $m swing]
+                if {$sw eq ""} continue
+                lassign $sw my0 th0 my1 th1
+                # Exchanges: at least a minor piece each side left the board.
+                if {($my0 + $th0) - ($my1 + $th1) < 6} continue
+                if {[dict get $m draws] > $best} { set best [dict get $m draws] ; set pick $m }
+            }
+        }
+        default { error "unknown style \"$style\"" }
+    }
+    if {$pick eq ""} {
+        if {$style ne "main"} { incr fallbacks }
+        set pick $main
+    }
+    set out [list $pick]
+    foreach m $cands {
+        if {[dict get $m san] ne [dict get $pick san]} { lappend out $m }
+    }
+    return $out
+}
+
+# Whether the evaluation lets a gambit through; filled in by the cloud
+# evaluation (no evaluation: yes).
+proc ::obuilder::evalAllows {id m} { return 1 }
+
 proc ::obuilder::expandMine {id} {
     variable T
     variable P
     variable lines
-    set cands [myCandidates $id]
+    set cands [chooseMine $id [myCandidates $id]]
     if {![llength $cands]} { return }
     set p [dict get $T($id) p]
     # The child's games are those of the reference set: they decide whether
@@ -342,6 +545,7 @@ proc ::obuilder::cancelled {} {
 #   status  done | cancelled
 #   nodes   id -> node dict (id 0 is the root)
 #   params  the parameters used
+#   notes   {key args} for the dialog: StyleFallback <nodes>
 # A cancelled build returns what it had, without asking the database for
 # the closing moves.
 proc ::obuilder::build {provider params rootFen {rootGames 0}} {
@@ -351,9 +555,11 @@ proc ::obuilder::build {provider params rootFen {rootGames 0}} {
     variable lines
     variable prov
     variable P
+    variable fallbacks
     array unset T
     array unset keys
     set queue {}
+    set fallbacks 0
     set lines 1
     set prov $provider
     set P $params
@@ -371,7 +577,9 @@ proc ::obuilder::build {provider params rootFen {rootGames 0}} {
     if {$status eq "done"} { finishLines }
     set nodes [dict create]
     foreach id [lsort -integer [array names T]] { dict set nodes $id $T($id) }
-    return [dict create status $status nodes $nodes params $P]
+    set notes {}
+    if {$fallbacks} { lappend notes [list StyleFallback $fallbacks] }
+    return [dict create status $status nodes $nodes params $P notes $notes]
 }
 
 # ------------------------------------------------------------------ PGN ----

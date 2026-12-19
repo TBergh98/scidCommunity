@@ -55,6 +55,26 @@ filter, 1.5 s one move down and 0.04 s three to seven moves down; a whole
 survey took 6-75 s (median ~35 s). Node filters hold a byte per game, so at
 most `MAX_FILTERS` are kept and the others are rebuilt from an ancestor.
 
+## Styles
+
+A style picks only my moves; the opponent's replies always follow the
+probabilities. Every style keeps to the candidates with `minGamesMine`
+games and a score of at least `minScore` (the mover's), and never takes a
+move a book marks red or `?` / `?!`. Where a style finds no candidate, the
+node falls back to Main lines and the dialog says in how many positions.
+
+| Style | Card text | How it is computed |
+| --- | --- | --- |
+| Main lines | The moves strong players play most | the most played move in the theory games |
+| Trending | What strong players choose most in recent years | the highest share among the theory games of the last `trendYears` years |
+| Sidelines | Less played but sound moves | a share between `sideMin` and `sideMax` and a quality at least the main move's: cloud evaluation within ~0.3 of the best; else a green, `!` or `!?` book move; else a bayesian score (shrunk by `bayesK` games towards the node's average) and a performance as high |
+| Sharp | Complex positions and decisive results | the fewest draws among the `styleCands` most played, with a score of at least `sharpScore`; kings on opposite wings after `lookPlies` half-moves add 0.1 |
+| Gambits | Material given for initiative | the most played of the `styleCands` after which, along the most played continuation, my material balance drops by at least a pawn within `lookPlies` half-moves; a score of at least `gambitScore` and, with the cloud evaluation, not worse than about -0.7 |
+| Solid | Quiet positions, exchanges, little risk | among the `styleCands` most played with a score of at least `solidScore`, the most draws, where at least a minor piece each was exchanged within `lookPlies` half-moves |
+
+Without a book all styles still work: each has a proxy computed from the
+tree (and from the cloud evaluation when it is on).
+
 ## Parameters
 
 The level fills in every field; changing one shows "Custom".
