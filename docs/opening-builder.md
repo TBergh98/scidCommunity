@@ -1,0 +1,130 @@
+# Opening Builder
+
+**Tools > Opening Builder** builds, from the board position, the skeleton of a
+repertoire: one PGN game with variations holding the lines worth studying.
+It is modelled on ChessBase's *opening surveys*, and its presets are tuned on
+real surveys.
+
+Code: `tcl/tools/opening_builder_core.tcl` (pure Tcl: expansion, PGN),
+`tcl/tools/opening_builder.tcl` (the database provider),
+`tcl/tools/opening_builder_ui.tcl` (the dialog). Tests:
+`tests/tcl/opening_builder_core.tcl` (synthetic positions) and
+`tests/tcl/opening_builder_app.tcl` (a generated database, in the app).
+
+## The model
+
+The **root** is the board position; its probability is 1.
+
+- An opponent's reply multiplies the probability by its share among the
+  replies played in the reference database: `p(child) = p × games(reply) /
+  games(all replies)`.
+- My move keeps the probability (`p × 1`): I choose it.
+
+So `p` is the share of games from the root that reach a position, counting
+only the opponent's choices. A reply enters the skeleton when `p(child) ≥
+pCutoff` and it has at least `minGames` games; below that number its share
+is not reliable, which is what stops rare lines.
+
+My move is the one strong players play most: the "theory" games are those
+where my side is rated at least `theoryElo`. When no move there has
+`minGamesMine` games, all the games of the database decide.
+
+**Best-first.** Positions are expanded in order of `p`, so when the line cap
+(`maxLines`) is reached the lines left out are the least probable ones,
+wherever they are in the tree.
+
+**Every line ends with my move.** A line that stops on my turn (depth,
+cutoff, no more replies) gets the move my side plays most there. ChessBase
+ends on the opponent's move and leaves the answer open.
+
+**Transpositions.** A second road to a position already in the skeleton
+stops with a comment `-> 7.Bb2 Nc6 8.e3` (the line it joins), as ChessBase
+does. Its `p` and games are added to the node it joins: if that lets more
+replies pass the cutoff there, they are added.
+
+**Counting.** A node's games are its parent's games AND a board search of
+its position (`sc_filter search ... board ... -filter AND`), so each search
+runs on a filter that shrinks down the line. Games that reach a position by
+different roads are disjoint sets, so summing at a transposition is exact for
+the games that stay inside the tree. The Tree window's filter stands in for
+the first search when it was refreshed on the board position.
+
+Measured on Lumbra's Gigabase OTB (13.25 M games, laptop) while planning:
+a search from scratch takes 7-14 s per position; restricted to the parent's
+filter, 1.5 s one move down and 0.04 s three to seven moves down; a whole
+survey took 6-75 s (median ~35 s). Node filters hold a byte per game, so at
+most `MAX_FILTERS` are kept and the others are rebuilt from an ancestor.
+
+## Parameters
+
+The level fills in every field; changing one shows "Custom".
+
+| Field | Key | What it does |
+| --- | --- | --- |
+| Probability threshold | `pCutoff` | An opponent's reply is included only if at least this share of the games from the root reaches it. Lower = bigger file. |
+| Minimum games | `minGames` | Below this number of games the percentages are not reliable: the line stops. |
+| Minimum games for my moves | `minGamesMine` | One of my moves is a candidate only if strong players played it at least this many times. |
+| Maximum depth | `maxPly` | Half-moves beyond the root. |
+| Maximum lines | `maxLines` | A cap on the number of lines (leaves): the most probable ones stay. |
+| Replies per position | `maxReplies` | How many opponent replies at most for each position. |
+| My alternatives | `myAlternatives` | Second choices for my side; each starts at `p × altFactor`, so its lines are shorter. |
+| Weight of the alternatives | `altFactor` | See above. |
+| Theory Elo | `theoryElo` | Who counts as strong when choosing my moves. |
+| Years for Trending | `trendYears` | How many recent years the Trending style looks at. |
+| Statistic comments | `statComments` | Adds `p 12% · 3456 games · 54%` (the mover's score) to every move. |
+
+### Presets
+
+| Level | `pCutoff` | `minGames` | `maxPly` | `maxLines` | `theoryElo` | Basis |
+| --- | --- | --- | --- | --- | --- | --- |
+| Beginner | 0.08 | 20 | 16 | 8 | 2000 | measured (Easy surveys) |
+| Club | 0.03 | 10 | 22 | 15 | 2200 | geometric mean of Easy and Tournament |
+| Tournament | 0.012 | 5 | 30 | 30 | 2300 | measured (Tournament surveys) |
+| Master | 0.004 | 3 | 40 | 60 | 2450 | extrapolated (a third of Tournament) |
+
+Club and Master are provisional until they are measured on untouched surveys
+of those levels.
+
+## Calibration
+
+For each ChessBase survey the root was the first node of the trunk that
+branches (the moves before it only lead there). On Lumbra's Gigabase OTB the
+opponent-only `p` of every reply in the database was computed relative to
+that root, and the threshold that best separates the replies the survey
+**includes** from those the database has but the survey **leaves out** was
+searched for.
+
+| Survey (root) | Level | Lines | Depth after root | Best threshold | Errors |
+| --- | --- | --- | --- | --- | --- |
+| Italian, White | Easy | 4 | 10 | 0.080 | 3/144 |
+| Sicilian, White | Easy | 3 | 8 | 0.082 | 3/107 |
+| Scotch, Black | Easy | 4 | 14 | 0.095 | 4/151 |
+| Italian, Black | Easy | 6 | 14 | 0.041 | 16/175 |
+| Pirc Austrian, White | Tournament | 15 | 22 | 0.013 | 15/239 |
+| Alekhine Four Pawns, Black | Tournament | 22 | 20 | 0.010 | 18/135 |
+| Ponziani, Black | Tournament | 10 | 20 | 0.015 | 18/97 |
+| Grünfeld 5.Bf4, Black | Tournament | 20 | 26 | 0.014 | 45/159 |
+| Larsen, Black | Tournament | 69 | 19 | 0.011 | 32/153 |
+| English 1...a6, Black (root of 184 games) | Master | 24 | 36 | 0.060 | 11/37 |
+
+- On untouched surveys one threshold on the opponent-only `p` explains
+  97-98 % of ChessBase's choices.
+- Easy / Tournament ≈ 7× (0.08 against 0.012).
+- My moves are almost always the most played (85-95 % of the nodes, also in
+  the Fashion and Side Lines styles): the style matters mostly in the first
+  choices.
+- ChessBase goes on with very few games (median 0-40 games at the leaves), so
+  `minGames` stays low.
+- The Master survey's root is too small to constrain the threshold.
+
+## Output
+
+- Tags: `Event "White/Main lines/Tournament"` (colour / style / level),
+  `White` the opening's name at the root (ECO book), `Black` the moves to the
+  root, `Annotator "Opening Builder"`, `Result "*"`. The moves from the start
+  to the root are included; a game that starts from a set-up position gets
+  `SetUp` and `FEN`.
+- The main line is the most probable; variations follow in order of `p`.
+- **Open as new game** (in the Clipbase), **Copy PGN**, **Save PGN**. A
+  game opened in the Clipbase can fill a Tree mask with
+  `::tree::mask::fillWithGame`.

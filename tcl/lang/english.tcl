@@ -256,6 +256,7 @@ menuText E ToolsEngineTournament "Engine tournament"  0 {Start a tournament betw
 menuText E ToolsTimeAnalysis "Time Analysis" 0 {Show clock time graph for the current game}
 menuText E ToolsBookTuning "Book tuning" 0 {Book tuning}
 menuText E ToolsCtgConvert "Convert CTG to OBR..." 0 {Convert a ChessBase CTG book to an OpenBook Rich (.obr) book}
+menuText E ToolsOpeningBuilder "Opening Builder..." 0 {Build a repertoire skeleton from the board position: the lines to study, as one game with variations}
 menuText E ToolsRapidAnnotate "Annotate from score graph" 0 {Write the engine score graph's evaluations and annotations into the current game (Ctrl+Shift+A)}
 menuText E ToolsDownloadTWIC "Download TWIC Games" 0 {Download the latest The Week In Chess (TWIC) games}
 menuText E ToolsConnectHardware "Connect Hardware..." 8 {How to connect an electronic chess board (e-board)}
@@ -531,6 +532,68 @@ translate E LichessPuzzlesClock {Clock}
 translate E LichessPuzzlesRated {Rated}
 translate E LichessPuzzlesGame {Game}
 translate E LichessPuzzlesNoNew {No new puzzles found for these settings.\n\nTry changing the theme, difficulty, or puzzle color.}
+# Opening Builder (tcl/tools/opening_builder_ui.tcl)
+translate E ObuilderTitle {Opening Builder}
+translate E ObuilderIntro {Builds the essential lines to study from the board position, as one game with variations: your moves are the ones strong players choose, the opponent's replies are the ones you are likely to meet.}
+translate E ObuilderRepertoire {Repertoire}
+translate E ObuilderLevel {Level}
+translate E ObuilderLevelTip {How big the file gets. Each level fills in the Advanced fields; Beginner and Tournament are tuned on ChessBase opening surveys, Club and Master are provisional.}
+translate E ObuilderLevel_beginner {Beginner}
+translate E ObuilderLevel_club {Club}
+translate E ObuilderLevel_tournament {Tournament}
+translate E ObuilderLevel_master {Master}
+translate E ObuilderCustom {Custom}
+translate E ObuilderStyle {Style of your moves}
+translate E ObuilderStyle_main {Main lines}
+translate E ObuilderStyleDesc_main {The moves strong players play most}
+translate E ObuilderStyleTip_main {At each of your moves, the one played most often in the games where your side is rated at least the theory Elo.}
+translate E ObuilderSources {Sources}
+translate E ObuilderDatabase {Reference database}
+translate E ObuilderDatabaseTip {The games the statistics come from. The database of an open Tree window is chosen first.}
+translate E ObuilderAdvanced {Advanced}
+translate E ObuilderOpt_pCutoff {Probability threshold}
+translate E ObuilderOptHelp_pCutoff {An opponent's reply is included only if at least this share of the games from the starting position reaches it. Lower = bigger file.}
+translate E ObuilderOptTip_pCutoff {The share counts only the opponent's choices: your own moves do not reduce it. 0.08 gives a few short lines, 0.012 a tournament player's file.}
+translate E ObuilderOpt_minGames {Minimum games}
+translate E ObuilderOptHelp_minGames {Below this number of games the percentages are not reliable: the line stops.}
+translate E ObuilderOptTip_minGames {Counted in the reference database for the position the line reaches.}
+translate E ObuilderOpt_minGamesMine {Minimum games for your moves}
+translate E ObuilderOptHelp_minGamesMine {One of your moves is a candidate only if strong players have played it at least this many times.}
+translate E ObuilderOptTip_minGamesMine {If no move reaches it among the strong players' games, all the games of the database are used.}
+translate E ObuilderOpt_maxPly {Maximum depth}
+translate E ObuilderOptHelp_maxPly {Half-moves beyond the starting position.}
+translate E ObuilderOptTip_maxPly {A line that stops on your turn still gets your move at the end.}
+translate E ObuilderOpt_maxLines {Maximum lines}
+translate E ObuilderOptHelp_maxLines {A cap on the number of lines: the most probable ones are kept.}
+translate E ObuilderOptTip_maxLines {The lines are grown from the most probable position first, so the cap cuts the rarest ones wherever they are.}
+translate E ObuilderOpt_maxReplies {Replies per position}
+translate E ObuilderOptHelp_maxReplies {How many opponent replies at most for each position.}
+translate E ObuilderOptTip_maxReplies {The most played replies come first.}
+translate E ObuilderOpt_myAlternatives {Your alternatives}
+translate E ObuilderOptHelp_myAlternatives {Second choices for your side, next to your main move.}
+translate E ObuilderOptTip_myAlternatives {0 = one move only. An alternative starts with its probability multiplied by the weight below, so its lines are shorter.}
+translate E ObuilderOpt_altFactor {Weight of the alternatives}
+translate E ObuilderOptHelp_altFactor {Between 0 and 1: the lower, the shorter the lines of your second choices.}
+translate E ObuilderOptTip_altFactor {An alternative's probability is the position's probability times this weight.}
+translate E ObuilderOpt_theoryElo {Theory Elo}
+translate E ObuilderOptHelp_theoryElo {Who counts as "strong" when choosing your moves.}
+translate E ObuilderOptTip_theoryElo {Your moves are chosen from the games where your side is rated at least this much.}
+translate E ObuilderOpt_trendYears {Years for Trending}
+translate E ObuilderOptHelp_trendYears {How many recent years the Trending style looks at.}
+translate E ObuilderOptTip_trendYears {Counted back from the current year, among the strong players' games.}
+translate E ObuilderOpt_statComments {Statistic comments}
+translate E ObuilderOptHelp_statComments {Adds p, games and score to every move.}
+translate E ObuilderOptTip_statComments {p is the share of games from the starting position that reach the move; the score is the mover's.}
+translate E ObuilderBuild {Build}
+translate E ObuilderOpenGame {Open as new game}
+translate E ObuilderCopyPgn {Copy PGN}
+translate E ObuilderSavePgn {Save PGN...}
+translate E ObuilderSearching {Searching the database...}
+translate E ObuilderProgress {Positions: %s, lines: %s}
+translate E ObuilderCancelled {Cancelled}
+translate E ObuilderSummary {%s lines, %s moves, %s half-moves deep}
+translate E ObuilderFromStart {From the starting position}
+translate E ObuilderGames {games}
 # Woodpecker Method trainer (tcl/tools/woodpecker_ui.tcl)
 translate E WoodpeckerTitle {Woodpecker Method}
 translate E WoodpeckerColName {Set}
