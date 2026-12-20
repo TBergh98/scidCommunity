@@ -76,7 +76,7 @@ sc_game new
 # --------------------------------------------------------------- provider --
 puts "provider"
 set p [::obuilder::params tournament {color w theoryElo 2300 trendYears 3}]
-::obuilder::tree::begin $b [sc_pos fen] $p "" 2025
+::obuilder::tree::begin $b [sc_pos fen] $p 2025
 checkEq "the root holds every game" [::obuilder::tree::count {}] $g
 checkEq "a node counts the games through it" [::obuilder::tree::count {e4 e5}] 14
 checkEq "... and further down" [::obuilder::tree::count {e4 e5 Nf3 Nc6 Bb5}] 10
@@ -101,7 +101,7 @@ check "finish releases the state" [expr {![::obuilder::tree::isOpen]}]
 
 # The Elo bands of the expected opponents, on Black's Elo for White.
 set p [::obuilder::params tournament {color w theoryElo 2300 expectedElo 1800}]
-::obuilder::tree::begin $b [sc_pos fen] $p "" 2025
+::obuilder::tree::begin $b [sc_pos fen] $p 2025
 checkEq "the 1600-1899 band holds the 1800 games" \
     [lmap m [::obuilder::tree::moves {} "band 1"] {list [dict get $m san] [dict get $m games]}] {{d4 8}}
 checkEq "... the 2500+ band the 2500 game" \
@@ -112,7 +112,7 @@ set p [::obuilder::params tournament {color w theoryElo 2300 trendYears 3}]
 
 # The node filters are rebuilt from an ancestor once the oldest are dropped.
 set ::obuilder::tree::MAX_FILTERS 2
-::obuilder::tree::begin $b [sc_pos fen] $p "" 2025
+::obuilder::tree::begin $b [sc_pos fen] $p 2025
 foreach path {{e4} {e4 e5} {e4 e5 Nf3} {e4 e5 Nf3 Nc6} {d4}} { ::obuilder::tree::count $path }
 checkEq "only MAX_FILTERS node filters are held" [llength $::obuilder::tree::S(lru)] 2
 checkEq "a dropped node is searched again" [::obuilder::tree::count {e4 e5}] 14
@@ -122,7 +122,7 @@ set ::obuilder::tree::MAX_FILTERS 48
 # ------------------------------------------------------------------- book --
 puts "book"
 set p [::obuilder::params tournament [list color w theoryElo 2300 book [file join $root books gm2600.bin]]]
-::obuilder::tree::begin $b [sc_pos fen] $p "" 2025
+::obuilder::tree::begin $b [sc_pos fen] $p 2025
 set bk [::obuilder::tree::book {}]
 set e4 [lsearch -inline -index 1 $bk e4]
 check "a Polyglot book answers at the root" [expr {$e4 ne "" && [dict get $e4 weight] > 0}] $bk
@@ -146,7 +146,7 @@ proc sc_book {op args} {
     return [sc_book_real $op {*}$args]
 }
 set p [::obuilder::params tournament [list color w theoryElo 2300 book x.obr]]
-::obuilder::tree::begin $b [sc_pos fen] $p "" 2025
+::obuilder::tree::begin $b [sc_pos fen] $p 2025
 set bk [::obuilder::tree::book {}]
 checkEq "OBR colours from the recommendation and the NAG" \
     [lmap r $bk { list [dict get $r san] [dict get $r colour] [dict get $r nag] }] {{e4 green 0} {d4 blue 5} {f3 red 0}}
@@ -194,6 +194,15 @@ checkEq "answers are cached by position" [llength $::cloudAsked] $n
 checkEq "a UCI move is played as SAN" [::obuilder::tree::play $f3 f1b5] \
     {Bb5 {r1bqkbnr/pppp1ppp/2n5/1B2p3/4P3/5N2/PPPP1PPP/RNBQK2R b KQkq - 3 3}}
 checkEq "an illegal one is refused" [::obuilder::tree::play $f3 e1e5] ""
+# A prefetch in flight fails while another position waits in the queue: the
+# wait ends with it, not at the timeout.
+set ::cloudMode offline
+::obuilder::tree::prefetch "8/8/8/8/8/8/1k6/K7 w - - 0 1"
+set t0 [clock milliseconds]
+checkEq "a request lost to another's failure is down" [::obuilder::tree::evalFen "8/8/8/8/8/8/2k5/K7 w - - 0 1"] down
+check "without waiting for the timeout" [expr {[clock milliseconds] - $t0 < 2000}]
+set ::cloudMode recorded
+set ::obuilder::tree::evDown 0
 
 # The build with the evaluation on: the line ends get an evaluation NAG.
 set p [::obuilder::params tournament {color w theoryElo 2300 pCutoff 0.1 minGames 2 minGamesMine 2 maxPly 3}]
@@ -253,14 +262,6 @@ checkEq "the prefix, then the tree from the root" $body {1. e4 e5 2. Nf3 Nc6 3. 
 # year), the most recent date wins the tie: W9 played on 2024.01.09.
 set rootP [dict get [dict get [dict get $res nodes] 0] games]
 checkEq "the root counts only the games that reach it" $rootP 14
-
-# The Tree window's filter can stand in for the root search.
-set tf [sc_filter new $b]
-sc_filter search $b $tf board Exact 0 0 -filter AND
-set res [::obuilder::tree::run $b $p {} "" $tf]
-checkEq "a root filter gives the same skeleton" \
-    [string trim [lindex [split [string map [list "\n\n" \x01] [dict get $res pgn]] \x01] 1]] $body
-sc_filter release $b $tf
 
 # The PGN reads back as a game.
 sc_game new

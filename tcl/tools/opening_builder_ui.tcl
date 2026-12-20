@@ -356,16 +356,6 @@ proc ::obuilder::ui::openingName {} {
     return $name
 }
 
-# The Tree window's filter of `base` when it was refreshed on the board
-# position, else "" (the provider then searches the root itself).
-proc ::obuilder::ui::treeFilter {base} {
-    if {![winfo exists .treeWin$base] || $base != [sc_base current]} { return "" }
-    if {![info exists ::tree(lastFen$base)]} { return "" }
-    if {$::tree(stale$base) || !$::tree(allgames$base)} { return "" }
-    if {[::obuilder::fenKey $::tree(lastFen$base)] ne [::obuilder::fenKey [sc_pos fen]]} { return "" }
-    return tree
-}
-
 # The core's progress callback: the phase in the window's text, the share of
 # the queue done on its bar; 0 once Cancel was pressed.
 proc ::obuilder::ui::progress {d} {
@@ -399,7 +389,7 @@ proc ::obuilder::ui::run {} {
     set frac 0.0
     progressWindow [tr ObuilderTitle] [tr ObuilderSearching] [tr Cancel]
     set code [catch {
-        ::obuilder::tree::run $base $params $info ::obuilder::ui::progress [treeFilter $base]
+        ::obuilder::tree::run $base $params $info ::obuilder::ui::progress
     } res opts]
     closeProgressWindow true
     if {$code} {

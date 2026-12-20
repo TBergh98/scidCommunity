@@ -737,8 +737,7 @@ proc ::obuilder::criticalOf {id m} {
         if {$worth} {
             set r [call play [dict get $m fen] $uci]
             if {$r ne ""} {
-                set plies [expr {$quick eq "" ? 1 : $quick}]
-                set rest [lrange [concat [list $uci] [lrange $pv 1 end]] 1 [expr {$plies - 1}]]
+                set rest [lrange [concat [list $uci] [lrange $pv 1 end]] 1 [expr {$quick - 1}]]
                 return [list error [format %+.1f [expr {$cp / 100.0}]] [evalAnswer $m $uci $r] $rest]
             }
         }
@@ -1167,9 +1166,13 @@ proc ::obuilder::build {provider params rootFen {rootGames 0}} {
         expand [dequeue]
     }
     if {$status eq "done"} {
-        finishLines
-        if {[dict get $P modelGames]} { addModels }
-        addEvalNags
+        set steps {finishLines addEvalNags}
+        if {[dict get $P modelGames]} { set steps {finishLines addModels addEvalNags} }
+        # Each step asks the database or the evaluation per line: Cancel between them.
+        foreach step $steps {
+            if {[cancelled]} { set status cancelled ; break }
+            $step
+        }
     }
     set nodes [dict create]
     foreach id [lsort -integer [array names T]] { dict set nodes $id $T($id) }
