@@ -54,8 +54,7 @@ replies pass the cutoff there, they are added.
 its position (`sc_filter search ... board ... -filter AND`), so each search
 runs on a filter that shrinks down the line. Games that reach a position by
 different roads are disjoint sets, so summing at a transposition is exact for
-the games that stay inside the tree. The Tree window's filter stands in for
-the first search when it was refreshed on the board position.
+the games that stay inside the tree.
 
 Measured on Lumbra's Gigabase OTB (13.25 M games, laptop) while planning:
 a search from scratch takes 7-14 s per position; restricted to the parent's

@@ -49,10 +49,8 @@ namespace eval ::obuilder::tree {
 
 # Opens a build on database `base` from position `rootFen`.
 #   params    the core's parameters (color, theoryElo, trendYears)
-#   rootFilter  a filter of `base` already holding the games that reach the
-#             root (the Tree window's "tree" filter), or "" to search
 #   today     the current year, for the recent set (passed in for the tests)
-proc ::obuilder::tree::begin {base rootFen params {rootFilter ""} {today ""}} {
+proc ::obuilder::tree::begin {base rootFen params {today ""}} {
     variable S
     finish
     set S(base) $base
@@ -66,11 +64,7 @@ proc ::obuilder::tree::begin {base rootFen params {rootFilter ""} {today ""}} {
     set evQueue {}
     if {$today eq ""} { set today [clock format [clock seconds] -format %Y] }
     set f [sc_filter new $base]
-    if {$rootFilter ne ""} {
-        sc_filter copy $base $f $rootFilter
-    } else {
-        searchPosition $f {}
-    }
+    searchPosition $f {}
     set S(f,) $f
     set side [dict get $params color]
     set elo [dict get $params theoryElo]
@@ -184,8 +178,10 @@ proc ::obuilder::tree::evalFen {fen} {
     set evQueue [linsert $evQueue 0 $fen]
     pump
     set timer [after $EVAL_TIMEOUT_MS [list ::obuilder::tree::timedOut $key]]
-    while {![info exists EV($key)]} { vwait ::obuilder::tree::evTick }
+    # Another request going down empties the queue: stop waiting then too.
+    while {![info exists EV($key)] && !$evDown} { vwait ::obuilder::tree::evTick }
     after cancel $timer
+    if {![info exists EV($key)]} { return down }
     return $EV($key)
 }
 
@@ -472,8 +468,7 @@ proc ::obuilder::tree::provider {op args} {
 #            and labels, its translations for the comments
 #   progress command prefix called with the core's progress dict; returns 0
 #            to cancel
-#   rootFilter  see ::obuilder::tree::begin
-proc ::obuilder::tree::run {base params {info {}} {progress ""} {rootFilter ""}} {
+proc ::obuilder::tree::run {base params {info {}} {progress ""}} {
     variable progressCmd
     set rootFen [sc_pos fen]
     set prefix [sc_game moves nonumbers]
@@ -482,7 +477,7 @@ proc ::obuilder::tree::run {base params {info {}} {progress ""} {rootFilter ""}}
     if {[regexp {^position fen (.*?)(?: moves.*)?$} $uci -> sf]} { set startFen $sf }
     set progressCmd $progress
     set code [catch {
-        begin $base $rootFen $params $rootFilter
+        begin $base $rootFen $params
         set res [::obuilder::build ::obuilder::tree::provider $params $rootFen [count {}]]
         dict set info prefix $prefix
         dict set info startFen $startFen
