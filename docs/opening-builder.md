@@ -82,6 +82,13 @@ node falls back to Main lines and the dialog says in how many positions.
 Without a book all styles still work: each has a proxy computed from the
 tree (and from the cloud evaluation when it is on).
 
+Where a style picks a move other than the Main lines one, the move gets the
+comment `Style: Gambits`, and two one-move variations follow it, unless
+they are already in the file: the Main lines move (`Main lines: 54%, 1200
+games`, its score and theory games) and, with the cloud evaluation, the
+engine's best move among the candidates (`Engine's best: +0.4`, from
+White's view). These references are not grown and do not count as lines.
+
 ## Book
 
 - The dialog offers only OpenBook Rich (`.obr`) books: those open in the Book
@@ -166,13 +173,13 @@ that holds names the reply:
 
 1. **Trap**: who plays it scores well above their rating:
    `perf − avgElo ≥ trapPerf` (150) over at least `trapGames` (10) games.
-   Comment `trap: +180`; my answer is my best scoring move.
+   Comment `Tricky: its players score 180 Elo above their rating`; my answer is my best scoring move.
 2. **The natural answer fails**: my most played answer scores below
    `naturalScore` (45%) and another answer scores better. Comment
-   `the natural answer fails: Nxe5 38%`; the line gives the better answer.
+   `Tricky: the natural Nxe5 scores only 38%`; the line gives the better answer.
 3. **Only move** (cloud evaluation): the best line leads the second by at
    least `onlyGap` (25) win% points, with Lichess' win% of a score,
-   `50 + 50·(2/(1+e^(−0.00368208·cp)) − 1)`. Comment `only move: Nf3`.
+   `50 + 50·(2/(1+e^(−0.00368208·cp)) − 1)`. Comment `Tricky: only Nf3 holds`.
 4. **Mistake** (cloud evaluation), only when it is worth the space: the
    best line gives me at least `errorCp` (200) **and** either
    - the win is quick and not obvious: I am `quickGain` (2) points of
@@ -185,10 +192,20 @@ that holds names the reply:
      least `sharpDecisive` (70%) decisive results.
 
    The line follows the best line up to the clear advantage, ending on my
-   move. Comment `mistake: +2.5`.
+   move. Comment `Mistake: punish it (+2.5)` (from White's view) and the
+   NAG `$143` (worse move).
 
 A trivial punishment (a hanging queen taken) stays out. Critical lines are
 not grown further.
+
+## Worse replies
+
+Any opponent's reply in the file gets the NAG `$143` (worse move) when the
+book marks it red or `?` / `?!` / `??`, or, over at least `weakGames` (30)
+games, its players score `trapPerf` (150) below their rating:
+`avgElo − perf ≥ trapPerf`, the mirror of a trap. The performance against
+the rating stands in for a deeper look: a reply that scores badly only
+because weaker players choose it is not marked.
 
 ## Parameters
 

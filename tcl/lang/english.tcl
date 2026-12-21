@@ -624,10 +624,13 @@ translate E ObuilderOptTip_expectedElo {A reply takes the larger of its share am
 translate E ObuilderOpt_criticals {Critical replies}
 translate E ObuilderOptHelp_criticals {With an expected Elo: rare replies that matter get a short marked line.}
 translate E ObuilderOptTip_criticals {A trap (who plays it scores above their rating), a reply where your natural answer fails, a reply with only one good answer, or a mistake worth punishing (a quick, not obvious win, or a sharp position). The last two need the cloud evaluation.}
-translate E ObuilderCritTrap {trap}
-translate E ObuilderCritNatural {the natural answer fails}
-translate E ObuilderCritOnly {only move}
-translate E ObuilderCritError {mistake}
+translate E ObuilderCritTrap {Tricky: its players score %s Elo above their rating}
+translate E ObuilderCritNatural {Tricky: the natural %s scores only %s%%}
+translate E ObuilderCritOnly {Tricky: only %s holds}
+translate E ObuilderCritError {Mistake: punish it (%s)}
+translate E ObuilderStyled {Style: %s}
+translate E ObuilderRefMain {Main lines: %s%%, %s games}
+translate E ObuilderRefBest {Engine's best: %s}
 translate E ObuilderBuild {Build}
 translate E ObuilderOpenGame {Open as new game}
 translate E ObuilderCopyPgn {Copy PGN}

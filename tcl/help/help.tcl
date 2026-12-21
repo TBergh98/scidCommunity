@@ -6461,6 +6461,13 @@ set helpText(OpeningBuilder) {<h1>Opening Builder</h1>
   line and a comment even when they are rare.
   </p>
   <p>
+  Where the style chose a move other than the main one, a comment says so
+  (<i>Style: Gambits</i>) and the main move and the engine's best follow
+  as one-move variations with their score or evaluation. An opponent's
+  reply that the book marks against, or whose players score well below
+  their rating, gets the symbol for a worse move.
+  </p>
+  <p>
   The full description, the formulas and how the levels were tuned are in
   <b>docs/opening-builder.md</b> in the source tree.
   </p>
