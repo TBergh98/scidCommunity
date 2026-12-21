@@ -652,15 +652,12 @@ proc ::obuilder::evalText {cp stm} {
     return [format %+.1f [expr {($stm eq "w" ? $cp : -$cp) / 100.0}]]
 }
 
-# An opponent's reply that is clearly worse ($143): the book marks it red or
-# ? / ?! / ??; else, over weakGames games, its players score trapPerf below
-# their rating (the mirror of a trap).
+# An opponent's reply that is clearly worse ($143): over weakGames games,
+# its players score trapPerf below their rating (the mirror of a trap). Not
+# the book: an engine book's red or ? marks the moves it will not play, main
+# lines among them (Hiarcs 15: 5...d6 in the Giuoco Pianissimo).
 proc ::obuilder::weakReply {id m} {
     variable P
-    set bk [bookAt $id]
-    if {[dict exists $bk [dict get $m san]] && [refused [dict create book [dict get $bk [dict get $m san]]]]} {
-        return 1
-    }
     return [expr {[dict get $m games] >= [dict get $P weakGames] && [dict get $m elo] > 0 &&
         [dict get $m perf] > 0 && [dict get $m elo] - [dict get $m perf] >= [dict get $P trapPerf]}]
 }

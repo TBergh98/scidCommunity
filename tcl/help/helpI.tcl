@@ -4933,9 +4933,9 @@ set helpText(I,OpeningBuilder) {<h1>Costruttore di aperture</h1>
   commento lo dice (<i>Stile: Gambetti</i>) e seguono varianti di una
   mossa: la mossa principale, una mossa con cui chi la gioca rende
   chiaramente sopra il proprio Elo, e la migliore per il motore quando
-  una valutazione profonda la mette ben avanti. Una risposta avversaria che il libro
-  sconsiglia, o con cui chi la gioca rende molto sotto il proprio Elo,
-  riceve il simbolo di mossa inferiore.
+  una valutazione profonda la mette ben avanti. Una risposta avversaria con cui chi
+  la gioca rende molto sotto il proprio Elo riceve il simbolo di mossa
+  inferiore.
   </p>
   <p>
   La descrizione completa, le formule e la taratura dei livelli sono in

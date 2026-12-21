@@ -759,7 +759,7 @@ checkEq "a sharp position after the refutation is kept" [lindex [split [critComm
 
 # ------------------------------------------------------- weaker replies ----
 # A reply whose players score trapPerf below their rating over weakGames
-# games, or that the book marks against, gets $143.
+# games gets $143; a book's mark alone does not.
 reset
 row all {} {{e4 1000 400 300 300}}
 row all e4 {{e5 600 200 200 200} {c5 300 100 100 100 "" 2200 2400} {d5 100 40 30 30 "" 2200 2400}}
@@ -772,8 +772,7 @@ checkEq "too few games say nothing" [dict get [nodeAt $r {e4 c5}] nags] {}
 row all e4 {{e5 600 200 200 200} {c5 300 100 100 100}}
 row book e4 {{e5 0 green 1} {c5 2 "" 1}}
 set r [build {pCutoff 0.05 minGames 5 minGamesMine 5 maxPly 2 cloudEval 0 book x.obr}]
-checkEq "a reply the book marks ? is worse" [dict get [nodeAt $r {e4 c5}] nags] 143
-checkEq "a green reply is not" [dict get [nodeAt $r {e4 e5}] nags] {}
+checkEq "a reply the book marks ? is not marked for that" [dict get [nodeAt $r {e4 c5}] nags] {}
 
 # ---------------------------------------------------------------- cancel ----
 reset

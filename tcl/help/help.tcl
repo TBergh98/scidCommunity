@@ -6465,8 +6465,8 @@ set helpText(OpeningBuilder) {<h1>Opening Builder</h1>
   (<i>Style: Gambits</i>) and one-move variations follow: the main move,
   a move whose players score clearly above their rating, and the engine's
   best when a deep evaluation puts it well ahead. An opponent's
-  reply that the book marks against, or whose players score well below
-  their rating, gets the symbol for a worse move.
+  reply whose players score well below their rating gets the symbol for a
+  worse move.
   </p>
   <p>
   The full description, the formulas and how the levels were tuned are in
