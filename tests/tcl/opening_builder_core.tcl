@@ -29,7 +29,7 @@ source [file join $root tcl tools comment_facts.tcl]
 source [file join $root tcl tools opening_builder_core.tcl]
 
 # ------------------------------------------------------- synthetic provider ----
-# DB(<set>,<path>) is a list of {san games w d l ?fen? ?perf? ?elo?}; a missing
+# DB(<set>,<path>) is a list of {san games w d l ?fen? ?perf? ?elo? ?uci?}; a missing
 # "theory" row falls back to the "all" row, other sets are empty. A synthetic FEN names its position by the
 # path (underscores), so two paths transpose only when a row gives the same
 # fen explicitly.
@@ -50,11 +50,11 @@ proc prov {op args} {
             if {![info exists DB($k)]} { return {} }
             set out {}
             foreach r $DB($k) {
-                lassign $r san g w d l fen perf elo
+                lassign $r san g w d l fen perf elo uci
                 if {$fen eq ""} { set fen [fenOf [concat $path [list $san]]] }
                 if {$perf eq ""} { set perf 2400 }
                 if {$elo eq ""} { set elo 2400 }
-                lappend out [dict create san $san uci "" fen $fen games $g \
+                lappend out [dict create san $san uci $uci fen $fen games $g \
                     w $w d $d l $l elo $elo perf $perf]
             }
             return $out
@@ -127,11 +127,14 @@ proc nodeAt {res path} {
     }
     return ""
 }
-proc kidsSan {res path} {
+# The kids' SAN, without the one-move references of a style choice (or only
+# those, with kind ref).
+proc kidsSan {res path {kind ""}} {
     set n [nodeAt $res $path]
     if {$n eq ""} { return "<none>" }
     set out {}
     foreach k [::obuilder::sortedKids [dict get $res nodes] [dict get $n id]] {
+        if {([dict get [dict get $res nodes] $k kind] eq "ref") != ($kind eq "ref")} continue
         lappend out [dict get [dict get [dict get $res nodes] $k] san]
     }
     return $out
@@ -449,6 +452,35 @@ set r [build {style solid pCutoff 0.01 minGames 5 minGamesMine 5 maxPly 1} $R]
 checkEq "solid: the exchange line with more draws" [kidsSan $r {}] Bxc6
 set r [build {style main pCutoff 0.01 minGames 5 minGamesMine 5 maxPly 1} $R]
 checkEq "main lines would play Ba4" [kidsSan $r {}] Ba4
+checkEq "... and Main lines have no references" [kidsSan $r {} ref] {}
+
+# A style's own pick says so, and the main move follows as a reference.
+set r [build {style solid pCutoff 0.01 minGames 5 minGamesMine 5 maxPly 1} $R]
+set nodes [dict get $r nodes]
+proc commentAt {r path} {
+    set n [nodeAt $r $path]
+    return [::obuilder::nodeComment [dict get $r nodes] [dict get $n id] [dict get $r params] {}]
+}
+checkEq "the style's pick is commented" [commentAt $r Bxc6] {Style: Solid}
+checkEq "the main move is a reference" [kidsSan $r {} ref] Ba4
+checkEq "... with its score and games" [commentAt $r Ba4] {Main lines: 55%, 800 games}
+checkEq "... and it is not grown" [kidsSan $r Ba4] {}
+checkEq "references are not lines" [dict get [::obuilder::summary $r] lines] 1
+check "the PGN shows the reference as a variation" \
+    {[string first "( 4. Ba4 \{Main lines: 55%, 800 games\} )" [::obuilder::pgn $r {}]] >= 0}
+set r [build {style solid pCutoff 0.01 minGames 5 minGamesMine 5 maxPly 1} $R]
+check "a translated label is used" \
+    {[string first "\{Solido\}" [::obuilder::pgn $r {} {styled Solido}]] >= 0}
+
+# The engine's best, when it is neither the pick nor the main move.
+reset
+set rows {{e4 800 300 400 100} {d4 200 100 20 80} {c4 100 40 30 30 "" 2400 2400 c2c4}}
+row theory {} $rows
+row all {} $rows
+set DB(eval,[::obuilder::fenKey [fenOf {}]]) {{c2c4 40} {e2e4 30}}
+set r [build {style sharp pCutoff 0.01 minGames 5 minGamesMine 5 maxPly 1}]
+checkEq "sharp picks d4, main and best follow" [list [kidsSan $r {}] [kidsSan $r {} ref]] {d4 {e4 c4}}
+checkEq "the engine's best is commented" [commentAt $r c4] {Engine's best: +0.4}
 
 checkEq "opposite wings" [::obuilder::oppositeCastling "2kr3r/8/8/8/8/8/8/6K1 w - - 0 1"] 1
 checkEq "same wing" [::obuilder::oppositeCastling "6k1/8/8/8/8/8/8/6K1 w - - 0 1"] 0
@@ -634,13 +666,13 @@ proc critComment {r} {
     set n [nodeAt $r {e4 X}]
     if {$n eq ""} { return <none> }
     return [::obuilder::nodeComment [dict get $r nodes] [dict get $n id] [dict get $r params] \
-        {critTrap Trap}]
+        {}]
 }
 
 critBase {X 50 10 10 30 {} 1700 1500}
 set r [build $cover]
 checkEq "a trap enters below the threshold" [kidsSan $r e4] {e5 c5 X}
-checkEq "a trap is marked" [critComment $r] {Trap: +200}
+checkEq "a trap is marked" [critComment $r] {Tricky: its players score 200 Elo above their rating}
 checkEq "the trap's answer is my best scoring move" [kidsSan $r {e4 X}] Nf3
 checkEq "a critical line is short" [kidsSan $r {e4 X Nf3}] {}
 set r [build [dict merge $cover {criticals 0}]]
@@ -650,7 +682,7 @@ checkEq "no criticals without expected Elo" [kidsSan $r e4] {e5 c5}
 
 critBase {X 50 10 10 30 {} 1500 1500} {{d4 30 6 6 18} {Nf3 10 6 2 2}}
 set r [build $cover]
-checkEq "the natural answer fails" [critComment $r] {natural: d4 30%}
+checkEq "the natural answer fails" [critComment $r] {Tricky: the natural d4 scores only 30%}
 checkEq "a better answer is given" [kidsSan $r {e4 X}] Nf3
 
 critBase {X 50 10 10 30 {} 1500 1500}
@@ -658,7 +690,7 @@ set xkey [::obuilder::fenKey [fenOf {e4 X}]]
 set DB(eval,$xkey) {{g1f3 50 {g1f3 g8f6}} {d2d4 -250}}
 set DB(play,g1f3) [list Nf3 [fenOf {e4 X Nf3}]]
 set r [build $cover]
-checkEq "only one move holds" [critComment $r] {only: Nf3}
+checkEq "only one move holds" [critComment $r] {Tricky: only Nf3 holds}
 checkEq "the only move is the answer" [kidsSan $r {e4 X}] Nf3
 critBase {X 50 10 10 30 {} 1500 1500}
 set DB(eval,$xkey) {{g1f3 50 {g1f3 g8f6}} {d2d4 -150}}
@@ -681,7 +713,8 @@ proc errorBase {} {
 }
 errorBase
 set r [build $cover]
-checkEq "a non-trivial quick win is kept" [critComment $r] {error: +3.0}
+checkEq "a non-trivial quick win is kept" [critComment $r] {Mistake: punish it (+3.0)}
+checkEq "... and the mistake is marked as a worse move" [dict get [nodeAt $r {e4 X}] nags] 143
 checkEq "the line runs to the clear advantage" [kidsSan $r {e4 X a3 a6}] b3
 checkEq "and stops there" [kidsSan $r {e4 X a3 a6 b3}] {}
 errorBase
@@ -701,7 +734,25 @@ critBase [list X 20 10 0 10 $HFEN 1500 1500]
 set DB(eval,[::obuilder::fenKey $HFEN]) {{f3h4 900 {f3h4}} {d2d4 850}}
 set DB(play,f3h4) [list Nxh4 "rnb1kbnr/pppppppp/8/8/7N/8/PPPPPPPP/RNBQKB1R b KQkq - 0 1"]
 set r [build [dict merge $cover {pCutoff 0.05}]]
-checkEq "a sharp position after the refutation is kept" [lindex [split [critComment $r] :] 0] error
+checkEq "a sharp position after the refutation is kept" [lindex [split [critComment $r] :] 0] Mistake
+
+# ------------------------------------------------------- weaker replies ----
+# A reply whose players score trapPerf below their rating over weakGames
+# games, or that the book marks against, gets $143.
+reset
+row all {} {{e4 1000 400 300 300}}
+row all e4 {{e5 600 200 200 200} {c5 300 100 100 100 "" 2200 2400} {d5 100 40 30 30 "" 2200 2400}}
+set r [build {pCutoff 0.05 minGames 5 minGamesMine 5 maxPly 2 cloudEval 0}]
+checkEq "a reply that underperforms is worse" [dict get [nodeAt $r {e4 c5}] nags] 143
+checkEq "a sound reply is not" [dict get [nodeAt $r {e4 e5}] nags] {}
+row all e4 {{e5 600 200 200 200} {c5 20 5 5 10 "" 2200 2400}}
+set r [build {pCutoff 0.01 minGames 5 minGamesMine 5 maxPly 2 cloudEval 0}]
+checkEq "too few games say nothing" [dict get [nodeAt $r {e4 c5}] nags] {}
+row all e4 {{e5 600 200 200 200} {c5 300 100 100 100}}
+row book e4 {{e5 0 green 1} {c5 2 "" 1}}
+set r [build {pCutoff 0.05 minGames 5 minGamesMine 5 maxPly 2 cloudEval 0 book x.obr}]
+checkEq "a reply the book marks ? is worse" [dict get [nodeAt $r {e4 c5}] nags] 143
+checkEq "a green reply is not" [dict get [nodeAt $r {e4 e5}] nags] {}
 
 # ---------------------------------------------------------------- cancel ----
 reset

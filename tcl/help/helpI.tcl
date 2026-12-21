@@ -4929,6 +4929,14 @@ set helpText(I,OpeningBuilder) {<h1>Costruttore di aperture</h1>
   quando sono rare.
   </p>
   <p>
+  Dove lo stile ha scelto una mossa diversa da quella principale, un
+  commento lo dice (<i>Stile: Gambetti</i>) e la mossa principale e la
+  migliore per il motore seguono come varianti di una mossa, con il loro
+  punteggio o la valutazione. Una risposta avversaria che il libro
+  sconsiglia, o con cui chi la gioca rende molto sotto il proprio Elo,
+  riceve il simbolo di mossa inferiore.
+  </p>
+  <p>
   La descrizione completa, le formule e la taratura dei livelli sono in
   <b>docs/opening-builder.md</b> nei sorgenti.
   </p>

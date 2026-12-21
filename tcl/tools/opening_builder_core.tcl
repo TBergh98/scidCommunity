@@ -88,7 +88,7 @@ namespace eval ::obuilder {
         expectedElo 0 criticals 1
         sigmaBelow 133 reachBelow 400 halfAbove 200
         critFloor 0.25 critCands 3 critPerNode 2 maxCriticals 10
-        trapPerf 150 trapGames 10 naturalScore 0.45 onlyGap 25
+        trapPerf 150 trapGames 10 weakGames 30 naturalScore 0.45 onlyGap 25
         errorCp 200 quickPlies 6 quickGain 2 sharpGames 30 sharpDecisive 0.7
     }
     # The Elo bands of the expected opponents: {low high centre}. The
@@ -103,6 +103,17 @@ namespace eval ::obuilder {
     variable BAD_NAGS {2 4 6}
     variable GOOD_NAGS {1 3 5}
     # Names written into the Event tag, the way ChessBase spells its surveys.
+    # The comments written as {say <key> <arg> ...}: the format of the key in
+    # the caller's labels, else this English one.
+    variable SAY {
+        critTrap {Tricky: its players score %s Elo above their rating}
+        critNatural {Tricky: the natural %s scores only %s%%}
+        critOnly {Tricky: only %s holds}
+        critError {Mistake: punish it (%s)}
+        styled {Style: %s}
+        refMain {Main lines: %s%%, %s games}
+        refBest {Engine's best: %s}
+    }
     variable LEVEL_NAMES {beginner Beginner club Club tournament Tournament master Master}
     variable STYLE_NAMES {
         main {Main lines} trending Trending sidelines Sidelines
@@ -515,6 +526,8 @@ proc ::obuilder::chooseMine {id cands} {
     if {$pick eq ""} {
         if {$style ne "main"} { incr fallbacks }
         set pick $main
+    } elseif {[dict get $pick san] ne [dict get $main san]} {
+        dict set pick styled [dict get $main san]
     }
     set out [list $pick]
     foreach m $cands {
@@ -557,6 +570,54 @@ proc ::obuilder::expandMine {id} {
         }
         incr i
     }
+    if {[dict exists [lindex $cands 0] styled]} { addRefs $id $cands }
+}
+
+# Where the style picked a move other than the main one: the comment says
+# so, and the main move and the engine's best follow as one-move variations
+# (kind ref, not grown), unless they are already in the file.
+proc ::obuilder::addRefs {id cands} {
+    variable T
+    variable P
+    variable STYLE_NAMES
+    set pick [lindex $cands 0]
+    set have [lmap k [dict get $T($id) kids] { dict get $T($k) san }]
+    set k [lindex [dict get $T($id) kids] [lsearch -exact $have [dict get $pick san]]]
+    dict lappend T($k) comment [list say styled [dict get $STYLE_NAMES [dict get $P style]]]
+    set main [dict get $pick styled]
+    set ev [evalAt [dict get $T($id) fen]]
+    set bestUci [expr {$ev ne "" && [llength [dict get $ev pvs]] ? [lindex [dict get $ev pvs] 0 0] : ""}]
+    foreach m $cands {
+        set san [dict get $m san]
+        if {$san in $have} continue
+        if {$san eq $main} {
+            if {[dict get $m score] eq ""} continue
+            set c [list say refMain [pct [dict get $m score]] [dict get $m games]]
+        } elseif {$bestUci ne "" && [dict get $m uci] eq $bestUci} {
+            set c [list say refBest [evalText [lindex [dict get $ev pvs] 0 1] [dict get $T($id) stm]]]
+        } else continue
+        set r [newNode $id $m 0.0 0.0 ref]
+        dict set T($r) expanded 1
+        dict lappend T($r) comment $c
+    }
+}
+
+# A score in centipawns for side `stm`, written in pawns from White's view.
+proc ::obuilder::evalText {cp stm} {
+    return [format %+.1f [expr {($stm eq "w" ? $cp : -$cp) / 100.0}]]
+}
+
+# An opponent's reply that is clearly worse ($143): the book marks it red or
+# ? / ?! / ??; else, over weakGames games, its players score trapPerf below
+# their rating (the mirror of a trap).
+proc ::obuilder::weakReply {id m} {
+    variable P
+    set bk [bookAt $id]
+    if {[dict exists $bk [dict get $m san]] && [refused [dict create book [dict get $bk [dict get $m san]]]]} {
+        return 1
+    }
+    return [expr {[dict get $m games] >= [dict get $P weakGames] && [dict get $m elo] > 0 &&
+        [dict get $m perf] > 0 && [dict get $m elo] - [dict get $m perf] >= [dict get $P trapPerf]}]
 }
 
 proc ::obuilder::expandTheirs {id} {
@@ -588,7 +649,8 @@ proc ::obuilder::expandTheirs {id} {
             if {[dict exists $kernel $san]} { lappend below [list $m [dict get $kernel $san]] }
             continue
         }
-        addChild $id $m [expr {$p * $q}] $q normal
+        set k [addChild $id $m [expr {$p * $q}] $q normal]
+        if {[weakReply $id $m]} { dict lappend T($k) nags 143 }
         incr added
     }
     if {$added} { incr lines [expr {[llength $have] ? $added : $added - 1}] }
@@ -599,7 +661,8 @@ proc ::obuilder::expandTheirs {id} {
         set m [lindex $replies 0]
         if {[dict get $m games] >= [dict get $P minGames]} {
             set q [expr {[dict get $m games] / double($total)}]
-            addChild $id $m [expr {$p * $q}] $q cont
+            set k [addChild $id $m [expr {$p * $q}] $q cont]
+            if {[weakReply $id $m]} { dict lappend T($k) nags 143 }
         }
     }
     if {[dict get $P criticals] && [dict size $kernel]} {
@@ -700,7 +763,7 @@ proc ::obuilder::criticalOf {id m} {
         [dict get $m elo] > 0 && [dict get $m perf] > 0} {
         set gain [expr {round([dict get $m perf] - [dict get $m elo])}]
         if {$gain >= [dict get $P trapPerf]} {
-            return [list trap "+$gain" [bestScoring $id $m] {}]
+            return [list trap $gain [bestScoring $id $m] {}]
         }
     }
     # 2. My natural answer, the one played most, scores badly.
@@ -713,7 +776,7 @@ proc ::obuilder::criticalOf {id m} {
         if {$s ne "" && $s < [dict get $P naturalScore]} {
             set better [bestScoring $id $m]
             if {$better ne "" && [dict get $better san] ne [dict get $nat san]} {
-                return [list natural "[dict get $nat san] [pct $s]%" $better {}]
+                return [list natural [list [dict get $nat san] [pct $s]] $better {}]
             }
         }
     }
@@ -738,7 +801,7 @@ proc ::obuilder::criticalOf {id m} {
             set r [call play [dict get $m fen] $uci]
             if {$r ne ""} {
                 set rest [lrange [concat [list $uci] [lrange $pv 1 end]] 1 [expr {$quick - 1}]]
-                return [list error [format %+.1f [expr {$cp / 100.0}]] [evalAnswer $m $uci $r] $rest]
+                return [list error [evalText $cp [dict get $P color]] [evalAnswer $m $uci $r] $rest]
             }
         }
     }
@@ -865,7 +928,8 @@ proc ::obuilder::addCritical {id m p c} {
     set k [newNode $id $m $p [expr {$p / max([dict get $T($id) p], 1e-12)}] critical]
     set keys([fenKey [dict get $m fen]]) $k
     dict set T($k) expanded 1
-    dict lappend T($k) comment [list critical $kind $detail]
+    dict lappend T($k) comment [list say crit[string totitle $kind] {*}$detail]
+    if {$kind eq "error"} { dict lappend T($k) nags 143 }
     if {$answer eq ""} { return }
     set at [newNode $k $answer $p 1.0 final]
     dict set T($at) expanded 1
@@ -1065,7 +1129,7 @@ proc ::obuilder::addModels {} {
     variable P
     foreach id [lsort -integer [array names T]] {
         set n $T($id)
-        if {$id == 0 || [llength [dict get $n kids]] || [dict get $n kind] eq "transpos"} continue
+        if {$id == 0 || [llength [dict get $n kids]] || [dict get $n kind] in {transpos ref}} continue
         set at $id
         while {$at != 0 && [dict get $T($at) games] <= 0} { set at [dict get $T($at) parent] }
         if {$at == 0} continue
@@ -1254,11 +1318,12 @@ proc ::obuilder::nodeComment {nodes id params labels} {
         lappend parts $txt
     }
     # A comment word with a translation in `labels` (book) is written as such.
+    variable SAY
     foreach c [dict get $n comment] {
-        if {[llength $c] == 3 && [lindex $c 0] eq "critical"} {
-            set word crit[string totitle [lindex $c 1]]
-            set w [expr {[dict exists $labels $word] ? [dict get $labels $word] : [lindex $c 1]}]
-            lappend parts "$w: [lindex $c 2]"
+        if {[lindex $c 0] eq "say"} {
+            set key [lindex $c 1]
+            set fmt [expr {[dict exists $labels $key] ? [dict get $labels $key] : [dict get $SAY $key]}]
+            lappend parts [format $fmt {*}[lrange $c 2 end]]
             continue
         }
         if {[dict exists $labels $c]} { set c [dict get $labels $c] }
@@ -1393,7 +1458,7 @@ proc ::obuilder::summary {result} {
     set leaves 0
     set depth 0
     dict for {id n} $nodes {
-        if {$id == 0} continue
+        if {$id == 0 || [dict get $n kind] eq "ref"} continue
         if {![llength [dict get $n kids]]} {
             incr leaves
             if {[dict get $n ply] > $depth} { set depth [dict get $n ply] }

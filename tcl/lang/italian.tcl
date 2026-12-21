@@ -592,10 +592,13 @@ translate I ObuilderOptTip_expectedElo {Una risposta prende la quota più alta t
 translate I ObuilderOpt_criticals {Mosse critiche}
 translate I ObuilderOptHelp_criticals {Con un Elo atteso: le risposte rare che contano hanno una linea corta e marcata.}
 translate I ObuilderOptTip_criticals {Una trappola (chi la gioca segna sopra il proprio Elo), una risposta dove la tua mossa naturale fallisce, una risposta con una sola buona replica, o un errore che vale la pena punire (una vittoria veloce e non ovvia, o una posizione tagliente). Le ultime due usano la cloud eval.}
-translate I ObuilderCritTrap {trappola}
-translate I ObuilderCritNatural {la mossa naturale fallisce}
-translate I ObuilderCritOnly {unica mossa}
-translate I ObuilderCritError {errore}
+translate I ObuilderCritTrap {Insidiosa: chi la gioca rende %s Elo sopra il proprio punteggio}
+translate I ObuilderCritNatural {Insidiosa: la naturale %s ottiene solo il %s%%}
+translate I ObuilderCritOnly {Insidiosa: regge solo %s}
+translate I ObuilderCritError {Errore: va punito (%s)}
+translate I ObuilderStyled {Stile: %s}
+translate I ObuilderRefMain {Linee principali: %s%%, %s partite}
+translate I ObuilderRefBest {Migliore per il motore: %s}
 translate I ObuilderBuild {Costruisci}
 translate I ObuilderOpenGame {Apri come nuova partita}
 translate I ObuilderCopyPgn {Copia PGN}
