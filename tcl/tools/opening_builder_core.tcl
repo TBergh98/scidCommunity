@@ -628,7 +628,7 @@ proc ::obuilder::otbBest {cands} {
     set best ""
     foreach m $cands {
         if {[dict get $m games] < [dict get $P otbGames]} continue
-        set d [gainOverOthers $m $cands]
+        set d [gainOverOthers $m $cands [dict get $P otbGames]]
         if {$d eq "" || $d < [dict get $P otbMargin]} continue
         if {$best eq "" || $d > [lindex $best 1]} { set best [list [dict get $m san] [expr {round($d)}]] }
     }
@@ -636,15 +636,17 @@ proc ::obuilder::otbBest {cands} {
 }
 
 # How much more move m's players beat their rating (perf - avgElo) than the
-# players of the other moves in `moves`, weighted by games; "" when it
-# cannot be told. Against the siblings, not zero: Black's players score
-# below their rating on almost every move.
-proc ::obuilder::gainOverOthers {m moves} {
+# players of the other moves in `moves` with at least `floor` games, weighted
+# by games; "" when it cannot be told. Against the siblings, not zero:
+# Black's players score below their rating on almost every move. The floor
+# keeps a rare sibling's lucky score out of the mean.
+proc ::obuilder::gainOverOthers {m moves floor} {
     if {[dict get $m elo] <= 0 || [dict get $m perf] <= 0} { return "" }
     set sum 0.0
     set n 0
     foreach o $moves {
-        if {[dict get $o san] eq [dict get $m san] || [dict get $o elo] <= 0 || [dict get $o perf] <= 0} continue
+        if {[dict get $o san] eq [dict get $m san] || [dict get $o games] < $floor ||
+            [dict get $o elo] <= 0 || [dict get $o perf] <= 0} continue
         set sum [expr {$sum + ([dict get $o perf] - [dict get $o elo]) * [dict get $o games]}]
         incr n [dict get $o games]
     }
@@ -659,13 +661,19 @@ proc ::obuilder::evalText {cp stm} {
 
 # An opponent's reply that is clearly worse ($143): over weakGames games,
 # its players beat their rating by weakMargin less than the players of the
-# other replies. Not the book: an engine book's red or ? marks the moves it
-# will not play, main lines among them (Hiarcs 15: 5...d6 in the Giuoco
-# Pianissimo).
-proc ::obuilder::weakReply {m replies} {
+# other replies with weakGames games. Not a recapture on the square of my
+# last move: it looks worse only next to a trap's lucky alternatives. Not
+# the book: an engine book's red or ? marks the moves it will not play,
+# main lines among them (Hiarcs 15: 5...d6 in the Giuoco Pianissimo).
+proc ::obuilder::weakReply {id m replies} {
     variable P
+    variable T
     if {[dict get $m games] < [dict get $P weakGames]} { return 0 }
-    set d [gainOverOthers $m $replies]
+    set mine [dict get $T($id) uci]
+    if {$mine ne "" && [dict get $m uci] ne "" && [string range $mine 2 3] eq [string range [dict get $m uci] 2 3]} {
+        return 0
+    }
+    set d [gainOverOthers $m $replies [dict get $P weakGames]]
     return [expr {$d ne "" && $d <= -[dict get $P weakMargin]}]
 }
 
@@ -699,7 +707,7 @@ proc ::obuilder::expandTheirs {id} {
             continue
         }
         set k [addChild $id $m [expr {$p * $q}] $q normal]
-        if {[weakReply $m $replies]} { dict lappend T($k) nags 143 }
+        if {[weakReply $id $m $replies]} { dict lappend T($k) nags 143 }
         incr added
     }
     if {$added} { incr lines [expr {[llength $have] ? $added : $added - 1}] }
@@ -711,7 +719,7 @@ proc ::obuilder::expandTheirs {id} {
         if {[dict get $m games] >= [dict get $P minGames]} {
             set q [expr {[dict get $m games] / double($total)}]
             set k [addChild $id $m [expr {$p * $q}] $q cont]
-            if {[weakReply $m $replies]} { dict lappend T($k) nags 143 }
+            if {[weakReply $id $m $replies]} { dict lappend T($k) nags 143 }
         }
     }
     if {[dict get $P criticals] && [dict size $kernel]} {

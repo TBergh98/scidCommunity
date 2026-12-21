@@ -90,7 +90,8 @@ are already in the file:
   games);
 - the best over the board: the candidate whose players beat their rating
   (`perf − avgElo`) by at least `otbMargin` (60) more than the other
-  candidates' players on average, over at least `otbGames` (50) games
+  candidates' players with `otbGames` games, over at least `otbGames` (50)
+  games
   (`Best over the board: +85 Elo over the other moves, against the
   players' rating (120 games)`);
 - with the cloud evaluation, the engine's best candidate, only when the
@@ -215,7 +216,10 @@ not grown further.
 Any opponent's reply in the file gets the NAG `$143` (worse move) when,
 over at least `weakGames` (50) games, its players beat their rating
 (`perf − avgElo`) by at least `weakMargin` (80) less than the players of
-the other replies at the position, weighted by games. The performance
+the other replies at the position that have `weakGames` games too, weighted
+by games (a rare reply's lucky score stays out). A recapture on the square
+of my last move is never marked: next to a trap's alternatives it only
+looks worse (3...Nd4 4.Nxd4 exd4 against 4...Qg5). The performance
 against the rating stands in for a deeper look: a reply that scores badly
 only because weaker players choose it is not marked. The comparison is with
 the other replies, not with zero: on Lumbra's the players of almost every
