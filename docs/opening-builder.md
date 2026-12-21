@@ -212,12 +212,14 @@ not grown further.
 
 ## Worse replies
 
-Any opponent's reply in the file gets the NAG `$143` (worse move) when the
-book marks it red or `?` / `?!` / `??`, or, over at least `weakGames` (30)
-games, its players score `trapPerf` (150) below their rating:
+Any opponent's reply in the file gets the NAG `$143` (worse move) when,
+over at least `weakGames` (30) games, its players score `trapPerf` (150)
+below their rating:
 `avgElo − perf ≥ trapPerf`, the mirror of a trap. The performance against
 the rating stands in for a deeper look: a reply that scores badly only
-because weaker players choose it is not marked.
+because weaker players choose it is not marked. The book is not asked: an
+engine book's red or `?` marks the moves it will not play, main lines among
+them (in Hiarcs 15, 5...d6 in the Giuoco Pianissimo is red).
 
 ## Parameters
 
