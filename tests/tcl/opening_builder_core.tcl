@@ -771,6 +771,14 @@ row all e4 {{e5 600 200 200 200} {c5 300 100 100 100 "" 2200 2400} {d5 100 40 30
 set r [build {pCutoff 0.05 minGames 5 minGamesMine 5 maxPly 2 cloudEval 0}]
 checkEq "a reply that underperforms is worse" [dict get [nodeAt $r {e4 c5}] nags] 143
 checkEq "a sound reply is not" [dict get [nodeAt $r {e4 e5}] nags] {}
+row all {} {{e4 1000 400 300 300 "" 2400 2400 e2e4}}
+row all e4 {{e5 600 200 200 200} {c5 300 100 100 100 "" 2200 2400 c7e4}}
+set r [build {pCutoff 0.05 minGames 5 minGamesMine 5 maxPly 2 cloudEval 0}]
+checkEq "a recapture is never worse" [dict get [nodeAt $r {e4 c5}] nags] {}
+row all e4 {{e5 600 200 200 200} {c5 300 100 100 100} {d5 40 40 0 0 "" 3400 2400}}
+set r [build {pCutoff 0.05 minGames 5 minGamesMine 5 maxPly 2 cloudEval 0}]
+checkEq "a rare reply's lucky score stays out of the mean" [dict get [nodeAt $r {e4 e5}] nags] {}
+row all {} {{e4 1000 400 300 300}}
 row all e4 {{e5 600 200 200 200 "" 2300 2400} {c5 300 100 100 100 "" 2300 2400}}
 set r [build {pCutoff 0.05 minGames 5 minGamesMine 5 maxPly 2 cloudEval 0}]
 checkEq "every reply below the rating alike: none is worse" [dict get [nodeAt $r {e4 c5}] nags] {}
