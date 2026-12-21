@@ -91,8 +91,8 @@ are already in the file:
 - the best over the board: the candidate whose players beat their rating
   (`perf − avgElo`) by at least `otbMargin` (60) more than the other
   candidates' players on average, over at least `otbGames` (50) games
-  (`Best over the board: its players score 85 Elo above their rating (120
-  games)`);
+  (`Best over the board: +85 Elo over the other moves, against the
+  players' rating (120 games)`);
 - with the cloud evaluation, the engine's best candidate, only when the
   evaluation is at least `refDepth` (30) deep and puts it `refGap` (40)
   centipawns ahead of the second line: a shallow or close opening
@@ -213,11 +213,17 @@ not grown further.
 ## Worse replies
 
 Any opponent's reply in the file gets the NAG `$143` (worse move) when,
-over at least `weakGames` (30) games, its players score `trapPerf` (150)
-below their rating:
-`avgElo − perf ≥ trapPerf`, the mirror of a trap. The performance against
-the rating stands in for a deeper look: a reply that scores badly only
-because weaker players choose it is not marked. The book is not asked: an
+over at least `weakGames` (50) games, its players beat their rating
+(`perf − avgElo`) by at least `weakMargin` (80) less than the players of
+the other replies at the position, weighted by games. The performance
+against the rating stands in for a deeper look: a reply that scores badly
+only because weaker players choose it is not marked. The comparison is with
+the other replies, not with zero: on Lumbra's the players of almost every
+Black reply score below their rating (the first move's edge). Critical
+replies of the mistake kind get `$143` too.
+
+An only move that recaptures on the square the reply moved to is not a
+critical reply: nobody needs told. The book is not asked: an
 engine book's red or `?` marks the moves it will not play, main lines among
 them (in Hiarcs 15, 5...d6 in the Giuoco Pianissimo is red).
 

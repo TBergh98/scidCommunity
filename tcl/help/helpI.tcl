@@ -4934,8 +4934,8 @@ set helpText(I,OpeningBuilder) {<h1>Costruttore di aperture</h1>
   mossa: la mossa principale, una mossa con cui chi la gioca rende
   chiaramente sopra il proprio Elo, e la migliore per il motore quando
   una valutazione profonda la mette ben avanti. Una risposta avversaria con cui chi
-  la gioca rende molto sotto il proprio Elo riceve il simbolo di mossa
-  inferiore.
+  la gioca rende, rispetto al proprio Elo, chiaramente peggio di chi gioca
+  le altre risposte riceve il simbolo di mossa inferiore.
   </p>
   <p>
   La descrizione completa, le formule e la taratura dei livelli sono in

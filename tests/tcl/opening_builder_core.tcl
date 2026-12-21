@@ -499,7 +499,7 @@ row all {} $rows
 set r [build [dict merge $over {cloudEval 0}]]
 checkEq "the OTB best follows" [kidsSan $r {} ref] {e4 c4}
 checkEq "... with its gain and games" [commentAt $r c4] \
-    {Best over the board: its players score 150 Elo above their rating (100 games)}
+    {Best over the board: +150 Elo over the other moves, against the players' rating (100 games)}
 checkEq "not over too few games" [kidsSan [build [dict merge $over {cloudEval 0 otbGames 101}]] {} ref] e4
 checkEq "not by a small margin" [kidsSan [build [dict merge $over {cloudEval 0 otbMargin 151}]] {} ref] e4
 
@@ -718,6 +718,10 @@ set DB(eval,$xkey) {{g1f3 50 {g1f3 g8f6}} {d2d4 -150}}
 set DB(play,g1f3) [list Nf3 [fenOf {e4 X Nf3}]]
 set r [build $cover]
 checkEq "a small gap is no only move" [kidsSan $r e4] {e5 c5}
+critBase {X 50 10 10 30 {} 1500 1500 d8f3}
+set DB(eval,$xkey) {{g1f3 50 {g1f3 g8f6}} {d2d4 -250}}
+set DB(play,g1f3) [list Nf3 [fenOf {e4 X Nf3}]]
+checkEq "a recapture is no only move" [kidsSan [build $cover] e4] {e5 c5}
 
 # A mistake: real FENs, so that material and hanging pieces can be read.
 # The win is quick (a rook after three plies) and not a hanging piece.
@@ -758,14 +762,18 @@ set r [build [dict merge $cover {pCutoff 0.05}]]
 checkEq "a sharp position after the refutation is kept" [lindex [split [critComment $r] :] 0] Mistake
 
 # ------------------------------------------------------- weaker replies ----
-# A reply whose players score trapPerf below their rating over weakGames
-# games gets $143; a book's mark alone does not.
+# A reply whose players beat their rating by weakMargin less than the other
+# replies' players, over weakGames games, gets $143; a book's mark alone
+# does not.
 reset
 row all {} {{e4 1000 400 300 300}}
 row all e4 {{e5 600 200 200 200} {c5 300 100 100 100 "" 2200 2400} {d5 100 40 30 30 "" 2200 2400}}
 set r [build {pCutoff 0.05 minGames 5 minGamesMine 5 maxPly 2 cloudEval 0}]
 checkEq "a reply that underperforms is worse" [dict get [nodeAt $r {e4 c5}] nags] 143
 checkEq "a sound reply is not" [dict get [nodeAt $r {e4 e5}] nags] {}
+row all e4 {{e5 600 200 200 200 "" 2300 2400} {c5 300 100 100 100 "" 2300 2400}}
+set r [build {pCutoff 0.05 minGames 5 minGamesMine 5 maxPly 2 cloudEval 0}]
+checkEq "every reply below the rating alike: none is worse" [dict get [nodeAt $r {e4 c5}] nags] {}
 row all e4 {{e5 600 200 200 200} {c5 20 5 5 10 "" 2200 2400}}
 set r [build {pCutoff 0.01 minGames 5 minGamesMine 5 maxPly 2 cloudEval 0}]
 checkEq "too few games say nothing" [dict get [nodeAt $r {e4 c5}] nags] {}

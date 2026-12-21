@@ -88,7 +88,7 @@ namespace eval ::obuilder {
         expectedElo 0 criticals 1
         sigmaBelow 133 reachBelow 400 halfAbove 200
         critFloor 0.25 critCands 3 critPerNode 2 maxCriticals 10
-        trapPerf 150 trapGames 10 weakGames 30 otbGames 50 otbMargin 60
+        trapPerf 150 trapGames 10 weakGames 50 weakMargin 80 otbGames 50 otbMargin 60
         refDepth 30 refGap 40 naturalScore 0.45 onlyGap 25
         errorCp 200 quickPlies 6 quickGain 2 sharpGames 30 sharpDecisive 0.7
     }
@@ -114,7 +114,7 @@ namespace eval ::obuilder {
         styled {Style: %s}
         refMain {Main lines: %s%%, %s games}
         refBest {Engine's best: %s, %s ahead of the next move at depth %s}
-        refOtb {Best over the board: its players score %s Elo above their rating (%s games)}
+        refOtb {Best over the board: +%s Elo over the other moves, against the players' rating (%s games)}
     }
     variable LEVEL_NAMES {beginner Beginner club Club tournament Tournament master Master}
     variable STYLE_NAMES {
@@ -621,30 +621,35 @@ proc ::obuilder::addRefs {id cands} {
 }
 
 # The candidate whose players beat their rating (perf - avgElo) by at least
-# otbMargin more than the other candidates' players on average (weighted by
-# games), over otbGames games: {san gain}, or "".
+# otbMargin more than the other candidates' players, over otbGames games:
+# {san margin}, or "".
 proc ::obuilder::otbBest {cands} {
     variable P
-    set rows {}
-    foreach m $cands {
-        if {[dict get $m elo] <= 0 || [dict get $m perf] <= 0} continue
-        lappend rows [list [dict get $m san] [expr {[dict get $m perf] - [dict get $m elo]}] [dict get $m games]]
-    }
     set best ""
-    foreach r $rows {
-        lassign $r san gain g
-        if {$g < [dict get $P otbGames]} continue
-        set sum 0.0
-        set n 0
-        foreach o $rows {
-            if {[lindex $o 0] eq $san} continue
-            set sum [expr {$sum + [lindex $o 1] * [lindex $o 2]}]
-            incr n [lindex $o 2]
-        }
-        if {!$n || $gain - $sum / $n < [dict get $P otbMargin]} continue
-        if {$best eq "" || $gain > [lindex $best 1]} { set best [list $san [expr {round($gain)}]] }
+    foreach m $cands {
+        if {[dict get $m games] < [dict get $P otbGames]} continue
+        set d [gainOverOthers $m $cands]
+        if {$d eq "" || $d < [dict get $P otbMargin]} continue
+        if {$best eq "" || $d > [lindex $best 1]} { set best [list [dict get $m san] [expr {round($d)}]] }
     }
     return $best
+}
+
+# How much more move m's players beat their rating (perf - avgElo) than the
+# players of the other moves in `moves`, weighted by games; "" when it
+# cannot be told. Against the siblings, not zero: Black's players score
+# below their rating on almost every move.
+proc ::obuilder::gainOverOthers {m moves} {
+    if {[dict get $m elo] <= 0 || [dict get $m perf] <= 0} { return "" }
+    set sum 0.0
+    set n 0
+    foreach o $moves {
+        if {[dict get $o san] eq [dict get $m san] || [dict get $o elo] <= 0 || [dict get $o perf] <= 0} continue
+        set sum [expr {$sum + ([dict get $o perf] - [dict get $o elo]) * [dict get $o games]}]
+        incr n [dict get $o games]
+    }
+    if {!$n} { return "" }
+    return [expr {[dict get $m perf] - [dict get $m elo] - $sum / $n}]
 }
 
 # A score in centipawns for side `stm`, written in pawns from White's view.
@@ -653,13 +658,15 @@ proc ::obuilder::evalText {cp stm} {
 }
 
 # An opponent's reply that is clearly worse ($143): over weakGames games,
-# its players score trapPerf below their rating (the mirror of a trap). Not
-# the book: an engine book's red or ? marks the moves it will not play, main
-# lines among them (Hiarcs 15: 5...d6 in the Giuoco Pianissimo).
-proc ::obuilder::weakReply {id m} {
+# its players beat their rating by weakMargin less than the players of the
+# other replies. Not the book: an engine book's red or ? marks the moves it
+# will not play, main lines among them (Hiarcs 15: 5...d6 in the Giuoco
+# Pianissimo).
+proc ::obuilder::weakReply {m replies} {
     variable P
-    return [expr {[dict get $m games] >= [dict get $P weakGames] && [dict get $m elo] > 0 &&
-        [dict get $m perf] > 0 && [dict get $m elo] - [dict get $m perf] >= [dict get $P trapPerf]}]
+    if {[dict get $m games] < [dict get $P weakGames]} { return 0 }
+    set d [gainOverOthers $m $replies]
+    return [expr {$d ne "" && $d <= -[dict get $P weakMargin]}]
 }
 
 proc ::obuilder::expandTheirs {id} {
@@ -692,7 +699,7 @@ proc ::obuilder::expandTheirs {id} {
             continue
         }
         set k [addChild $id $m [expr {$p * $q}] $q normal]
-        if {[weakReply $id $m]} { dict lappend T($k) nags 143 }
+        if {[weakReply $m $replies]} { dict lappend T($k) nags 143 }
         incr added
     }
     if {$added} { incr lines [expr {[llength $have] ? $added : $added - 1}] }
@@ -704,7 +711,7 @@ proc ::obuilder::expandTheirs {id} {
         if {[dict get $m games] >= [dict get $P minGames]} {
             set q [expr {[dict get $m games] / double($total)}]
             set k [addChild $id $m [expr {$p * $q}] $q cont]
-            if {[weakReply $id $m]} { dict lappend T($k) nags 143 }
+            if {[weakReply $m $replies]} { dict lappend T($k) nags 143 }
         }
     }
     if {[dict get $P criticals] && [dict size $kernel]} {
@@ -826,8 +833,10 @@ proc ::obuilder::criticalOf {id m} {
     if {$ev eq "" || ![llength [dict get $ev pvs]]} { return "" }
     set pvs [dict get $ev pvs]
     lassign [lindex $pvs 0] uci cp pv
-    # 3. Only one move holds: the win% gap to the second line.
-    if {[llength $pvs] >= 2 && [onlyMove $ev]} {
+    # 3. Only one move holds: the win% gap to the second line. Not a
+    # recapture on the square the reply moved to: nobody needs told.
+    set recapture [expr {[dict get $m uci] ne "" && [string range $uci 2 3] eq [string range [dict get $m uci] 2 3]}]
+    if {[llength $pvs] >= 2 && !$recapture && [onlyMove $ev]} {
         set r [call play [dict get $m fen] $uci]
         if {$r ne ""} {
             return [list only [lindex $r 0] [evalAnswer $m $uci $r] {}]
