@@ -92,8 +92,9 @@ are already in the file:
   (`perf − avgElo`) by at least `otbMargin` (60) more than the other
   candidates' players with `otbGames` games, over at least `otbGames` (50)
   games
-  (`Best over the board: +85 Elo over the other moves, against the
-  players' rating (120 games)`);
+  (`Best over the board: scores 12% more than the players' ratings
+  predict, compared with the other moves (120 games)`: the Elo margin as
+  points from an even game, `100/(1+10^(−margin/400)) − 50`);
 - with the cloud evaluation, the engine's best candidate, only when the
   evaluation is at least `refDepth` (30) deep and puts it `refGap` (40)
   centipawns ahead of the second line: a shallow or close opening

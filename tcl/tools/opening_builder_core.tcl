@@ -114,7 +114,7 @@ namespace eval ::obuilder {
         styled {Style: %s}
         refMain {Main lines: %s%%, %s games}
         refBest {Engine's best: %s, %s ahead of the next move at depth %s}
-        refOtb {Best over the board: +%s Elo over the other moves, against the players' rating (%s games)}
+        refOtb {Best over the board: scores %s%% more than the players' ratings predict, compared with the other moves (%s games)}
     }
     variable LEVEL_NAMES {beginner Beginner club Club tournament Tournament master Master}
     variable STYLE_NAMES {
@@ -607,7 +607,9 @@ proc ::obuilder::addRefs {id cands} {
             lappend cs [list say refMain [pct [dict get $m score]] [dict get $m games]]
         }
         if {$otb ne "" && $san eq [lindex $otb 0]} {
-            lappend cs [list say refOtb [lindex $otb 1] [dict get $m games]]
+            # The Elo margin as the share of points it is worth from an even game.
+            set gain [expr {round(100 / (1 + pow(10, -[lindex $otb 1] / 400.0)) - 50)}]
+            lappend cs [list say refOtb $gain [dict get $m games]]
         }
         if {$bestUci ne "" && [dict get $m uci] eq $bestUci} {
             lappend cs [list say refBest [evalText $cp1 [dict get $T($id) stm]] \

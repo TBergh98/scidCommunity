@@ -499,7 +499,7 @@ row all {} $rows
 set r [build [dict merge $over {cloudEval 0}]]
 checkEq "the OTB best follows" [kidsSan $r {} ref] {e4 c4}
 checkEq "... with its gain and games" [commentAt $r c4] \
-    {Best over the board: +150 Elo over the other moves, against the players' rating (100 games)}
+    {Best over the board: scores 20% more than the players' ratings predict, compared with the other moves (100 games)}
 checkEq "not over too few games" [kidsSan [build [dict merge $over {cloudEval 0 otbGames 101}]] {} ref] e4
 checkEq "not by a small margin" [kidsSan [build [dict merge $over {cloudEval 0 otbMargin 151}]] {} ref] e4
 
