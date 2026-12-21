@@ -37,9 +37,9 @@
 ###   model <path>         candidate model games of the node, a list of dicts
 ###                        {white welo black belo date result moves}
 ###   prefetch <fen>       start fetching the evaluation of a position
-###   eval <fen>           the evaluation: {pvs {{uci cp ?pv?} ...}} best first,
-###                        cp for the side to move, pv the line's UCI moves
-###                        from uci on; "" when there is none;
+###   eval <fen>           the evaluation: {pvs {{uci cp ?pv?} ...} ?depth d?}
+###                        best first, cp for the side to move, pv the line's
+###                        UCI moves from uci on; "" when there is none;
 ###                        "down" when the service did not answer
 ###   play <fen> <uci>     {san fen} of a move, "" if it is not legal
 ###   line <path> <n>      the FENs of up to n plies of the most played
@@ -88,7 +88,8 @@ namespace eval ::obuilder {
         expectedElo 0 criticals 1
         sigmaBelow 133 reachBelow 400 halfAbove 200
         critFloor 0.25 critCands 3 critPerNode 2 maxCriticals 10
-        trapPerf 150 trapGames 10 weakGames 30 naturalScore 0.45 onlyGap 25
+        trapPerf 150 trapGames 10 weakGames 30 otbGames 50 otbMargin 60
+        refDepth 30 refGap 40 naturalScore 0.45 onlyGap 25
         errorCp 200 quickPlies 6 quickGain 2 sharpGames 30 sharpDecisive 0.7
     }
     # The Elo bands of the expected opponents: {low high centre}. The
@@ -112,7 +113,8 @@ namespace eval ::obuilder {
         critError {Mistake: punish it (%s)}
         styled {Style: %s}
         refMain {Main lines: %s%%, %s games}
-        refBest {Engine's best: %s}
+        refBest {Engine's best: %s, %s ahead of the next move at depth %s}
+        refOtb {Best over the board: its players score %s Elo above their rating (%s games)}
     }
     variable LEVEL_NAMES {beginner Beginner club Club tournament Tournament master Master}
     variable STYLE_NAMES {
@@ -574,8 +576,11 @@ proc ::obuilder::expandMine {id} {
 }
 
 # Where the style picked a move other than the main one: the comment says
-# so, and the main move and the engine's best follow as one-move variations
-# (kind ref, not grown), unless they are already in the file.
+# so, and one-move variations follow (kind ref, not grown), unless they are
+# already in the file: the main move; the move whose players beat their
+# rating by otbMargin more than the other candidates' players, over otbGames
+# games; the engine's best, only from an evaluation at least refDepth deep
+# that puts it refGap ahead of the second line (opening evaluations mislead).
 proc ::obuilder::addRefs {id cands} {
     variable T
     variable P
@@ -585,21 +590,61 @@ proc ::obuilder::addRefs {id cands} {
     set k [lindex [dict get $T($id) kids] [lsearch -exact $have [dict get $pick san]]]
     dict lappend T($k) comment [list say styled [dict get $STYLE_NAMES [dict get $P style]]]
     set main [dict get $pick styled]
+    set otb [otbBest $cands]
     set ev [evalAt [dict get $T($id) fen]]
-    set bestUci [expr {$ev ne "" && [llength [dict get $ev pvs]] ? [lindex [dict get $ev pvs] 0 0] : ""}]
+    set bestUci ""
+    if {$ev ne "" && [llength [dict get $ev pvs]] >= 2 && [dict exists $ev depth] &&
+        [dict get $ev depth] >= [dict get $P refDepth]} {
+        lassign [lindex [dict get $ev pvs] 0] uci1 cp1
+        set gap [expr {$cp1 - [lindex [dict get $ev pvs] 1 1]}]
+        if {$gap >= [dict get $P refGap]} { set bestUci $uci1 }
+    }
     foreach m $cands {
         set san [dict get $m san]
         if {$san in $have} continue
-        if {$san eq $main} {
-            if {[dict get $m score] eq ""} continue
-            set c [list say refMain [pct [dict get $m score]] [dict get $m games]]
-        } elseif {$bestUci ne "" && [dict get $m uci] eq $bestUci} {
-            set c [list say refBest [evalText [lindex [dict get $ev pvs] 0 1] [dict get $T($id) stm]]]
-        } else continue
+        set cs {}
+        if {$san eq $main && [dict get $m score] ne ""} {
+            lappend cs [list say refMain [pct [dict get $m score]] [dict get $m games]]
+        }
+        if {$otb ne "" && $san eq [lindex $otb 0]} {
+            lappend cs [list say refOtb [lindex $otb 1] [dict get $m games]]
+        }
+        if {$bestUci ne "" && [dict get $m uci] eq $bestUci} {
+            lappend cs [list say refBest [evalText $cp1 [dict get $T($id) stm]] \
+                [format %.1f [expr {$gap / 100.0}]] [dict get $ev depth]]
+        }
+        if {![llength $cs]} continue
         set r [newNode $id $m 0.0 0.0 ref]
         dict set T($r) expanded 1
-        dict lappend T($r) comment $c
+        foreach c $cs { dict lappend T($r) comment $c }
     }
+}
+
+# The candidate whose players beat their rating (perf - avgElo) by at least
+# otbMargin more than the other candidates' players on average (weighted by
+# games), over otbGames games: {san gain}, or "".
+proc ::obuilder::otbBest {cands} {
+    variable P
+    set rows {}
+    foreach m $cands {
+        if {[dict get $m elo] <= 0 || [dict get $m perf] <= 0} continue
+        lappend rows [list [dict get $m san] [expr {[dict get $m perf] - [dict get $m elo]}] [dict get $m games]]
+    }
+    set best ""
+    foreach r $rows {
+        lassign $r san gain g
+        if {$g < [dict get $P otbGames]} continue
+        set sum 0.0
+        set n 0
+        foreach o $rows {
+            if {[lindex $o 0] eq $san} continue
+            set sum [expr {$sum + [lindex $o 1] * [lindex $o 2]}]
+            incr n [lindex $o 2]
+        }
+        if {!$n || $gain - $sum / $n < [dict get $P otbMargin]} continue
+        if {$best eq "" || $gain > [lindex $best 1]} { set best [list $san [expr {round($gain)}]] }
+    }
+    return $best
 }
 
 # A score in centipawns for side `stm`, written in pawns from White's view.

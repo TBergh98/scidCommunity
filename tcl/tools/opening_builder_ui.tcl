@@ -388,7 +388,7 @@ proc ::obuilder::ui::run {} {
         labels [dict create games [tr ObuilderGames] book [tr ObuilderBookMove] \
             eval [tr ObuilderEvalMove] critTrap [tr ObuilderCritTrap] \
             critNatural [tr ObuilderCritNatural] critOnly [tr ObuilderCritOnly] \
-            critError [tr ObuilderCritError] refMain [tr ObuilderRefMain] refBest [tr ObuilderRefBest] \
+            critError [tr ObuilderCritError] refMain [tr ObuilderRefMain] refBest [tr ObuilderRefBest] refOtb [tr ObuilderRefOtb] \
             styled [format [tr ObuilderStyled] [tr ObuilderStyle_$opt(style)]]]]
     set frac 0.0
     progressWindow [tr ObuilderTitle] [tr ObuilderSearching] [tr Cancel]

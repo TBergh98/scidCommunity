@@ -97,7 +97,7 @@ proc prov {op args} {
             set k [::obuilder::fenKey [lindex $args 0]]
             lappend ::evalLog "eval $k"
             if {$::evalDownMode} { return down }
-            if {[info exists DB(eval,$k)]} { return [dict create pvs $DB(eval,$k)] }
+            if {[info exists DB(eval,$k)]} { return [dict create pvs $DB(eval,$k) depth $::evalDepth] }
             return ""
         }
         play {
@@ -111,6 +111,7 @@ proc prov {op args} {
 }
 set keepGoing 1
 set evalDownMode 0
+set evalDepth 40
 set evalLog {}
 proc reset {} { global DB calls ; array unset DB ; array set calls {moves 0} ; set ::evalLog {} }
 proc row {set path rows} { set ::DB($set,$path) $rows }
@@ -477,10 +478,30 @@ reset
 set rows {{e4 800 300 400 100} {d4 200 100 20 80} {c4 100 40 30 30 "" 2400 2400 c2c4}}
 row theory {} $rows
 row all {} $rows
-set DB(eval,[::obuilder::fenKey [fenOf {}]]) {{c2c4 40} {e2e4 30}}
-set r [build {style sharp pCutoff 0.01 minGames 5 minGamesMine 5 maxPly 1}]
+set DB(eval,[::obuilder::fenKey [fenOf {}]]) {{c2c4 80} {e2e4 30}}
+set over {style sharp pCutoff 0.01 minGames 5 minGamesMine 5 maxPly 1}
+set r [build $over]
 checkEq "sharp picks d4, main and best follow" [list [kidsSan $r {}] [kidsSan $r {} ref]] {d4 {e4 c4}}
-checkEq "the engine's best is commented" [commentAt $r c4] {Engine's best: +0.4}
+checkEq "the engine's best is commented" [commentAt $r c4] \
+    {Engine's best: +0.8, 0.5 ahead of the next move at depth 40}
+set evalDepth 20
+checkEq "not from a shallow evaluation" [kidsSan [build $over] {} ref] e4
+set evalDepth 40
+set DB(eval,[::obuilder::fenKey [fenOf {}]]) {{c2c4 50} {e2e4 30}}
+checkEq "not when the second line is close" [kidsSan [build $over] {} ref] e4
+
+# The best over the board: its players beat their rating by otbMargin more
+# than the others' players, over otbGames games.
+reset
+set rows {{e4 800 300 400 100} {d4 200 100 20 80} {c4 100 40 30 30 "" 2550 2400}}
+row theory {} $rows
+row all {} $rows
+set r [build [dict merge $over {cloudEval 0}]]
+checkEq "the OTB best follows" [kidsSan $r {} ref] {e4 c4}
+checkEq "... with its gain and games" [commentAt $r c4] \
+    {Best over the board: its players score 150 Elo above their rating (100 games)}
+checkEq "not over too few games" [kidsSan [build [dict merge $over {cloudEval 0 otbGames 101}]] {} ref] e4
+checkEq "not by a small margin" [kidsSan [build [dict merge $over {cloudEval 0 otbMargin 151}]] {} ref] e4
 
 checkEq "opposite wings" [::obuilder::oppositeCastling "2kr3r/8/8/8/8/8/8/6K1 w - - 0 1"] 1
 checkEq "same wing" [::obuilder::oppositeCastling "6k1/8/8/8/8/8/8/6K1 w - - 0 1"] 0
