@@ -6462,8 +6462,9 @@ set helpText(OpeningBuilder) {<h1>Opening Builder</h1>
   </p>
   <p>
   Where the style chose a move other than the main one, a comment says so
-  (<i>Style: Gambits</i>) and the main move and the engine's best follow
-  as one-move variations with their score or evaluation. An opponent's
+  (<i>Style: Gambits</i>) and one-move variations follow: the main move,
+  a move whose players score clearly above their rating, and the engine's
+  best when a deep evaluation puts it well ahead. An opponent's
   reply that the book marks against, or whose players score well below
   their rating, gets the symbol for a worse move.
   </p>

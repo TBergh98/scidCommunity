@@ -83,11 +83,23 @@ Without a book all styles still work: each has a proxy computed from the
 tree (and from the cloud evaluation when it is on).
 
 Where a style picks a move other than the Main lines one, the move gets the
-comment `Style: Gambits`, and two one-move variations follow it, unless
-they are already in the file: the Main lines move (`Main lines: 54%, 1200
-games`, its score and theory games) and, with the cloud evaluation, the
-engine's best move among the candidates (`Engine's best: +0.4`, from
-White's view). These references are not grown and do not count as lines.
+comment `Style: Gambits`, and one-move variations follow it, unless they
+are already in the file:
+
+- the Main lines move (`Main lines: 54%, 1200 games`, its score and theory
+  games);
+- the best over the board: the candidate whose players beat their rating
+  (`perf − avgElo`) by at least `otbMargin` (60) more than the other
+  candidates' players on average, over at least `otbGames` (50) games
+  (`Best over the board: its players score 85 Elo above their rating (120
+  games)`);
+- with the cloud evaluation, the engine's best candidate, only when the
+  evaluation is at least `refDepth` (30) deep and puts it `refGap` (40)
+  centipawns ahead of the second line: a shallow or close opening
+  evaluation misleads (`Engine's best: +0.4, 0.5 ahead of the next move at
+  depth 38`, from White's view).
+
+These references are not grown and do not count as lines.
 
 ## Book
 

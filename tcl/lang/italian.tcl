@@ -598,7 +598,8 @@ translate I ObuilderCritOnly {Insidiosa: regge solo %s}
 translate I ObuilderCritError {Errore: va punito (%s)}
 translate I ObuilderStyled {Stile: %s}
 translate I ObuilderRefMain {Linee principali: %s%%, %s partite}
-translate I ObuilderRefBest {Migliore per il motore: %s}
+translate I ObuilderRefBest {Migliore per il motore: %s, %s sopra la seconda mossa a profondità %s}
+translate I ObuilderRefOtb {Migliore alla scacchiera: chi la gioca rende %s Elo sopra il proprio punteggio (%s partite)}
 translate I ObuilderBuild {Costruisci}
 translate I ObuilderOpenGame {Apri come nuova partita}
 translate I ObuilderCopyPgn {Copia PGN}

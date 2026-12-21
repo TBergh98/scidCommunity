@@ -4930,9 +4930,10 @@ set helpText(I,OpeningBuilder) {<h1>Costruttore di aperture</h1>
   </p>
   <p>
   Dove lo stile ha scelto una mossa diversa da quella principale, un
-  commento lo dice (<i>Stile: Gambetti</i>) e la mossa principale e la
-  migliore per il motore seguono come varianti di una mossa, con il loro
-  punteggio o la valutazione. Una risposta avversaria che il libro
+  commento lo dice (<i>Stile: Gambetti</i>) e seguono varianti di una
+  mossa: la mossa principale, una mossa con cui chi la gioca rende
+  chiaramente sopra il proprio Elo, e la migliore per il motore quando
+  una valutazione profonda la mette ben avanti. Una risposta avversaria che il libro
   sconsiglia, o con cui chi la gioca rende molto sotto il proprio Elo,
   riceve il simbolo di mossa inferiore.
   </p>

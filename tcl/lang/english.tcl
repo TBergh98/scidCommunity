@@ -630,7 +630,8 @@ translate E ObuilderCritOnly {Tricky: only %s holds}
 translate E ObuilderCritError {Mistake: punish it (%s)}
 translate E ObuilderStyled {Style: %s}
 translate E ObuilderRefMain {Main lines: %s%%, %s games}
-translate E ObuilderRefBest {Engine's best: %s}
+translate E ObuilderRefBest {Engine's best: %s, %s ahead of the next move at depth %s}
+translate E ObuilderRefOtb {Best over the board: its players score %s Elo above their rating (%s games)}
 translate E ObuilderBuild {Build}
 translate E ObuilderOpenGame {Open as new game}
 translate E ObuilderCopyPgn {Copy PGN}

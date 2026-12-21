@@ -148,7 +148,7 @@ proc ::obuilder::tree::arrived {fen ok data {err ""}} {
 }
 
 # A parsed reply (::reviewcloud::parse: White's view) as the core's
-# evaluation: {pvs {{uci cp pv} ...}} with cp for the side to move.
+# evaluation: {pvs {{uci cp pv} ...} depth d} with cp for the side to move.
 proc ::obuilder::tree::toEval {parsed fen} {
     if {$parsed eq ""} { return "" }
     set flip [expr {[dict get $parsed stm] eq "b" ? -1 : 1}]
@@ -158,7 +158,7 @@ proc ::obuilder::tree::toEval {parsed fen} {
         if {$cp eq ""} { set cp [::movelabels::mateToCp $mate] }
         lappend pvs [list [lindex $moves 0] [expr {$flip * $cp}] $moves]
     }
-    return [dict create pvs $pvs]
+    return [dict create pvs $pvs depth [dict get $parsed depth]]
 }
 
 # The evaluation of `fen`, waiting for it (up to EVAL_TIMEOUT_MS) if it is
