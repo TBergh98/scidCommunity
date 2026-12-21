@@ -82,10 +82,13 @@ proc ::obuilder::ui::build {} {
     win::createDialog $W
     wm title $W [tr ObuilderTitle]
     wm protocol $W WM_DELETE_WINDOW [list destroy $W]
-    set f [ttk::frame $W.f -padding 10]
-    grid $f -sticky news
-    grid columnconfigure $W 0 -weight 1
-    grid rowconfigure $W 0 -weight 1
+    # The fields scroll when the screen is shorter than the dialog (Advanced
+    # open is ~1000 px); the buttons below stay in view.
+    set b [ttk::frame $W.bottom -padding {10 0 10 10}]
+    pack $b -side bottom -fill x
+    set f [scrollPanel $W.sc $W.scsb vertical]
+    $f configure -padding 10
+    pack $W.sc -side top -fill both -expand 1
 
     ttk::label $f.intro -text [tr ObuilderIntro] -wraplength 640 -justify left
     grid $f.intro -row 0 -column 0 -columnspan 3 -sticky w -pady {0 8}
@@ -171,7 +174,6 @@ proc ::obuilder::ui::build {} {
     grid $a -row 2 -column 0 -columnspan 3 -sticky we -pady {8 0}
 
     # Bottom: the result and what to do with it.
-    set b [ttk::frame $f.bottom]
     ttk::label $b.summary -textvariable ::obuilder::ui::summaryText
     ttk::button $b.build -text [tr ObuilderBuild] -command ::obuilder::ui::run
     ttk::button $b.open -text [tr ObuilderOpenGame] -command ::obuilder::ui::openGame -state disabled
@@ -182,13 +184,14 @@ proc ::obuilder::ui::build {} {
     grid $b.summary -row 0 -column 0 -columnspan 6 -sticky w -pady {0 6}
     grid $b.build $b.open $b.copy $b.save x $b.help $b.close -row 1 -padx 2
     grid columnconfigure $b 4 -weight 1
-    grid $b -row 3 -column 0 -columnspan 3 -sticky we -pady {10 0}
     grid columnconfigure $f 1 -weight 1
 
     trace add variable ::obuilder::ui::opt(custom) write ::obuilder::ui::showCustom
     showCustom
     set ::obuilder::ui::summaryText ""
     bind $W <Destroy> [list ::obuilder::ui::destroyed %W]
+    # shortcut: the whole X screen's height, too tall on a short monitor of a taller desktop.
+    wm maxsize $W [winfo screenwidth $W] [expr {[winfo screenheight $W] - 80}]
 }
 
 # The book row and the cloud evaluation's switch. OBR books are offered (the Book window's first, then those
@@ -375,7 +378,7 @@ proc ::obuilder::ui::run {} {
     variable frac
     if {$opt(base) ni [sc_base list]} {
         set opt(base) [defaultBase]
-        fillBases $W.f.src.db
+        fillBases $W.sc.f.src.db
     }
     set params [params]
     set base $opt(base)
@@ -407,7 +410,7 @@ proc ::obuilder::ui::run {} {
     foreach note [resultNotes $res] { append text "\n" $note }
     set ::obuilder::ui::summaryText $text
     set state [expr {[dict get $s nodes] ? "normal" : "disabled"}]
-    foreach b {open copy save} { $W.f.bottom.$b configure -state $state }
+    foreach b {open copy save} { $W.bottom.$b configure -state $state }
 }
 
 # Lines shown under the summary (a style that fell back, a source that did
