@@ -585,6 +585,9 @@ translate I ObuilderOptHelp_modelGames {Chiude ogni linea con la partita più fo
 translate I ObuilderOptTip_modelGames {Più forte = Elo medio più alto, poi la più recente. Una partita persa non compare mai.}
 translate I ObuilderOpt_extendMain {Prosegui le linee}
 translate I ObuilderOptHelp_extendMain {Sotto la soglia una linea prosegue con la risposta più giocata invece di fermarsi.}
+translate I ObuilderOpt_extendGames {Partite per proseguire}
+translate I ObuilderOptHelp_extendGames {Sotto la soglia una linea prosegue solo finché la risposta successiva ha almeno queste partite.}
+translate I ObuilderOptTip_extendGames {Più alto = linee più corte, che si fermano dove la teoria si dirada. Mai sotto le partite minime.}
 translate I ObuilderOptTip_extendMain {La soglia decide allora dove il file si ramifica; le linee vanno avanti fino alla profondità massima o alle partite minime, come nei survey di ChessBase.}
 translate I ObuilderOpt_expectedElo {Elo atteso degli avversari}
 translate I ObuilderOptHelp_expectedElo {0 = spento. Aggiunge le risposte abituali tra gli avversari attorno a questo Elo: il file diventa più grande.}
