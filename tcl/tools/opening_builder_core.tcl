@@ -14,7 +14,7 @@
 ###   mine      the side the repertoire is for (params color: w | b)
 ###   p         the share of games from the root that reach a node, counting
 ###             only the opponent's choices: my moves keep p, a reply multiplies
-###             it by its share among the replies
+###             it by its share among the replies of the "current" games
 ###   path      the SAN moves from the root to a node; the provider's address
 ###   key       the first four FEN fields: positions that transpose share it
 ###
@@ -27,8 +27,11 @@
 ###                        White wins, draws, Black wins. <set> is "all" (the
 ###                        reference games), "theory" (games where my side is
 ###                        strong, which picks my moves), "recent" (theory
-###                        games of the last years) or "band <i>" (games
-###                        whose opponent falls in the i-th Elo band)
+###                        games of the last years), "current" (games of the
+###                        last years whose opponent has at least replyElo,
+###                        which weigh the replies) or "band <i>" (games of
+###                        the last years whose opponent falls in the i-th
+###                        Elo band)
 ###   book <path>          the book's moves at the node, a list of dicts
 ###                        {san nag colour weight kind}: colour green, blue,
 ###                        red or "" (OBR, docs/obr_format.md section 9),
@@ -77,7 +80,7 @@ namespace eval ::obuilder {
     }
     variable DEFAULTS {
         color w level tournament style main
-        maxReplies 8 myAlternatives 0 altFactor 0.3 trendYears 5
+        maxReplies 8 myAlternatives 0 altFactor 0.3 trendYears 5 replyElo 1800
         statComments 0
         minScore 0.30 styleCands 3 lookPlies 4
         sideMin 0.02 sideMax 0.15 bayesK 50
@@ -689,7 +692,17 @@ proc ::obuilder::expandTheirs {id} {
     set total 0
     foreach m $replies { incr total [dict get $m games] }
     if {$total <= 0} { return }
-    set kernel [kernelShares $id]
+    set all [dict create]
+    foreach m $replies { dict set all [dict get $m san] [expr {[dict get $m games] / double($total)}] }
+    set shares [sharesIn $id current $all]
+    if {![dict size $shares]} { set shares $all }
+    set kernel [kernelShares $id $all]
+    # The expected opponents can only add replies: the larger share wins.
+    dict for {san q} $kernel {
+        if {$q > [dict get $shares $san]} { dict set shares $san $q }
+    }
+    set replies [lmap r [lsort -real -decreasing -index 1 \
+        [lmap m $replies { list $m [dict get $shares [dict get $m san]] }]] { lindex $r 0 }]
     set have {}
     foreach k [dict get $n kids] { lappend have [dict get $T($k) san] }
     set room [expr {[dict get $P maxLines] - $lines + ([llength $have] ? 0 : 1)}]
@@ -698,14 +711,10 @@ proc ::obuilder::expandTheirs {id} {
     foreach m $replies {
         set san [dict get $m san]
         if {$san in $have} continue
-        set q [expr {[dict get $m games] / double($total)}]
-        # The expected opponents can only add replies: the larger share wins.
-        if {[dict exists $kernel $san] && [dict get $kernel $san] > $q} {
-            set q [dict get $kernel $san]
-        }
+        set q [dict get $shares $san]
         if {$p * $q < [dict get $P pCutoff] || [dict get $m games] < [dict get $P minGames] ||
             [llength $have] + $added >= [dict get $P maxReplies] || $added >= $room} {
-            if {[dict exists $kernel $san]} { lappend below [list $m [dict get $kernel $san]] }
+            if {[dict exists $kernel $san]} { lappend below [list $m [dict get $kernel $san] $q] }
             continue
         }
         set k [addChild $id $m [expr {$p * $q}] $q normal]
@@ -720,14 +729,37 @@ proc ::obuilder::expandTheirs {id} {
     if {!$added && ![llength $have] && [dict get $P extendMain]} {
         set m [lindex $replies 0]
         if {[dict get $m games] >= max([dict get $P minGames], [dict get $P extendGames])} {
-            set q [expr {[dict get $m games] / double($total)}]
+            set q [dict get $shares [dict get $m san]]
             set k [addChild $id $m [expr {$p * $q}] $q cont]
             if {[weakReply $id $m $replies]} { dict lappend T($k) nags 143 }
         }
     }
     if {[dict get $P criticals] && [dict size $kernel]} {
-        addCriticals $id $below $total
+        addCriticals $id $below
     }
+}
+
+# The share of each reply at node id among the games of `set`, drawn towards
+# its share among all games (`all`, a dict san -> share) by bayesK imaginary
+# games: with few games in the set the whole database decides. Empty when
+# the set has no games at the node. Counting every game of a big database alike lets in what only beginners play or
+# nobody plays any more (docs/opening-builder.md, "Which games count").
+proc ::obuilder::sharesIn {id set all} {
+    variable P
+    set k [dict get $P bayesK]
+    set n 0
+    set games [dict create]
+    foreach m [movesOf $id $set] {
+        dict set games [dict get $m san] [dict get $m games]
+        incr n [dict get $m games]
+    }
+    if {!$n} { return {} }
+    set out [dict create]
+    dict for {san q} $all {
+        set g [expr {[dict exists $games $san] ? [dict get $games $san] : 0}]
+        dict set out $san [expr {($g + $k * $q) / double($n + $k)}]
+    }
+    return $out
 }
 
 # ------------------------------------------------- expected opponents ----
@@ -745,11 +777,11 @@ proc ::obuilder::bandWeight {c target} {
 }
 
 # The share of each reply at node id among the expected opponents, as a
-# dict san -> share: the shares within each Elo band, averaged with the
-# band weights. Averaging shares, not games, keeps a database rich in
-# strong players from outweighing the bands near the target. Empty when
-# params expectedElo is 0 or no band has enough games.
-proc ::obuilder::kernelShares {id} {
+# dict san -> share: the shares within each Elo band (::obuilder::sharesIn,
+# `all` as there), averaged with the band weights. Averaging shares, not
+# games, keeps a database rich in strong players from outweighing the bands
+# near the target. Empty when params expectedElo is 0 or no band has games.
+proc ::obuilder::kernelShares {id all} {
     variable P
     variable BANDS
     set target [dict get $P expectedElo]
@@ -759,16 +791,14 @@ proc ::obuilder::kernelShares {id} {
     set i 0
     foreach band $BANDS {
         set w [bandWeight [lindex $band 2] $target]
-        set ms [movesOf $id "band $i"]
+        set set "band $i"
         incr i
         if {$w <= 0} continue
-        set tot 0
-        foreach m $ms { incr tot [dict get $m games] }
-        if {$tot < [dict get $P minGames]} continue
-        foreach m $ms {
-            set san [dict get $m san]
+        set shares [sharesIn $id $set $all]
+        if {![dict size $shares]} continue
+        dict for {san q} $shares {
             set x [expr {[dict exists $sum $san] ? [dict get $sum $san] : 0.0}]
-            dict set sum $san [expr {$x + $w * [dict get $m games] / double($tot)}]
+            dict set sum $san [expr {$x + $w * $q}]
         }
         set wsum [expr {$wsum + $w}]
     }
@@ -782,8 +812,8 @@ proc ::obuilder::kernelShares {id} {
 
 # Replies of the expected opponents below the threshold that deserve a
 # short marked line (docs/opening-builder.md, "Critical replies"). `below`
-# holds {move kernelShare} of the replies left out, `total` the node's games.
-proc ::obuilder::addCriticals {id below total} {
+# holds {move kernelShare share} of the replies left out.
+proc ::obuilder::addCriticals {id below} {
     variable T
     variable P
     variable keys
@@ -802,10 +832,10 @@ proc ::obuilder::addCriticals {id below total} {
     set added 0
     foreach b $cands {
         if {$added >= [dict get $P critPerNode] || $criticals >= [dict get $P maxCriticals]} break
-        lassign $b m qk
+        lassign $b m qk q
         set c [criticalOf $id $m]
         if {$c eq ""} continue
-        addCritical $id $m [expr {$p * [dict get $m games] / double($total)}] $c
+        addCritical $id $m [expr {$p * $q}] $c
         incr added
         incr criticals
     }

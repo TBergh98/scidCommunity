@@ -91,6 +91,11 @@ checkEq "the theory set drops the 1800 games" [lsort [lmap m $th {dict get $m sa
 set rc [::obuilder::tree::moves {} recent]
 checkEq "the recent set keeps the last trendYears years" \
     [lsort [lmap m $rc {list [dict get $m san] [dict get $m games]}]] {{e4 21}}
+checkEq "the current set holds the recent games of rated opponents" \
+    [lsort [lmap m [::obuilder::tree::moves e4 current] {list [dict get $m san] [dict get $m games]}]] \
+    {{a6 1} {c5 6} {e5 14}}
+checkEq "... down to replyElo" \
+    [lmap m [::obuilder::tree::moves {} current] {list [dict get $m san] [dict get $m games]}] {{e4 21} {d4 8}}
 set w [lsearch -inline -index 1 [::obuilder::tree::moves {e4 e5 Nf3 Nc6} all] Bb5]
 checkEq "the results come as White, draws, Black" [list [dict get $w w] [dict get $w d] [dict get $w l]] {10 0 0}
 set fens [::obuilder::tree::line {e4 e5} 3]
@@ -107,6 +112,11 @@ checkEq "the 1600-1899 band holds the 1800 games" \
 checkEq "... the 2500+ band the 2500 game" \
     [lmap m [::obuilder::tree::moves {e4} "band 4"] {list [dict get $m san] [dict get $m games]}] {{a6 1}}
 checkEq "... nothing below 1600" [::obuilder::tree::moves {} "band 0"] {}
+::obuilder::tree::finish
+set p [::obuilder::params tournament {color w theoryElo 2300 replyElo 2000}]
+::obuilder::tree::begin $b [sc_pos fen] $p 2025
+checkEq "a higher replyElo leaves the 1800 games out" \
+    [lmap m [::obuilder::tree::moves {} current] {dict get $m san}] {e4 Nf3}
 ::obuilder::tree::finish
 set p [::obuilder::params tournament {color w theoryElo 2300 trendYears 3}]
 
