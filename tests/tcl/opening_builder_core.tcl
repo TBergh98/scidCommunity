@@ -652,7 +652,7 @@ proc kernelBase {} {
     row "band 0" e4 {{e5 12 4 4 4} {c5 5 2 1 2} {d5 30 10 10 10} {Nc6 3 1 1 1}}
 }
 kernelBase
-set over {pCutoff 0.1 minGames 5 minGamesMine 5 maxLines 10 cloudEval 0}
+set over {pCutoff 0.1 minGames 5 minGamesMine 5 maxLines 10 cloudEval 0 bayesK 0}
 set r [build $over]
 checkEq "without expected Elo only the strong players' replies" [kidsSan $r e4] {e5 c5}
 checkEq "no band is asked" [info exists DB(band\ 1,e4)] 0
@@ -665,11 +665,31 @@ check "e5 keeps the larger share" {[near [dict get [nodeAt $r {e4 e5}] p] 0.6]}
 row "band 1" e4 {{e5 1000 300 300 400}}
 set ::obuilder::P [::obuilder::params tournament [dict merge $over {expectedElo 1500}]]
 set ::obuilder::T(9) [dict create path e4]
-set ks [::obuilder::kernelShares 9]
+set ks [::obuilder::kernelShares 9 {e5 0.6 c5 0.3 d5 0.06 Nc6 0.04}]
 set w0 [::obuilder::bandWeight 1450 1500]
 set w1 [::obuilder::bandWeight 1750 1500]
 check "kernel averages the band shares" {[near [dict get $ks d5] [expr {0.6 * $w0 / ($w0 + $w1)}]]}
 check "kernel shares of a band with many games" {[near [dict get $ks e5] [expr {(0.24 * $w0 + $w1) / ($w0 + $w1)}]]}
+
+# ------------------------------------------------------ which games count ----
+# X is common among all the games and rare among the recent ones of rated
+# opponents ("current"); Y is the other way round.
+reset
+row all {} {{e4 1000 400 300 300}}
+row all e4 {{e5 600 200 200 200} {X 300 100 100 100} {Y 100 40 20 40}}
+row current e4 {{e5 100 40 20 40} {Y 98 38 20 40} {X 2 1 0 1}}
+set over {pCutoff 0.15 minGames 5 minGamesMine 5 maxLines 10 cloudEval 0}
+set r [build [dict merge $over {bayesK 0}]]
+checkEq "the current games decide which replies enter" [kidsSan $r e4] {e5 Y}
+check "... and their p" {[near [dict get [nodeAt $r {e4 Y}] p] 0.49]}
+set r [build [dict merge $over {bayesK 200}]]
+check "few current games lean on all of them" {[near [dict get [nodeAt $r {e4 Y}] p] [expr {(98 + 200 * 0.1) / 400}]]}
+unset DB(current,e4)
+checkEq "without current games all of them count" [kidsSan [build $over] e4] {e5 X}
+# Below the threshold the line goes on with the reply played most now.
+row current e4 {{Y 60 20 20 20} {e5 40 10 20 10}}
+checkEq "the line goes on with today's main reply" \
+    [kidsSan [build [dict merge $over {pCutoff 0.7 bayesK 0}]] e4] Y
 
 # ------------------------------------------------------ critical replies ----
 # 1.e4 and then X, a reply of the 1500 players below the threshold (5% of

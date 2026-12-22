@@ -574,9 +574,12 @@ translate I ObuilderOptTip_altFactor {La probabilità di un'alternativa è quell
 translate I ObuilderOpt_theoryElo {Elo teoria}
 translate I ObuilderOptHelp_theoryElo {Chi conta come "forte" per scegliere le tue mosse.}
 translate I ObuilderOptTip_theoryElo {Le tue mosse si scelgono tra le partite in cui il tuo colore ha almeno questo Elo.}
-translate I ObuilderOpt_trendYears {Anni per Di tendenza}
-translate I ObuilderOptHelp_trendYears {Quanti anni recenti guarda lo stile Di tendenza.}
-translate I ObuilderOptTip_trendYears {Contati a ritroso dall'anno in corso, tra le partite dei giocatori forti.}
+translate I ObuilderOpt_trendYears {Anni recenti}
+translate I ObuilderOptHelp_trendYears {Quanti anni contano come attuali, per le risposte avversarie e per lo stile Di tendenza.}
+translate I ObuilderOptTip_trendYears {Contati a ritroso dall'anno in corso. Le mode cambiano: una risposta comune vent'anni fa oggi può non capitare quasi mai.}
+translate I ObuilderOpt_replyElo {Elo minimo degli avversari}
+translate I ObuilderOptHelp_replyElo {Le risposte avversarie si pesano sulle partite recenti di avversari con almeno questo Elo.}
+translate I ObuilderOptTip_replyElo {Tiene fuori le risposte che giocano solo i principianti. Dove queste partite sono poche contano anche tutte le altre del database. 0 = ogni avversario.}
 translate I ObuilderOpt_statComments {Commenti statistici}
 translate I ObuilderOptHelp_statComments {Aggiunge a ogni mossa p, partite e punteggio.}
 translate I ObuilderOptTip_statComments {p è la quota di partite dalla posizione di partenza che arrivano alla mossa; il punteggio è di chi muove.}
@@ -591,7 +594,7 @@ translate I ObuilderOptTip_extendGames {Più alto = linee più corte, che si fer
 translate I ObuilderOptTip_extendMain {La soglia decide allora dove il file si ramifica; le linee vanno avanti fino alla profondità massima o alle partite minime, come nei survey di ChessBase.}
 translate I ObuilderOpt_expectedElo {Elo atteso degli avversari}
 translate I ObuilderOptHelp_expectedElo {0 = spento. Aggiunge le risposte abituali tra gli avversari attorno a questo Elo: il file diventa più grande.}
-translate I ObuilderOptTip_expectedElo {Una risposta prende la quota più alta tra quella dei giocatori forti e quella degli avversari attesi, quindi nulla di ciò che giocano i forti resta fuori. Gli avversari attesi sono pesati attorno a questo Elo, con una coda lunga verso l'alto. Ogni posizione viene cercata altre cinque volte.}
+translate I ObuilderOptTip_expectedElo {Una risposta prende la quota più alta tra quella abituale e quella tra gli avversari attesi, quindi nessuna risposta resta fuori per colpa loro. Gli avversari attesi sono pesati attorno a questo Elo, con una coda lunga verso l'alto. Ogni posizione viene cercata altre cinque volte.}
 translate I ObuilderOpt_criticals {Mosse critiche}
 translate I ObuilderOptHelp_criticals {Con un Elo atteso: le risposte rare che contano hanno una linea corta e marcata.}
 translate I ObuilderOptTip_criticals {Una trappola (chi la gioca segna sopra il proprio Elo), una risposta dove la tua mossa naturale fallisce, una risposta con una sola buona replica, o un errore che vale la pena punire (una vittoria veloce e non ovvia, o una posizione tagliente). Le ultime due usano la cloud eval.}
