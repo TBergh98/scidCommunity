@@ -87,7 +87,7 @@ namespace eval ::obuilder {
         sharpScore 0.45 gambitScore 0.42 solidScore 0.48
         book "" modelGames 1
         cloudEval 1 evalMargin 30 gambitEval -70 evalNags {0.5 1.5 2.5}
-        extendMain 1 extendGames 3
+        extendMain 1 extendGames 3 extendFloor 0.5
         expectedElo 0 criticals 1
         sigmaBelow 133 reachBelow 400 halfAbove 200
         critFloor 0.25 critCands 3 critPerNode 2 maxCriticals 10
@@ -723,13 +723,15 @@ proc ::obuilder::expandTheirs {id} {
     }
     if {$added} { incr lines [expr {[llength $have] ? $added : $added - 1}] }
     # A line no reply branches from goes on with the most played reply,
-    # below the threshold, until maxPly stops it or the reply has fewer than
-    # extendGames (and minGames) games: the threshold decides where the file
-    # branches, extendGames how long a line runs.
+    # below the threshold, until maxPly stops it, the reply has fewer than
+    # extendGames (and minGames) games, or its p falls under extendFloor
+    # times the threshold: the threshold decides where the file branches,
+    # the floor how long a line runs, shorter the rarer it was to begin with.
     if {!$added && ![llength $have] && [dict get $P extendMain]} {
         set m [lindex $replies 0]
-        if {[dict get $m games] >= max([dict get $P minGames], [dict get $P extendGames])} {
-            set q [dict get $shares [dict get $m san]]
+        set q [dict get $shares [dict get $m san]]
+        if {[dict get $m games] >= max([dict get $P minGames], [dict get $P extendGames]) &&
+            $p * $q >= [dict get $P extendFloor] * [dict get $P pCutoff]} {
             set k [addChild $id $m [expr {$p * $q}] $q cont]
             if {[weakReply $id $m $replies]} { dict lappend T($k) nags 143 }
         }

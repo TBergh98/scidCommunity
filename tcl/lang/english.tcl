@@ -620,10 +620,13 @@ translate E ObuilderOptHelp_modelGames {Ends every line with the strongest game 
 translate E ObuilderOptTip_modelGames {Strongest = highest average Elo, then the most recent. A lost game is never shown.}
 translate E ObuilderOpt_extendMain {Continue lines}
 translate E ObuilderOptHelp_extendMain {Below the threshold a line goes on with the most played reply instead of stopping.}
+translate E ObuilderOpt_extendFloor {How far lines continue}
+translate E ObuilderOptHelp_extendFloor {A line goes on below the threshold while its probability is at least this share of the threshold.}
+translate E ObuilderOptTip_extendFloor {Rare lines start closer to it and end sooner than the main ones. Higher = shorter lines; 0 = up to the maximum depth.}
 translate E ObuilderOpt_extendGames {Games to continue}
 translate E ObuilderOptHelp_extendGames {A line goes on below the threshold only while the next reply has at least this many games.}
 translate E ObuilderOptTip_extendGames {Higher = shorter lines that stop where the theory thins out. Never below the minimum games.}
-translate E ObuilderOptTip_extendMain {The threshold then decides where the file branches; the lines go on until the maximum depth or the minimum games, as in ChessBase's surveys.}
+translate E ObuilderOptTip_extendMain {The threshold then decides where the file branches; the lines go on for a while, the more the more probable they are.}
 translate E ObuilderOpt_expectedElo {Expected opponents' Elo}
 translate E ObuilderOptHelp_expectedElo {0 = off. Adds the replies usual among opponents around this rating: the file gets bigger.}
 translate E ObuilderOptTip_expectedElo {A reply takes the larger of its usual share and its share among the expected opponents, so no reply is left out because of them. The expected opponents are weighted around this rating, with a long tail above it. Each position is searched five more times.}
