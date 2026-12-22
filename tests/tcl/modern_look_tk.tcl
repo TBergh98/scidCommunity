@@ -609,9 +609,43 @@ set ::pgn::showPhoto 1
 checkEq "Scid's photo, which sat in the header, is gone" [.pgnWin.text dump -image 1.0 end] {}
 set ::pgn::showPhoto 0
 
+puts "  variations keep one indent per level"
+# htext makes its ipN tags when the window opens, before the plugin's own tags:
+# dropping mlBody makes the plugin create it again after them, hence on top
+.pgnWin.text tag delete mlBody
+foreach {t x} {ip1 25 ip2 50 ip3 75} {
+    .pgnWin.text tag configure $t -lmargin1 $x -lmargin2 $x
+}
+# the left edge, on screen, of the main line and of each level under it
+proc ::edges {} {
+    set w .pgnWin.text
+    $w configure -state normal
+    set at [$w index end-1c]
+    $w insert end "\n4.c3\n" {} "( 4.d4\n" ip1 "( 5.c3\n" {ip1 ip2} \
+        "( 5...dxc3\n" {ip1 ip2 ip3} "( 4.O-O\n" ip1
+    $w configure -state disabled
+    ::modernLook::decoratePgn
+    update
+    set at [expr {int([$w search 4.c3 1.0])}]
+    set xs {}
+    for {set l $at} {$l < $at + 5} {incr l} {
+        $w see $l.0
+        lappend xs [lindex [$w dlineinfo $l.0] 0]
+    }
+    set main [lindex $xs 0]
+    return [list $main [lmap x $xs {expr {$x - $main}}]]
+}
+::pgn::Refresh 1
+lassign [::edges] mainEdge steps
+checkEq "each level is one step right of its parent, siblings line up" $steps {0 25 50 75 25}
+::pgn::Refresh 1
+checkEq "a second refresh does not add up" [::edges] [list $mainEdge $steps]
+
 puts "  switching off"
 set ::modernLook::pgnHeader 0
 ::pgn::Refresh 1
+checkEq "without the band the levels start at the text's own padding" \
+    [.pgnWin.text tag cget ip1 -lmargin1] 25
 check "pgnHeader 0 gives Scid's own lines back" \
     [string match {\[Event*} [.pgnWin.text get 1.0 end]]
 checkEq "and plain padding" \
@@ -627,6 +661,8 @@ checkEq "and the text margins are Scid's again" \
     [list [.pgnWin.text cget -padx] [.pgnWin.text cget -pady]] $padBefore
 checkEq "and the line spacing too" [.pgnWin.text cget -spacing2] 0
 check "and the moves lose the margin tag" [expr {[.pgnWin.text tag ranges mlBody] eq ""}]
+checkEq "and the variations are indented as Scid does" \
+    [lmap t {ip1 ip2 ip3} {.pgnWin.text tag cget $t -lmargin1}] {25 50 75}
 
 puts "\nthe dock tab menu"
 proc dockMenu {} {
@@ -1083,6 +1119,7 @@ foreach {label text pattern} [list \
     "coloured by the bluefg/greenfg/redfg tags" $treeSrc {\$w\.f\.tl tag configure greenfg -foreground SeaGreen} \
     "htext recolours on a theme change in ::htext::configureColors" $htSrc {proc ::htext::configureColors \{w\}} \
     "which knows its widgets as ::htext::updates" $htSrc {set ::htext::updates\(\$w\)} \
+    "htext indents a level of variations with the tag ipN" $htSrc {tag configure "ip\$i" -lmargin1 \$lmargin -lmargin2 \$lmargin} \
     "htext headings take ::htext::headingColor" $htSrc {tag configure h2 -font font_H2 -foreground \$::htext::headingColor} \
     "the strip's buttons are .main.tb.bkm/gprev/gnext" $mainSrc {ttk::button \.main\.tb\.gprev -image tb_gprev} \
     "its bookmark menu is .main.tb.bkm.menu" $mainSrc {menu \.main\.tb\.bkm\.menu} \

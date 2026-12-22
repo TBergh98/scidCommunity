@@ -198,6 +198,10 @@ space instead of listed:
   one-pixel hairline under it, so it reads as the head of the window and not
   as a box dropped into it. The band colour is the window colour nudged,
   not a contrasting panel.
+- That margin tag has to sit below htext's `ipN` tags, which indent the
+  variations: a Tk text tag made later wins, so at first it put every level of
+  variations on the main line's left edge. The `ipN` margins are shifted by the
+  body margin while the band is shown, and put back afterwards.
 - Short header (the existing option, or a click on the header) leaves out the
   event line and the opening. `::modernLook::pgnHeader 0` gives Scid's lines
   back (with plain 10 px padding).

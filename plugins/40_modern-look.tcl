@@ -87,6 +87,8 @@ namespace eval ::modernLook {
   variable savedFonts {}
   # set to 0 to keep Scid's own PGN header lines under a modern theme
   variable pgnHeader 1
+  # side margin of the moves when the header band runs edge to edge
+  variable bodyMargin 14
   # left padding of a tab in pixels, not scaled (see settings)
   variable tabPadLeft 2
 
@@ -1156,6 +1158,7 @@ namespace eval ::modernLook {
     variable palette
     variable pgnHeader
     variable lastWidth
+    variable bodyMargin
     set th [ttk::style theme use]
     set w .pgnWin.text
     # with the header band the text runs edge to edge and the moves get their
@@ -1186,7 +1189,10 @@ namespace eval ::modernLook {
     $w tag configure mlRes -font ModernResult -foreground $c(ring)
     $w tag configure mlMeta -foreground $c(muted)
     $w tag configure mlEco -font ModernBold -foreground $c(text)
-    $w tag configure mlBody -lmargin1 14 -lmargin2 14 -rmargin 14
+    $w tag configure mlBody -lmargin1 $bodyMargin -lmargin2 $bodyMargin \
+        -rmargin $bodyMargin
+    # below htext's ipN tags, or its margin would flatten every variation
+    $w tag lower mlBody
     $w tag lower mlBand
 
     set args {}
@@ -1242,24 +1248,41 @@ namespace eval ::modernLook {
     }
   }
 
+  # Start htext's ipN tags (variations and comments, N levels deep) at `margin`
+  # instead of the window edge. The step between levels is read back from the
+  # tags, so calling this again, or with 0 to undo it, never adds up.
+  proc shiftIndents {w margin} {
+    set names [$w tag names]
+    if {"ip1" ni $names || "ip2" ni $names} return
+    set step [expr {[$w tag cget ip2 -lmargin1] - [$w tag cget ip1 -lmargin1]}]
+    foreach t $names {
+      if {![regexp {^ip(\d+)$} $t -> level]} continue
+      set x [expr {$margin + $level * $step}]
+      $w tag configure $t -lmargin1 $x -lmargin2 $x
+    }
+  }
+
   # The text starts 1 px from the window edge in Scid. A modern theme either
   # gives the PGN text room around it (header off) or lets the header band run
   # edge to edge (header on); Scid's margins come back on leaving the theme.
   variable padSaved {}
   proc padPgn {on band} {
     variable padSaved
+    variable bodyMargin
     set w .pgnWin.text
     if {![winfo exists $w]} return
     set opts {-padx -pady -spacing1 -spacing2 -spacing3}
     if {$on} {
       if {$padSaved eq ""} { set padSaved [lmap o $opts {$w cget $o}] }
       if {$band} { $w configure -padx 0 -pady 0 } else { $w configure -padx 10 -pady 6 }
+      shiftIndents $w [expr {$band ? $bodyMargin : 0}]
       # a little air between lines (wrapped ones too): the moves and comments
       # read more easily, at the cost of a few lines in a small pane
       $w configure -spacing1 2 -spacing2 3 -spacing3 2
     } elseif {$padSaved ne ""} {
       foreach o $opts v $padSaved { $w configure $o $v }
       $w tag remove mlBody 1.0 end
+      shiftIndents $w 0
       set padSaved ""
     }
   }
