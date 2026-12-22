@@ -796,6 +796,33 @@ checkEq "a line runs on while replies have games" [kidsSan [build $over] {e4 e5 
 checkEq "... and stops below extendGames" [kidsSan [build [dict merge $over {extendGames 20}]] {e4 e5 Nf3 Nc6 Bb5}] {}
 checkEq "... where it still has enough" [kidsSan [build [dict merge $over {extendGames 20}]] {e4 e5 Nf3}] Nc6
 
+# extendFloor: every reply is a coin toss, so p halves at each. From the
+# common c5 (p 0.8) the line runs longer than from the rare e5 (p 0.2).
+reset
+row all {} {{e4 1000 400 300 300}}
+row all e4 {{c5 800 300 200 300} {e5 200 60 80 60}}
+foreach first {c5 e5} {
+    set path [list e4 $first]
+    foreach {mine a b} {Nf3 d6 Nc6 d4 a6 b6 Be2 h6 g6 O-O Rb8 Rg8 Re1 Kh8 Kf8} {
+        row all $path [list [list $mine 100 40 20 40]]
+        lappend path $mine
+        row all $path [list [list $a 100 40 20 40] [list $b 100 40 20 40]]
+        lappend path $a
+    }
+}
+proc lineLen {r first} {
+    set n 0
+    dict for {id x} [dict get $r nodes] {
+        if {[lindex [dict get $x path] 1] eq $first && [dict get $x ply] > $n} { set n [dict get $x ply] }
+    }
+    return $n
+}
+set over {pCutoff 0.15 minGames 3 minGamesMine 3 maxPly 12 maxLines 2 cloudEval 0}
+set r [build [dict merge $over {extendFloor 0.25}]]
+checkEq "a line stops once p is under the floor" [list [lineLen $r c5] [lineLen $r e5]] {11 7}
+set r [build [dict merge $over {extendFloor 0}]]
+checkEq "without a floor both run to the maximum depth" [list [lineLen $r c5] [lineLen $r e5]] {12 12}
+
 # ------------------------------------------------------- weaker replies ----
 # A reply whose players beat their rating by weakMargin less than the other
 # replies' players, over weakGames games, gets $143; a book's mark alone

@@ -27,12 +27,18 @@ is not reliable, which is what stops rare lines.
 
 **The threshold decides where the file branches, not how long a line is**
 (`extendMain`, on by default). Where no reply passes the cutoff, the line
-goes on with the most played reply, with its own lower `p`, until
-`maxPly` stops it or the reply has fewer than `extendGames` (and
-`minGames`) games; it never branches there. Surveys do the
-same: their lines end well below their branching threshold (the leaves'
-median `p` is a tenth of it), and no count of games or `p` tells where a
-survey line ends ("Calibration").
+goes on with the most played reply, with its own lower `p`, while `p ≥
+extendFloor × pCutoff`, until `maxPly` stops it or the reply has fewer than
+`extendGames` (and `minGames`) games; it never branches there. As each
+reply lowers `p`, a line that was rare to begin with reaches the floor
+after a few moves and a main line much later, so the space a line takes
+follows its probability; forced moves cost nothing. Without the floor the
+lines run until the database has no more games: at Tournament on a
+12.6-million-game base, 3...Be7 (2 % of the replies to 1.e4 e5 2.Nf3 Nc6
+3.Bc4) went on for 24 plies, to a position with 5 games; with it, for 10.
+No count of games or `p` tells where a single survey line ends
+("Calibration"), but 105 of the 141 lines of the ChessBase Tournament and
+Master surveys made for calibration end above half of their threshold.
 
 My move is the one strong players play most: the "theory" games are those
 where my side is rated at least `theoryElo`. When no move there has
@@ -266,6 +272,7 @@ The level fills in every field; changing one shows "Custom".
 | Opponents' minimum Elo | `replyElo` | The replies are weighed on the recent games of opponents rated at least this much ("Which games count"); 0 = every opponent. |
 | Model games | `modelGames` | Ends every line with the strongest game won by my side (a draw if none was won). |
 | Continue lines | `extendMain` | Below the threshold a line goes on with the most played reply instead of stopping. |
+| How far lines continue | `extendFloor` | A line goes on below the threshold while its `p` is at least this share of the threshold; default 0.5. Higher = shorter lines, the rare ones first; 0 = up to the maximum depth. |
 | Games to continue | `extendGames` | A line goes on below the threshold only while the next reply has at least this many games (and `minGames`); default 3. Neither a games threshold nor a book reproduces where ChessBase stops its lines (calibration notes), so it is tuned by eye. |
 | Statistic comments | `statComments` | Adds `p 12% · 3456 games · 54%` (the mover's score) to every move. |
 | Expected opponents' Elo | `expectedElo` | 0 = off. Adds the replies usual among opponents around this rating; the file gets bigger. |
@@ -375,6 +382,20 @@ F1 of the best threshold on `p`:
   or on its share at the position, adds at most 0.02: it is not used.
 - Nine other Tournament surveys, several of them retouched by hand, do not
   tell the four rows apart (0.55 to 0.59).
+
+### How far lines continue
+
+The Italian for White at Tournament, Main lines style, 12.6-million-game
+base: plies a line runs after the last position where it branched off
+(median), by its `p` there. With the Solid style 0.5 takes the
+file from 441 to 406 moves and leaves the medians as they are (7, 5 and 5).
+
+| `extendFloor` | Moves | `p` 3 % and more | 1-3 % | below 1 % |
+| --- | --- | --- | --- | --- |
+| 0 or 0.1 | 469 | 9 | 7 | 5 |
+| 0.25 | 449 | 9 | 7 | 5 |
+| 0.5 | 411 | 9 | 6 | 3 |
+| 1 | 347 | 9 | 3 | 3 |
 
 ## Output
 
