@@ -761,6 +761,21 @@ set DB(play,f3h4) [list Nxh4 "rnb1kbnr/pppppppp/8/8/7N/8/PPPPPPPP/RNBQKB1R b KQk
 set r [build [dict merge $cover {pCutoff 0.05}]]
 checkEq "a sharp position after the refutation is kept" [lindex [split [critComment $r] :] 0] Mistake
 
+# ---------------------------------------------------- games to continue ----
+# Below the threshold a line goes on only while the next reply has
+# extendGames games.
+reset
+row all {} {{e4 1000 400 300 300}}
+row all e4 {{e5 1000 300 400 300}}
+row all {e4 e5} {{Nf3 1000 400 300 300}}
+row all {e4 e5 Nf3} {{Nc6 40 10 20 10} {Nf6 4 1 2 1}}
+row all {e4 e5 Nf3 Nc6} {{Bb5 40 10 20 10}}
+row all {e4 e5 Nf3 Nc6 Bb5} {{a6 12 3 6 3}}
+set over {pCutoff 0.95 minGames 3 minGamesMine 3 maxPly 10 cloudEval 0}
+checkEq "a line runs on while replies have games" [kidsSan [build $over] {e4 e5 Nf3 Nc6 Bb5}] a6
+checkEq "... and stops below extendGames" [kidsSan [build [dict merge $over {extendGames 20}]] {e4 e5 Nf3 Nc6 Bb5}] {}
+checkEq "... where it still has enough" [kidsSan [build [dict merge $over {extendGames 20}]] {e4 e5 Nf3}] Nc6
+
 # ------------------------------------------------------- weaker replies ----
 # A reply whose players beat their rating by weakMargin less than the other
 # replies' players, over weakGames games, gets $143; a book's mark alone

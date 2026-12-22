@@ -28,7 +28,8 @@ is not reliable, which is what stops rare lines.
 **The threshold decides where the file branches, not how long a line is**
 (`extendMain`, on by default). Where no reply passes the cutoff, the line
 goes on with the most played reply, with its own lower `p`, until
-`maxPly` or `minGames` stops it; it never branches there. Surveys do the
+`maxPly` stops it or the reply has fewer than `extendGames` (and
+`minGames`) games; it never branches there. Surveys do the
 same: their lines end well below their branching threshold (the leaves'
 median `p` is a tenth of it), and no count of games or `p` tells where a
 survey line ends ("Calibration").
@@ -250,6 +251,7 @@ The level fills in every field; changing one shows "Custom".
 | Years for Trending | `trendYears` | How many recent years the Trending style looks at. |
 | Model games | `modelGames` | Ends every line with the strongest game won by my side (a draw if none was won). |
 | Continue lines | `extendMain` | Below the threshold a line goes on with the most played reply instead of stopping. |
+| Games to continue | `extendGames` | A line goes on below the threshold only while the next reply has at least this many games (and `minGames`); default 3. Neither a games threshold nor a book reproduces where ChessBase stops its lines (calibration notes), so it is tuned by eye. |
 | Statistic comments | `statComments` | Adds `p 12% · 3456 games · 54%` (the mover's score) to every move. |
 | Expected opponents' Elo | `expectedElo` | 0 = off. Adds the replies usual among opponents around this rating; the file gets bigger. |
 | Critical replies | `criticals` | With an expected Elo: rare replies that matter get a short marked line. |
