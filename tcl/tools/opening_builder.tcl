@@ -238,8 +238,9 @@ proc ::obuilder::tree::book {path} {
         } else {
             set moves {}
             catch { lassign [sc_book moves $BOOK_SLOT] moves }
+            # Polyglot weights come as shares: "51%".
             foreach {san weight} $moves {
-                if {$san ne ""} { lappend out [list $san 0 "" $weight] }
+                if {$san ne ""} { lappend out [list $san 0 "" [string trimright $weight %]] }
             }
         }
         set res {}

@@ -125,7 +125,8 @@ set p [::obuilder::params tournament [list color w theoryElo 2300 book [file joi
 ::obuilder::tree::begin $b [sc_pos fen] $p 2025
 set bk [::obuilder::tree::book {}]
 set e4 [lsearch -inline -index 1 $bk e4]
-check "a Polyglot book answers at the root" [expr {$e4 ne "" && [dict get $e4 weight] > 0}] $bk
+check "a Polyglot book answers at the root, with a numeric weight" \
+    [expr {$e4 ne "" && [string is double -strict [dict get $e4 weight]] && [dict get $e4 weight] > 0}] $bk
 checkEq "... as a .bin book" [dict get $e4 kind] bin
 check "... with the FEN after the move" [string match "*4P3*" [dict get $e4 fen]]
 ::obuilder::tree::finish
