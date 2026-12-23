@@ -335,10 +335,12 @@ Done so far (tested in `tests/tcl/modern_look_tk.tcl`):
   height instead, the strip's own row given back.
 
 - **Comments** (Notation, Comment Editor, info bar, Game Info): the user's
-  own text is amber (`comment`, 10.1:1 dark, 7.5:1 light), the review's a
-  muted green and the coach's a muted blue (`spanReview`, `spanCoach`, 4.7 to
-  5.5:1). Amber differs from both in lightness as well as hue, so it stays
-  apart under simulated red, green and blue colour blindness. The review and
+  own text is amber (`comment`, 10.1:1 dark, 7.5:1 light), the review's
+  green (`spanReview`, 8.2:1 dark, 4.7:1 light) and the coach's a muted blue
+  (`spanCoach`, 5.5:1 and 4.9:1). A muted green (5.5:1) was tried on the dark
+  page and was hard to read. Amber stays apart from both under simulated red,
+  green and blue colour blindness; amber and the dark theme's green are
+  closest for red-blind readers. The review and
   the coach write their colour into the comment as a span; it is replaced on
   screen only and the game keeps Scid's. Any other span colour is the user's:
   shown as picked where it reaches 4.5:1 on that widget, otherwise mixed with

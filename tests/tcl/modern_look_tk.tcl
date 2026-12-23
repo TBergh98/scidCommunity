@@ -399,13 +399,17 @@ foreach t {modern-light modern-dark} {
         set r [ratio $c($a) $c($b)]
         check [format "%s: %s %.2f:1 (min %s)" $t $label $r $min] [expr {$r >= $min}]
     }
+    # the hue does most of the work; dark's review green is nearly as light
     foreach k {spanReview spanCoach} {
         set r [expr {[ratio $c(comment) $c(field)] / [ratio $c($k) $c(field)]}]
-        check [format "%s: the user's comment stands out from %s (%.2f times, min 1.4)" $t $k $r] \
-            [expr {$r >= 1.4}]
+        check [format "%s: the user's comment stands out from %s (%.2f times, min 1.2)" $t $k $r] \
+            [expr {$r >= 1.2}]
     }
     array unset c
 }
+check "modern-dark: the review's green is a light one (min 7), a muted one was hard to read" \
+    [expr {[ratio [dict get $::modernLook::palette(modern-dark) spanReview] \
+        [dict get $::modernLook::palette(modern-dark) field]] >= 7}]
 
 puts "\ndepth: raised keys, panes as cards on a backdrop"
 foreach s {1 2 3} {

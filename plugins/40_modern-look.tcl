@@ -46,8 +46,8 @@ namespace eval ::modernLook {
   # has to be darker than the backdrop in light, lighter in dark, or the panes
   # melt into it. comment/nag replace Scid's default PGN colours: comment is
   # the user's own text and the strongest colour after the moves, span* the
-  # review's and the coach's, quieter. Amber against green and blue, and far
-  # from both in lightness, so colour-blind readers tell them apart too. book* the
+  # review's and the coach's, quieter. The dark theme's review green is a light
+  # one on purpose: a muted green was hard to read there. book* the
   # colours of the book window's moves, pv*/evalScore the engine window's,
   # ht_<tag> the htext tags (help, game info, crosstable...), tr_<tag> the
   # tree window's; the light ones are Scid's own.
@@ -75,7 +75,7 @@ namespace eval ::modernLook {
     tabIdle #222b3a  hover #3b4b64  press #465a7a  disabledText #8896ab
     well #1a2230  cardLine #5c6e8a  lip #151b26  accentLip #23539f  shadow 0.50
     comment #ffe07a  nag #f4aa5c
-    spanReview #6fb793  spanCoach #8aa9dc
+    spanReview #86e09a  spanCoach #8aa9dc
     bookRed #ffa198  bookGreen #86e09a  bookBlue #85c0ff  bookHdr #b3c0d1
     bookNext #2d4872
     pvBest #85c0ff  pvRule #8896ab  evalScore #85c0ff
