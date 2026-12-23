@@ -6416,7 +6416,7 @@ set helpText(OpeningBuilder) {<h1>Opening Builder</h1>
   <h3>How the lines are chosen</h3>
   <ul>
   <li>Your moves are the ones played most in the games where your side is
-  rated at least the <b>theory Elo</b>.</li>
+  rated at least <b>your opponents' Elo</b> (2400 if that is higher).</li>
   <li>An opponent's reply enters when the share of games from the
   starting position that reaches it (counting only the opponent's
   choices, as your opponents play now) is at least the <b>probability
@@ -6432,17 +6432,19 @@ set helpText(OpeningBuilder) {<h1>Opening Builder</h1>
   </ul>
   <h3>The dialog</h3>
   <p>
-  Choose your colour, the <b>level</b> (how big the file gets, from a few
-  short lines for a Quick prep to an Encyclopedic file; it fills in the
-  Advanced fields) and the
+  Choose your colour, the <b>coverage</b> (how many of the opponent's
+  replies enter, from a few short lines for a Quick prep to an Encyclopedic
+  file; it fills in the Advanced fields and does not choose your moves) and the
   <b>style</b> of your moves. The reference database is the one of an
   open <a Tree>Tree window</a> if there is one.
   </p>
   <p>
-  <b>Your opponents' Elo</b> says whom you prepare for: the replies come
+  <b>Your opponents' Elo</b> says whom you prepare for: write the average
+  you expect, in one event or over your last year. The replies come
   from the recent games of opponents within 200 points of it. A move that
   only weaker players choose enters the file if you meet them, and stays
-  out if you do not. 0 counts every opponent.
+  out if you do not. Your own moves come from players of at least that Elo;
+  <b>Minimum Elo for my moves</b> (Advanced) sets another. 0 counts every opponent.
   </p>
   <p>
   <b>Write how often each reply is played</b> adds a comment where the

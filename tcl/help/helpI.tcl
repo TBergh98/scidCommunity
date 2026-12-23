@@ -4883,7 +4883,7 @@ set helpText(I,OpeningBuilder) {<h1>Costruttore di aperture</h1>
   <h3>Come si scelgono le linee</h3>
   <ul>
   <li>Le tue mosse sono le più giocate nelle partite in cui il tuo colore
-  ha almeno l'<b>Elo teoria</b>.</li>
+  ha almeno l'<b>Elo dei tuoi avversari</b> (2400 se quello è più alto).</li>
   <li>Una risposta avversaria entra se la quota di partite dalla
   posizione di partenza che la raggiunge (contando solo le scelte
   dell'avversario, come giocano oggi quelli che incontri) è almeno la <b>soglia
@@ -4899,16 +4899,19 @@ set helpText(I,OpeningBuilder) {<h1>Costruttore di aperture</h1>
   </ul>
   <h3>Il dialogo</h3>
   <p>
-  Scegli il colore, il <b>livello</b> (quanto diventa grande il file, dalle
-  poche linee corte della Preparazione lampo a un file Enciclopedico;
-  riempie i campi Avanzate) e lo <b>stile</b> delle tue mosse. Il database
+  Scegli il colore, la <b>copertura</b> (quante risposte dell'avversario
+  entrano, dalle poche linee corte della Preparazione lampo a un file
+  Enciclopedico; riempie i campi Avanzate e non sceglie le tue mosse) e lo <b>stile</b> delle tue mosse. Il database
   di riferimento è quello di una <a Tree>finestra Albero</a> aperta, se c'è.
   </p>
   <p>
-  L'<b>Elo dei tuoi avversari</b> dice contro chi ti prepari: le risposte
+  L'<b>Elo dei tuoi avversari</b> dice contro chi ti prepari: scrivi la media
+  che ti aspetti, in un torneo o nel tuo ultimo anno. Le risposte
   vengono dalle partite recenti di avversari entro 200 punti da quell'Elo.
   Una mossa scelta solo dai più deboli entra nel file se li incontri, e
-  resta fuori se non li incontri. 0 conta ogni avversario.
+  resta fuori se non li incontri. Le tue mosse vengono da chi ha almeno
+  quell'Elo; <b>Elo minimo per le mie mosse</b> (Avanzate) ne fissa un altro.
+  0 conta ogni avversario.
   </p>
   <p>
   <b>Scrivi quanto spesso si gioca ogni risposta</b> aggiunge un commento
