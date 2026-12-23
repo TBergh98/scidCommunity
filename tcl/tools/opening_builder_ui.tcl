@@ -112,13 +112,15 @@ proc ::obuilder::ui::build {} {
     ttk::label $l.elol -text [tr ObuilderOppElo]
     ttk::entry $l.elo -width 6 -textvariable ::obuilder::ui::opt(oppElo) \
         -validate key -validatecommand [list ::obuilder::ui::validNumber %P int]
-    foreach w [list $l.elol $l.elo] { ::utils::tooltip::Set $w [tr ObuilderOppEloTip] }
+    ttk::label $l.eloh -text [tr ObuilderOppEloHelp] -foreground gray40 -wraplength 230 -justify left
+    foreach w [list $l.elol $l.elo $l.eloh] { ::utils::tooltip::Set $w [tr ObuilderOppEloTip] }
     grid $l.w $l.b -sticky w
     grid $l.levl -columnspan 2 -sticky w -pady {8 0}
     grid $l.level -columnspan 2 -sticky we
     grid $l.custom -columnspan 2 -sticky w
     grid $l.elol -columnspan 2 -sticky w -pady {8 0}
     grid $l.elo -columnspan 2 -sticky w
+    grid $l.eloh -columnspan 2 -sticky w
     grid $l -row 1 -column 0 -sticky news -padx {0 8}
 
     # Centre: the style cards, two rows facing each other.

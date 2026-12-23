@@ -68,6 +68,25 @@ the same rule brings them in: 6...Bg4 in the Giuoco Pianissimo reaches `p`
 the games. Who the file is for and how big it is are two questions: `oppElo`
 does not depend on the coverage, which does not choose my moves either.
 
+**Why the average and not the strongest.** Files for 2100, 2400 and 2800 were
+walked with the replies of real opponents (2012-2026, my side following the
+file), counting how often a reply was not in it within 10 half-moves:
+
+| File | Met | for 2100 | for 2400 | for 2800 |
+| --- | --- | --- | --- | --- |
+| Italian, White, Tournament | 2000-2200 | 21 % | 22 % | |
+| | 2350-2550 | 11 % | 10 % | |
+| Italian, White, Club | 2000-2200 | 52 % | 55 % | 54 % |
+| | 2350-2550 | 39 % | 40 % | 44 % |
+| French, Black, Club | 2000-2200 | 41 % | 35 % | 43 % |
+| | 2350-2550 | 39 % | 25 % | 33 % |
+
+Stronger opponents leave a file less often than average ones, whatever it was
+built for. In the two Italian files a higher `oppElo` gains about a point
+at best. In the French the
+files hold different variations (3...Nf6 or 3...Bb4 against 3.Nc3), so they
+compare the openings too. The dialog asks for the average.
+
 **Best-first.** Positions are expanded in order of `p`, so when the line cap
 (`maxLines`) is reached the lines left out are the least probable ones,
 wherever they are in the tree.
