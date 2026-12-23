@@ -107,7 +107,7 @@ proc prov {op args} {
             if {![info exists DB(play,$uci)]} { return "" }
             return $DB(play,$uci)
         }
-        progress { return $::keepGoing }
+        progress { lappend ::shares [dict get [lindex $args 0] done] ; return $::keepGoing }
     }
     error "unknown op $op"
 }
@@ -115,7 +115,7 @@ set keepGoing 1
 set evalDownMode 0
 set evalDepth 40
 set evalLog {}
-proc reset {} { global DB calls ; array unset DB ; array set calls {moves 0} ; set ::evalLog {} ; set ::asked {} }
+proc reset {} { global DB calls ; array unset DB ; array set calls {moves 0} ; set ::evalLog {} ; set ::asked {} ; set ::shares {} }
 proc row {set path rows} { set ::DB($set,$path) $rows }
 
 proc build {over {fen ""}} {
@@ -173,6 +173,8 @@ checkEq "every line ends with my move" [list [kidsSan $r {e4 e5}] [kidsSan $r {e
 checkEq "a line ends where the replies stop" [kidsSan $r {e4 e5 Nf3}] {}
 checkEq "the build ran to the end" [dict get $r status] done
 checkEq "summary" [::obuilder::summary $r] {lines 3 nodes 7 depth 3}
+check "the share of the work done starts at 0 and ends at 1" {
+    [lindex $shares 0] == 0 && [lindex $shares end] == 1}
 check "a position is given back once its replies are expanded" {
     [lsearch $asked "forget e4"] > [lsearch $asked "moves e4 e6"] &&
     [lsearch $asked "moves e4 e6"] > [lsearch $asked "moves e4 c5"]}

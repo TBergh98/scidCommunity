@@ -50,7 +50,9 @@
 ###                        style looks at)
 ###   forget <path>        nothing more will be asked below the node soon: what
 ###                        is held for it can go
-###   progress <dict>      called before each expansion; returns 0 to cancel
+###   progress <dict>      called before each expansion with nodes, lines and
+###                        done, the share of the work done so far (0-1);
+###                        returns 0 to cancel
 ###
 ### Nodes live in the array T of the namespace for the duration of one build
 ### (one build at a time); ::obuilder::build returns them as a dict.
@@ -60,6 +62,8 @@ namespace eval ::obuilder {
     variable queue {}
     variable keys
     variable lines 0
+    # Nodes expanded so far, for ::obuilder::workDone.
+    variable expanded 0
     variable prov ""
     variable P
     # Nodes where the style found no move and Main lines was used.
@@ -1309,7 +1313,27 @@ proc ::obuilder::cancelled {} {
     variable queue
     variable lines
     return [expr {![call progress [dict create nodes [array size T] \
-        queued [llength $queue] lines $lines]]}]
+        lines $lines done [workDone]]]}]
+}
+
+# The share of the build done so far, 0 to 1: the nodes expanded against
+# those plus the ones the open lines still have to go through. How many
+# plies a line has left is estimated from what may end it: its games, maxPly
+# or its p (docs/opening-builder.md, "Progress").
+proc ::obuilder::workDone {} {
+    variable T
+    variable P
+    variable queue
+    variable expanded
+    set floor [expr {max(1e-9, [dict get $P extendFloor] * [dict get $P pCutoff])}]
+    set left 0.0
+    foreach id $queue {
+        set n $T($id)
+        set byGames [expr {log(max(1.0, [dict get $n games] / double(max(1, [dict get $P minGames]))))}]
+        set byP [expr {4 * log(max(1.0, [dict get $n p] / $floor))}]
+        set left [expr {$left + 1 + min($byGames, $byP, max(0, [dict get $P maxPly] - [dict get $n ply]))}]
+    }
+    return [expr {$expanded / max(1.0, $expanded + $left)}]
 }
 
 # Builds the skeleton from the root position. Returns a dict
@@ -1330,7 +1354,9 @@ proc ::obuilder::build {provider params rootFen {rootGames 0}} {
     variable E
     variable evalDown
     variable criticals
+    variable expanded
     set criticals 0
+    set expanded 0
     array unset T
     array unset keys
     array unset E
@@ -1352,6 +1378,7 @@ proc ::obuilder::build {provider params rootFen {rootGames 0}} {
         set id [dequeue]
         expand $id
         leave $id
+        incr expanded
     }
     if {$status eq "done"} {
         set steps {finishLines addEvalNags}
