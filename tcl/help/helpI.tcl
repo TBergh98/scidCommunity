@@ -4905,7 +4905,7 @@ set helpText(I,OpeningBuilder) {<h1>Costruttore di aperture</h1>
   di riferimento è quello di una <a Tree>finestra Albero</a> aperta, se c'è.
   </p>
   <p>
-  L'<b>Elo dei tuoi avversari</b> dice contro chi ti prepari: scrivi la media
+  L'<b>Elo medio dei tuoi avversari</b> dice contro chi ti prepari: scrivi la media
   che ti aspetti, in un torneo o nel tuo ultimo anno. Le risposte
   vengono dalle partite recenti di avversari entro 200 punti da quell'Elo.
   Una mossa scelta solo dai più deboli entra nel file se li incontri, e

@@ -505,7 +505,7 @@ translate I ObuilderTitle {Costruttore di aperture}
 translate I ObuilderIntro {Costruisce dalla posizione sulla scacchiera le linee essenziali da studiare, in una partita con varianti: le tue mosse sono quelle scelte dai giocatori forti, le risposte dell'avversario quelle che è probabile incontrare.}
 translate I ObuilderRepertoire {Repertorio}
 translate I ObuilderLevel {Copertura}
-translate I ObuilderLevelTip {Quante risposte dell'avversario copre il file. Non sceglie le tue mosse: quello lo fanno l'Elo dei tuoi avversari e lo stile. Preparazione lampo: poche linee da ripassare prima della partita. Circolo: le risposte che si incontrano più spesso. Torneo: un file da studiare e giocare. Enciclopedico: anche le risposte rare. Ogni scelta riempie i campi Avanzate.}
+translate I ObuilderLevelTip {Quante risposte dell'avversario copre il file. Non sceglie le tue mosse: quello lo fanno l'Elo medio dei tuoi avversari e lo stile. Preparazione lampo: poche linee da ripassare prima della partita. Circolo: le risposte che si incontrano più spesso. Torneo: un file da studiare e giocare. Enciclopedico: anche le risposte rare. Ogni scelta riempie i campi Avanzate.}
 translate I ObuilderLevelDesc_quick {Solo le risposte principali, da ripassare prima della partita}
 translate I ObuilderLevelDesc_club {Le risposte che incontrerai più spesso}
 translate I ObuilderLevelDesc_tournament {Anche le varianti secondarie che un avversario può prepararti}
@@ -515,8 +515,8 @@ translate I ObuilderLevel_club {Circolo}
 translate I ObuilderLevel_tournament {Torneo}
 translate I ObuilderLevel_encyclopedic {Enciclopedico}
 translate I ObuilderCustom {Personalizzato}
-translate I ObuilderOppElo {Elo dei tuoi avversari}
-translate I ObuilderOppEloHelp {La media che ti aspetti. Più alto non vuol dire mosse migliori: mancherebbero risposte che incontrerai.}
+translate I ObuilderOppElo {Elo medio dei tuoi avversari}
+translate I ObuilderOppEloHelp {Incontrerai anche giocatori più forti? Aumenta la Copertura, non l'Elo.}
 translate I ObuilderOppEloTip {L'Elo medio degli avversari che ti aspetti: per un torneo preciso, quello del torneo; altrimenti quello degli avversari del tuo ultimo anno. Decide entrambi i lati. Le loro risposte sono quelle giocate negli ultimi anni da avversari entro 200 punti da questo Elo. Le tue mosse sono quelle scelte da chi ha almeno questo Elo (da 2400 in su: almeno 2400, oltre le partite sono troppo poche). Il file regge anche contro avversari più forti: ne escono meno spesso di quelli medi. 0 = ogni avversario.}
 translate I ObuilderStyle {Stile delle tue mosse}
 translate I ObuilderStyle_main {Linee principali}
