@@ -248,13 +248,13 @@ checkEq "the skeleton" $body \
 check "the user's game is untouched" [expr {[sc_game moves] eq "" && ![sc_game altered]}]
 
 # The transposition: with 1.Nf3 as White's second choice (p 0.5, built
-# before 1.e4 c5 at p 0.26), 1.e4 c5 2.Nf3 reaches the position of 1.Nf3 c5
-# 2.e4 and stops there with a pointer to how that line goes on.
+# before 1.e4 c5 at p 0.26), 1.Nf3 c5 2.e4 reaches the position of 1.e4 c5
+# 2.Nf3. It was built first, but the main move's line develops it.
 set p [::obuilder::params tournament {color w theoryElo 2300 pCutoff 0.1 minGames 2 minGamesMine 2 myAlternatives 1 altFactor 0.5 cloudEval 0}]
 set res [::obuilder::tree::run $b $p]
 set body [string trim [lindex [split [string map [list "\n\n" \x01] [dict get $res pgn]] \x01] 1]]
 set body [string map {"\n" " "} $body]
-check "the second road is marked as a transposition" [string match {*1... c5 2. Nf3 \{-> 2...d6 3.d4 cxd4\}*} $body] $body
+check "the second road is marked as a transposition" [string match {*( 1. Nf3 c5 2. e4 \{-> 2...d6 3.d4 cxd4\} )*1... c5 2. Nf3 d6*} $body] $body
 
 # Sharp prefers Bb5 (10 decisive games) to Bc4 (4 draws) anyway; Solid finds
 # no exchange within the look-ahead and says it fell back.

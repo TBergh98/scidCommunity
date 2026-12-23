@@ -1332,6 +1332,8 @@ proc ::obuilder::build {provider params rootFen {rootGames 0}} {
             $step
         }
     }
+    set seen [dict create]
+    settle 0 seen
     set nodes [dict create]
     foreach id [lsort -integer [array names T]] { dict set nodes $id $T($id) }
     set notes {}
@@ -1340,13 +1342,83 @@ proc ::obuilder::build {provider params rootFen {rootGames 0}} {
     return [dict create status $status nodes $nodes params $P notes $notes]
 }
 
+# ---------------------------------------------------------- transpositions ----
+
+# Gives each position's moves to the place a reader meets first, main line
+# before variations; the other roads point there, as in ChessBase's surveys.
+# The build develops a position on the road it found first, which may be a
+# variation of a line that ends in the pointer. `seenVar` names a dict of
+# the node ids passed so far. Runs last: afterwards a node's path is no
+# longer the road its statistics were counted on.
+proc ::obuilder::settle {id seenVar} {
+    variable T
+    upvar 1 $seenVar seen
+    if {[dict get $T($id) kind] eq "transpos"} {
+        set to [dict get $T($id) target]
+        if {[dict exists $seen $to]} { return }
+        takeOver $id $to
+    }
+    dict set seen $id 1
+    set nodes [dict create $id $T($id)]
+    foreach k [dict get $T($id) kids] { dict set nodes $k $T($k) }
+    foreach k [sortedKids $nodes $id] { settle $k seen }
+}
+
+# Makes the transposition `id` the developed node of its position, and the
+# node `from` that held it a transposition to `id`. What was said of the
+# position moves over (the model game, the evaluation NAG); what was said
+# of the move that reached it stays (the {say ...} comments, NAG 143).
+proc ::obuilder::takeOver {id from} {
+    variable T
+    foreach f {kids expanded cont p games} { dict set T($id) $f [dict get $T($from) $f] }
+    set kind [dict get $T($from) kind]
+    dict set T($id) kind [expr {$kind eq "critical" ? "normal" : $kind}]
+    dict set T($id) target ""
+    set keep {}
+    foreach c [dict get $T($from) comment] {
+        if {[lindex $c 0] eq "say"} { lappend keep $c } else { dict lappend T($id) comment $c }
+    }
+    dict set T($from) comment $keep
+    set keep {}
+    foreach n [dict get $T($from) nags] {
+        if {$n == 143} { lappend keep $n } else { dict lappend T($id) nags $n }
+    }
+    dict set T($from) nags $keep
+    dict set T($from) kids {}
+    dict set T($from) kind transpos
+    dict set T($from) p [expr {[dict get $T([dict get $T($from) parent]) p] * [dict get $T($from) q]}]
+    foreach t [array names T] {
+        if {[dict get $T($t) target] eq $from} { dict set T($t) target $id }
+    }
+    dict set T($from) target $id
+    foreach k [dict get $T($id) kids] { dict set T($k) parent $id }
+    # The moves below now follow another road: its path, length and numbers.
+    set shift [expr {[lindex [moveNo [dict get $T($id) fen]] 0] - [lindex [moveNo [dict get $T($from) fen]] 0]}]
+    set todo [dict get $T($id) kids]
+    while {[llength $todo]} {
+        set todo [lassign $todo k]
+        set up $T([dict get $T($k) parent])
+        dict set T($k) path [concat [dict get $up path] [list [dict get $T($k) san]]]
+        dict set T($k) ply [expr {[dict get $up ply] + 1}]
+        if {$shift} {
+            set fen [split [string trim [dict get $T($k) fen]]]
+            if {[string is integer -strict [lindex $fen 5]]} {
+                dict set T($k) fen [join [lreplace $fen 5 5 [expr {[lindex $fen 5] + $shift}]]]
+            }
+        }
+        lappend todo {*}[dict get $T($k) kids]
+    }
+}
+
 # ------------------------------------------------------------------ PGN ----
 
-# The kids of a node in the order they are written: the most probable first.
+# The kids of a node in the order they are written: the largest share at the
+# node first. Not by p, which in a developed position also holds what the
+# other roads into it bring.
 proc ::obuilder::sortedKids {nodes id} {
     set kids [dict get [dict get $nodes $id] kids]
     set rows {}
-    foreach k $kids { lappend rows [list $k [dict get [dict get $nodes $k] p]] }
+    foreach k $kids { lappend rows [list $k [dict get [dict get $nodes $k] q]] }
     set out {}
     foreach r [lsort -real -decreasing -index 1 $rows] { lappend out [lindex $r 0] }
     return $out

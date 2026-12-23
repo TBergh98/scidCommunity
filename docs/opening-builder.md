@@ -66,10 +66,13 @@ wherever they are in the tree.
 cutoff, no more replies) gets the move my side plays most there. ChessBase
 ends on the opponent's move and leaves the answer open.
 
-**Transpositions.** A second road to a position already in the skeleton
-stops with a comment `-> 7.Bb2 Nc6 8.e3` (the line it joins), as ChessBase
-does. Its `p` and games are added to the node it joins: if that lets more
-replies pass the cutoff there, they are added.
+**Transpositions.** A position is developed once, where a reader meets it
+first (the main line before the variations); every other road to it stops
+with a comment `-> 7.Bb2 Nc6 8.e3` (how it goes on), as ChessBase does: in
+its surveys 30 positions of 30 with one developed road follow that rule.
+While building, a position grows on the first road found, and the moves are
+handed over at the end. A second road's `p` and games are added to the node
+it joins: if that lets more replies pass the cutoff there, they are added.
 
 **Counting.** A node's games are its parent's games AND a board search of
 its position (`sc_filter search ... board ... -filter AND`), so each search
@@ -404,7 +407,8 @@ file from 441 to 406 moves and leaves the medians as they are (7, 5 and 5).
   root, `Annotator "Opening Builder"`, `Result "*"`. The moves from the start
   to the root are included; a game that starts from a set-up position gets
   `SetUp` and `FEN`.
-- The main line is the most probable; variations follow in order of `p`.
+- The main line is the most probable; variations follow in order of their
+  share at the position.
 - **Model game** (`modelGames`, on by default) at the end of every line: the
   strongest game of the line's last node with a result good for my side -
   a win, else a draw, never a loss. Strongest is the highest average Elo,
