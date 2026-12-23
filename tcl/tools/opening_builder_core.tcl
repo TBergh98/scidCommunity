@@ -27,9 +27,10 @@
 ###                        White wins, draws, Black wins. <set> is "all" (the
 ###                        reference games), "theory" (games where my side is
 ###                        strong, which picks my moves), "recent" (theory
-###                        games of the last years) or "current" (games of
+###                        games of the last years), "current" (games of
 ###                        the last years whose opponent is rated around
-###                        oppElo, which weigh the replies)
+###                        oppElo, which weigh the replies) or "strong"
+###                        (games whose opponent has at least strongElo)
 ###   book <path>          the book's moves at the node, a list of dicts
 ###                        {san nag colour weight kind}: colour green, blue,
 ###                        red or "" (OBR, docs/obr_format.md section 9),
@@ -95,7 +96,7 @@ namespace eval ::obuilder {
         extendMain 1 extendGames 3 extendFloor 0.5
         criticals 0
         critFloor 0.25 critCands 3 critPerNode 2 maxCriticals 10
-        trapPerf 150 trapGames 10 weakGames 50 weakMargin 80 otbGames 50 otbMargin 60
+        trapPerf 150 trapGames 10 strongElo 2400 avoidRatio 0.1 avoidGames 20 otbGames 50 otbMargin 60
         refDepth 30 refGap 40 naturalScore 0.45 onlyGap 25
         errorCp 200 quickPlies 6 quickGain 2 sharpGames 30 sharpDecisive 0.7
     }
@@ -662,22 +663,25 @@ proc ::obuilder::evalText {cp stm} {
     return [format %+.1f [expr {($stm eq "w" ? $cp : -$cp) / 100.0}]]
 }
 
-# An opponent's reply that is clearly worse ($143): over weakGames games,
-# its players beat their rating by weakMargin less than the players of the
-# other replies with weakGames games. Not a recapture on the square of my
-# last move: it looks worse only next to a trap's lucky alternatives. Not
-# the book: an engine book's red or ? marks the moves it will not play,
-# main lines among them (Hiarcs 15: 5...d6 in the Giuoco Pianissimo).
-proc ::obuilder::weakReply {id m replies} {
+# An opponent's reply that strong players avoid ($143): among the opponents
+# of at least strongElo its share is at most avoidRatio of its share among
+# all the games (`share`), where that share would have given avoidGames
+# games. Not its score: weak players choose it, and lose as their rating
+# says. Asked of the replies above the threshold only, not of those a line
+# goes on with. Not the book: an engine book's red or ? marks the moves it
+# will not play, main lines among them (Hiarcs 15: 5...d6 in the Giuoco
+# Pianissimo).
+proc ::obuilder::avoided {id m share} {
     variable P
-    variable T
-    if {[dict get $m games] < [dict get $P weakGames]} { return 0 }
-    set mine [dict get $T($id) uci]
-    if {$mine ne "" && [dict get $m uci] ne "" && [string range $mine 2 3] eq [string range [dict get $m uci] 2 3]} {
-        return 0
+    if {[dict get $m games] < [dict get $P avoidGames]} { return 0 }
+    set n 0
+    set g 0
+    foreach s [movesOf $id strong] {
+        incr n [dict get $s games]
+        if {[dict get $s san] eq [dict get $m san]} { set g [dict get $s games] }
     }
-    set d [gainOverOthers $m $replies [dict get $P weakGames]]
-    return [expr {$d ne "" && $d <= -[dict get $P weakMargin]}]
+    set expected [expr {$share * $n}]
+    return [expr {$expected >= [dict get $P avoidGames] && $g <= [dict get $P avoidRatio] * $expected}]
 }
 
 proc ::obuilder::expandTheirs {id} {
@@ -711,7 +715,7 @@ proc ::obuilder::expandTheirs {id} {
             continue
         }
         set k [addChild $id $m [expr {$p * $q}] $q normal]
-        if {[weakReply $id $m $replies]} { dict lappend T($k) nags 143 }
+        if {[avoided $id $m [dict get $all $san]]} { dict lappend T($k) nags 143 }
         incr added
     }
     if {$added} { incr lines [expr {[llength $have] ? $added : $added - 1}] }
@@ -725,8 +729,7 @@ proc ::obuilder::expandTheirs {id} {
         set q [dict get $shares [dict get $m san]]
         if {[dict get $m games] >= max([dict get $P minGames], [dict get $P extendGames]) &&
             $p * $q >= [dict get $P extendFloor] * [dict get $P pCutoff]} {
-            set k [addChild $id $m [expr {$p * $q}] $q cont]
-            if {[weakReply $id $m $replies]} { dict lappend T($k) nags 143 }
+            addChild $id $m [expr {$p * $q}] $q cont
         }
     }
     if {[dict get $P criticals]} { addCriticals $id $below }

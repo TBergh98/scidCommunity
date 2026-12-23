@@ -225,20 +225,22 @@ that holds names the reply:
 A trivial punishment (a hanging queen taken) stays out. Critical lines are
 not grown further.
 
-## Worse replies
+## Replies strong players avoid
 
-Any opponent's reply in the file gets the NAG `$143` (worse move) when,
-over at least `weakGames` (50) games, its players beat their rating
-(`perf − avgElo`) by at least `weakMargin` (80) less than the players of
-the other replies at the position that have `weakGames` games too, weighted
-by games (a rare reply's lucky score stays out). A recapture on the square
-of my last move is never marked: next to a trap's alternatives it only
-looks worse (3...Nd4 4.Nxd4 exd4 against 4...Qg5). The performance
-against the rating stands in for a deeper look: a reply that scores badly
-only because weaker players choose it is not marked. The comparison is with
-the other replies, not with zero: on Lumbra's the players of almost every
-Black reply score below their rating (the first move's edge). Critical
-replies of the mistake kind get `$143` too.
+An opponent's reply above the threshold gets the NAG `$143` (worse move)
+when the opponents of at least `strongElo` (2400) play it at most
+`avoidRatio` (0.1) times as often as everybody does, and its usual share
+would have given at least `avoidGames` (20) games of theirs. After 6.O-O in the Giuoco
+Pianissimo 6...Bg4 has 7.6 % of all the games of a 12.6-million-game base
+and 0.3 % of those: marked. On the 97 positions of six ChessBase surveys
+the rule marks 6 of the 165 common replies, none of them in a survey; the
+sidelines the surveys include start at a ratio of 0.18.
+
+Not the score: 6...Bg4 scores 37 % because weaker players choose it, which
+is what their rating predicts (performance and rating differ by 10 points).
+Not the engine: it is only +0.4. The mark does not depend on `oppElo`: the
+same move gets it whoever the file is for. Critical replies of the mistake
+kind get `$143` too.
 
 An only move that recaptures on the square the reply moved to is not a
 critical reply: nobody needs told. The book is not asked: an
