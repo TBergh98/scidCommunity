@@ -543,6 +543,8 @@ translate E ObuilderLevel_club {Club}
 translate E ObuilderLevel_tournament {Tournament}
 translate E ObuilderLevel_master {Master}
 translate E ObuilderCustom {Custom}
+translate E ObuilderOppElo {Your opponents' Elo}
+translate E ObuilderOppEloTip {The rating of the players you prepare for. Their replies are the ones played in recent years by opponents within 200 points of it, so a move that only weaker players choose enters the file only if you meet them. Your own moves do not depend on it. 0 = every opponent.}
 translate E ObuilderStyle {Style of your moves}
 translate E ObuilderStyle_main {Main lines}
 translate E ObuilderStyleDesc_main {The moves strong players play most}
@@ -609,9 +611,6 @@ translate E ObuilderOptTip_theoryElo {Your moves are chosen from the games where
 translate E ObuilderOpt_trendYears {Recent years}
 translate E ObuilderOptHelp_trendYears {How many recent years count as current, for the opponent's replies and for the Trending style.}
 translate E ObuilderOptTip_trendYears {Counted back from the current year. Fashions change: a reply common twenty years ago may hardly be met today.}
-translate E ObuilderOpt_replyElo {Opponents' minimum Elo}
-translate E ObuilderOptHelp_replyElo {The opponent's replies are weighed on the recent games of opponents rated at least this much.}
-translate E ObuilderOptTip_replyElo {Keeps out the replies that only beginners play. Where such games are few, all the games of the database count too. 0 = every opponent.}
 translate E ObuilderOpt_statComments {Statistic comments}
 translate E ObuilderOptHelp_statComments {Adds p, games and score to every move.}
 translate E ObuilderOptTip_statComments {p is the share of games from the starting position that reach the move; the score is the mover's.}
@@ -627,11 +626,8 @@ translate E ObuilderOpt_extendGames {Games to continue}
 translate E ObuilderOptHelp_extendGames {A line goes on below the threshold only while the next reply has at least this many games.}
 translate E ObuilderOptTip_extendGames {Higher = shorter lines that stop where the theory thins out. Never below the minimum games.}
 translate E ObuilderOptTip_extendMain {The threshold then decides where the file branches; the lines go on for a while, the more the more probable they are.}
-translate E ObuilderOpt_expectedElo {Expected opponents' Elo}
-translate E ObuilderOptHelp_expectedElo {0 = off. Adds the replies usual among opponents around this rating: the file gets bigger.}
-translate E ObuilderOptTip_expectedElo {A reply takes the larger of its usual share and its share among the expected opponents, so no reply is left out because of them. The expected opponents are weighted around this rating, with a long tail above it. Each position is searched five more times.}
 translate E ObuilderOpt_criticals {Critical replies}
-translate E ObuilderOptHelp_criticals {With an expected Elo: rare replies that matter get a short marked line.}
+translate E ObuilderOptHelp_criticals {Rare replies that matter get a short marked line, even below the threshold.}
 translate E ObuilderOptTip_criticals {A trap (who plays it scores above their rating), a reply where your natural answer fails, a reply with only one good answer, or a mistake worth punishing (a quick, not obvious win, or a sharp position). The last two need the cloud evaluation.}
 translate E ObuilderCritTrap {Tricky: its players score %s Elo above their rating}
 translate E ObuilderCritNatural {Tricky: the natural %s scores only %s%%}

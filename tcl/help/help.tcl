@@ -6419,7 +6419,7 @@ set helpText(OpeningBuilder) {<h1>Opening Builder</h1>
   rated at least the <b>theory Elo</b>.</li>
   <li>An opponent's reply enters when the share of games from the
   starting position that reaches it (counting only the opponent's
-  choices: your moves do not reduce it) is at least the <b>probability
+  choices, as your opponents play now) is at least the <b>probability
   threshold</b>, and it rests on at least the <b>minimum games</b>.</li>
   <li>The threshold decides where the file branches: below it a line goes
   on with the most played reply until the <b>maximum depth</b> or the
@@ -6435,7 +6435,16 @@ set helpText(OpeningBuilder) {<h1>Opening Builder</h1>
   Choose your colour, the <b>level</b> (it fills in the Advanced fields:
   Beginner gives a few short lines, Master a large file) and the
   <b>style</b> of your moves. The reference database is the one of an
-  open <a Tree>Tree window</a> if there is one. Each field in
+  open <a Tree>Tree window</a> if there is one.
+  </p>
+  <p>
+  <b>Your opponents' Elo</b> says whom you prepare for: the replies come
+  from the recent games of opponents within 200 points of it. A move that
+  only weaker players choose enters the file if you meet them, and stays
+  out if you do not. 0 counts every opponent.
+  </p>
+  <p>
+  Each field in
   <b>Advanced</b> has a line of explanation and a tooltip; changing one
   shows "Custom".
   </p>
@@ -6453,12 +6462,10 @@ set helpText(OpeningBuilder) {<h1>Opening Builder</h1>
   built anyway.
   </p>
   <p>
-  <b>Expected opponents' Elo</b> (Advanced, off by default) adds the
-  replies usual among opponents around that rating; nothing the strong
-  players play is dropped, but the file gets bigger. With it, <b>critical
-  replies</b> - traps, replies where your natural answer fails, replies
-  with only one good answer, mistakes worth punishing - enter with a short
-  line and a comment even when they are rare.
+  With <b>Critical replies</b> (Advanced, off by default) traps, replies
+  where your natural answer fails, replies with only one good answer and
+  mistakes worth punishing enter with a short line and a comment even when
+  they are rare.
   </p>
   <p>
   Where the style chose a move other than the main one, a comment says so

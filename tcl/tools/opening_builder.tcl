@@ -15,8 +15,7 @@
 ###   S(m,<set>,<path>) the cached answer of `moves`
 ###   S(lru)           the paths whose filters are held, oldest first
 ###   S(g,<path>)      the cached answer of `model`
-###   S(sets)          set name -> global filter (theory, recent, current,
-###                    and "band <i>" with params expectedElo)
+###   S(sets)          set name -> global filter (theory, recent, current)
 ###   S(book)          obr | bin when a book is open in BOOK_SLOT
 ###   S(b,<path>)      the cached answer of `book`
 ### A node's filter goes when the core forgets the node, and the oldest ones
@@ -49,7 +48,7 @@ namespace eval ::obuilder::tree {
 }
 
 # Opens a build on database `base` from position `rootFen`.
-#   params    the core's parameters (color, theoryElo, trendYears, replyElo)
+#   params    the core's parameters (color, theoryElo, trendYears, oppElo)
 #   today     the current year, for the sets of recent games (passed in for
 #             the tests)
 proc ::obuilder::tree::begin {base rootFen params {today ""}} {
@@ -78,18 +77,15 @@ proc ::obuilder::tree::begin {base rootFen params {today ""}} {
     set dates [list -date "[expr {$today - $years + 1}].01.01 $today.12.31"]
     sc_filter search $base $rf header -filter AND {*}$dates
     dict set S(sets) recent $rf
-    # The replies are weighed on what is played now, on the opponent's colour.
-    set opp [expr {$side eq "w" ? "belo" : "welo"}]
-    dict set S(sets) current [headerFilter [list -$opp "[dict get $params replyElo] 4000" {*}$dates]]
-    # The Elo bands of the expected opponents, on the opponent's colour.
-    if {[dict exists $params expectedElo] && [dict get $params expectedElo] > 0} {
-        set i 0
-        foreach band $::obuilder::BANDS {
-            lassign $band lo hi
-            dict set S(sets) "band $i" [headerFilter [list -$opp "$lo $hi" {*}$dates]]
-            incr i
-        }
+    # The replies are weighed on what opponents of about oppElo play now;
+    # oppElo 0 is every opponent, unrated ones included.
+    set crit $dates
+    set elo [dict get $params oppElo]
+    if {$elo > 0} {
+        set span [dict get $params oppSpan]
+        lappend crit -[expr {$side eq "w" ? "belo" : "welo"}] "[expr {max(1, $elo - $span)}] [expr {$elo + $span}]"
     }
+    dict set S(sets) current [headerFilter $crit]
     if {[dict exists $params book] && [dict get $params book] ne ""} {
         openBook [dict get $params book]
     }
