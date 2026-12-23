@@ -326,7 +326,7 @@ row all {} {{e4 900 0 0 0}}
 row all e4 {{e5 600 360 120 120} {c5 400 0 0 0}}
 row all {e4 e5} {{Nf3 500 0 0 0}}
 row all {e4 c5} {{Nf3 300 0 0 0}}
-set r [build {pCutoff 0.1 minGames 5 minGamesMine 5}]
+set r [build {pCutoff 0.1 minGames 5 minGamesMine 5 replyStats 0}]
 set pgn [::obuilder::pgn $r {opening "King's pawn" subtitle "Test" date 2026.12.19}]
 check "the Event tag reads colour/style/level" {[string match {*\[Event "White/Main lines/Tournament"\]*} $pgn]}
 check "the White tag carries the opening" {[string match {*\[White "King's pawn"\]*} $pgn]}
@@ -352,10 +352,24 @@ checkEq "the prefix comes first, numbered" $body {1. e4 c6 2. d4 e5 *}
 reset
 row all {} {{e4 900 0 0 0}}
 row all e4 {{e5 600 360 120 120} {c5 400 0 0 0}}
-set r [build {pCutoff 0.1 minGames 5 minGamesMine 5 statComments 1 maxPly 2}]
-set pgn [::obuilder::pgn $r {} {games partite}]
-check "a statistic comment: p, games, the mover's score" \
-    {[string first "e5 \{p 60% \u00b7 600 partite \u00b7 30%\}" $pgn] >= 0}
+row current e4 {{e5 156 50 50 56} {c5 40 10 10 20} {d5 4 1 1 2}}
+row all {e4 e5} {{Nf3 600 0 0 0}}
+row all {e4 e5 Nf3} {{Nc6 500 0 0 0}}
+set over {pCutoff 0.1 minGames 5 minGamesMine 5 maxPly 4 bayesK 0 cloudEval 0}
+set r [build $over]
+set pgn [string map {"\n" " "} [::obuilder::pgn $r {date 2026.12.23} {games partite}]]
+check "the shares are written where the replies branch, with the current games" \
+    {[string first "1. e4 \{e5 78%, c5 20% (200 partite)\} 1... e5" $pgn] >= 0}
+checkEq "... only there" [regexp -all {%} $pgn] 2
+check "the first comment says which games they come from" \
+    {[string first "\{Replies: games of 2022-2026 by opponents rated 2000-2400\} 1. e4" $pgn] >= 0}
+set pgn [::obuilder::pgn [build [dict merge $over {oppElo 0}]] {date 2026.12.23}]
+check "... of every opponent with Elo 0" {[string first "\{Replies: games of 2022-2026\} 1. e4" $pgn] >= 0}
+set pgn [::obuilder::pgn [build [dict merge $over {replyStats 0}]] {date 2026.12.23}]
+checkEq "without the option the notation is clean" [string first "\{" $pgn] -1
+unset DB(current,e4)
+check "without current games the shares rest on all of them" \
+    {[string first "(1000 games)" [::obuilder::pgn [build $over] {}]] >= 0}
 
 # Two roads into PP: A x B y (p 0.26) and B y A x (p 0.432). The second is
 # more probable, so the build develops PP there, inside a variation; the

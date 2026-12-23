@@ -87,7 +87,7 @@ namespace eval ::obuilder {
         color w level tournament style main
         maxReplies 8 myAlternatives 0 altFactor 0.3 trendYears 5
         oppElo 2200 oppSpan 200
-        statComments 0
+        replyStats 1
         minScore 0.30 styleCands 3 lookPlies 4
         sideMin 0.02 sideMax 0.15 bayesK 50
         sharpScore 0.45 gambitScore 0.42 solidScore 0.48
@@ -109,6 +109,8 @@ namespace eval ::obuilder {
     # The comments written as {say <key> <arg> ...}: the format of the key in
     # the caller's labels, else this English one.
     variable SAY {
+        replyBasis {Replies: games of %s by opponents rated %s-%s}
+        replyBasisAll {Replies: games of %s}
         critTrap {Tricky: its players score %s Elo above their rating}
         critNatural {Tricky: the natural %s scores only %s%%}
         critOnly {Tricky: only %s holds}
@@ -196,7 +198,7 @@ proc ::obuilder::newNode {parent m p q kind} {
         fen $fen key [fenKey $fen] stm [fenSide $fen] path $path \
         ply [expr {[dict get $pn ply] + 1}] p $p q $q games $games \
         move $m mover [dict get $pn stm] kind $kind kids {} expanded 0 \
-        comment {} nags {} target "" \
+        comment {} nags {} target "" counted 0 \
         cont [expr {$kind eq "cont" || ([dict exists $pn cont] && [dict get $pn cont])}]]
     dict lappend T($parent) kids $id
     return $id
@@ -698,6 +700,10 @@ proc ::obuilder::expandTheirs {id} {
     foreach m $replies { dict set all [dict get $m san] [expr {[dict get $m games] / double($total)}] }
     set shares [sharesIn $id current $all]
     if {![dict size $shares]} { set shares $all }
+    # The games behind the shares, for the comment that lists them.
+    set counted 0
+    foreach m [movesOf $id current] { incr counted [dict get $m games] }
+    dict set T($id) counted [expr {$counted ? $counted : $total}]
     set replies [lmap r [lsort -real -decreasing -index 1 \
         [lmap m $replies { list $m [dict get $shares [dict get $m san]] }]] { lindex $r 0 }]
     set have {}
@@ -1312,7 +1318,7 @@ proc ::obuilder::build {provider params rootFen {rootGames 0}} {
     set T(0) [dict create id 0 parent "" san "" uci "" fen $rootFen \
         key [fenKey $rootFen] stm [fenSide $rootFen] path {} ply 0 p 1.0 q 1.0 \
         games $rootGames move {} mover "" kind root kids {} expanded 0 \
-        comment {} nags {} target "" cont 0]
+        comment {} nags {} target "" cont 0 counted 0]
     set keys([fenKey $rootFen]) 0
     enqueue 0
     set status done
@@ -1370,7 +1376,7 @@ proc ::obuilder::settle {id seenVar} {
 # of the move that reached it stays (the {say ...} comments, NAG 143).
 proc ::obuilder::takeOver {id from} {
     variable T
-    foreach f {kids expanded cont p games} { dict set T($id) $f [dict get $T($from) $f] }
+    foreach f {kids expanded cont p games counted} { dict set T($id) $f [dict get $T($from) $f] }
     set kind [dict get $T($from) kind]
     dict set T($id) kind [expr {$kind eq "critical" ? "normal" : $kind}]
     dict set T($id) target ""
@@ -1466,8 +1472,35 @@ proc ::obuilder::mainLineText {nodes id plies} {
 
 proc ::obuilder::pct {x} { return [format %.0f [expr {100.0 * $x}]] }
 
-# The comment written after a node's move. `labels` translates the words of
-# the statistic comment (key games) and the comment words of nodes (book).
+# The replies in the file at an opponent node where they branch, with their
+# shares and the games these rest on: "Nf6 52%, Bc5 43% (52919 games)". ""
+# at the other nodes.
+proc ::obuilder::replyText {nodes id params labels} {
+    set n [dict get $nodes $id]
+    if {[dict get $n stm] eq [dict get $params color]} { return "" }
+    set row {}
+    foreach k [sortedKids $nodes $id] {
+        set q [dict get [dict get $nodes $k] q]
+        set share [expr {$q < 0.01 ? [format %.1f [expr {100.0 * $q}]] : [pct $q]}]
+        lappend row "[dict get [dict get $nodes $k] san] $share%"
+    }
+    if {[llength $row] < 2} { return "" }
+    set word [expr {[dict exists $labels games] ? [dict get $labels games] : "games"}]
+    return "[join $row {, }] ([dict get $n counted] $word)"
+}
+
+# A {say <key> <arg> ...} comment in the words of `labels`, else in English.
+proc ::obuilder::said {c labels} {
+    variable SAY
+    set key [lindex $c 1]
+    set fmt [expr {[dict exists $labels $key] ? [dict get $labels $key] : [dict get $SAY $key]}]
+    return [format $fmt {*}[lrange $c 2 end]]
+}
+
+# The comment written after a node's move. `labels` translates its words
+# (games, book, eval) and the {say ...} formats. With params replyStats the
+# root's comment also says once which games the shares were counted on
+# (params years, set by ::obuilder::pgn): the numbers age, the PGN stays.
 proc ::obuilder::nodeComment {nodes id params labels} {
     set n [dict get $nodes $id]
     set parts {}
@@ -1475,21 +1508,23 @@ proc ::obuilder::nodeComment {nodes id params labels} {
         set text [mainLineText $nodes [dict get $n target] 4]
         lappend parts [string trim "-> $text"]
     }
-    if {[dict get $params statComments] && [dict get $n kind] ni {root transpos}} {
-        set m [dict get $n move]
-        set s [moverScore $m [dict get $n mover]]
-        set word [expr {[dict exists $labels games] ? [dict get $labels games] : "games"}]
-        set txt "p [pct [dict get $n p]]% \u00b7 [dict get $m games] $word"
-        if {$s ne ""} { append txt " \u00b7 [pct $s]%" }
-        lappend parts $txt
+    if {[dict get $params replyStats]} {
+        if {$id == 0 && [dict exists $params years]} {
+            set elo [dict get $params oppElo]
+            set span [dict get $params oppSpan]
+            set basis [list say replyBasisAll [dict get $params years]]
+            if {$elo > 0} {
+                set basis [list say replyBasis [dict get $params years] [expr {max(1, $elo - $span)}] [expr {$elo + $span}]]
+            }
+            lappend parts [said $basis $labels]
+        }
+        set text [replyText $nodes $id $params $labels]
+        if {$text ne ""} { lappend parts $text }
     }
     # A comment word with a translation in `labels` (book) is written as such.
-    variable SAY
     foreach c [dict get $n comment] {
         if {[lindex $c 0] eq "say"} {
-            set key [lindex $c 1]
-            set fmt [expr {[dict exists $labels $key] ? [dict get $labels $key] : [dict get $SAY $key]}]
-            lappend parts [format $fmt {*}[lrange $c 2 end]]
+            lappend parts [said $c $labels]
             continue
         }
         if {[dict exists $labels $c]} { set c [dict get $labels $c] }
@@ -1588,6 +1623,10 @@ proc ::obuilder::pgn {result info {labels {}}} {
             incr i
         }
         set needNo 0
+    }
+    set year [lindex [split [apply $get date] .] 0]
+    if {[string is integer -strict $year]} {
+        dict set params years "[expr {$year - [dict get $params trendYears] + 1}]-$year"
     }
     set rootComment [nodeComment $nodes 0 $params $labels]
     if {$rootComment ne ""} { lappend body "\{$rootComment\}" ; set needNo 1 }

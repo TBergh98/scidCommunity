@@ -6444,6 +6444,13 @@ set helpText(OpeningBuilder) {<h1>Opening Builder</h1>
   out if you do not. 0 counts every opponent.
   </p>
   <p>
+  <b>Write how often each reply is played</b> adds a comment where the
+  opponent has more than one reply in the file, such as
+  <i>Nf6 52%, Bc5 43% (52919 games)</i>. The numbers are those of the day
+  the file is built; its first comment says which years and opponents they
+  come from. Turn it off for a cleaner notation.
+  </p>
+  <p>
   Each field in
   <b>Advanced</b> has a line of explanation and a tooltip; changing one
   shows "Custom".

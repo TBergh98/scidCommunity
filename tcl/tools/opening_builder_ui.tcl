@@ -13,7 +13,7 @@ namespace eval ::obuilder::ui {
     # The dialog's fields; the Advanced ones are the core's parameter names.
     variable opt
     array set opt {
-        color w level tournament style main oppElo 2200
+        color w level tournament style main oppElo 2200 replyStats 1
         base "" custom 0 book "" cloudEval 1
     }
     # The files behind the book combobox's entries, in its order.
@@ -22,7 +22,7 @@ namespace eval ::obuilder::ui {
     variable ADVANCED {
         pCutoff real minGames int minGamesMine int maxPly int maxLines int
         maxReplies int myAlternatives int altFactor real theoryElo int
-        trendYears int statComments bool modelGames bool
+        trendYears int modelGames bool
         extendMain bool extendFloor real extendGames int criticals bool
     }
     variable result ""
@@ -152,6 +152,13 @@ proc ::obuilder::ui::build {} {
     grid $r -row 1 -column 2 -sticky news -padx {8 0}
     sourceWidgets $r
 
+    # What to write in the file besides the moves.
+    ttk::checkbutton $f.stats -text [tr ObuilderReplyStats] -variable ::obuilder::ui::opt(replyStats)
+    ttk::label $f.statsh -text [tr ObuilderReplyStatsHelp] -foreground gray40
+    foreach w [list $f.stats $f.statsh] { ::utils::tooltip::Set $w [tr ObuilderReplyStatsTip] }
+    grid $f.stats -row 2 -column 0 -columnspan 3 -sticky w -pady {8 0}
+    grid $f.statsh -row 3 -column 0 -columnspan 3 -sticky w -padx {20 0}
+
     # Advanced, closed: one row per parameter with its explanation below.
     set a [ttk::frame $f.adv]
     ttk::checkbutton $a.toggle -style Toolbutton -text "\u25b8 [tr ObuilderAdvanced]" \
@@ -180,7 +187,7 @@ proc ::obuilder::ui::build {} {
         trace add variable ::obuilder::ui::opt($k) write ::obuilder::ui::fieldChanged
         incr i
     }
-    grid $a -row 2 -column 0 -columnspan 3 -sticky we -pady {8 0}
+    grid $a -row 4 -column 0 -columnspan 3 -sticky we -pady {8 0}
 
     # Bottom: the result and what to do with it.
     ttk::label $b.summary -textvariable ::obuilder::ui::summaryText
@@ -338,7 +345,7 @@ proc ::obuilder::ui::params {} {
     variable ADVANCED
     set preset [::obuilder::params $opt(level)]
     set over [dict create color $opt(color) style $opt(style) book $opt(book) \
-        cloudEval $opt(cloudEval)]
+        cloudEval $opt(cloudEval) replyStats $opt(replyStats)]
     if {$opt(oppElo) ne ""} { dict set over oppElo [scan $opt(oppElo) %d] }
     # The evaluation NAGs use the thresholds of the annotation options.
     if {[info exists ::informant(+=)]} {
@@ -396,6 +403,7 @@ proc ::obuilder::ui::run {} {
         subtitle [expr {$moves eq "" ? [tr ObuilderFromStart] : $moves}] \
         labels [dict create games [tr ObuilderGames] book [tr ObuilderBookMove] \
             eval [tr ObuilderEvalMove] critTrap [tr ObuilderCritTrap] \
+            replyBasis [tr ObuilderReplyBasis] replyBasisAll [tr ObuilderReplyBasisAll] \
             critNatural [tr ObuilderCritNatural] critOnly [tr ObuilderCritOnly] \
             critError [tr ObuilderCritError] refMain [tr ObuilderRefMain] refBest [tr ObuilderRefBest] refOtb [tr ObuilderRefOtb] \
             styled [format [tr ObuilderStyled] [tr ObuilderStyle_$opt(style)]]]]

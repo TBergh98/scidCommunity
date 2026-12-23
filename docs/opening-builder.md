@@ -251,7 +251,8 @@ them (in Hiarcs 15, 5...d6 in the Giuoco Pianissimo is red).
 
 The level fills in the fields of Advanced; changing one shows "Custom".
 "Your opponents' Elo" (`oppElo`, default 2200, 0 = every opponent) is beside
-the level and does not follow it ("Which games count").
+the level and does not follow it ("Which games count"); nor does
+"Write how often each reply is played" (`replyStats`, see "Output").
 
 | Field | Key | What it does |
 | --- | --- | --- |
@@ -269,7 +270,6 @@ the level and does not follow it ("Which games count").
 | Continue lines | `extendMain` | Below the threshold a line goes on with the most played reply instead of stopping. |
 | How far lines continue | `extendFloor` | A line goes on below the threshold while its `p` is at least this share of the threshold; default 0.5. Higher = shorter lines, the rare ones first; 0 = up to the maximum depth. |
 | Games to continue | `extendGames` | A line goes on below the threshold only while the next reply has at least this many games (and `minGames`); default 3. Neither a games threshold nor a book reproduces where ChessBase stops its lines (calibration notes), so it is tuned by eye. |
-| Statistic comments | `statComments` | Adds `p 12% · 3456 games · 54%` (the mover's score) to every move. |
 | Critical replies | `criticals` | Rare replies that matter get a short marked line, even below the threshold; off by default. |
 
 ### Presets
@@ -406,6 +406,13 @@ file from 441 to 406 moves and leaves the medians as they are (7, 5 and 5).
   `SetUp` and `FEN`.
 - The main line is the most probable; variations follow in order of their
   share at the position.
+- **Shares of the replies** (`replyStats`, on by default, a checkbox beside
+  the level): where the opponent has more than one reply in the file, the
+  comment after my move lists them, `3. Bc4 {Nf6 53%, Bc5 42% (27984 games)}`:
+  the share at the position and the current games there ("Which games
+  count"). The Club file of the Italian has 10 such comments. They are a snapshot and age
+  with the database, so the file's first comment says which years and
+  opponents they come from.
 - **Model game** (`modelGames`, on by default) at the end of every line: the
   strongest game of the line's last node with a result good for my side -
   a win, else a draw, never a loss. Strongest is the highest average Elo,
