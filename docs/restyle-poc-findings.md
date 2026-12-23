@@ -334,6 +334,18 @@ Done so far (tested in `tests/tcl/modern_look_tk.tcl`):
   tall the board lost about 140 px that the classic themes keep. A row costs
   height instead, the strip's own row given back.
 
+- **Generated comments** (Notation, Comment Editor, info bar, Game Info): the
+  review's green `#008000` (2.55:1 on the dark field) and the coach's blue
+  `#3B82F6` (3.57:1) are written into the comment as spans, so no option
+  reaches them. They are recoloured on screen only (8.21:1 and 6.86:1); the
+  game keeps Scid's colours. A span in any other colour is the user's choice
+  and stays. The editor's palette green is the same `#008000`, so it follows.
+- **Selection in every text widget**: Tk ranks `sel` below any tag made after
+  it, so coloured text kept its colour on the selection's blue (1.11:1 for the
+  review's green). `sel` now goes on top under both modern themes: white on
+  the accent, 4.64:1 dark, 5.43:1 light, the same without the focus. Scid's
+  own themes have the same defect and are left as they are.
+
 Still open, by likely impact on a training layout (all checked in the source,
 none fixed):
 

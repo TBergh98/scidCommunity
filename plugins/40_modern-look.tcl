@@ -17,6 +17,9 @@
 ###     semibold where the platform has such a family, menus regular;
 ###   - the PGN and book text get a little line spacing, and colours (comments,
 ###     NAGs, book moves) that stay readable on the theme's page;
+###   - the colours Scid writes into generated comments (review, coach) are shown
+###     readable on the dark page, the game keeping its own; selected text
+###     takes the selection colours whatever colour it has;
 ###   - the UI font is the first installed one of a short list (the user's own
 ###     font settings are saved untouched and put back on leaving the theme);
 ###   - the PGN window shows the game's players, ratings, result, event, date
@@ -73,7 +76,12 @@ namespace eval ::modernLook {
     ht_blue #85c0ff  ht_darkblue #85c0ff  ht_green #86e09a  ht_cyan #86e09a
     ht_maroon #ffa198  ht_red #ffa198
     tr_bluefg #85c0ff  tr_greenfg #86e09a  tr_redfg #ffa198
+    spanReview #86e09a  spanCoach #85c0ff
   }
+  # The colours Scid stores in the text of a generated comment
+  # (tcl/tools/comment_colors.tcl), by the palette key that replaces them on
+  # screen; a palette without the key shows them as they are.
+  variable scidSpans {spanReview #008000 spanCoach #3b82f6}
   # Scid's own PGN colours (tcl/options.tcl), put back outside these themes
   variable scidPgn {comment #008b00 nag #cf6403}
 
@@ -1012,6 +1020,79 @@ namespace eval ::modernLook {
     catch configure_menus
   }
 
+  # The colour a comment span is shown in under the current theme. Accepts what
+  # another theme showed it in, so a tag can be recoloured in place.
+  proc spanColour {color} {
+    variable themes
+    variable palette
+    variable scidSpans
+    set color [string tolower $color]
+    set th [ttk::style theme use]
+    set shown [expr {$th in $themes ? $palette($th) : {}}]
+    dict for {key stored} $scidSpans {
+      set known [list $stored]
+      foreach t $themes {
+        if {[dict exists $palette($t) $key]} { lappend known [dict get $palette($t) $key] }
+      }
+      if {$color in $known} {
+        return [expr {[dict exists $shown $key] ? [dict get $shown $key] : $stored}]
+      }
+    }
+    return $color
+  }
+
+  # Only the tag's colour changes: the comment editor stores the style it keeps
+  # for the tag, so the game keeps the colour Scid wrote.
+  proc tintSpan {w tag} {
+    set cur [$w tag cget $tag -foreground]
+    if {$cur eq ""} return
+    set want [spanColour $cur]
+    if {$want ne [string tolower $cur]} { $w tag configure $tag -foreground $want }
+  }
+
+  # After the procs that make a tag for a comment span: the PGN window and Game
+  # Info (htext), the info bar, the comment editor. The editor can make one for
+  # text that stays selected (Format > colour), above the selection.
+  proc htextSpan {w args} { tintSpan $w span_$::htext::spanCounter }
+  proc infoBarSpan {w color} {
+    tintSpan $w $::windows::commenteditor::colorTags_([list $w $color])
+  }
+  proc editorSpan {w style} {
+    tintSpan $w [::windows::commenteditor::tagForStyle_ $style]
+    selectionLook $w
+  }
+
+  # A text tag outranks the ones made before it, and `sel` is the first: text
+  # with a colour of its own keeps it over the selection's blue, where it cannot
+  # be read. Under a modern theme `sel` goes on top, and a window without the
+  # focus shows the selection in the same blue: Tk's light grey would hide the
+  # white text. Other themes get Tk's order and grey back.
+  proc selectionLook {w} {
+    variable themes
+    variable palette
+    set th [ttk::style theme use]
+    if {$th in $themes} {
+      $w tag raise sel
+      $w configure -inactiveselectbackground [dict get $palette($th) accent]
+    } else {
+      $w tag lower sel
+      $w configure -inactiveselectbackground \
+          [lindex [$w configure -inactiveselectbackground] 3]
+    }
+  }
+
+  # Every text widget there is, on a theme change. Later ones are reached by
+  # the <<Selection>> binding (see install) and the span procs above.
+  proc textWidgets {w} {
+    if {[winfo class $w] eq "Text"} {
+      catch {selectionLook $w}
+      foreach tag [$w tag names] {
+        if {[regexp {^(span_|commentcolor_|st)\d+$} $tag]} { catch {tintSpan $w $tag} }
+      }
+    }
+    foreach child [winfo children $w] { textWidgets $child }
+  }
+
   proc onThemeChanged {} {
     variable themes
     if {[ttk::style theme use] in $themes} {
@@ -1032,6 +1113,7 @@ namespace eval ::modernLook {
     if {[array exists ::htext::updates]} {
       foreach w [array names ::htext::updates] { catch {htextColours $w} }
     }
+    catch {textWidgets .}
     # the PGN header is drawn with the theme's colours, or Scid's own
     if {[info commands ::pgn::Refresh] ne "" && [winfo exists .pgnWin]} {
       catch {::pgn::Refresh 1}
@@ -1325,6 +1407,12 @@ namespace eval ::modernLook {
     wrap ::tree::make ::modernLook::decorateTree
     wrap ::htext::configureColors ::modernLook::htextColours
     wrap ::redrawToolbar ::modernLook::navToolbar
+    wrap ::htext::spanTagFor ::modernLook::htextSpan
+    wrap ::windows::commenteditor::colorTagFor_ ::modernLook::infoBarSpan
+    wrap ::windows::commenteditor::ensureTag_ ::modernLook::editorSpan
+    bind Text <<Selection>> {+
+      if {[ttk::style theme use] in $::modernLook::themes} {::modernLook::selectionLook %W}
+    }
     wrapArrows
     if {[info commands ::tk_popup] ne "" && [info commands ::modernLook::tk_popup_orig] eq ""} {
       rename ::tk_popup ::modernLook::tk_popup_orig

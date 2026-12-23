@@ -388,6 +388,7 @@ foreach t {modern-light modern-dark} {
         "book header on a field" bookHdr field 4.5
         "engine best line on a field" pvBest field 4.5
         "stored engine score on a field" evalScore field 4.5
+        "selected text on the selection" accentText accent 4.5
         "pane outline on the backdrop" cardLine well 1.5
     } {
         set r [ratio $c($a) $c($b)]
@@ -826,6 +827,91 @@ checkEq "and no extra spacing" [.treeWin1.f.tl cget -spacing1] 0
 checkEq "and Scid's htext heading colour" [.ht tag cget h2 -foreground] #990000
 checkEq "and Scid's htext blue" [.ht tag cget blue -foreground] #3a5fcd
 destroy .treeWin1 .ht
+
+puts "\ncomment spans and the selection, on Scid's own comment and htext code"
+source [file join $root tcl tools comment_colors.tcl]
+source [file join $root tcl htext.tcl]
+source [file join $root tcl windows comment.tcl]
+# the plugin was sourced before these procs existed
+::modernLook::wrap ::htext::spanTagFor ::modernLook::htextSpan
+::modernLook::wrap ::windows::commenteditor::colorTagFor_ ::modernLook::infoBarSpan
+::modernLook::wrap ::windows::commenteditor::ensureTag_ ::modernLook::editorSpan
+foreach {key stored} $::modernLook::scidSpans var {reviewColor coachColor} {
+    checkEq "the plugin knows Scid's $var" $stored [string tolower [set ::commentcolors::$var]]
+    set r [ratio [dict get $::modernLook::palette(modern-dark) $key] [dict get $::modernLook::palette(modern-dark) field]]
+    check [format "modern-dark: %s on a field %.2f:1 (min 4.5)" $key $r] [expr {$r >= 4.5}]
+}
+set markup "mine [::commentcolors::wrapReview review] [::commentcolors::wrapCoach coach] <span style=\"color:#d070e0\">custom</span>"
+text .ed; text .bar; text .ht; text .plain
+pack .ed .bar .ht .plain
+.plain insert end "tagged" own
+.plain tag configure own -foreground #008000
+set tkGrey [.ed cget -inactiveselectbackground]
+proc ::fillSpans {} {
+    ::windows::commenteditor::renderComment_ .ed $::markup
+    .bar delete 1.0 end
+    ::windows::commenteditor::insertMarkup_ .bar $::markup #86e09a
+    .ht delete 1.0 end
+    foreach {word color} {review #008000 coach #3B82F6 custom #d070e0} {
+        .ht insert end "$word " [::htext::spanTagFor .ht "span style=\"color:$color;\""]
+    }
+}
+# the foreground a character is drawn with: the topmost tag that has one
+proc ::seen {w word} {
+    set at [$w search $word 1.0]
+    set fg [$w cget -foreground]
+    foreach tag [$w tag names $at] {
+        if {[$w tag cget $tag -foreground] ne ""} { set fg [$w tag cget $tag -foreground] }
+    }
+    return [string tolower $fg]
+}
+proc ::seenAll {w} { return [list [seen $w review] [seen $w coach] [seen $w custom]] }
+set scidLook [list #008000 #3b82f6 #d070e0]
+set darkLook [list [dict get $::modernLook::palette(modern-dark) spanReview] \
+    [dict get $::modernLook::palette(modern-dark) spanCoach] #d070e0]
+ttk::style theme use modern-dark
+fillSpans
+set stored [::windows::commenteditor::serializeComment_ .ed]
+foreach w {.ed .bar .ht} {
+    checkEq "modern-dark, $w: Scid's colours are readable, the user's is kept" [seenAll $w] $darkLook
+}
+check "the comment keeps the colours Scid wrote" [expr {[string match *#008000* $stored]
+    && [string match -nocase *#3b82f6* $stored] && ![string match -nocase *#86e09a* $stored]}] $stored
+foreach t {modern-dark modern-light} {
+    ttk::style theme use $t
+    ::modernLook::onThemeChanged
+    # as on a widget made after the theme change
+    foreach w {.ed .bar .ht .plain} { $w tag lower sel }
+    foreach w {.ed .bar .ht .plain} {
+        $w configure -selectforeground #ffffff
+        $w tag add sel 1.0 end-1c
+        update
+        checkEq "$t, $w: selected text takes the selection's colour" \
+            [seen $w [expr {$w eq ".plain" ? "tagged" : "review"}]] #ffffff
+        checkEq "$t, $w: the selection is the same without the focus" \
+            [$w cget -inactiveselectbackground] [dict get $::modernLook::palette($t) accent]
+    }
+}
+ttk::style theme use modern-dark
+::modernLook::onThemeChanged
+.ed tag add sel 1.0 end-1c
+update
+.ed tag add [::windows::commenteditor::ensureTag_ .ed {0 0 0 #123456 "" ""}] 1.0 end-1c
+checkEq "text coloured while selected stays under the selection" [seen .ed review] #ffffff
+fillSpans
+foreach t [list modern-light $startTheme] {
+    ttk::style theme use $t
+    ::modernLook::onThemeChanged
+    foreach w {.ed .bar .ht} { checkEq "$t, $w: Scid's colours are back" [seenAll $w] $scidLook }
+    checkEq "$t: and the comment is unchanged" [::windows::commenteditor::serializeComment_ .ed] $stored
+}
+foreach w {.ed .bar .ht .plain} {
+    $w tag add sel 1.0 end-1c
+    update
+    checkEq "another theme, $w: Tk's tag order and grey are back" \
+        [list [lindex [$w tag names] 0] [$w cget -inactiveselectbackground]] [list sel $tkGrey]
+}
+destroy .ed .bar .ht .plain
 
 puts "\nthe board's bookmark and game keys: above the board, at its edges"
 set ::windowsOS 1
