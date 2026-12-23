@@ -73,15 +73,15 @@ namespace eval ::obuilder {
     variable evalDown 0
 
     # Tuned with the calibration dumps (docs/opening-builder.md,
-    # "Calibration"): Beginner on ChessBase's Easy surveys, Tournament on
-    # repertoire files deeper than ChessBase's Tournament surveys. Club is
-    # the geometric mean of the two, Master a third of Tournament; both are
+    # "Calibration"): Quick prep on ChessBase's Easy surveys, Tournament on
+    # repertoire files deeper than ChessBase's Tournament surveys. Club is the
+    # geometric mean of the two, Encyclopedic a third of Tournament; both are
     # provisional. minGamesMine is the floor for my own candidate moves.
     variable PRESETS {
-        beginner   {pCutoff 0.1   minGames 20 minGamesMine 20 maxPly 8  maxLines 3   theoryElo 2000}
-        club       {pCutoff 0.025 minGames 10 minGamesMine 10 maxPly 16 maxLines 15  theoryElo 2200}
-        tournament {pCutoff 0.006 minGames 3  minGamesMine 3  maxPly 30 maxLines 60  theoryElo 2300}
-        master     {pCutoff 0.002 minGames 3  minGamesMine 3  maxPly 40 maxLines 120 theoryElo 2450}
+        quick        {pCutoff 0.1   minGames 20 minGamesMine 20 maxPly 8  maxLines 3   theoryElo 2000}
+        club         {pCutoff 0.025 minGames 10 minGamesMine 10 maxPly 16 maxLines 15  theoryElo 2200}
+        tournament   {pCutoff 0.006 minGames 3  minGamesMine 3  maxPly 30 maxLines 60  theoryElo 2300}
+        encyclopedic {pCutoff 0.002 minGames 3  minGamesMine 3  maxPly 40 maxLines 120 theoryElo 2450}
     }
     variable DEFAULTS {
         color w level tournament style main
@@ -120,7 +120,7 @@ namespace eval ::obuilder {
         refBest {Engine's best: %s, %s ahead of the next move at depth %s}
         refOtb {Best over the board: scores %s%% more than the players' ratings predict, compared with the other moves (%s games)}
     }
-    variable LEVEL_NAMES {beginner Beginner club Club tournament Tournament master Master}
+    variable LEVEL_NAMES {quick {Quick prep} club Club tournament Tournament encyclopedic Encyclopedic}
     variable STYLE_NAMES {
         main {Main lines} trending Trending sidelines Sidelines
         sharp Sharp gambits Gambits solid Solid

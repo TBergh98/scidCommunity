@@ -103,7 +103,7 @@ proc ::obuilder::ui::build {} {
     ttk::label $l.levl -text [tr ObuilderLevel]
     set names {}
     foreach lv [::obuilder::levels] { lappend names [tr ObuilderLevel_$lv] }
-    ttk::combobox $l.level -state readonly -width 14 -values $names
+    ttk::combobox $l.level -state readonly -width 18 -values $names
     $l.level current [lsearch -exact [::obuilder::levels] $opt(level)]
     bind $l.level <<ComboboxSelected>> [list ::obuilder::ui::levelPicked $l.level]
     ttk::label $l.custom -textvariable ::obuilder::ui::customText -foreground gray40
@@ -297,9 +297,12 @@ proc ::obuilder::ui::destroyed {w} {
     trace remove variable ::obuilder::ui::opt(custom) write ::obuilder::ui::showCustom
 }
 
+# Under the level: how big its file gets, or that a field was changed.
 proc ::obuilder::ui::showCustom {args} {
     variable opt
-    set ::obuilder::ui::customText [expr {$opt(custom) ? [tr ObuilderCustom] : ""}]
+    set p [::obuilder::params $opt(level)]
+    set ::obuilder::ui::customText [expr {$opt(custom) ? [tr ObuilderCustom] :
+        [format [tr ObuilderLevelSize] [dict get $p maxLines] [expr {[dict get $p maxPly] / 2}]]}]
 }
 
 proc ::obuilder::ui::toggleAdvanced {a} {

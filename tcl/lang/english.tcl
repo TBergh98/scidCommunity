@@ -537,11 +537,12 @@ translate E ObuilderTitle {Opening Builder}
 translate E ObuilderIntro {Builds the essential lines to study from the board position, as one game with variations: your moves are the ones strong players choose, the opponent's replies are the ones you are likely to meet.}
 translate E ObuilderRepertoire {Repertoire}
 translate E ObuilderLevel {Level}
-translate E ObuilderLevelTip {How big the file gets. Each level fills in the Advanced fields; Beginner is tuned on ChessBase's Easy opening surveys, Tournament on repertoire files enriched by hand, deeper than the Tournament surveys; Club and Master are provisional.}
-translate E ObuilderLevel_beginner {Beginner}
+translate E ObuilderLevelTip {How big the file gets, not how strong you are: for that there is Your opponents' Elo. Quick prep: a few lines to look over before a game. Club: the replies met most often. Tournament: a file to study and play from. Encyclopedic: the rare replies too. Each level fills in the Advanced fields.}
+translate E ObuilderLevelSize {Up to %s lines, %s moves deep}
+translate E ObuilderLevel_quick {Quick prep}
 translate E ObuilderLevel_club {Club}
 translate E ObuilderLevel_tournament {Tournament}
-translate E ObuilderLevel_master {Master}
+translate E ObuilderLevel_encyclopedic {Encyclopedic}
 translate E ObuilderCustom {Custom}
 translate E ObuilderOppElo {Your opponents' Elo}
 translate E ObuilderOppEloTip {The rating of the players you prepare for. Their replies are the ones played in recent years by opponents within 200 points of it, so a move that only weaker players choose enters the file only if you meet them. Your own moves do not depend on it. 0 = every opponent.}
@@ -588,7 +589,7 @@ translate E ObuilderReplyBasisAll {Replies: games of %s}
 translate E ObuilderAdvanced {Advanced}
 translate E ObuilderOpt_pCutoff {Probability threshold}
 translate E ObuilderOptHelp_pCutoff {An opponent's reply is included only if at least this share of the games from the starting position reaches it. Lower = bigger file.}
-translate E ObuilderOptTip_pCutoff {The share counts only the opponent's choices: your own moves do not reduce it. Beginner's value gives a few short lines, Tournament's a tournament player's file.}
+translate E ObuilderOptTip_pCutoff {The share counts only the opponent's choices: your own moves do not reduce it. Quick prep's value gives a few short lines, Tournament's a tournament player's file.}
 translate E ObuilderOpt_minGames {Minimum games}
 translate E ObuilderOptHelp_minGames {Below this number of games the percentages are not reliable: the line stops.}
 translate E ObuilderOptTip_minGames {Counted in the reference database for the position the line reaches.}
