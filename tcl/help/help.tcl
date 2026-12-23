@@ -6432,8 +6432,9 @@ set helpText(OpeningBuilder) {<h1>Opening Builder</h1>
   </ul>
   <h3>The dialog</h3>
   <p>
-  Choose your colour, the <b>level</b> (it fills in the Advanced fields:
-  Beginner gives a few short lines, Master a large file) and the
+  Choose your colour, the <b>level</b> (how big the file gets, from a few
+  short lines for a Quick prep to an Encyclopedic file; it fills in the
+  Advanced fields) and the
   <b>style</b> of your moves. The reference database is the one of an
   open <a Tree>Tree window</a> if there is one.
   </p>

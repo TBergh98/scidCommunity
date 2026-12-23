@@ -276,13 +276,13 @@ the level and does not follow it ("Which games count"); nor does
 
 | Level | `pCutoff` | `minGames` | `maxPly` | `maxLines` | `theoryElo` | Basis |
 | --- | --- | --- | --- | --- | --- | --- |
-| Beginner | 0.1 | 20 | 8 | 3 | 2000 | tuned on ChessBase Easy surveys |
-| Club | 0.025 | 10 | 16 | 15 | 2200 | geometric mean of Beginner and Tournament |
+| Quick prep | 0.1 | 20 | 8 | 3 | 2000 | tuned on ChessBase Easy surveys |
+| Club | 0.025 | 10 | 16 | 15 | 2200 | geometric mean of Quick prep and Tournament |
 | Tournament | 0.006 | 3 | 30 | 60 | 2300 | tuned on hand-enriched repertoire files |
-| Master | 0.002 | 3 | 40 | 120 | 2450 | extrapolated (a third of Tournament) |
+| Encyclopedic | 0.002 | 3 | 40 | 120 | 2450 | extrapolated (a third of Tournament) |
 
-Club and Master are provisional until they are measured on untouched surveys
-of those levels. `minGamesMine` equals `minGames`.
+The names say how big the file is, not who it is for ("Which games count").
+Club and Encyclopedic are provisional. `minGamesMine` equals `minGames`.
 
 ## Calibration
 
@@ -322,7 +322,7 @@ A frozen dump of the reference base around each survey's root (the moves,
 games, results, Elo and Elo bands of every node the survey or a low
 threshold reaches) stands in for the database, so the builder runs on it
 in a second and every preset can be scored. The targets were ChessBase's
-Easy surveys for Beginner and, for Tournament, five repertoire files
+Easy surveys for Quick prep and, for Tournament, five repertoire files
 enriched by hand, about twice as deep as ChessBase's Tournament surveys,
 which stay the lower bound. In the scored runs my moves follow the survey
 where it has one, so that the score measures what a preset decides (which
@@ -338,7 +338,7 @@ Two scores, on the nodes below the root:
 
 | Target | Preset | Node Jaccard | Bound | Reply F1 |
 | --- | --- | --- | --- | --- |
-| Easy surveys (4) | Beginner | 0.51 | 0.80 | 0.82 |
+| Easy surveys (4) | Quick prep | 0.51 | 0.80 | 0.82 |
 | Enriched files (5) | Tournament | 0.16 | 0.43 | 0.68 |
 | ChessBase Tournament surveys (9) | Tournament | 0.20 | 0.60 | 0.67 |
 
@@ -353,7 +353,7 @@ line costs every node below it. So the node Jaccard of 0.7 aimed for is out
 of reach for the enriched files; the reply F1 is what the threshold
 controls, and Tournament's threshold is the one that maximises it there.
 `minGames` is not tuned beyond the values above: the values the dump
-prefers (around 2000 for Beginner) are counts on a 13-million-game base
+prefers (around 2000 for Quick prep) are counts on a 13-million-game base
 and would stop every line on a smaller one.
 
 ### Which games count

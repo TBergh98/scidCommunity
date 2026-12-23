@@ -144,12 +144,12 @@ proc kidsSan {res path {kind ""}} {
 }
 
 # ---------------------------------------------------------------- params ----
-set p [::obuilder::params beginner]
+set p [::obuilder::params quick]
 checkEq "a preset fills the cutoff" [dict get $p pCutoff] 0.1
 checkEq "... and keeps the defaults" [dict get $p maxReplies] 8
 checkEq "a changed field wins over the preset" [dict get [::obuilder::params club {minGames 2}] minGames] 2
 check "an unknown level is refused" {[catch {::obuilder::params bogus}]}
-checkEq "the levels, smallest file first" [::obuilder::levels] {beginner club tournament master}
+checkEq "the levels, smallest file first" [::obuilder::levels] {quick club tournament encyclopedic}
 
 checkEq "the key drops the clocks" [::obuilder::fenKey "a b c d 3 9"] "a b c d"
 checkEq "the mover's score for White" [::obuilder::moverScore {games 10 w 6 d 2 l 2} w] 0.7

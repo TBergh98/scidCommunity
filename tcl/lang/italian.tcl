@@ -505,11 +505,12 @@ translate I ObuilderTitle {Costruttore di aperture}
 translate I ObuilderIntro {Costruisce dalla posizione sulla scacchiera le linee essenziali da studiare, in una partita con varianti: le tue mosse sono quelle scelte dai giocatori forti, le risposte dell'avversario quelle che è probabile incontrare.}
 translate I ObuilderRepertoire {Repertorio}
 translate I ObuilderLevel {Livello}
-translate I ObuilderLevelTip {Quanto diventa grande il file. Ogni livello riempie i campi Avanzate; Principiante è tarato sugli Opening survey Easy di ChessBase, Torneo su file di repertorio arricchiti a mano, più profondi dei survey Tournament; Club e Maestro sono provvisori.}
-translate I ObuilderLevel_beginner {Principiante}
-translate I ObuilderLevel_club {Club}
+translate I ObuilderLevelTip {Quanto diventa grande il file, non quanto sei forte: per quello c'è Elo dei tuoi avversari. Preparazione lampo: poche linee da ripassare prima della partita. Circolo: le risposte che si incontrano più spesso. Torneo: un file da studiare e giocare. Enciclopedico: anche le risposte rare. Ogni livello riempie i campi Avanzate.}
+translate I ObuilderLevelSize {Fino a %s linee, %s mosse di profondità}
+translate I ObuilderLevel_quick {Preparazione lampo}
+translate I ObuilderLevel_club {Circolo}
 translate I ObuilderLevel_tournament {Torneo}
-translate I ObuilderLevel_master {Maestro}
+translate I ObuilderLevel_encyclopedic {Enciclopedico}
 translate I ObuilderCustom {Personalizzato}
 translate I ObuilderOppElo {Elo dei tuoi avversari}
 translate I ObuilderOppEloTip {L'Elo dei giocatori contro cui ti prepari. Le loro risposte sono quelle giocate negli ultimi anni da avversari entro 200 punti da questo Elo: una mossa scelta solo dai più deboli entra nel file solo se li incontri. Le tue mosse non dipendono da questo. 0 = ogni avversario.}
@@ -556,7 +557,7 @@ translate I ObuilderReplyBasisAll {Risposte: partite %s}
 translate I ObuilderAdvanced {Avanzate}
 translate I ObuilderOpt_pCutoff {Soglia di probabilità}
 translate I ObuilderOptHelp_pCutoff {Una risposta avversaria entra solo se la posizione si raggiunge in almeno questa quota di partite dalla posizione di partenza. Più bassa = file più grande.}
-translate I ObuilderOptTip_pCutoff {La quota conta solo le scelte dell'avversario: le tue mosse non la riducono. Il valore di Principiante dà poche linee corte, quello di Torneo il file di un giocatore di torneo.}
+translate I ObuilderOptTip_pCutoff {La quota conta solo le scelte dell'avversario: le tue mosse non la riducono. Il valore di Preparazione lampo dà poche linee corte, quello di Torneo il file di un giocatore di torneo.}
 translate I ObuilderOpt_minGames {Partite minime}
 translate I ObuilderOptHelp_minGames {Sotto questo numero di partite le percentuali non sono affidabili: la linea si ferma.}
 translate I ObuilderOptTip_minGames {Contate nel database di riferimento per la posizione a cui arriva la linea.}
