@@ -732,13 +732,22 @@ checkEq "a trap enters below the threshold" [kidsSan $r e4] {e5 c5 X}
 checkEq "a trap is marked" [critComment $r] {Tricky: its players score 200 Elo above their rating}
 checkEq "the trap's answer is my best scoring move" [kidsSan $r {e4 X}] Nf3
 checkEq "a critical line is short" [kidsSan $r {e4 X Nf3}] {}
-set r [build [dict remove $cover criticals]]
-checkEq "critical replies are off unless asked for" [kidsSan $r e4] {e5 c5}
+set r [build [dict merge $cover {criticals 0}]]
+checkEq "critical replies can be turned off" [kidsSan $r e4] {e5 c5}
 
-critBase {X 50 10 10 30 {} 1500 1500} {{d4 30 6 6 18} {Nf3 10 6 2 2}}
+critBase {X 50 10 10 30 {} 1500 1500} {{d4 30 6 6 18} {Nf3 20 14 2 4}}
 set r [build $cover]
-checkEq "the natural answer fails" [critComment $r] {Tricky: the natural d4 scores only 30%}
+checkEq "the natural answer fails" [critComment $r] {Tricky: the natural d4 scores 30%, Nf3 75%}
 checkEq "a better answer is given" [kidsSan $r {e4 X}] Nf3
+foreach {label mine} {
+    "a low score alone is not tricky: Black's main lines have one" {{d4 30 6 6 18} {Nf3 20 5 4 11}}
+    "a better answer alone is not either, when the natural one does well" {{d4 30 17 6 7} {Nf3 20 18 0 2}}
+    "... nor is a better answer with few games" {{d4 30 6 6 18} {Nf3 10 8 0 2}}
+    "... nor a natural answer with few games" {{d4 12 2 2 8} {Nf3 10 8 0 2}}
+} {
+    critBase {X 50 10 10 30 {} 1500 1500} $mine
+    checkEq $label [kidsSan [build $cover] e4] {e5 c5}
+}
 
 critBase {X 50 10 10 30 {} 1500 1500}
 set xkey [::obuilder::fenKey [fenOf {e4 X}]]

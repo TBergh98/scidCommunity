@@ -627,11 +627,11 @@ translate E ObuilderOpt_extendFloor {How far lines continue}
 translate E ObuilderOptHelp_extendFloor {A line goes on below the threshold while its probability is at least this share of the threshold.}
 translate E ObuilderOptTip_extendFloor {Rare lines start closer to it and end sooner than the main ones. Higher = shorter lines; 0 = up to the maximum depth.}
 translate E ObuilderOptTip_extendMain {The threshold then decides where the file branches; the lines go on for a while, the more the more probable they are.}
-translate E ObuilderOpt_criticals {Critical replies}
-translate E ObuilderOptHelp_criticals {Rare replies that matter get a short marked line, even below the threshold.}
-translate E ObuilderOptTip_criticals {A trap (who plays it scores above their rating), a reply where your natural answer fails, a reply with only one good answer, or a mistake worth punishing (a quick, not obvious win, or a sharp position). The last two need the cloud evaluation.}
+translate E ObuilderCriticals {Add rare but dangerous replies}
+translate E ObuilderCriticalsHelp {Traps, moves your natural answer does not handle, mistakes to punish: a short line, marked "Tricky" or "Mistake"}
+translate E ObuilderCriticalsTip {A trap (who plays it scores above their rating), a reply where your natural answer fails, a reply with only one good answer, or a mistake worth punishing (a quick, not obvious win, or a sharp position). The last two need the cloud evaluation.}
 translate E ObuilderCritTrap {Tricky: its players score %s Elo above their rating}
-translate E ObuilderCritNatural {Tricky: the natural %s scores only %s%%}
+translate E ObuilderCritNatural {Tricky: the natural %s scores %s%%, %s %s%%}
 translate E ObuilderCritOnly {Tricky: only %s holds}
 translate E ObuilderCritError {Mistake: punish it (%s)}
 translate E ObuilderStyled {Style: %s}

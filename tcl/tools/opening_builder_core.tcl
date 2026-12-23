@@ -94,10 +94,10 @@ namespace eval ::obuilder {
         book "" modelGames 1
         cloudEval 1 evalMargin 30 gambitEval -70 evalNags {0.5 1.5 2.5}
         extendMain 1 extendFloor 0.5
-        criticals 0
+        criticals 1
         critFloor 0.25 critCands 3 critPerNode 2 maxCriticals 10
-        trapPerf 150 trapGames 10 strongElo 2400 avoidRatio 0.1 avoidGames 20 otbGames 50 otbMargin 60
-        refDepth 30 refGap 40 naturalScore 0.45 onlyGap 25
+        critGames 20 trapPerf 150 strongElo 2400 avoidRatio 0.1 avoidGames 20 otbGames 50 otbMargin 60
+        refDepth 30 refGap 40 naturalScore 0.5 naturalGap 0.15 onlyGap 25
         errorCp 200 quickPlies 6 quickGain 2 sharpGames 30 sharpDecisive 0.7
     }
     # Critical replies added so far in this build.
@@ -110,7 +110,7 @@ namespace eval ::obuilder {
     # the caller's labels, else this English one.
     variable SAY {
         critTrap {Tricky: its players score %s Elo above their rating}
-        critNatural {Tricky: the natural %s scores only %s%%}
+        critNatural {Tricky: the natural %s scores %s%%, %s %s%%}
         critOnly {Tricky: only %s holds}
         critError {Mistake: punish it (%s)}
         styled {Style: %s}
@@ -793,6 +793,10 @@ proc ::obuilder::addCriticals {id below} {
         incr added
         incr criticals
     }
+    # Their games are done with: kept, they would push out the open lines'.
+    foreach b $cands {
+        call forget [concat [dict get $T($id) path] [list [dict get [lindex $b 0] san]]]
+    }
 }
 
 # The kind of a critical reply m at opponent node id, as
@@ -803,25 +807,26 @@ proc ::obuilder::criticalOf {id m} {
     variable T
     variable P
     # 1. A trap: who plays it scores well above their rating.
-    if {[dict get $m games] >= [dict get $P trapGames] &&
+    if {[dict get $m games] >= [dict get $P critGames] &&
         [dict get $m elo] > 0 && [dict get $m perf] > 0} {
         set gain [expr {round([dict get $m perf] - [dict get $m elo])}]
         if {$gain >= [dict get $P trapPerf]} {
             return [list trap $gain [bestScoring $id $m] {}]
         }
     }
-    # 2. My natural answer, the one played most, scores badly.
+    # 2. My natural answer, the one played most, scores less than half and
+    # well below another. A low score alone is not enough: Black's main lines
+    # score 45%.
     set path [dict get $T($id) path]
     lappend path [dict get $m san]
     set mine [lsort -integer -decreasing -command ::obuilder::byGames [movesAt $path all]]
     set nat [lindex $mine 0]
-    if {$nat ne "" && [dict get $nat games] >= [dict get $P minGames]} {
+    set better [bestScoring $id $m]
+    if {$better ne "" && [dict get $nat games] >= [dict get $P critGames]} {
         set s [moverScore $nat [dict get $P color]]
-        if {$s ne "" && $s < [dict get $P naturalScore]} {
-            set better [bestScoring $id $m]
-            if {$better ne "" && [dict get $better san] ne [dict get $nat san]} {
-                return [list natural [list [dict get $nat san] [pct $s]] $better {}]
-            }
+        set b [moverScore $better [dict get $P color]]
+        if {$s < [dict get $P naturalScore] && $b - $s >= [dict get $P naturalGap]} {
+            return [list natural [list [dict get $nat san] [pct $s] [dict get $better san] [pct $b]] $better {}]
         }
     }
     set ev [evalAt [dict get $m fen]]
@@ -864,7 +869,7 @@ proc ::obuilder::bestScoring {id m} {
     set best ""
     set bestS -1
     foreach c [movesAt $path all] {
-        if {[dict get $c games] < [dict get $P minGames]} continue
+        if {[dict get $c games] < [dict get $P critGames]} continue
         set s [moverScore $c [dict get $P color]]
         if {$s ne "" && $s > $bestS} { set best $c ; set bestS $s }
     }

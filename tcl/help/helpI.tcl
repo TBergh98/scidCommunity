@@ -4935,7 +4935,7 @@ set helpText(I,OpeningBuilder) {<h1>Costruttore di aperture</h1>
   costruisce comunque.
   </p>
   <p>
-  Con le <b>Mosse critiche</b> (Avanzate, spente di default) trappole,
+  Con <b>Aggiungi le risposte rare ma pericolose</b> (attiva di default) trappole,
   risposte dove la tua mossa naturale fallisce, risposte con una sola buona
   replica ed errori che vale la pena punire entrano con una linea corta e
   un commento anche quando sono rare.
