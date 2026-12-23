@@ -12,15 +12,18 @@ namespace eval ::obuilder::ui {
     variable W .obuilderWin
     # The dialog's fields; the Advanced ones are the core's parameter names.
     variable opt
-    array set opt {color w level tournament style main base "" custom 0 book "" cloudEval 1}
+    array set opt {
+        color w level tournament style main oppElo 2200
+        base "" custom 0 book "" cloudEval 1
+    }
     # The files behind the book combobox's entries, in its order.
     variable bookFiles {}
     # Advanced fields in the order they are shown, with the kind of entry.
     variable ADVANCED {
         pCutoff real minGames int minGamesMine int maxPly int maxLines int
         maxReplies int myAlternatives int altFactor real theoryElo int
-        trendYears int replyElo int statComments bool modelGames bool
-        extendMain bool extendFloor real extendGames int expectedElo int criticals bool
+        trendYears int statComments bool modelGames bool
+        extendMain bool extendFloor real extendGames int criticals bool
     }
     variable result ""
     variable frac 0.0
@@ -105,10 +108,16 @@ proc ::obuilder::ui::build {} {
     bind $l.level <<ComboboxSelected>> [list ::obuilder::ui::levelPicked $l.level]
     ttk::label $l.custom -textvariable ::obuilder::ui::customText -foreground gray40
     ::utils::tooltip::Set $l.level [tr ObuilderLevelTip]
+    ttk::label $l.elol -text [tr ObuilderOppElo]
+    ttk::entry $l.elo -width 6 -textvariable ::obuilder::ui::opt(oppElo) \
+        -validate key -validatecommand [list ::obuilder::ui::validNumber %P int]
+    foreach w [list $l.elol $l.elo] { ::utils::tooltip::Set $w [tr ObuilderOppEloTip] }
     grid $l.w $l.b -sticky w
     grid $l.levl -columnspan 2 -sticky w -pady {8 0}
     grid $l.level -columnspan 2 -sticky we
     grid $l.custom -columnspan 2 -sticky w
+    grid $l.elol -columnspan 2 -sticky w -pady {8 0}
+    grid $l.elo -columnspan 2 -sticky w
     grid $l -row 1 -column 0 -sticky news -padx {0 8}
 
     # Centre: the style cards, two rows facing each other.
@@ -322,13 +331,15 @@ proc ::obuilder::ui::basePicked {cb} {
 }
 
 # The parameters for the core from the dialog's fields. A field left empty
-# takes the level's value.
+# takes the level's value. The opponents' Elo is not the level's: it says who
+# the file is for, not how big it is.
 proc ::obuilder::ui::params {} {
     variable opt
     variable ADVANCED
     set preset [::obuilder::params $opt(level)]
     set over [dict create color $opt(color) style $opt(style) book $opt(book) \
         cloudEval $opt(cloudEval)]
+    if {$opt(oppElo) ne ""} { dict set over oppElo [scan $opt(oppElo) %d] }
     # The evaluation NAGs use the thresholds of the annotation options.
     if {[info exists ::informant(+=)]} {
         dict set over evalNags [list $::informant(+=) $::informant(+/-) $::informant(+-)]

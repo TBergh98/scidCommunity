@@ -45,18 +45,22 @@ where my side is rated at least `theoryElo`. When no move there has
 `minGamesMine` games, all the games of the database decide.
 
 **Which games count.** A reply's share is its share among the games of the
-last `trendYears` years whose opponent is rated at least `replyElo`, drawn
+last `trendYears` years whose opponent is rated within `oppSpan` (200)
+points of `oppElo`, the "Your opponents' Elo" of the dialog, drawn
 towards its share among all the games by `bayesK` imaginary games:
 
     share = (n + bayesK · share_all) / (N + bayesK)
 
 with `n` of the `N` current games playing the reply. Where current games
 are few, the whole database decides. A big database is half beginners' and
-old games, and counting them alike lets in replies that a rated opponent
-does not play (3...h6 after 1.e4 e5 2.Nf3 Nc6 3.Bc4: 2.5 % of all the games
-of a 12.6-million-game base, 0.2 % of the current ones) or no longer plays
-(4...Qe7 after 3...Bc5 4.c3: 3.0 % and 1.0 %). `minGames` still counts all
-the games.
+old games, and counting them alike lets in replies that these opponents
+do not play (3...h6 after 1.e4 e5 2.Nf3 Nc6 3.Bc4: 2.5 % of all the games
+of a 12.6-million-game base, 0.2 % of the current ones at 2200) or no longer
+play (4...Qe7 after 3...Bc5 4.c3: 3.0 % and 0.9 %). Against weaker opponents
+the same rule brings them in: 6...Bg4 in the Giuoco Pianissimo reaches `p`
+0.2 % at 2200, 0.6 % at 2000 and 1.5 % at 1800. `minGames` still counts all
+the games. Who the file is for and how big it is are two questions: `oppElo`
+does not depend on the level, nor do my moves on it.
 
 **Best-first.** Positions are expanded in order of `p`, so when the line cap
 (`maxLines`) is reached the lines left out are the least probable ones,
@@ -184,43 +188,12 @@ searches. Answers are cached by position for the session; "no evaluation"
 or no answer within `EVAL_TIMEOUT_MS` stops the requests for the rest of the
 build, which goes on without them and says so.
 
-## Expected opponents
-
-Off by default (`expectedElo` 0). The share of a reply among the current
-games says what is played; the expected opponents' share says what you will
-meet. A reply's share is the larger of the two,
-
-    q = max(q_current, q_kernel)
-
-so the option can only add replies. What grows is the file, which the dialog says.
-
-`q_kernel` comes from five Elo bands of the opponent's colour (`BANDS` in
-the core: below 1600, 1600-1899, 1900-2199, 2200-2499, 2500 and up; the
-provider holds one header filter per band, built once). At each opponent
-node the reply's share is taken inside each band, among the games of the
-last `trendYears` years and drawn towards all the games as above, and the
-shares are averaged with the band weights:
-
-    q_kernel(m) = sum_i w_i · share_i(m)  /  sum_i w_i
-
-over the bands with games. Averaging shares rather
-than games corrects for the database's make-up: a base full of masters'
-games does not drown the bands near the target. The weight of a band
-centred at `c` for a target `t`:
-
-- below the target, a normal curve, `exp(-(c-t)² / (2·133²))`, and nothing
-  past 400 points (`sigmaBelow`, `reachBelow`);
-- above it a long tail that halves every 200 points (`halfAbove`): stronger
-  opponents than expected are met often enough in open tournaments.
-
-The cost is five more tree searches per opponent position.
-
 ## Critical replies
 
-With an expected Elo (and `criticals` on, the default), replies of the
-expected opponents that fall below the threshold can still enter, with a
+With `criticals` on (off by default: each candidate costs more searches),
+replies that fall below the threshold can still enter, with a
 short line and a comment naming why. Candidates are the `critCands`
-replies with the largest kernel share whose `p` is at least
+replies with the largest share whose `p` is at least
 `critFloor × pCutoff` and that have `minGames` games; at most
 `critPerNode` per position and `maxCriticals` per file. The first test
 that holds names the reply:
@@ -274,7 +247,9 @@ them (in Hiarcs 15, 5...d6 in the Giuoco Pianissimo is red).
 
 ## Parameters
 
-The level fills in every field; changing one shows "Custom".
+The level fills in the fields of Advanced; changing one shows "Custom".
+"Your opponents' Elo" (`oppElo`, default 2200, 0 = every opponent) is beside
+the level and does not follow it ("Which games count").
 
 | Field | Key | What it does |
 | --- | --- | --- |
@@ -288,14 +263,12 @@ The level fills in every field; changing one shows "Custom".
 | Weight of the alternatives | `altFactor` | See above. |
 | Theory Elo | `theoryElo` | Who counts as strong when choosing my moves. |
 | Recent years | `trendYears` | How many recent years count as current, for the opponent's replies and for the Trending style. |
-| Opponents' minimum Elo | `replyElo` | The replies are weighed on the recent games of opponents rated at least this much ("Which games count"); 0 = every opponent. |
 | Model games | `modelGames` | Ends every line with the strongest game won by my side (a draw if none was won). |
 | Continue lines | `extendMain` | Below the threshold a line goes on with the most played reply instead of stopping. |
 | How far lines continue | `extendFloor` | A line goes on below the threshold while its `p` is at least this share of the threshold; default 0.5. Higher = shorter lines, the rare ones first; 0 = up to the maximum depth. |
 | Games to continue | `extendGames` | A line goes on below the threshold only while the next reply has at least this many games (and `minGames`); default 3. Neither a games threshold nor a book reproduces where ChessBase stops its lines (calibration notes), so it is tuned by eye. |
 | Statistic comments | `statComments` | Adds `p 12% · 3456 games · 54%` (the mover's score) to every move. |
-| Expected opponents' Elo | `expectedElo` | 0 = off. Adds the replies usual among opponents around this rating; the file gets bigger. |
-| Critical replies | `criticals` | With an expected Elo: rare replies that matter get a short marked line. |
+| Critical replies | `criticals` | Rare replies that matter get a short marked line, even below the threshold; off by default. |
 
 ### Presets
 
@@ -394,13 +367,19 @@ F1 of the best threshold on `p`:
 | opponent 1800+, any year | 0.79 | 0.69 | 0.69 |
 | last 5 years, any opponent | 0.82 | 0.72 | 0.65 |
 | last 5 years, opponent 1800+ | 0.87 | 0.73 | 0.68 |
+| last 5 years, opponent about 2200 | 0.87 | 0.73 | 0.69 |
+| last 5 years, opponent about 2000 | 0.86 | 0.69 | 0.67 |
+| last 5 years, opponent about 1800 | 0.78 | 0.64 | 0.64 |
 
 - The choice is not delicate: 3 to 10 years, 1600 to 2200 and `bayesK` from
-  0 to 100 stay within 0.04 of the last row.
+  0 to 100 stay within 0.04 of the 1800+ row.
+- One window of 200 points on each side does as well as five Elo bands
+  averaged with weights (0.86, 0.72, 0.69 at 2200), at one search per
+  position instead of five. "About 2200" was measured on 2000 and more.
 - A second threshold on a reply's share relative to the most played one,
   or on its share at the position, adds at most 0.02: it is not used.
 - Nine other Tournament surveys, several of them retouched by hand, do not
-  tell the four rows apart (0.55 to 0.59).
+  tell the first four rows apart (0.55 to 0.59).
 
 ### How far lines continue
 

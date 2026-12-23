@@ -27,11 +27,9 @@
 ###                        White wins, draws, Black wins. <set> is "all" (the
 ###                        reference games), "theory" (games where my side is
 ###                        strong, which picks my moves), "recent" (theory
-###                        games of the last years), "current" (games of the
-###                        last years whose opponent has at least replyElo,
-###                        which weigh the replies) or "band <i>" (games of
-###                        the last years whose opponent falls in the i-th
-###                        Elo band)
+###                        games of the last years) or "current" (games of
+###                        the last years whose opponent is rated around
+###                        oppElo, which weigh the replies)
 ###   book <path>          the book's moves at the node, a list of dicts
 ###                        {san nag colour weight kind}: colour green, blue,
 ###                        red or "" (OBR, docs/obr_format.md section 9),
@@ -86,7 +84,8 @@ namespace eval ::obuilder {
     }
     variable DEFAULTS {
         color w level tournament style main
-        maxReplies 8 myAlternatives 0 altFactor 0.3 trendYears 5 replyElo 1800
+        maxReplies 8 myAlternatives 0 altFactor 0.3 trendYears 5
+        oppElo 2200 oppSpan 200
         statComments 0
         minScore 0.30 styleCands 3 lookPlies 4
         sideMin 0.02 sideMax 0.15 bayesK 50
@@ -94,18 +93,11 @@ namespace eval ::obuilder {
         book "" modelGames 1
         cloudEval 1 evalMargin 30 gambitEval -70 evalNags {0.5 1.5 2.5}
         extendMain 1 extendGames 3 extendFloor 0.5
-        expectedElo 0 criticals 1
-        sigmaBelow 133 reachBelow 400 halfAbove 200
+        criticals 0
         critFloor 0.25 critCands 3 critPerNode 2 maxCriticals 10
         trapPerf 150 trapGames 10 weakGames 50 weakMargin 80 otbGames 50 otbMargin 60
         refDepth 30 refGap 40 naturalScore 0.45 onlyGap 25
         errorCp 200 quickPlies 6 quickGain 2 sharpGames 30 sharpDecisive 0.7
-    }
-    # The Elo bands of the expected opponents: {low high centre}. The
-    # provider's set "band <i>" holds the games whose opponent is in band i.
-    variable BANDS {
-        {1 1599 1450} {1600 1899 1750} {1900 2199 2050}
-        {2200 2499 2350} {2500 4000 2650}
     }
     # Critical replies added so far in this build.
     variable criticals 0
@@ -702,11 +694,6 @@ proc ::obuilder::expandTheirs {id} {
     foreach m $replies { dict set all [dict get $m san] [expr {[dict get $m games] / double($total)}] }
     set shares [sharesIn $id current $all]
     if {![dict size $shares]} { set shares $all }
-    set kernel [kernelShares $id $all]
-    # The expected opponents can only add replies: the larger share wins.
-    dict for {san q} $kernel {
-        if {$q > [dict get $shares $san]} { dict set shares $san $q }
-    }
     set replies [lmap r [lsort -real -decreasing -index 1 \
         [lmap m $replies { list $m [dict get $shares [dict get $m san]] }]] { lindex $r 0 }]
     set have {}
@@ -720,7 +707,7 @@ proc ::obuilder::expandTheirs {id} {
         set q [dict get $shares $san]
         if {$p * $q < [dict get $P pCutoff] || [dict get $m games] < [dict get $P minGames] ||
             [llength $have] + $added >= [dict get $P maxReplies] || $added >= $room} {
-            if {[dict exists $kernel $san]} { lappend below [list $m [dict get $kernel $san] $q] }
+            lappend below [list $m $q]
             continue
         }
         set k [addChild $id $m [expr {$p * $q}] $q normal]
@@ -742,16 +729,15 @@ proc ::obuilder::expandTheirs {id} {
             if {[weakReply $id $m $replies]} { dict lappend T($k) nags 143 }
         }
     }
-    if {[dict get $P criticals] && [dict size $kernel]} {
-        addCriticals $id $below
-    }
+    if {[dict get $P criticals]} { addCriticals $id $below }
 }
 
 # The share of each reply at node id among the games of `set`, drawn towards
 # its share among all games (`all`, a dict san -> share) by bayesK imaginary
 # games: with few games in the set the whole database decides. Empty when
-# the set has no games at the node. Counting every game of a big database alike lets in what only beginners play or
-# nobody plays any more (docs/opening-builder.md, "Which games count").
+# the set has no games at the node. Counting every game of a big database
+# alike lets in what these opponents do not play or nobody plays any more
+# (docs/opening-builder.md, "Which games count").
 proc ::obuilder::sharesIn {id set all} {
     variable P
     set k [dict get $P bayesK]
@@ -770,57 +756,11 @@ proc ::obuilder::sharesIn {id set all} {
     return $out
 }
 
-# ------------------------------------------------- expected opponents ----
-
-# The weight of Elo band centre c for opponents expected around `target`:
-# a normal curve below (sigmaBelow, nothing past reachBelow) and a long
-# tail above, halving every halfAbove points.
-proc ::obuilder::bandWeight {c target} {
-    variable P
-    set d [expr {$c - $target}]
-    if {$d >= 0} { return [expr {pow(0.5, $d / double([dict get $P halfAbove]))}] }
-    if {-$d > [dict get $P reachBelow]} { return 0.0 }
-    set s [dict get $P sigmaBelow]
-    return [expr {exp(-($d * $d) / (2.0 * $s * $s))}]
-}
-
-# The share of each reply at node id among the expected opponents, as a
-# dict san -> share: the shares within each Elo band (::obuilder::sharesIn,
-# `all` as there), averaged with the band weights. Averaging shares, not
-# games, keeps a database rich in strong players from outweighing the bands
-# near the target. Empty when params expectedElo is 0 or no band has games.
-proc ::obuilder::kernelShares {id all} {
-    variable P
-    variable BANDS
-    set target [dict get $P expectedElo]
-    if {$target <= 0} { return {} }
-    set sum [dict create]
-    set wsum 0.0
-    set i 0
-    foreach band $BANDS {
-        set w [bandWeight [lindex $band 2] $target]
-        set set "band $i"
-        incr i
-        if {$w <= 0} continue
-        set shares [sharesIn $id $set $all]
-        if {![dict size $shares]} continue
-        dict for {san q} $shares {
-            set x [expr {[dict exists $sum $san] ? [dict get $sum $san] : 0.0}]
-            dict set sum $san [expr {$x + $w * $q}]
-        }
-        set wsum [expr {$wsum + $w}]
-    }
-    if {$wsum <= 0} { return {} }
-    set out [dict create]
-    dict for {san x} $sum { dict set out $san [expr {$x / $wsum}] }
-    return $out
-}
-
 # ------------------------------------------------------ critical replies ----
 
-# Replies of the expected opponents below the threshold that deserve a
-# short marked line (docs/opening-builder.md, "Critical replies"). `below`
-# holds {move kernelShare share} of the replies left out.
+# Replies below the threshold that deserve a short marked line
+# (docs/opening-builder.md, "Critical replies"). `below` holds {move share}
+# of the replies left out.
 proc ::obuilder::addCriticals {id below} {
     variable T
     variable P
@@ -830,8 +770,8 @@ proc ::obuilder::addCriticals {id below} {
     set floor [expr {[dict get $P pCutoff] * [dict get $P critFloor]}]
     set cands {}
     foreach b [lsort -real -decreasing -index 1 $below] {
-        lassign $b m qk
-        if {$p * $qk < $floor || [dict get $m games] < [dict get $P minGames]} continue
+        lassign $b m q
+        if {$p * $q < $floor || [dict get $m games] < [dict get $P minGames]} continue
         if {[info exists keys([fenKey [dict get $m fen]])]} continue
         lappend cands $b
         if {[llength $cands] >= [dict get $P critCands]} break
@@ -840,7 +780,7 @@ proc ::obuilder::addCriticals {id below} {
     set added 0
     foreach b $cands {
         if {$added >= [dict get $P critPerNode] || $criticals >= [dict get $P maxCriticals]} break
-        lassign $b m qk q
+        lassign $b m q
         set c [criticalOf $id $m]
         if {$c eq ""} continue
         addCritical $id $m [expr {$p * $q}] $c

@@ -91,11 +91,6 @@ checkEq "the theory set drops the 1800 games" [lsort [lmap m $th {dict get $m sa
 set rc [::obuilder::tree::moves {} recent]
 checkEq "the recent set keeps the last trendYears years" \
     [lsort [lmap m $rc {list [dict get $m san] [dict get $m games]}]] {{e4 21}}
-checkEq "the current set holds the recent games of rated opponents" \
-    [lsort [lmap m [::obuilder::tree::moves e4 current] {list [dict get $m san] [dict get $m games]}]] \
-    {{a6 1} {c5 6} {e5 14}}
-checkEq "... down to replyElo" \
-    [lmap m [::obuilder::tree::moves {} current] {list [dict get $m san] [dict get $m games]}] {{e4 21} {d4 8}}
 set w [lsearch -inline -index 1 [::obuilder::tree::moves {e4 e5 Nf3 Nc6} all] Bb5]
 checkEq "the results come as White, draws, Black" [list [dict get $w w] [dict get $w d] [dict get $w l]] {10 0 0}
 set fens [::obuilder::tree::line {e4 e5} 3]
@@ -104,20 +99,20 @@ check "... and ends after 3.Bb5" [string match "r1bqkbnr/pppp1ppp/2n5/1B2p3/4P3/
 ::obuilder::tree::finish
 check "finish releases the state" [expr {![::obuilder::tree::isOpen]}]
 
-# The Elo bands of the expected opponents, on Black's Elo for White.
-set p [::obuilder::params tournament {color w theoryElo 2300 expectedElo 1800}]
-::obuilder::tree::begin $b [sc_pos fen] $p 2025
-checkEq "the 1600-1899 band holds the 1800 games" \
-    [lmap m [::obuilder::tree::moves {} "band 1"] {list [dict get $m san] [dict get $m games]}] {{d4 8}}
-checkEq "... the 2500+ band the 2500 game" \
-    [lmap m [::obuilder::tree::moves {e4} "band 4"] {list [dict get $m san] [dict get $m games]}] {{a6 1}}
-checkEq "... nothing below 1600" [::obuilder::tree::moves {} "band 0"] {}
-::obuilder::tree::finish
-set p [::obuilder::params tournament {color w theoryElo 2300 replyElo 2000}]
-::obuilder::tree::begin $b [sc_pos fen] $p 2025
-checkEq "a higher replyElo leaves the 1800 games out" \
-    [lmap m [::obuilder::tree::moves {} current] {dict get $m san}] {e4 Nf3}
-::obuilder::tree::finish
+# The replies come from the recent games of opponents around oppElo: Black's
+# Elo for a White repertoire.
+foreach {elo path want} {
+    2400 e4 {{a6 1} {c5 6} {e5 14}}
+    2200 e4 {{e5 14}}
+    1800 {} {{d4 8}}
+    0    {} {{d4 8} {e4 21}}
+} {
+    set p [::obuilder::params tournament [list color w theoryElo 2300 trendYears 3 oppElo $elo]]
+    ::obuilder::tree::begin $b [sc_pos fen] $p 2025
+    checkEq "the replies of opponents around $elo" \
+        [lsort [lmap m [::obuilder::tree::moves $path current] {list [dict get $m san] [dict get $m games]}]] $want
+    ::obuilder::tree::finish
+}
 set p [::obuilder::params tournament {color w theoryElo 2300 trendYears 3}]
 
 # The node filters are rebuilt from an ancestor once the oldest are dropped.

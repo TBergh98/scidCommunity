@@ -677,47 +677,9 @@ set evalDownMode 0
 checkEq "no answer from the service: the build ends, and says so" \
     [list [dict get $r status] [dict get $r notes]] {done EvalDown}
 
-# ---------------------------------------------------- expected opponents ----
-# Band weights: 1 at the target, a normal curve below it that stops at
-# reachBelow, halving every halfAbove points above it.
-set p [::obuilder::params tournament {expectedElo 1500}]
-set ::obuilder::P $p
-check "band weight at the target" {[near [::obuilder::bandWeight 1500 1500] 1.0]}
-check "band weight one sigma below" {[near [::obuilder::bandWeight 1367 1500] [expr {exp(-0.5)}]]}
-checkEq "no weight past reachBelow" [::obuilder::bandWeight 1050 1500] 0.0
-check "the weight halves 200 above" {[near [::obuilder::bandWeight 1700 1500] 0.5]}
-
-# After 1.e4 the strong players answer e5 and c5; among the opponents
-# around 1500 (band 0 only has games) d5 is the usual reply.
-proc kernelBase {} {
-    reset
-    row all {} {{e4 1000 400 300 300}}
-    row all e4 {{e5 600 200 200 200} {c5 300 100 100 100} {d5 60 20 20 20} {Nc6 40 10 10 20}}
-    row "band 0" e4 {{e5 12 4 4 4} {c5 5 2 1 2} {d5 30 10 10 10} {Nc6 3 1 1 1}}
-}
-kernelBase
-set over {pCutoff 0.1 minGames 5 minGamesMine 5 maxLines 10 cloudEval 0 bayesK 0}
-set r [build $over]
-checkEq "without expected Elo only the strong players' replies" [kidsSan $r e4] {e5 c5}
-checkEq "no band is asked" [info exists DB(band\ 1,e4)] 0
-set r [build [dict merge $over {expectedElo 1500}]]
-checkEq "expected opponents add their usual reply" [kidsSan $r e4] {e5 d5 c5}
-check "d5 takes the band share" {[near [dict get [nodeAt $r {e4 d5}] p] 0.6]}
-check "e5 keeps the larger share" {[near [dict get [nodeAt $r {e4 e5}] p] 0.6]}
-# Shares are averaged per band: a band with many more games does not
-# outweigh the others.
-row "band 1" e4 {{e5 1000 300 300 400}}
-set ::obuilder::P [::obuilder::params tournament [dict merge $over {expectedElo 1500}]]
-set ::obuilder::T(9) [dict create path e4]
-set ks [::obuilder::kernelShares 9 {e5 0.6 c5 0.3 d5 0.06 Nc6 0.04}]
-set w0 [::obuilder::bandWeight 1450 1500]
-set w1 [::obuilder::bandWeight 1750 1500]
-check "kernel averages the band shares" {[near [dict get $ks d5] [expr {0.6 * $w0 / ($w0 + $w1)}]]}
-check "kernel shares of a band with many games" {[near [dict get $ks e5] [expr {(0.24 * $w0 + $w1) / ($w0 + $w1)}]]}
-
 # ------------------------------------------------------ which games count ----
-# X is common among all the games and rare among the recent ones of rated
-# opponents ("current"); Y is the other way round.
+# X is common among all the games and rare among the recent ones of the
+# expected opponents ("current"); Y is the other way round.
 reset
 row all {} {{e4 1000 400 300 300}}
 row all e4 {{e5 600 200 200 200} {X 300 100 100 100} {Y 100 40 20 40}}
@@ -736,17 +698,17 @@ checkEq "the line goes on with today's main reply" \
     [kidsSan [build [dict merge $over {pCutoff 0.7 bayesK 0}]] e4] Y
 
 # ------------------------------------------------------ critical replies ----
-# 1.e4 and then X, a reply of the 1500 players below the threshold (5% of
-# all games, 2 of 47 in band 0, which is above critFloor * pCutoff).
+# 1.e4 and then X, a reply below the threshold (5% of all games, 2 of the
+# 47 current ones) but above critFloor * pCutoff.
 set START "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1"
 proc critBase {x {mine {{Nf3 30 15 10 5} {d4 20 4 6 10}}}} {
     reset
     row all {} {{e4 1000 400 300 300}}
     row all e4 [list {e5 600 200 200 200} {c5 300 100 100 100} $x]
-    row "band 0" e4 {{e5 20 7 7 6} {c5 25 8 8 9} {X 2 1 0 1}}
+    row current e4 {{e5 20 7 7 6} {c5 25 8 8 9} {X 2 1 0 1}}
     row all {e4 X} $mine
 }
-set cover {pCutoff 0.1 minGames 5 minGamesMine 5 maxLines 10 expectedElo 1500 cloudEval 1}
+set cover {pCutoff 0.1 minGames 5 minGamesMine 5 maxLines 10 criticals 1 cloudEval 1}
 proc critComment {r} {
     set n [nodeAt $r {e4 X}]
     if {$n eq ""} { return <none> }
@@ -760,10 +722,8 @@ checkEq "a trap enters below the threshold" [kidsSan $r e4] {e5 c5 X}
 checkEq "a trap is marked" [critComment $r] {Tricky: its players score 200 Elo above their rating}
 checkEq "the trap's answer is my best scoring move" [kidsSan $r {e4 X}] Nf3
 checkEq "a critical line is short" [kidsSan $r {e4 X Nf3}] {}
-set r [build [dict merge $cover {criticals 0}]]
-checkEq "criticals can be turned off" [kidsSan $r e4] {e5 c5}
-set r [build [dict merge $cover {expectedElo 0}]]
-checkEq "no criticals without expected Elo" [kidsSan $r e4] {e5 c5}
+set r [build [dict remove $cover criticals]]
+checkEq "critical replies are off unless asked for" [kidsSan $r e4] {e5 c5}
 
 critBase {X 50 10 10 30 {} 1500 1500} {{d4 30 6 6 18} {Nf3 10 6 2 2}}
 set r [build $cover]
