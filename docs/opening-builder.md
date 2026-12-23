@@ -90,6 +90,18 @@ expand, and asks for a line's closing move and model game while its games are
 still held: the Tournament file of the Italian takes 399 searches instead of
 1477, and 20 s instead of 31 on 12.6 million games.
 
+### Progress
+
+The bar shows expanded / (expanded + left), where `left` adds up, over the
+open lines, the plies each may still run: 1 + the smallest of ln(games /
+minGames), 4 ln(p / (extendFloor x pCutoff)) and the plies up to maxPly. The
+progress window works out the expected time from it. On eight builds (three
+openings from move 3-5, 1.e4 and the starting position; Club and Tournament,
+8-53 s) the bar is on average 5 points of 100 away from the time really
+spent; expanded / (expanded + queued), as it was, 24 points: it started near
+40 % and stood at 99 % for the last quarter. From the first moves of a game
+the bar lags at first, since those positions hold millions of games.
+
 ## Styles
 
 A style picks only my moves; the opponent's replies always follow the

@@ -359,13 +359,11 @@ proc ::obuilder::ui::openingName {} {
     return $name
 }
 
-# The core's progress callback: the phase in the window's text, the share of
-# the queue done on its bar; 0 once Cancel was pressed.
+# The core's progress callback: the counts in the window's text, the work
+# done on its bar, which never goes back; 0 once Cancel was pressed.
 proc ::obuilder::ui::progress {d} {
     variable frac
-    set done [expr {[dict get $d nodes] - [dict get $d queued]}]
-    set f [expr {$done / double(max(1, [dict get $d nodes]))}]
-    if {$f > $frac} { set frac $f }
+    set frac [expr {max($frac, [dict get $d done])}]
     changeProgressWindow [format [tr ObuilderProgress] [dict get $d nodes] [dict get $d lines]]
     if {[catch { ::progressCallBack $frac }] || $::progressCanvas(cancel)} { return 0 }
     return 1
