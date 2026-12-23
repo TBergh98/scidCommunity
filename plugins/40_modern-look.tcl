@@ -1318,7 +1318,7 @@ namespace eval ::modernLook {
     foreach t $themes {
       if {$t ni [ttk::style theme names]} { define $t }
     }
-    bind . <<ThemeChanged>> +::modernLook::onThemeChanged
+    bind . <<ThemeChanged>> {+if {"%W" eq "."} ::modernLook::onThemeChanged}
     wrapPgnRefresh
     wrap ::book::open ::modernLook::decorateBook
     wrap ::enginewin::Open ::modernLook::decorateEngine
