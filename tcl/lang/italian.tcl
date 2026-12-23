@@ -516,7 +516,8 @@ translate I ObuilderLevel_tournament {Torneo}
 translate I ObuilderLevel_encyclopedic {Enciclopedico}
 translate I ObuilderCustom {Personalizzato}
 translate I ObuilderOppElo {Elo dei tuoi avversari}
-translate I ObuilderOppEloTip {L'Elo medio degli avversari che ti aspetti: per un torneo preciso, quello del torneo; altrimenti quello degli avversari del tuo ultimo anno. Decide entrambi i lati. Le loro risposte sono quelle giocate negli ultimi anni da avversari entro 200 punti da questo Elo. Le tue mosse sono quelle scelte da chi ha almeno questo Elo (da 2400 in su: almeno 2400, oltre le partite sono troppo poche). 0 = ogni avversario.}
+translate I ObuilderOppEloHelp {La media che ti aspetti. Più alto non vuol dire mosse migliori: mancherebbero risposte che incontrerai.}
+translate I ObuilderOppEloTip {L'Elo medio degli avversari che ti aspetti: per un torneo preciso, quello del torneo; altrimenti quello degli avversari del tuo ultimo anno. Decide entrambi i lati. Le loro risposte sono quelle giocate negli ultimi anni da avversari entro 200 punti da questo Elo. Le tue mosse sono quelle scelte da chi ha almeno questo Elo (da 2400 in su: almeno 2400, oltre le partite sono troppo poche). Il file regge anche contro avversari più forti: ne escono meno spesso di quelli medi. 0 = ogni avversario.}
 translate I ObuilderStyle {Stile delle tue mosse}
 translate I ObuilderStyle_main {Linee principali}
 translate I ObuilderStyleDesc_main {Le mosse più giocate dai giocatori forti}

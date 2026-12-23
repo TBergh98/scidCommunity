@@ -548,7 +548,8 @@ translate E ObuilderLevel_tournament {Tournament}
 translate E ObuilderLevel_encyclopedic {Encyclopedic}
 translate E ObuilderCustom {Custom}
 translate E ObuilderOppElo {Your opponents' Elo}
-translate E ObuilderOppEloTip {The average rating of the opponents you expect: for one event, that event's; otherwise that of the opponents of your last year. It decides both sides. Their replies are the ones played in recent years by opponents within 200 points of it. Your moves are the ones chosen by players of at least this rating (from 2400 up: of at least 2400, above that the games are too few). 0 = every opponent.}
+translate E ObuilderOppEloHelp {The average you expect. Higher does not mean better moves: replies you will meet would be missing.}
+translate E ObuilderOppEloTip {The average rating of the opponents you expect: for one event, that event's; otherwise that of the opponents of your last year. It decides both sides. Their replies are the ones played in recent years by opponents within 200 points of it. Your moves are the ones chosen by players of at least this rating (from 2400 up: of at least 2400, above that the games are too few). The file holds against stronger opponents too: they leave it less often than average ones. 0 = every opponent.}
 translate E ObuilderStyle {Style of your moves}
 translate E ObuilderStyle_main {Main lines}
 translate E ObuilderStyleDesc_main {The moves strong players play most}
