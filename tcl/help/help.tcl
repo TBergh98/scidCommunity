@@ -6439,7 +6439,7 @@ set helpText(OpeningBuilder) {<h1>Opening Builder</h1>
   open <a Tree>Tree window</a> if there is one.
   </p>
   <p>
-  <b>Your opponents' Elo</b> says whom you prepare for: write the average
+  <b>Your opponents' average Elo</b> says whom you prepare for: write the average
   you expect, in one event or over your last year. The replies come
   from the recent games of opponents within 200 points of it. A move that
   only weaker players choose enters the file if you meet them, and stays

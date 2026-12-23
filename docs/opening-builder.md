@@ -52,7 +52,7 @@ rated 1600 and more. So a low `oppElo` changes my moves little: at 1600 in
 
 **Which games count.** A reply's share is its share among the games of the
 last `trendYears` years whose opponent is rated within `oppSpan` (200)
-points of `oppElo`, the "Your opponents' Elo" of the dialog, drawn
+points of `oppElo`, the "Your opponents' average Elo" of the dialog, drawn
 towards its share among all the games by `bayesK` imaginary games:
 
     share = (n + bayesK · share_all) / (N + bayesK)
@@ -278,7 +278,7 @@ them (in Hiarcs 15, 5...d6 in the Giuoco Pianissimo is red).
 ## Parameters
 
 The coverage (`level`) fills in the fields of Advanced; changing one shows "Custom".
-"Your opponents' Elo" (`oppElo`, default 2200, 0 = every opponent) is beside
+"Your opponents' average Elo" (`oppElo`, default 2200, 0 = every opponent) is beside
 it and does not follow it ("Which games count"); nor does
 "Write how often each reply is played" (`replyStats`, see "Output") and
 "Add rare but dangerous replies" (`criticals`, see "Critical replies").

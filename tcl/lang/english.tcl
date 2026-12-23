@@ -537,7 +537,7 @@ translate E ObuilderTitle {Opening Builder}
 translate E ObuilderIntro {Builds the essential lines to study from the board position, as one game with variations: your moves are the ones strong players choose, the opponent's replies are the ones you are likely to meet.}
 translate E ObuilderRepertoire {Repertoire}
 translate E ObuilderLevel {Coverage}
-translate E ObuilderLevelTip {How many of the opponent's replies the file covers. It does not choose your moves: Your opponents' Elo and the style do. Quick prep: a few lines to look over before a game. Club: the replies met most often. Tournament: a file to study and play from. Encyclopedic: the rare replies too. Each choice fills in the Advanced fields.}
+translate E ObuilderLevelTip {How many of the opponent's replies the file covers. It does not choose your moves: Your opponents' average Elo and the style do. Quick prep: a few lines to look over before a game. Club: the replies met most often. Tournament: a file to study and play from. Encyclopedic: the rare replies too. Each choice fills in the Advanced fields.}
 translate E ObuilderLevelDesc_quick {Only the main replies, to look over before a game}
 translate E ObuilderLevelDesc_club {The replies you will meet most often}
 translate E ObuilderLevelDesc_tournament {Also the sidelines an opponent may prepare for you}
@@ -547,8 +547,8 @@ translate E ObuilderLevel_club {Club}
 translate E ObuilderLevel_tournament {Tournament}
 translate E ObuilderLevel_encyclopedic {Encyclopedic}
 translate E ObuilderCustom {Custom}
-translate E ObuilderOppElo {Your opponents' Elo}
-translate E ObuilderOppEloHelp {The average you expect. Higher does not mean better moves: replies you will meet would be missing.}
+translate E ObuilderOppElo {Your opponents' average Elo}
+translate E ObuilderOppEloHelp {Will you meet stronger players too? Raise the Coverage, not the Elo.}
 translate E ObuilderOppEloTip {The average rating of the opponents you expect: for one event, that event's; otherwise that of the opponents of your last year. It decides both sides. Their replies are the ones played in recent years by opponents within 200 points of it. Your moves are the ones chosen by players of at least this rating (from 2400 up: of at least 2400, above that the games are too few). The file holds against stronger opponents too: they leave it less often than average ones. 0 = every opponent.}
 translate E ObuilderStyle {Style of your moves}
 translate E ObuilderStyle_main {Main lines}
@@ -615,7 +615,7 @@ translate E ObuilderOptHelp_altFactor {Between 0 and 1: the lower, the shorter t
 translate E ObuilderOptTip_altFactor {An alternative's probability is the position's probability times this weight.}
 translate E ObuilderOpt_theoryElo {Minimum Elo for my moves}
 translate E ObuilderOptHelp_theoryElo {Your moves are picked from the games of players rated at least this. 0 = your opponents' Elo.}
-translate E ObuilderOptTip_theoryElo {With 0 it follows Your opponents' Elo, up to 2400. Write a number to learn from stronger players than the ones you meet.}
+translate E ObuilderOptTip_theoryElo {With 0 it follows Your opponents' average Elo, up to 2400. Write a number to learn from stronger players than the ones you meet.}
 translate E ObuilderOpt_trendYears {Recent years}
 translate E ObuilderOptHelp_trendYears {How many recent years count as current, for the opponent's replies and for the Trending style.}
 translate E ObuilderOptTip_trendYears {Counted back from the current year. Fashions change: a reply common twenty years ago may hardly be met today.}
