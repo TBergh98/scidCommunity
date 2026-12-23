@@ -6469,7 +6469,7 @@ set helpText(OpeningBuilder) {<h1>Opening Builder</h1>
   built anyway.
   </p>
   <p>
-  With <b>Critical replies</b> (Advanced, off by default) traps, replies
+  With <b>Add rare but dangerous replies</b> (on by default) traps, replies
   where your natural answer fails, replies with only one good answer and
   mistakes worth punishing enter with a short line and a comment even when
   they are rare.

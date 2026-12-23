@@ -595,11 +595,11 @@ translate I ObuilderOpt_extendFloor {Fin dove proseguono le linee}
 translate I ObuilderOptHelp_extendFloor {Sotto la soglia una linea prosegue finché la sua probabilità è almeno questa frazione della soglia.}
 translate I ObuilderOptTip_extendFloor {Le linee rare partono più vicine al limite e finiscono prima delle principali. Più alto = linee più corte; 0 = fino alla profondità massima.}
 translate I ObuilderOptTip_extendMain {La soglia decide allora dove il file si ramifica; le linee vanno avanti ancora un po', tanto più quanto più sono probabili.}
-translate I ObuilderOpt_criticals {Mosse critiche}
-translate I ObuilderOptHelp_criticals {Le risposte rare che contano hanno una linea corta e marcata, anche sotto la soglia.}
-translate I ObuilderOptTip_criticals {Una trappola (chi la gioca segna sopra il proprio Elo), una risposta dove la tua mossa naturale fallisce, una risposta con una sola buona replica, o un errore che vale la pena punire (una vittoria veloce e non ovvia, o una posizione tagliente). Le ultime due usano la cloud eval.}
+translate I ObuilderCriticals {Aggiungi le risposte rare ma pericolose}
+translate I ObuilderCriticalsHelp {Trappole, mosse contro cui la tua risposta naturale non va bene, errori da punire: una linea corta, segnata "Insidiosa" o "Errore"}
+translate I ObuilderCriticalsTip {Una trappola (chi la gioca segna sopra il proprio Elo), una risposta dove la tua mossa naturale fallisce, una risposta con una sola buona replica, o un errore che vale la pena punire (una vittoria veloce e non ovvia, o una posizione tagliente). Le ultime due usano la cloud eval.}
 translate I ObuilderCritTrap {Insidiosa: chi la gioca rende %s Elo sopra il proprio punteggio}
-translate I ObuilderCritNatural {Insidiosa: la naturale %s ottiene solo il %s%%}
+translate I ObuilderCritNatural {Insidiosa: la naturale %s ottiene il %s%%, %s il %s%%}
 translate I ObuilderCritOnly {Insidiosa: regge solo %s}
 translate I ObuilderCritError {Errore: va punito (%s)}
 translate I ObuilderStyled {Stile: %s}

@@ -190,7 +190,7 @@ build, which goes on without them and says so.
 
 ## Critical replies
 
-With `criticals` on (off by default: each candidate costs more searches),
+With `criticals` on (the default, a checkbox beside the level),
 replies that fall below the threshold can still enter, with a
 short line and a comment naming why. Candidates are the `critCands`
 replies with the largest share whose `p` is at least
@@ -199,11 +199,14 @@ replies with the largest share whose `p` is at least
 that holds names the reply:
 
 1. **Trap**: who plays it scores well above their rating:
-   `perf − avgElo ≥ trapPerf` (150) over at least `trapGames` (10) games.
-   Comment `Tricky: its players score 180 Elo above their rating`; my answer is my best scoring move.
-2. **The natural answer fails**: my most played answer scores below
-   `naturalScore` (45%) and another answer scores better. Comment
-   `Tricky: the natural Nxe5 scores only 38%`; the line gives the better answer.
+   `perf − avgElo ≥ trapPerf` (150) over at least `critGames` (20) games.
+   Comment `Tricky: its players score 180 Elo above their rating`; my answer
+   is my best scoring move with `critGames` games.
+2. **The natural answer fails**: my most played answer scores less than
+   `naturalScore` (half) and another at least `naturalGap` (15 points of
+   100) more, both with `critGames` games. Comment `Tricky: the natural c3 scores 43%, d4 63%`; the line gives
+   the better answer. The low score alone is not enough: Black
+   scores 45 % in most main lines, and that marked half the Winawer.
 3. **Only move** (cloud evaluation): the best line leads the second by at
    least `onlyGap` (25) win% points, with Lichess' win% of a score,
    `50 + 50·(2/(1+e^(−0.00368208·cp)) − 1)`. Comment `Tricky: only Nf3 holds`.
@@ -252,7 +255,8 @@ them (in Hiarcs 15, 5...d6 in the Giuoco Pianissimo is red).
 The level fills in the fields of Advanced; changing one shows "Custom".
 "Your opponents' Elo" (`oppElo`, default 2200, 0 = every opponent) is beside
 the level and does not follow it ("Which games count"); nor does
-"Write how often each reply is played" (`replyStats`, see "Output").
+"Write how often each reply is played" (`replyStats`, see "Output") and
+"Add rare but dangerous replies" (`criticals`, see "Critical replies").
 
 | Field | Key | What it does |
 | --- | --- | --- |
@@ -269,7 +273,6 @@ the level and does not follow it ("Which games count"); nor does
 | Model games | `modelGames` | Ends every line with the strongest game won by my side (a draw if none was won). |
 | Continue lines | `extendMain` | Below the threshold a line goes on with the most played reply instead of stopping. |
 | How far lines continue | `extendFloor` | A line goes on below the threshold while its `p` is at least this share of the threshold; default 0.5. Higher = shorter lines, the rare ones first; 0 = up to the maximum depth. |
-| Critical replies | `criticals` | Rare replies that matter get a short marked line, even below the threshold; off by default. |
 
 ### Presets
 
