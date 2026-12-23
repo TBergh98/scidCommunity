@@ -4886,11 +4886,11 @@ set helpText(I,OpeningBuilder) {<h1>Costruttore di aperture</h1>
   ha almeno l'<b>Elo teoria</b>.</li>
   <li>Una risposta avversaria entra se la quota di partite dalla
   posizione di partenza che la raggiunge (contando solo le scelte
-  dell'avversario: le tue mosse non la riducono) è almeno la <b>soglia di
-  probabilità</b>, e se ha almeno le <b>partite minime</b>.</li>
+  dell'avversario, come giocano oggi quelli che incontri) è almeno la <b>soglia
+  di probabilità</b>, e se ha almeno le <b>partite minime</b>.</li>
   <li>La soglia decide dove il file si ramifica: sotto di essa una linea
-  prosegue con la risposta più giocata finché la <b>profondità massima</b>
-  o le partite minime non la fermano (<b>Prosegui le linee</b>).</li>
+  prosegue ancora un po' con la risposta più giocata, tanto meno quanto
+  più è rara (<b>Prosegui le linee</b>).</li>
   <li>Le posizioni più probabili crescono per prime, così il tetto delle
   <b>linee massime</b> taglia le linee più rare.</li>
   <li>Ogni linea finisce con una tua mossa.</li>
@@ -4899,10 +4899,26 @@ set helpText(I,OpeningBuilder) {<h1>Costruttore di aperture</h1>
   </ul>
   <h3>Il dialogo</h3>
   <p>
-  Scegli il colore, il <b>livello</b> (riempie i campi Avanzate:
-  Principiante dà poche linee corte, Maestro un file grande) e lo
-  <b>stile</b> delle tue mosse. Il database di riferimento è quello di una
-  <a Tree>finestra Albero</a> aperta, se c'è. Ogni campo delle
+  Scegli il colore, il <b>livello</b> (quanto diventa grande il file, dalle
+  poche linee corte della Preparazione lampo a un file Enciclopedico;
+  riempie i campi Avanzate) e lo <b>stile</b> delle tue mosse. Il database
+  di riferimento è quello di una <a Tree>finestra Albero</a> aperta, se c'è.
+  </p>
+  <p>
+  L'<b>Elo dei tuoi avversari</b> dice contro chi ti prepari: le risposte
+  vengono dalle partite recenti di avversari entro 200 punti da quell'Elo.
+  Una mossa scelta solo dai più deboli entra nel file se li incontri, e
+  resta fuori se non li incontri. 0 conta ogni avversario.
+  </p>
+  <p>
+  <b>Scrivi quanto spesso si gioca ogni risposta</b> aggiunge un commento
+  dove l'avversario ha più di una risposta nel file, come
+  <i>Nf6 52%, Bc5 43% (52919 partite)</i>. I numeri sono quelli del giorno
+  in cui costruisci il file; il primo commento dice da quali anni e da
+  quali avversari vengono. Toglilo per una notazione più pulita.
+  </p>
+  <p>
+  Ogni campo delle
   <b>Avanzate</b> ha una riga di spiegazione e un tooltip; se ne cambi
   uno compare "Personalizzato".
   </p>
@@ -4920,22 +4936,22 @@ set helpText(I,OpeningBuilder) {<h1>Costruttore di aperture</h1>
   costruisce comunque.
   </p>
   <p>
-  L'<b>Elo atteso degli avversari</b> (Advanced, spento di default)
-  aggiunge le risposte abituali tra gli avversari attorno a quell'Elo;
-  nulla di ciò che giocano i forti viene tolto, ma il file diventa più
-  grande. Con esso, le <b>mosse critiche</b> - trappole, risposte dove la
-  tua mossa naturale fallisce, risposte con una sola buona replica, errori
-  che vale la pena punire - entrano con una linea corta e un commento anche
-  quando sono rare.
+  Con le <b>Mosse critiche</b> (Avanzate, spente di default) trappole,
+  risposte dove la tua mossa naturale fallisce, risposte con una sola buona
+  replica ed errori che vale la pena punire entrano con una linea corta e
+  un commento anche quando sono rare.
   </p>
   <p>
   Dove lo stile ha scelto una mossa diversa da quella principale, un
   commento lo dice (<i>Stile: Gambetti</i>) e seguono varianti di una
   mossa: la mossa principale, una mossa con cui chi la gioca rende
   chiaramente sopra il proprio Elo, e la migliore per il motore quando
-  una valutazione profonda la mette ben avanti. Una risposta avversaria con cui chi
-  la gioca rende, rispetto al proprio Elo, chiaramente peggio di chi gioca
-  le altre risposte riceve il simbolo di mossa inferiore.
+  una valutazione profonda la mette ben avanti.
+  </p>
+  <p>
+  Una risposta avversaria che i giocatori da 2400 in su evitano (la
+  scelgono al massimo un decimo delle volte rispetto a tutti gli altri)
+  riceve il simbolo di mossa inferiore: cerca il modo di sfruttarla.
   </p>
   <p>
   La descrizione completa, le formule e la taratura dei livelli sono in
