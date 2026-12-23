@@ -334,12 +334,21 @@ Done so far (tested in `tests/tcl/modern_look_tk.tcl`):
   tall the board lost about 140 px that the classic themes keep. A row costs
   height instead, the strip's own row given back.
 
-- **Generated comments** (Notation, Comment Editor, info bar, Game Info): the
-  review's green `#008000` (2.55:1 on the dark field) and the coach's blue
-  `#3B82F6` (3.57:1) are written into the comment as spans, so no option
-  reaches them. They are recoloured on screen only (8.21:1 and 6.86:1); the
-  game keeps Scid's colours. A span in any other colour is the user's choice
-  and stays. The editor's palette green is the same `#008000`, so it follows.
+- **Comments** (Notation, Comment Editor, info bar, Game Info): the user's
+  own text is amber (`comment`, 10.1:1 dark, 7.5:1 light), the review's a
+  muted green and the coach's a muted blue (`spanReview`, `spanCoach`, 4.7 to
+  5.5:1). Amber differs from both in lightness as well as hue, so it stays
+  apart under simulated red, green and blue colour blindness. The review and
+  the coach write their colour into the comment as a span; it is replaced on
+  screen only and the game keeps Scid's. Any other span colour is the user's:
+  shown as picked where it reaches 4.5:1 on that widget, otherwise mixed with
+  just enough white or black.
+  Limits: the editor's palette green is the review's `#008000`, so it is shown
+  as the review's. Generated text that Scid writes without a span (engine
+  names and copied lines, threat probe, exercise marks, merge details, mask
+  text, tournament notes) cannot be told from typed text and is amber too.
+- **RTF export** writes the default comment colour as Scid's own green, not
+  the theme's: the page is white.
 - **Selection in every text widget**: Tk ranks `sel` below any tag made after
   it, so coloured text kept its colour on the selection's blue (1.11:1 for the
   review's green). `sel` now goes on top under both modern themes: white on

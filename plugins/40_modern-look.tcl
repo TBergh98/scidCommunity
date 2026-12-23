@@ -17,9 +17,10 @@
 ###     semibold where the platform has such a family, menus regular;
 ###   - the PGN and book text get a little line spacing, and colours (comments,
 ###     NAGs, book moves) that stay readable on the theme's page;
-###   - the colours Scid writes into generated comments (review, coach) are shown
-###     readable on the dark page, the game keeping its own; selected text
-###     takes the selection colours whatever colour it has;
+###   - comments the user typed stand out, the ones the review and the coach
+###     wrote are quieter, and a colour picked by hand is shown lighter or
+###     darker where the page would hide it (the game keeps its own colours);
+###     selected text takes the selection colours whatever colour it has;
 ###   - the UI font is the first installed one of a short list (the user's own
 ###     font settings are saved untouched and put back on leaving the theme);
 ###   - the PGN window shows the game's players, ratings, result, event, date
@@ -43,7 +44,10 @@ namespace eval ::modernLook {
   # it sits on. "ring" is the focus colour, "card" the PGN header band.
   # "cardLine" outlines the panes and tabs against the backdrop ("well"): it
   # has to be darker than the backdrop in light, lighter in dark, or the panes
-  # melt into it. comment/nag replace Scid's default PGN colours, book* the
+  # melt into it. comment/nag replace Scid's default PGN colours: comment is
+  # the user's own text and the strongest colour after the moves, span* the
+  # review's and the coach's, quieter. Amber against green and blue, and far
+  # from both in lightness, so colour-blind readers tell them apart too. book* the
   # colours of the book window's moves, pv*/evalScore the engine window's,
   # ht_<tag> the htext tags (help, game info, crosstable...), tr_<tag> the
   # tree window's; the light ones are Scid's own.
@@ -55,7 +59,8 @@ namespace eval ::modernLook {
     accentText #ffffff  ring #2563d9  card #f3f6fa
     tabIdle #cfd7e2  hover #e4eaf6  press #cfd9ee  disabledText #868e9c
     well #dce3ec  cardLine #a3adbc  lip #aab3c2  accentLip #1a469c  shadow 0.18
-    comment #1a7f37  nag #cf6403
+    comment #8a3f00  nag #b35900
+    spanReview #3f8062  spanCoach #4f70b0
     bookRed #cd0000  bookGreen #008b00  bookBlue #0000cd  bookHdr #666666
     pvBest #1874cd  pvRule #bebebe  evalScore #0000ff
     ht_blue #3a5fcd  ht_darkblue #1874cd  ht_green #008000  ht_cyan #007000
@@ -69,21 +74,24 @@ namespace eval ::modernLook {
     accentText #ffffff  ring #74bcff  card #324057
     tabIdle #222b3a  hover #3b4b64  press #465a7a  disabledText #8896ab
     well #1a2230  cardLine #5c6e8a  lip #151b26  accentLip #23539f  shadow 0.50
-    comment #86e09a  nag #f4aa5c
+    comment #ffe07a  nag #f4aa5c
+    spanReview #6fb793  spanCoach #8aa9dc
     bookRed #ffa198  bookGreen #86e09a  bookBlue #85c0ff  bookHdr #b3c0d1
     bookNext #2d4872
     pvBest #85c0ff  pvRule #8896ab  evalScore #85c0ff
     ht_blue #85c0ff  ht_darkblue #85c0ff  ht_green #86e09a  ht_cyan #86e09a
     ht_maroon #ffa198  ht_red #ffa198
     tr_bluefg #85c0ff  tr_greenfg #86e09a  tr_redfg #ffa198
-    spanReview #86e09a  spanCoach #85c0ff
   }
   # The colours Scid stores in the text of a generated comment
   # (tcl/tools/comment_colors.tcl), by the palette key that replaces them on
-  # screen; a palette without the key shows them as they are.
+  # screen.
   variable scidSpans {spanReview #008000 spanCoach #3b82f6}
   # Scid's own PGN colours (tcl/options.tcl), put back outside these themes
   variable scidPgn {comment #008b00 nag #cf6403}
+  # What earlier versions of these themes used: options.dat may hold one, and
+  # it is no more the user's choice than the present ones
+  variable pastPgn {comment {#1a7f37 #86e09a} nag {}}
 
   # UI and fixed fonts, first installed one wins. Nothing is bundled.
   variable uiFonts {{Segoe UI Variable Text} {Segoe UI} {SF Pro Text} Inter
@@ -561,6 +569,32 @@ namespace eval ::modernLook {
     set savedFonts {}
   }
 
+  # Scid's default, or one of these themes': not a colour the user picked
+  proc isThemePgn {key color} {
+    variable themes
+    variable palette
+    variable scidPgn
+    variable pastPgn
+    return [expr {[string tolower $color] in [list [dict get $scidPgn $key] \
+        {*}[dict get $pastPgn $key] {*}[lmap t $themes {dict get $palette($t) $key}]]}]
+  }
+
+  # An RTF file is a white page, and a comment in the default colour has to
+  # be found again when it is read back under another theme: it gets Scid's
+  # default, not the theme's.
+  proc rtfComments {} {
+    if {[info commands ::rtf::commentDefaultColor_] eq ""} return
+    if {[info commands ::rtf::commentDefaultColor___modernLook] ne ""} return
+    rename ::rtf::commentDefaultColor_ ::rtf::commentDefaultColor___modernLook
+    proc ::rtf::commentDefaultColor_ {} {
+      set color [::rtf::commentDefaultColor___modernLook]
+      if {[::modernLook::isThemePgn comment $color]} {
+        return [dict get $::modernLook::scidPgn comment]
+      }
+      return $color
+    }
+  }
+
   # Scid's default comment and NAG colours are made for a white page: on the
   # dark theme the comment green cannot be read. A colour still at Scid's
   # default (or at another modern theme's) becomes the active theme's; one the
@@ -574,9 +608,8 @@ namespace eval ::modernLook {
     set th [ttk::style theme use]
     set changed 0
     foreach {slot key} {Comment comment Nag nag} {
-      set known [list [dict get $scidPgn $key] {*}[lmap t $themes {dict get $palette($t) $key}]]
+      if {![isThemePgn $key $::pgnColor($slot)]} continue
       set cur [string tolower $::pgnColor($slot)]
-      if {$cur ni $known} continue
       set want [dict get [expr {$th in $themes ? $palette($th) : $scidPgn}] $key]
       if {$cur ne $want} {
         set ::pgnColor($slot) $want
@@ -1020,34 +1053,72 @@ namespace eval ::modernLook {
     catch configure_menus
   }
 
-  # The colour a comment span is shown in under the current theme. Accepts what
-  # another theme showed it in, so a tag can be recoloured in place.
-  proc spanColour {color} {
+  # WCAG contrast of two {r g b} colours, 0-255
+  proc contrast {a b} {
+    foreach name {la lb} c [list $a $b] {
+      set $name 0.05
+      foreach v $c k {0.2126 0.7152 0.0722} {
+        set v [expr {$v / 255.0}]
+        set $name [expr {[set $name] + $k * ($v <= 0.03928 ? $v / 12.92 :
+            pow(($v + 0.055) / 1.055, 2.4))}]
+      }
+    }
+    return [expr {max($la, $lb) / min($la, $lb)}]
+  }
+
+  # $color as it is where it reads on $bg (4.5:1); otherwise mixed with just
+  # enough white on a dark page, or black on a light one, which keeps the hue.
+  # A long game asks for the same few colours over and over, hence the cache.
+  variable readableCache {}
+  proc readable {color bg} {
+    variable readableCache
+    if {[dict exists $readableCache $color $bg]} { return [dict get $readableCache $color $bg] }
+    set c [lmap v [winfo rgb . $color] {expr {$v >> 8}}]
+    set b [lmap v [winfo rgb . $bg] {expr {$v >> 8}}]
+    set out $color
+    if {[contrast $c $b] < 4.5} {
+      set end [expr {[contrast $b {255 255 255}] > [contrast $b {0 0 0}] ? 255 : 0}]
+      set from 0.0
+      set to 1.0
+      for {set i 0} {$i < 12} {incr i} {
+        set m [expr {($from + $to) / 2}]
+        set try [lmap v $c {expr {round($v + ($end - $v) * $m)}}]
+        if {[contrast $try $b] >= 4.5} {
+          set to $m
+          set out [format #%02x%02x%02x {*}$try]
+        } else {
+          set from $m
+        }
+      }
+    }
+    dict set readableCache $color $bg $out
+    return $out
+  }
+
+  # The colour a comment span stored as $color is shown in on widget $w: the
+  # theme's for the ones Scid writes, the user's own if it can be read there.
+  # The editor's palette green is the review's, so it is shown as the review's.
+  proc spanColour {w color} {
     variable themes
     variable palette
     variable scidSpans
-    set color [string tolower $color]
     set th [ttk::style theme use]
-    set shown [expr {$th in $themes ? $palette($th) : {}}]
+    if {$th ni $themes} { return $color }
     dict for {key stored} $scidSpans {
-      set known [list $stored]
-      foreach t $themes {
-        if {[dict exists $palette($t) $key]} { lappend known [dict get $palette($t) $key] }
-      }
-      if {$color in $known} {
-        return [expr {[dict exists $shown $key] ? [dict get $shown $key] : $stored}]
-      }
+      if {[string equal -nocase $color $stored]} { return [dict get $palette($th) $key] }
     }
-    return $color
+    return [readable $color [$w cget -background]]
   }
 
-  # Only the tag's colour changes: the comment editor stores the style it keeps
-  # for the tag, so the game keeps the colour Scid wrote.
-  proc tintSpan {w tag} {
-    set cur [$w tag cget $tag -foreground]
-    if {$cur eq ""} return
-    set want [spanColour $cur]
-    if {$want ne [string tolower $cur]} { $w tag configure $tag -foreground $want }
+  # Only the look of the tag changes: the comment editor saves the style it
+  # keeps for the tag, so the game keeps the stored colour. The tag remembers
+  # that colour, for the next theme change, in the colour of a strike-through
+  # line that no comment has.
+  proc tintSpan {w tag {stored ""}} {
+    if {$stored eq ""} { set stored [$w tag cget $tag -overstrikefg] }
+    if {$stored eq ""} { set stored [$w tag cget $tag -foreground] }
+    if {$stored eq ""} return
+    $w tag configure $tag -overstrikefg $stored -foreground [spanColour $w $stored]
   }
 
   # After the procs that make a tag for a comment span: the PGN window and Game
@@ -1055,10 +1126,10 @@ namespace eval ::modernLook {
   # text that stays selected (Format > colour), above the selection.
   proc htextSpan {w args} { tintSpan $w span_$::htext::spanCounter }
   proc infoBarSpan {w color} {
-    tintSpan $w $::windows::commenteditor::colorTags_([list $w $color])
+    tintSpan $w $::windows::commenteditor::colorTags_([list $w $color]) $color
   }
   proc editorSpan {w style} {
-    tintSpan $w [::windows::commenteditor::tagForStyle_ $style]
+    tintSpan $w [::windows::commenteditor::tagForStyle_ $style] [lindex $style 3]
     selectionLook $w
   }
 
@@ -1113,7 +1184,10 @@ namespace eval ::modernLook {
     if {[array exists ::htext::updates]} {
       foreach w [array names ::htext::updates] { catch {htextColours $w} }
     }
-    catch {textWidgets .}
+    # when every widget has the theme's background, which the span colours are
+    # measured against: "." hears of the change first
+    after cancel ::modernLook::textWidgets .
+    after idle ::modernLook::textWidgets .
     # the PGN header is drawn with the theme's colours, or Scid's own
     if {[info commands ::pgn::Refresh] ne "" && [winfo exists .pgnWin]} {
       catch {::pgn::Refresh 1}
@@ -1410,6 +1484,7 @@ namespace eval ::modernLook {
     wrap ::htext::spanTagFor ::modernLook::htextSpan
     wrap ::windows::commenteditor::colorTagFor_ ::modernLook::infoBarSpan
     wrap ::windows::commenteditor::ensureTag_ ::modernLook::editorSpan
+    rtfComments
     bind Text <<Selection>> {+
       if {[ttk::style theme use] in $::modernLook::themes} {::modernLook::selectionLook %W}
     }

@@ -380,8 +380,13 @@ foreach t {modern-light modern-dark} {
         "entry border on a field" edge field 3
         "focus ring on the window" ring bg 3
         "disabled text on the window" disabledText bg 2.5
-        "PGN comment on a field" comment field 4.4
-        "PGN NAG on a field" nag field 3
+        "the user's comment on a field" comment field 7
+        "the user's comment on the info bar" comment bg 7
+        "PGN NAG on a field" nag field 4.5
+        "review comment on a field" spanReview field 4.5
+        "review comment on the info bar" spanReview bg 4.5
+        "coach comment on a field" spanCoach field 4.5
+        "coach comment on the info bar" spanCoach bg 4.5
         "red book move on a field" bookRed field 4.5
         "green book move on a field" bookGreen field 4.4
         "blue book move on a field" bookBlue field 4.5
@@ -393,6 +398,11 @@ foreach t {modern-light modern-dark} {
     } {
         set r [ratio $c($a) $c($b)]
         check [format "%s: %s %.2f:1 (min %s)" $t $label $r $min] [expr {$r >= $min}]
+    }
+    foreach k {spanReview spanCoach} {
+        set r [expr {[ratio $c(comment) $c(field)] / [ratio $c($k) $c(field)]}]
+        check [format "%s: the user's comment stands out from %s (%.2f times, min 1.4)" $t $k $r] \
+            [expr {$r >= 1.4}]
     }
     array unset c
 }
@@ -722,12 +732,18 @@ checkEq "another theme: Scid's defaults come back" \
     [list $::pgnColor(Comment) $::pgnColor(Nag)] [list #008b00 #cf6403]
 ttk::style theme use modern-light
 ::modernLook::onThemeChanged
-checkEq "modern-light: a darker comment green" $::pgnColor(Comment) \
+checkEq "modern-light: its own comment colour" $::pgnColor(Comment) \
     [dict get $::modernLook::palette(modern-light) comment]
 ttk::style theme use modern-dark
 ::modernLook::onThemeChanged
 checkEq "and from there straight to the dark one" $::pgnColor(Comment) \
     [dict get $::modernLook::palette(modern-dark) comment]
+foreach past {#86e09a #1a7f37} {
+    set ::pgnColor(Comment) $past
+    ::modernLook::onThemeChanged
+    checkEq "$past, saved by an earlier version of the themes, is not the user's choice" \
+        $::pgnColor(Comment) [dict get $::modernLook::palette(modern-dark) comment]
+}
 checkEq "the text cursor is the text colour (classic text widgets copy '.')" \
     [ttk::style lookup . -insertbackground] [dict get $::modernLook::palette(modern-dark) text]
 set ::pgnColor(Comment) #123456
@@ -838,10 +854,8 @@ source [file join $root tcl windows comment.tcl]
 ::modernLook::wrap ::windows::commenteditor::ensureTag_ ::modernLook::editorSpan
 foreach {key stored} $::modernLook::scidSpans var {reviewColor coachColor} {
     checkEq "the plugin knows Scid's $var" $stored [string tolower [set ::commentcolors::$var]]
-    set r [ratio [dict get $::modernLook::palette(modern-dark) $key] [dict get $::modernLook::palette(modern-dark) field]]
-    check [format "modern-dark: %s on a field %.2f:1 (min 4.5)" $key $r] [expr {$r >= 4.5}]
 }
-set markup "mine [::commentcolors::wrapReview review] [::commentcolors::wrapCoach coach] <span style=\"color:#d070e0\">custom</span>"
+set markup "mine [::commentcolors::wrapReview review] [::commentcolors::wrapCoach coach] <span style=\"color:#0000ff\">custom</span> <span style=\"color:#ffff00\">pale</span>"
 text .ed; text .bar; text .ht; text .plain
 pack .ed .bar .ht .plain
 .plain insert end "tagged" own
@@ -850,9 +864,9 @@ set tkGrey [.ed cget -inactiveselectbackground]
 proc ::fillSpans {} {
     ::windows::commenteditor::renderComment_ .ed $::markup
     .bar delete 1.0 end
-    ::windows::commenteditor::insertMarkup_ .bar $::markup #86e09a
+    ::windows::commenteditor::insertMarkup_ .bar $::markup #ffe07a
     .ht delete 1.0 end
-    foreach {word color} {review #008000 coach #3B82F6 custom #d070e0} {
+    foreach {word color} {review #008000 coach #3B82F6 custom #0000ff pale #ffff00} {
         .ht insert end "$word " [::htext::spanTagFor .ht "span style=\"color:$color;\""]
     }
 }
@@ -865,18 +879,49 @@ proc ::seen {w word} {
     }
     return [string tolower $fg]
 }
-proc ::seenAll {w} { return [list [seen $w review] [seen $w coach] [seen $w custom]] }
-set scidLook [list #008000 #3b82f6 #d070e0]
-set darkLook [list [dict get $::modernLook::palette(modern-dark) spanReview] \
-    [dict get $::modernLook::palette(modern-dark) spanCoach] #d070e0]
+proc ::seenAll {w} { return [list [seen $w review] [seen $w coach] [seen $w custom] [seen $w pale]] }
+set scidLook [list #008000 #3b82f6 #0000ff #ffff00]
+# the hue of a colour, 0-360
+proc ::hue {hex} {
+    scan $hex "#%2x%2x%2x" r g b
+    set hi [expr {max($r, $g, $b)}]; set d [expr {double($hi - min($r, $g, $b))}]
+    if {$d == 0} { return -1 }
+    if {$hi == $r} { return [expr {fmod(60 * ($g - $b) / $d + 360, 360)}] }
+    if {$hi == $g} { return [expr {60 * ($b - $r) / $d + 120}] }
+    return [expr {60 * ($r - $g) / $d + 240}]
+}
+# what a widget shows under a modern theme: Scid's spans in the theme's colours,
+# the user's readable on this widget and still of the same hue
+proc ::checkShown {t w} {
+    set p $::modernLook::palette($t)
+    checkEq "$t, $w: the review's and the coach's colours are the theme's" \
+        [lrange [seenAll $w] 0 1] [list [dict get $p spanReview] [dict get $p spanCoach]]
+    foreach word {custom pale} picked {#0000ff #ffff00} {
+        set got [seen $w $word]
+        set r [ratio $got [$w cget -background]]
+        check [format "%s, %s: %s picked by hand is shown as %s, %.2f:1" $t $w $picked $got $r] \
+            [expr {$r >= 4.5 && abs([hue $got] - [hue $picked]) < 2}]
+        if {[ratio $picked [$w cget -background]] >= 4.5} {
+            checkEq "$t, $w: $picked could be read and is as picked" $got $picked
+        }
+    }
+}
+proc ::paper {t} {
+    foreach w {.ed .bar .ht} k {field bg field} {
+        $w configure -background [expr {$t in $::modernLook::themes ? [dict get $::modernLook::palette($t) $k] : "#ffffff"}]
+    }
+}
 ttk::style theme use modern-dark
+paper modern-dark
 fillSpans
 set stored [::windows::commenteditor::serializeComment_ .ed]
-foreach w {.ed .bar .ht} {
-    checkEq "modern-dark, $w: Scid's colours are readable, the user's is kept" [seenAll $w] $darkLook
+foreach w {.ed .bar .ht} { checkShown modern-dark $w }
+checkEq "the comment is saved with the colours it had" \
+    [string tolower [regexp -all -inline {#[0-9A-Fa-f]{6}} $stored]] [list {*}$scidLook]
+foreach {picked bg} {#000000 #253144 #ffffff #ffffff #a52a2a #253144 black #2c384b} {
+    set got [::modernLook::readable $picked $bg]
+    check "$picked on $bg is shown as $got, [format %.2f [ratio $got $bg]]:1" [expr {[ratio $got $bg] >= 4.5}]
 }
-check "the comment keeps the colours Scid wrote" [expr {[string match *#008000* $stored]
-    && [string match -nocase *#3b82f6* $stored] && ![string match -nocase *#86e09a* $stored]}] $stored
 foreach t {modern-dark modern-light} {
     ttk::style theme use $t
     ::modernLook::onThemeChanged
@@ -899,10 +944,17 @@ update
 .ed tag add [::windows::commenteditor::ensureTag_ .ed {0 0 0 #123456 "" ""}] 1.0 end-1c
 checkEq "text coloured while selected stays under the selection" [seen .ed review] #ffffff
 fillSpans
-foreach t [list modern-light $startTheme] {
+foreach t [list modern-light modern-dark $startTheme] {
     ttk::style theme use $t
     ::modernLook::onThemeChanged
-    foreach w {.ed .bar .ht} { checkEq "$t, $w: Scid's colours are back" [seenAll $w] $scidLook }
+    # Tk tells the widgets after ".": the new background comes later
+    paper $t
+    update
+    foreach w {.ed .bar .ht} {
+        if {$t in $::modernLook::themes} { checkShown $t $w } else {
+            checkEq "$t, $w: the stored colours are back" [seenAll $w] $scidLook
+        }
+    }
     checkEq "$t: and the comment is unchanged" [::windows::commenteditor::serializeComment_ .ed] $stored
 }
 foreach w {.ed .bar .ht .plain} {
@@ -912,6 +964,13 @@ foreach w {.ed .bar .ht .plain} {
         [list [lindex [$w tag names] 0] [$w cget -inactiveselectbackground]] [list sel $tkGrey]
 }
 destroy .ed .bar .ht .plain
+# an RTF page is white, whatever the theme
+namespace eval ::rtf { proc commentDefaultColor_ {} { return $::pgnColor(Comment) } }
+::modernLook::rtfComments
+foreach {color want} [list [dict get $::modernLook::palette(modern-dark) comment] #008b00 #123456 #123456] {
+    set ::pgnColor(Comment) $color
+    checkEq "RTF export: the default comment colour $color is written as $want" [::rtf::commentDefaultColor_] $want
+}
 
 puts "\nthe board's bookmark and game keys: above the board, at its edges"
 set ::windowsOS 1
@@ -1224,6 +1283,7 @@ foreach {label text pattern} [list \
     "the variations' arrows are #00aaff marks, in sc_var list order" [fileText {tcl move.tcl}] {set varList \[sc_var list UCI\].*"#00aaff"} \
     "a mark arrow is drawn, then listed in ::board::_mark" $boardSrc {eval \$drawingScript \$board.*if \{\$new\} \{ lappend ::board::_mark} \
     "tagged mark<from>:<to>" $boardSrc {0\.1 \{3\.3 3\.3 1\.0\} "mark\$\{from\}:\$\{to\}"} \
+    "RTF asks one proc for the default comment colour" [fileText {tcl file rtf.tcl}] {proc commentDefaultColor_ \{\}} \
     "the per-theme icons are ::icon::<name>" [fileText {tcl start.tcl}] {image create photo ::icon::\$iname} \
 ] {
     check $label [regexp -- $pattern $text]
