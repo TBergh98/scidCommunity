@@ -148,6 +148,14 @@ set p [::obuilder::params quick]
 checkEq "a preset fills the cutoff" [dict get $p pCutoff] 0.1
 checkEq "... and keeps the defaults" [dict get $p maxReplies] 8
 checkEq "a changed field wins over the preset" [dict get [::obuilder::params club {minGames 2}] minGames] 2
+foreach {over want} {
+    {oppElo 1600} 1600   {oppElo 2200} 2200   {oppElo 2800} 2400
+    {oppElo 0} 2400      {oppElo 1600 theoryElo 2500} 2500
+} {
+    foreach l [::obuilder::levels] {
+        checkEq "my moves with $over, $l" [::obuilder::myElo [::obuilder::params $l $over]] $want
+    }
+}
 check "an unknown level is refused" {[catch {::obuilder::params bogus}]}
 checkEq "the levels, smallest file first" [::obuilder::levels] {quick club tournament encyclopedic}
 

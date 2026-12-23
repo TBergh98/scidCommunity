@@ -40,9 +40,15 @@ No count of games or `p` tells where a single survey line ends
 ("Calibration"), but 105 of the 141 lines of the ChessBase Tournament and
 Master surveys made for calibration end above half of their threshold.
 
-My move is the one strong players play most: the "theory" games are those
-where my side is rated at least `theoryElo`. When no move there has
-`minGamesMine` games, all the games of the database decide.
+My move is the one played most in the "theory" games, those where my side is
+rated at least as high as the opponents I prepare for (`oppElo`), and at
+most `theoryMax` (2400): above it too few games are left. `theoryElo`, 0 by
+default, sets another minimum. When no move there has `minGamesMine` games,
+all the games of the database decide. The minimum has no upper end: in 216
+positions of the Italian and the French on a 12.6-million-game base, half
+had fewer than 22 games of players rated 1600-1800, and 477 of players
+rated 1600 and more. So a low `oppElo` changes my moves little: at 1600 in
+18 of 214 positions against a minimum of 2300.
 
 **Which games count.** A reply's share is its share among the games of the
 last `trendYears` years whose opponent is rated within `oppSpan` (200)
@@ -60,7 +66,7 @@ play (4...Qe7 after 3...Bc5 4.c3: 3.0 % and 0.9 %). Against weaker opponents
 the same rule brings them in: 6...Bg4 in the Giuoco Pianissimo reaches `p`
 0.2 % at 2200, 0.6 % at 2000 and 1.5 % at 1800. `minGames` still counts all
 the games. Who the file is for and how big it is are two questions: `oppElo`
-does not depend on the level, nor do my moves on it.
+does not depend on the coverage, which does not choose my moves either.
 
 **Best-first.** Positions are expanded in order of `p`, so when the line cap
 (`maxLines`) is reached the lines left out are the least probable ones,
@@ -252,9 +258,9 @@ them (in Hiarcs 15, 5...d6 in the Giuoco Pianissimo is red).
 
 ## Parameters
 
-The level fills in the fields of Advanced; changing one shows "Custom".
+The coverage (`level`) fills in the fields of Advanced; changing one shows "Custom".
 "Your opponents' Elo" (`oppElo`, default 2200, 0 = every opponent) is beside
-the level and does not follow it ("Which games count"); nor does
+it and does not follow it ("Which games count"); nor does
 "Write how often each reply is played" (`replyStats`, see "Output") and
 "Add rare but dangerous replies" (`criticals`, see "Critical replies").
 
@@ -268,7 +274,7 @@ the level and does not follow it ("Which games count"); nor does
 | Replies per position | `maxReplies` | How many opponent replies at most for each position. |
 | My alternatives | `myAlternatives` | Second choices for my side; each starts at `p × altFactor`, so its lines are shorter. |
 | Weight of the alternatives | `altFactor` | See above. |
-| Theory Elo | `theoryElo` | Who counts as strong when choosing my moves. |
+| Minimum Elo for my moves | `theoryElo` | My moves are picked from the games of players rated at least this; 0 = `oppElo`, up to 2400. |
 | Recent years | `trendYears` | How many recent years count as current, for the opponent's replies and for the Trending style. |
 | Model games | `modelGames` | Ends every line with the strongest game won by my side (a draw if none was won). |
 | Continue lines | `extendMain` | Below the threshold a line goes on with the most played reply instead of stopping. |
@@ -276,12 +282,12 @@ the level and does not follow it ("Which games count"); nor does
 
 ### Presets
 
-| Level | `pCutoff` | `minGames` | `maxPly` | `maxLines` | `theoryElo` | Basis |
-| --- | --- | --- | --- | --- | --- | --- |
-| Quick prep | 0.1 | 20 | 8 | 3 | 2000 | tuned on ChessBase Easy surveys |
-| Club | 0.025 | 10 | 16 | 15 | 2200 | geometric mean of Quick prep and Tournament |
-| Tournament | 0.006 | 3 | 30 | 60 | 2300 | tuned on hand-enriched repertoire files |
-| Encyclopedic | 0.002 | 3 | 40 | 120 | 2450 | extrapolated (a third of Tournament) |
+| Coverage | `pCutoff` | `minGames` | `maxPly` | `maxLines` | Basis |
+| --- | --- | --- | --- | --- | --- |
+| Quick prep | 0.1 | 20 | 8 | 3 | tuned on ChessBase Easy surveys |
+| Club | 0.025 | 10 | 16 | 15 | geometric mean of Quick prep and Tournament |
+| Tournament | 0.006 | 3 | 30 | 60 | tuned on hand-enriched repertoire files |
+| Encyclopedic | 0.002 | 3 | 40 | 120 | extrapolated (a third of Tournament) |
 
 The names say which replies the file takes in, not who it is for ("Which games count").
 Club and Encyclopedic are provisional. `minGamesMine` equals `minGames`.

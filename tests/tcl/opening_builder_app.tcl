@@ -88,6 +88,10 @@ checkEq "... its UCI" [dict get $e4 uci] e2e4
 check "... and the FEN after it" [string match "rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq*" [dict get $e4 fen]] [dict get $e4 fen]
 set th [::obuilder::tree::moves {} theory]
 checkEq "the theory set drops the 1800 games" [lsort [lmap m $th {dict get $m san}]] {Nf3 e4}
+::obuilder::tree::begin $b [sc_pos fen] [::obuilder::params tournament {color w oppElo 1800}] 2025
+checkEq "... unless the opponents are rated 1800" \
+    [lsort [lmap m [::obuilder::tree::moves {} theory] {dict get $m san}]] {Nf3 d4 e4}
+::obuilder::tree::begin $b [sc_pos fen] $p 2025
 set rc [::obuilder::tree::moves {} recent]
 checkEq "the recent set keeps the last trendYears years" \
     [lsort [lmap m $rc {list [dict get $m san] [dict get $m games]}]] {{e4 21}}

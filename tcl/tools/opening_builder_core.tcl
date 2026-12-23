@@ -78,15 +78,15 @@ namespace eval ::obuilder {
     # geometric mean of the two, Encyclopedic a third of Tournament; both are
     # provisional. minGamesMine is the floor for my own candidate moves.
     variable PRESETS {
-        quick        {pCutoff 0.1   minGames 20 minGamesMine 20 maxPly 8  maxLines 3   theoryElo 2000}
-        club         {pCutoff 0.025 minGames 10 minGamesMine 10 maxPly 16 maxLines 15  theoryElo 2200}
-        tournament   {pCutoff 0.006 minGames 3  minGamesMine 3  maxPly 30 maxLines 60  theoryElo 2300}
-        encyclopedic {pCutoff 0.002 minGames 3  minGamesMine 3  maxPly 40 maxLines 120 theoryElo 2450}
+        quick        {pCutoff 0.1   minGames 20 minGamesMine 20 maxPly 8  maxLines 3}
+        club         {pCutoff 0.025 minGames 10 minGamesMine 10 maxPly 16 maxLines 15}
+        tournament   {pCutoff 0.006 minGames 3  minGamesMine 3  maxPly 30 maxLines 60}
+        encyclopedic {pCutoff 0.002 minGames 3  minGamesMine 3  maxPly 40 maxLines 120}
     }
     variable DEFAULTS {
         color w level tournament style main
         maxReplies 8 myAlternatives 0 altFactor 0.3 trendYears 5
-        oppElo 2200 oppSpan 200
+        oppElo 2200 oppSpan 200 theoryElo 0 theoryMax 2400
         replyStats 1
         minScore 0.30 styleCands 3 lookPlies 4
         sideMin 0.02 sideMax 0.15 bayesK 50
@@ -132,6 +132,17 @@ proc ::obuilder::params {level {over {}}} {
     variable DEFAULTS
     if {![dict exists $PRESETS $level]} { error "unknown level \"$level\"" }
     return [dict merge $DEFAULTS [dict get $PRESETS $level] [dict create level $level] $over]
+}
+
+# The least Elo of my side in the games my moves are picked from: theoryElo,
+# or with 0 my opponents'. Not above theoryMax: too few games are left there,
+# and the moves would come from everybody's games instead.
+proc ::obuilder::myElo {params} {
+    set elo [dict get $params theoryElo]
+    if {$elo > 0} { return $elo }
+    set opp [dict get $params oppElo]
+    set max [dict get $params theoryMax]
+    return [expr {$opp > 0 ? min($opp, $max) : $max}]
 }
 
 # The styles that pick my moves, in the order the dialog shows them.

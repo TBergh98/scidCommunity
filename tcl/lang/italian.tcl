@@ -504,8 +504,8 @@ translate I LichessPuzzlesNoNew {Nessun nuovo puzzle trovato per queste impostaz
 translate I ObuilderTitle {Costruttore di aperture}
 translate I ObuilderIntro {Costruisce dalla posizione sulla scacchiera le linee essenziali da studiare, in una partita con varianti: le tue mosse sono quelle scelte dai giocatori forti, le risposte dell'avversario quelle che è probabile incontrare.}
 translate I ObuilderRepertoire {Repertorio}
-translate I ObuilderLevel {Livello}
-translate I ObuilderLevelTip {Quanto diventa grande il file, non quanto sei forte: per quello c'è Elo dei tuoi avversari. Preparazione lampo: poche linee da ripassare prima della partita. Circolo: le risposte che si incontrano più spesso. Torneo: un file da studiare e giocare. Enciclopedico: anche le risposte rare. Ogni livello riempie i campi Avanzate.}
+translate I ObuilderLevel {Copertura}
+translate I ObuilderLevelTip {Quante risposte dell'avversario copre il file. Non sceglie le tue mosse: quello lo fanno l'Elo dei tuoi avversari e lo stile. Preparazione lampo: poche linee da ripassare prima della partita. Circolo: le risposte che si incontrano più spesso. Torneo: un file da studiare e giocare. Enciclopedico: anche le risposte rare. Ogni scelta riempie i campi Avanzate.}
 translate I ObuilderLevelDesc_quick {Solo le risposte principali, da ripassare prima della partita}
 translate I ObuilderLevelDesc_club {Le risposte che incontrerai più spesso}
 translate I ObuilderLevelDesc_tournament {Anche le varianti secondarie che un avversario può prepararti}
@@ -516,11 +516,11 @@ translate I ObuilderLevel_tournament {Torneo}
 translate I ObuilderLevel_encyclopedic {Enciclopedico}
 translate I ObuilderCustom {Personalizzato}
 translate I ObuilderOppElo {Elo dei tuoi avversari}
-translate I ObuilderOppEloTip {L'Elo dei giocatori contro cui ti prepari. Le loro risposte sono quelle giocate negli ultimi anni da avversari entro 200 punti da questo Elo: una mossa scelta solo dai più deboli entra nel file solo se li incontri. Le tue mosse non dipendono da questo. 0 = ogni avversario.}
+translate I ObuilderOppEloTip {L'Elo medio degli avversari che ti aspetti: per un torneo preciso, quello del torneo; altrimenti quello degli avversari del tuo ultimo anno. Decide entrambi i lati. Le loro risposte sono quelle giocate negli ultimi anni da avversari entro 200 punti da questo Elo. Le tue mosse sono quelle scelte da chi ha almeno questo Elo (da 2400 in su: almeno 2400, oltre le partite sono troppo poche). 0 = ogni avversario.}
 translate I ObuilderStyle {Stile delle tue mosse}
 translate I ObuilderStyle_main {Linee principali}
 translate I ObuilderStyleDesc_main {Le mosse più giocate dai giocatori forti}
-translate I ObuilderStyleTip_main {A ogni tua mossa, quella giocata più spesso nelle partite in cui il tuo colore ha almeno l'Elo teoria.}
+translate I ObuilderStyleTip_main {A ogni tua mossa, quella giocata più spesso nelle partite in cui il tuo colore ha almeno l'Elo dei tuoi avversari (Avanzate: Elo minimo per le mie mosse).}
 translate I ObuilderStyle_trending {Di tendenza}
 translate I ObuilderStyleDesc_trending {Le scelte più frequenti dei forti negli ultimi anni}
 translate I ObuilderStyleTip_trending {La mossa con la quota più alta tra le partite dei giocatori forti degli ultimi anni (Avanzate: Anni per Di tendenza).}
@@ -580,9 +580,9 @@ translate I ObuilderOptTip_myAlternatives {0 = una sola mossa. Un'alternativa pa
 translate I ObuilderOpt_altFactor {Peso delle alternative}
 translate I ObuilderOptHelp_altFactor {Tra 0 e 1: più è basso, più sono corte le linee delle seconde scelte.}
 translate I ObuilderOptTip_altFactor {La probabilità di un'alternativa è quella della posizione per questo peso.}
-translate I ObuilderOpt_theoryElo {Elo teoria}
-translate I ObuilderOptHelp_theoryElo {Chi conta come "forte" per scegliere le tue mosse.}
-translate I ObuilderOptTip_theoryElo {Le tue mosse si scelgono tra le partite in cui il tuo colore ha almeno questo Elo.}
+translate I ObuilderOpt_theoryElo {Elo minimo per le mie mosse}
+translate I ObuilderOptHelp_theoryElo {Le tue mosse si scelgono dalle partite di chi ha almeno questo Elo. 0 = l'Elo dei tuoi avversari.}
+translate I ObuilderOptTip_theoryElo {Con 0 segue l'Elo dei tuoi avversari, fino a 2400. Scrivi un numero per imparare da giocatori più forti di quelli che incontri.}
 translate I ObuilderOpt_trendYears {Anni recenti}
 translate I ObuilderOptHelp_trendYears {Quanti anni contano come attuali, per le risposte avversarie e per lo stile Di tendenza.}
 translate I ObuilderOptTip_trendYears {Contati a ritroso dall'anno in corso. Le mode cambiano: una risposta comune vent'anni fa oggi può non capitare quasi mai.}

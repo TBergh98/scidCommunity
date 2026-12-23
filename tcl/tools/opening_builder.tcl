@@ -68,7 +68,7 @@ proc ::obuilder::tree::begin {base rootFen params {today ""}} {
     searchPosition $f {}
     set S(f,) $f
     set side [dict get $params color]
-    set elo [dict get $params theoryElo]
+    set elo [::obuilder::myElo $params]
     set tf [headerFilter [list -[expr {$side eq "w" ? "welo" : "belo"}] "$elo 4000"]]
     dict set S(sets) theory $tf
     set years [expr {[dict exists $params trendYears] ? [dict get $params trendYears] : 5}]
