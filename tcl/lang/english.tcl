@@ -580,6 +580,11 @@ translate E ObuilderCloudEvalHelp {The positions (FEN) are sent to lichess.org.}
 translate E ObuilderCloudEvalTip {Free and without an account. Used for the quality of Sidelines and Gambits, an evaluation symbol at the end of each line, and your last move where the database has no games. Deep positions are often missing; without a network the file is built anyway.}
 translate E ObuilderEvalDown {Lichess did not answer: the file was built without the cloud evaluation.}
 translate E ObuilderEvalMove {cloud evaluation}
+translate E ObuilderReplyStats {Write how often each reply is played}
+translate E ObuilderReplyStatsHelp {Only where the opponent has more than one reply, for example: 3.Bc4 {Nf6 52%, Bc5 43% (52919 games)}}
+translate E ObuilderReplyStatsTip {A comment before the replies tells you at a glance which ones to study first. The numbers are those of the day the file is built; its first comment says which years and which opponents they come from. Turn it off for a cleaner notation, for example if the file will go into a mask.}
+translate E ObuilderReplyBasis {Replies: games of %s by opponents rated %s-%s}
+translate E ObuilderReplyBasisAll {Replies: games of %s}
 translate E ObuilderAdvanced {Advanced}
 translate E ObuilderOpt_pCutoff {Probability threshold}
 translate E ObuilderOptHelp_pCutoff {An opponent's reply is included only if at least this share of the games from the starting position reaches it. Lower = bigger file.}
@@ -611,9 +616,6 @@ translate E ObuilderOptTip_theoryElo {Your moves are chosen from the games where
 translate E ObuilderOpt_trendYears {Recent years}
 translate E ObuilderOptHelp_trendYears {How many recent years count as current, for the opponent's replies and for the Trending style.}
 translate E ObuilderOptTip_trendYears {Counted back from the current year. Fashions change: a reply common twenty years ago may hardly be met today.}
-translate E ObuilderOpt_statComments {Statistic comments}
-translate E ObuilderOptHelp_statComments {Adds p, games and score to every move.}
-translate E ObuilderOptTip_statComments {p is the share of games from the starting position that reach the move; the score is the mover's.}
 translate E ObuilderOpt_modelGames {Model games}
 translate E ObuilderOptHelp_modelGames {Ends every line with the strongest game won by your side (a draw if there is no win).}
 translate E ObuilderOptTip_modelGames {Strongest = highest average Elo, then the most recent. A lost game is never shown.}

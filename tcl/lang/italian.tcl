@@ -548,6 +548,11 @@ translate I ObuilderCloudEvalHelp {Le posizioni (FEN) vengono inviate a lichess.
 translate I ObuilderCloudEvalTip {Gratis e senza account. Serve per la qualità di Linee secondarie e Gambetti, un simbolo di valutazione in fondo a ogni linea e la tua ultima mossa dove il database non ha partite. Le posizioni profonde spesso mancano; senza rete il file si costruisce comunque.}
 translate I ObuilderEvalDown {Lichess non ha risposto: il file è stato costruito senza la cloud eval.}
 translate I ObuilderEvalMove {cloud eval}
+translate I ObuilderReplyStats {Scrivi quanto spesso si gioca ogni risposta}
+translate I ObuilderReplyStatsHelp {Solo dove l'avversario ha più di una risposta, per esempio: 3.Bc4 {Nf6 52%, Bc5 43% (52919 partite)}}
+translate I ObuilderReplyStatsTip {Un commento prima delle risposte fa vedere a colpo d'occhio quali studiare per prime. I numeri sono quelli del giorno in cui costruisci il file; il primo commento dice da quali anni e da quali avversari vengono. Toglilo per una notazione più pulita, per esempio se il file finirà in una maschera.}
+translate I ObuilderReplyBasis {Risposte: partite %s di avversari con Elo %s-%s}
+translate I ObuilderReplyBasisAll {Risposte: partite %s}
 translate I ObuilderAdvanced {Avanzate}
 translate I ObuilderOpt_pCutoff {Soglia di probabilità}
 translate I ObuilderOptHelp_pCutoff {Una risposta avversaria entra solo se la posizione si raggiunge in almeno questa quota di partite dalla posizione di partenza. Più bassa = file più grande.}
@@ -579,9 +584,6 @@ translate I ObuilderOptTip_theoryElo {Le tue mosse si scelgono tra le partite in
 translate I ObuilderOpt_trendYears {Anni recenti}
 translate I ObuilderOptHelp_trendYears {Quanti anni contano come attuali, per le risposte avversarie e per lo stile Di tendenza.}
 translate I ObuilderOptTip_trendYears {Contati a ritroso dall'anno in corso. Le mode cambiano: una risposta comune vent'anni fa oggi può non capitare quasi mai.}
-translate I ObuilderOpt_statComments {Commenti statistici}
-translate I ObuilderOptHelp_statComments {Aggiunge a ogni mossa p, partite e punteggio.}
-translate I ObuilderOptTip_statComments {p è la quota di partite dalla posizione di partenza che arrivano alla mossa; il punteggio è di chi muove.}
 translate I ObuilderOpt_modelGames {Partite modello}
 translate I ObuilderOptHelp_modelGames {Chiude ogni linea con la partita più forte vinta dal tuo colore (una patta se non c'è una vittoria).}
 translate I ObuilderOptTip_modelGames {Più forte = Elo medio più alto, poi la più recente. Una partita persa non compare mai.}

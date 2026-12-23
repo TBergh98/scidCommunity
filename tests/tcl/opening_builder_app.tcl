@@ -233,7 +233,7 @@ array unset ::obuilder::tree::EV
 # ------------------------------------------------------------------ build --
 puts "build"
 # The rest runs without the cloud evaluation (it was checked above).
-set p [::obuilder::params tournament {color w theoryElo 2300 pCutoff 0.1 minGames 2 minGamesMine 2 cloudEval 0}]
+set p [::obuilder::params tournament {color w theoryElo 2300 pCutoff 0.1 minGames 2 minGamesMine 2 cloudEval 0 replyStats 0}]
 set res [::obuilder::tree::run $b $p {opening Test}]
 checkEq "the build ends" [dict get $res status] done
 set pgnOut [dict get $res pgn]
@@ -247,7 +247,7 @@ check "the user's game is untouched" [expr {[sc_game moves] eq "" && ![sc_game a
 # The transposition: with 1.Nf3 as White's second choice (p 0.5, built
 # before 1.e4 c5 at p 0.26), 1.Nf3 c5 2.e4 reaches the position of 1.e4 c5
 # 2.Nf3. It was built first, but the main move's line develops it.
-set p [::obuilder::params tournament {color w theoryElo 2300 pCutoff 0.1 minGames 2 minGamesMine 2 myAlternatives 1 altFactor 0.5 cloudEval 0}]
+set p [::obuilder::params tournament {color w theoryElo 2300 pCutoff 0.1 minGames 2 minGamesMine 2 myAlternatives 1 altFactor 0.5 cloudEval 0 replyStats 0}]
 set res [::obuilder::tree::run $b $p]
 set body [string trim [lindex [split [string map [list "\n\n" \x01] [dict get $res pgn]] \x01] 1]]
 set body [string map {"\n" " "} $body]
@@ -255,14 +255,14 @@ check "the second road is marked as a transposition" [string match {*( 1. Nf3 c5
 
 # Sharp prefers Bb5 (10 decisive games) to Bc4 (4 draws) anyway; Solid finds
 # no exchange within the look-ahead and says it fell back.
-set p [::obuilder::params tournament {color w theoryElo 2300 pCutoff 0.1 minGames 2 minGamesMine 2 style solid cloudEval 0}]
+set p [::obuilder::params tournament {color w theoryElo 2300 pCutoff 0.1 minGames 2 minGamesMine 2 style solid cloudEval 0 replyStats 0}]
 set res [::obuilder::tree::run $b $p]
 check "a style that finds nothing leaves a note" [expr {[llength [dict get $res notes]] == 1}] [dict get $res notes]
 
 # A root after moves: the prefix is written and the search starts there.
 sc_move addSan e4
 sc_move addSan e5
-set p [::obuilder::params tournament {color w theoryElo 2300 pCutoff 0.1 minGames 2 minGamesMine 2 cloudEval 0}]
+set p [::obuilder::params tournament {color w theoryElo 2300 pCutoff 0.1 minGames 2 minGamesMine 2 cloudEval 0 replyStats 0}]
 set res [::obuilder::tree::run $b $p]
 set body [string trim [lindex [split [string map [list "\n\n" \x01] [dict get $res pgn]] \x01] 1]]
 checkEq "the prefix, then the tree from the root" $body {1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 {W9 2500 - B9 2400, 2024 1-0 (3)} *}
