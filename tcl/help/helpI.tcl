@@ -4914,8 +4914,7 @@ set helpText(I,OpeningBuilder) {<h1>Costruttore di aperture</h1>
   <b>Scrivi quanto spesso si gioca ogni risposta</b> aggiunge un commento
   dove l'avversario ha più di una risposta nel file, come
   <i>Nf6 52%, Bc5 43% (52919 partite)</i>. I numeri sono quelli del giorno
-  in cui costruisci il file; il primo commento dice da quali anni e da
-  quali avversari vengono. Toglilo per una notazione più pulita.
+  in cui costruisci il file, cioè la data della partita. Toglilo per una notazione più pulita.
   </p>
   <p>
   Ogni campo delle

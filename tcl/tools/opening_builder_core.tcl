@@ -93,7 +93,7 @@ namespace eval ::obuilder {
         sharpScore 0.45 gambitScore 0.42 solidScore 0.48
         book "" modelGames 1
         cloudEval 1 evalMargin 30 gambitEval -70 evalNags {0.5 1.5 2.5}
-        extendMain 1 extendGames 3 extendFloor 0.5
+        extendMain 1 extendFloor 0.5
         criticals 0
         critFloor 0.25 critCands 3 critPerNode 2 maxCriticals 10
         trapPerf 150 trapGames 10 strongElo 2400 avoidRatio 0.1 avoidGames 20 otbGames 50 otbMargin 60
@@ -109,8 +109,6 @@ namespace eval ::obuilder {
     # The comments written as {say <key> <arg> ...}: the format of the key in
     # the caller's labels, else this English one.
     variable SAY {
-        replyBasis {Replies: games of %s by opponents rated %s-%s}
-        replyBasisAll {Replies: games of %s}
         critTrap {Tricky: its players score %s Elo above their rating}
         critNatural {Tricky: the natural %s scores only %s%%}
         critOnly {Tricky: only %s holds}
@@ -727,13 +725,12 @@ proc ::obuilder::expandTheirs {id} {
     if {$added} { incr lines [expr {[llength $have] ? $added : $added - 1}] }
     # A line no reply branches from goes on with the most played reply,
     # below the threshold, until maxPly stops it, the reply has fewer than
-    # extendGames (and minGames) games, or its p falls under extendFloor
-    # times the threshold: the threshold decides where the file branches,
+    # minGames games, or its p falls under extendFloor times the threshold: the threshold decides where the file branches,
     # the floor how long a line runs, shorter the rarer it was to begin with.
     if {!$added && ![llength $have] && [dict get $P extendMain]} {
         set m [lindex $replies 0]
         set q [dict get $shares [dict get $m san]]
-        if {[dict get $m games] >= max([dict get $P minGames], [dict get $P extendGames]) &&
+        if {[dict get $m games] >= [dict get $P minGames] &&
             $p * $q >= [dict get $P extendFloor] * [dict get $P pCutoff]} {
             addChild $id $m [expr {$p * $q}] $q cont
         }
@@ -1498,9 +1495,7 @@ proc ::obuilder::said {c labels} {
 }
 
 # The comment written after a node's move. `labels` translates its words
-# (games, book, eval) and the {say ...} formats. With params replyStats the
-# root's comment also says once which games the shares were counted on
-# (params years, set by ::obuilder::pgn): the numbers age, the PGN stays.
+# (games, book, eval) and the {say ...} formats.
 proc ::obuilder::nodeComment {nodes id params labels} {
     set n [dict get $nodes $id]
     set parts {}
@@ -1509,15 +1504,6 @@ proc ::obuilder::nodeComment {nodes id params labels} {
         lappend parts [string trim "-> $text"]
     }
     if {[dict get $params replyStats]} {
-        if {$id == 0 && [dict exists $params years]} {
-            set elo [dict get $params oppElo]
-            set span [dict get $params oppSpan]
-            set basis [list say replyBasisAll [dict get $params years]]
-            if {$elo > 0} {
-                set basis [list say replyBasis [dict get $params years] [expr {max(1, $elo - $span)}] [expr {$elo + $span}]]
-            }
-            lappend parts [said $basis $labels]
-        }
         set text [replyText $nodes $id $params $labels]
         if {$text ne ""} { lappend parts $text }
     }
@@ -1623,10 +1609,6 @@ proc ::obuilder::pgn {result info {labels {}}} {
             incr i
         }
         set needNo 0
-    }
-    set year [lindex [split [apply $get date] .] 0]
-    if {[string is integer -strict $year]} {
-        dict set params years "[expr {$year - [dict get $params trendYears] + 1}]-$year"
     }
     set rootComment [nodeComment $nodes 0 $params $labels]
     if {$rootComment ne ""} { lappend body "\{$rootComment\}" ; set needNo 1 }

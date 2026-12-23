@@ -361,10 +361,6 @@ set pgn [string map {"\n" " "} [::obuilder::pgn $r {date 2026.12.23} {games part
 check "the shares are written where the replies branch, with the current games" \
     {[string first "1. e4 \{e5 78%, c5 20% (200 partite)\} 1... e5" $pgn] >= 0}
 checkEq "... only there" [regexp -all {%} $pgn] 2
-check "the first comment says which games they come from" \
-    {[string first "\{Replies: games of 2022-2026 by opponents rated 2000-2400\} 1. e4" $pgn] >= 0}
-set pgn [::obuilder::pgn [build [dict merge $over {oppElo 0}]] {date 2026.12.23}]
-check "... of every opponent with Elo 0" {[string first "\{Replies: games of 2022-2026\} 1. e4" $pgn] >= 0}
 set pgn [::obuilder::pgn [build [dict merge $over {replyStats 0}]] {date 2026.12.23}]
 checkEq "without the option the notation is clean" [string first "\{" $pgn] -1
 unset DB(current,e4)
@@ -801,7 +797,7 @@ checkEq "a sharp position after the refutation is kept" [lindex [split [critComm
 
 # ---------------------------------------------------- games to continue ----
 # Below the threshold a line goes on only while the next reply has
-# extendGames games.
+# minGames games.
 reset
 row all {} {{e4 1000 400 300 300}}
 row all e4 {{e5 1000 300 400 300}}
@@ -811,8 +807,8 @@ row all {e4 e5 Nf3 Nc6} {{Bb5 40 10 20 10}}
 row all {e4 e5 Nf3 Nc6 Bb5} {{a6 12 3 6 3}}
 set over {pCutoff 0.95 minGames 3 minGamesMine 3 maxPly 10 cloudEval 0}
 checkEq "a line runs on while replies have games" [kidsSan [build $over] {e4 e5 Nf3 Nc6 Bb5}] a6
-checkEq "... and stops below extendGames" [kidsSan [build [dict merge $over {extendGames 20}]] {e4 e5 Nf3 Nc6 Bb5}] {}
-checkEq "... where it still has enough" [kidsSan [build [dict merge $over {extendGames 20}]] {e4 e5 Nf3}] Nc6
+checkEq "... and stops below minGames" [kidsSan [build [dict merge $over {minGames 20}]] {e4 e5 Nf3 Nc6 Bb5}] {}
+checkEq "... where it still has enough" [kidsSan [build [dict merge $over {minGames 20}]] {e4 e5 Nf3}] Nc6
 
 # extendFloor: every reply is a coin toss, so p halves at each. From the
 # common c5 (p 0.8) the line runs longer than from the rare e5 (p 0.2).

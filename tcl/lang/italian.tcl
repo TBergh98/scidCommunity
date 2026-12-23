@@ -506,7 +506,10 @@ translate I ObuilderIntro {Costruisce dalla posizione sulla scacchiera le linee 
 translate I ObuilderRepertoire {Repertorio}
 translate I ObuilderLevel {Livello}
 translate I ObuilderLevelTip {Quanto diventa grande il file, non quanto sei forte: per quello c'è Elo dei tuoi avversari. Preparazione lampo: poche linee da ripassare prima della partita. Circolo: le risposte che si incontrano più spesso. Torneo: un file da studiare e giocare. Enciclopedico: anche le risposte rare. Ogni livello riempie i campi Avanzate.}
-translate I ObuilderLevelSize {Fino a %s linee, %s mosse di profondità}
+translate I ObuilderLevelDesc_quick {Solo le risposte principali, da ripassare prima della partita}
+translate I ObuilderLevelDesc_club {Le risposte che incontrerai più spesso}
+translate I ObuilderLevelDesc_tournament {Anche le varianti secondarie che un avversario può prepararti}
+translate I ObuilderLevelDesc_encyclopedic {Quasi tutto quello che si gioca, anche le risposte rare}
 translate I ObuilderLevel_quick {Preparazione lampo}
 translate I ObuilderLevel_club {Circolo}
 translate I ObuilderLevel_tournament {Torneo}
@@ -551,9 +554,7 @@ translate I ObuilderEvalDown {Lichess non ha risposto: il file è stato costruit
 translate I ObuilderEvalMove {cloud eval}
 translate I ObuilderReplyStats {Scrivi quanto spesso si gioca ogni risposta}
 translate I ObuilderReplyStatsHelp {Solo dove l'avversario ha più di una risposta, per esempio: 3.Bc4 {Nf6 52%, Bc5 43% (52919 partite)}}
-translate I ObuilderReplyStatsTip {Un commento prima delle risposte fa vedere a colpo d'occhio quali studiare per prime. I numeri sono quelli del giorno in cui costruisci il file; il primo commento dice da quali anni e da quali avversari vengono. Toglilo per una notazione più pulita, per esempio se il file finirà in una maschera.}
-translate I ObuilderReplyBasis {Risposte: partite %s di avversari con Elo %s-%s}
-translate I ObuilderReplyBasisAll {Risposte: partite %s}
+translate I ObuilderReplyStatsTip {Un commento prima delle risposte fa vedere a colpo d'occhio quali studiare per prime. I numeri sono quelli del giorno in cui costruisci il file (la data della partita). Toglilo per una notazione più pulita, per esempio se il file finirà in una maschera.}
 translate I ObuilderAdvanced {Avanzate}
 translate I ObuilderOpt_pCutoff {Soglia di probabilità}
 translate I ObuilderOptHelp_pCutoff {Una risposta avversaria entra solo se la posizione si raggiunge in almeno questa quota di partite dalla posizione di partenza. Più bassa = file più grande.}
@@ -593,9 +594,6 @@ translate I ObuilderOptHelp_extendMain {Sotto la soglia una linea prosegue con l
 translate I ObuilderOpt_extendFloor {Fin dove proseguono le linee}
 translate I ObuilderOptHelp_extendFloor {Sotto la soglia una linea prosegue finché la sua probabilità è almeno questa frazione della soglia.}
 translate I ObuilderOptTip_extendFloor {Le linee rare partono più vicine al limite e finiscono prima delle principali. Più alto = linee più corte; 0 = fino alla profondità massima.}
-translate I ObuilderOpt_extendGames {Partite per proseguire}
-translate I ObuilderOptHelp_extendGames {Sotto la soglia una linea prosegue solo finché la risposta successiva ha almeno queste partite.}
-translate I ObuilderOptTip_extendGames {Più alto = linee più corte, che si fermano dove la teoria si dirada. Mai sotto le partite minime.}
 translate I ObuilderOptTip_extendMain {La soglia decide allora dove il file si ramifica; le linee vanno avanti ancora un po', tanto più quanto più sono probabili.}
 translate I ObuilderOpt_criticals {Mosse critiche}
 translate I ObuilderOptHelp_criticals {Le risposte rare che contano hanno una linea corta e marcata, anche sotto la soglia.}

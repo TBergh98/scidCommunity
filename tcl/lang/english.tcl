@@ -538,7 +538,10 @@ translate E ObuilderIntro {Builds the essential lines to study from the board po
 translate E ObuilderRepertoire {Repertoire}
 translate E ObuilderLevel {Level}
 translate E ObuilderLevelTip {How big the file gets, not how strong you are: for that there is Your opponents' Elo. Quick prep: a few lines to look over before a game. Club: the replies met most often. Tournament: a file to study and play from. Encyclopedic: the rare replies too. Each level fills in the Advanced fields.}
-translate E ObuilderLevelSize {Up to %s lines, %s moves deep}
+translate E ObuilderLevelDesc_quick {Only the main replies, to look over before a game}
+translate E ObuilderLevelDesc_club {The replies you will meet most often}
+translate E ObuilderLevelDesc_tournament {Also the sidelines an opponent may prepare for you}
+translate E ObuilderLevelDesc_encyclopedic {Nearly everything that is played, rare replies too}
 translate E ObuilderLevel_quick {Quick prep}
 translate E ObuilderLevel_club {Club}
 translate E ObuilderLevel_tournament {Tournament}
@@ -583,9 +586,7 @@ translate E ObuilderEvalDown {Lichess did not answer: the file was built without
 translate E ObuilderEvalMove {cloud evaluation}
 translate E ObuilderReplyStats {Write how often each reply is played}
 translate E ObuilderReplyStatsHelp {Only where the opponent has more than one reply, for example: 3.Bc4 {Nf6 52%, Bc5 43% (52919 games)}}
-translate E ObuilderReplyStatsTip {A comment before the replies tells you at a glance which ones to study first. The numbers are those of the day the file is built; its first comment says which years and which opponents they come from. Turn it off for a cleaner notation, for example if the file will go into a mask.}
-translate E ObuilderReplyBasis {Replies: games of %s by opponents rated %s-%s}
-translate E ObuilderReplyBasisAll {Replies: games of %s}
+translate E ObuilderReplyStatsTip {A comment before the replies tells you at a glance which ones to study first. The numbers are those of the day the file is built (the game's date). Turn it off for a cleaner notation, for example if the file will go into a mask.}
 translate E ObuilderAdvanced {Advanced}
 translate E ObuilderOpt_pCutoff {Probability threshold}
 translate E ObuilderOptHelp_pCutoff {An opponent's reply is included only if at least this share of the games from the starting position reaches it. Lower = bigger file.}
@@ -625,9 +626,6 @@ translate E ObuilderOptHelp_extendMain {Below the threshold a line goes on with 
 translate E ObuilderOpt_extendFloor {How far lines continue}
 translate E ObuilderOptHelp_extendFloor {A line goes on below the threshold while its probability is at least this share of the threshold.}
 translate E ObuilderOptTip_extendFloor {Rare lines start closer to it and end sooner than the main ones. Higher = shorter lines; 0 = up to the maximum depth.}
-translate E ObuilderOpt_extendGames {Games to continue}
-translate E ObuilderOptHelp_extendGames {A line goes on below the threshold only while the next reply has at least this many games.}
-translate E ObuilderOptTip_extendGames {Higher = shorter lines that stop where the theory thins out. Never below the minimum games.}
 translate E ObuilderOptTip_extendMain {The threshold then decides where the file branches; the lines go on for a while, the more the more probable they are.}
 translate E ObuilderOpt_criticals {Critical replies}
 translate E ObuilderOptHelp_criticals {Rare replies that matter get a short marked line, even below the threshold.}
