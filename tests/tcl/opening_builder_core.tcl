@@ -349,6 +349,42 @@ set pgn [::obuilder::pgn $r {} {games partite}]
 check "a statistic comment: p, games, the mover's score" \
     {[string first "e5 \{p 60% \u00b7 600 partite \u00b7 30%\}" $pgn] >= 0}
 
+# Two roads into PP: A x B y (p 0.26) and B y A x (p 0.432). The second is
+# more probable, so the build develops PP there, inside a variation; the
+# result has it on the main line, A, and the variation points to it.
+proc twoRoads {} {
+    reset
+    row all {} {{e4 1000 400 300 300}}
+    row all e4 {{A 520 200 160 160} {B 480 180 150 150}}
+    row all {e4 A} {{x 520 200 160 160}}
+    row all {e4 A x} {{B 260 90 80 90} {z 260 90 80 90}}
+    row all {e4 A x B} {{y 260 90 80 90 {PP b - - 0 4}}}
+    row all {e4 B} {{y 480 180 150 150}}
+    row all {e4 B y} {{A 432 150 132 150} {w 48 16 16 16}}
+    row all {e4 B y A} {{x 432 150 132 150 {PP b - - 0 4}}}
+}
+set over {pCutoff 0.2 minGames 5 minGamesMine 5 maxPly 7 cloudEval 0}
+twoRoads
+row all {e4 B y A x} {{c 260 90 80 90} {d 172 60 52 60}}
+row all {e4 B y A x c} {{m 260 90 80 90}}
+row all {e4 B y A x d} {{n 172 60 52 60}}
+set r [build $over]
+checkEq "the main line develops the shared position" [kidsSan $r {e4 A x B y}] {c d}
+checkEq "... down to its last move" [kidsSan $r {e4 A x B y c}] m
+check "... with the p of both roads" {[near [dict get [nodeAt $r {e4 A x B y}] p] 0.692]}
+set t [nodeAt $r {e4 B y A x}]
+checkEq "the variation only points to it" [list [dict get $t kind] [dict get $t kids] \
+    [dict get $t target]] [list transpos {} [dict get [nodeAt $r {e4 A x B y}] id]]
+check "... and has its own p back" {[near [dict get $t p] 0.432]}
+checkEq "the plies follow the new road" [dict get [nodeAt $r {e4 A x B y c m}] ply] 7
+# The position is the end of the line: its model game goes with it.
+twoRoads
+row model {e4 B y A x} {{white W welo 2600 black B belo 2500 date 2020.01.01 result 1-0 moves 30}}
+set r [build $over]
+checkEq "the model game is on the main line" [dict get [nodeAt $r {e4 A x B y}] comment] \
+    {{W 2600 - B 2500, 2020 1-0 (30)}}
+checkEq "... and not where the position is only named" [dict get [nodeAt $r {e4 B y A x}] comment] {}
+
 # The transposition comment names the line it joins.
 reset
 row all {} {{d4 600 0 0 0} {c4 400 0 0 0}}
