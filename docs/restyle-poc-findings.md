@@ -323,6 +323,11 @@ Done so far (tested in `tests/tcl/modern_look_tk.tcl`):
 - **htext** (help, Game Info, crosstable, player info, reports, ECO): the
   colour tags and headings that `::htext::configureColors` does not already
   handle.
+- **Lists in fixed colours** (Merge Game preview, file finder, tournament and
+  player finders, statistics, ICCF and LSS): Blue, Red, DodgerBlue3 and the
+  like, down to 1.3:1 on the dark page. One table names the widgets and the
+  procs that fill them; a colour below 4.5:1 gets a readable tone of the same
+  hue, also after a refresh, and Scid's comes back with another theme.
 - **Tree window**: its line colours, and the book window's pixel of air
   between rows.
 - **Board window**: the bookmark and previous/next game buttons (16 px, black

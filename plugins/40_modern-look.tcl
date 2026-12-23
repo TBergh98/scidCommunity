@@ -1152,6 +1152,52 @@ namespace eval ::modernLook {
     }
   }
 
+  # Windows with a list or a text in fixed colours (Blue, Red, DodgerBlue3...)
+  # and nothing else for the theme to change, with the proc that fills them.
+  # Some configure their tags at every refresh, so the hook is on that proc.
+  variable fixedText {
+    ::updateMergeGame .mergeDialog.f.text
+    ::file::finder::Refresh .finder.t.text
+    ::tourney::refresh .tourney.t.text
+    ::plist::refresh .plist.t.text
+    ::windows::stats::refresh_wnd .statsWin.stats
+    ::iccf::createWindow {.iccf.nb.yourturn.glist.tree .iccf.nb.waiting.glist.tree}
+    ::lss::createWindow {.lss.nb.yourturn.glist.tree .lss.nb.waiting.glist.tree}
+  }
+  # Scid's colour of each tag changed below, and the one shown instead.
+  variable fixedShown
+  array set fixedShown {}
+
+  # The tags of those widgets keep their colour where it reads and get a
+  # readable tone of it where it does not; other themes show Scid's.
+  proc fixedColours {args} {
+    variable themes
+    variable fixedText
+    variable fixedShown
+    set mine [expr {[ttk::style theme use] in $themes}]
+    foreach w [concat {*}[dict values $fixedText]] {
+      if {![winfo exists $w]} {
+        array unset fixedShown $w,*
+        continue
+      }
+      set tree [expr {[winfo class $w] eq "Treeview"}]
+      set page [expr {$tree ? [ttk::style lookup Treeview -background] : [$w cget -background]}]
+      foreach tag [$w tag names] {
+        set now [expr {$tree ? [$w tag configure $tag -foreground] : [$w tag cget $tag -foreground]}]
+        # the selection's text lies on the selection, not on the page
+        if {$now eq "" || $tag eq "sel"} continue
+        set scid $now
+        # a colour this did not put there is Scid's, set again by a refresh
+        if {[info exists fixedShown($w,$tag)] && [lindex $fixedShown($w,$tag) 1] eq $now} {
+          set scid [lindex $fixedShown($w,$tag) 0]
+        }
+        set show [expr {$mine ? [readable $scid $page] : $scid}]
+        set fixedShown($w,$tag) [list $scid $show]
+        if {$show ne $now} { $w tag configure $tag -foreground $show }
+      }
+    }
+  }
+
   # Every text widget there is, on a theme change. Later ones are reached by
   # the <<Selection>> binding (see install) and the span procs above.
   proc textWidgets {w} {
@@ -1188,6 +1234,8 @@ namespace eval ::modernLook {
     # measured against: "." hears of the change first
     after cancel ::modernLook::textWidgets .
     after idle ::modernLook::textWidgets .
+    after cancel ::modernLook::fixedColours
+    after idle ::modernLook::fixedColours
     # the PGN header is drawn with the theme's colours, or Scid's own
     if {[info commands ::pgn::Refresh] ne "" && [winfo exists .pgnWin]} {
       catch {::pgn::Refresh 1}
@@ -1484,6 +1532,8 @@ namespace eval ::modernLook {
     wrap ::htext::spanTagFor ::modernLook::htextSpan
     wrap ::windows::commenteditor::colorTagFor_ ::modernLook::infoBarSpan
     wrap ::windows::commenteditor::ensureTag_ ::modernLook::editorSpan
+    variable fixedText
+    foreach cmd [dict keys $fixedText] { wrap $cmd ::modernLook::fixedColours }
     rtfComments
     bind Text <<Selection>> {+
       if {[ttk::style theme use] in $::modernLook::themes} {::modernLook::selectionLook %W}

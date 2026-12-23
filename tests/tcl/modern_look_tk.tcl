@@ -801,6 +801,108 @@ checkEq "and Scid's blue score" [.engineWin1.stored_eval.text tag cget score -fo
 destroy .engineWin1 .pv1
 rename ::applyThemeStyle {}
 
+puts "\nlists in fixed colours: Merge Game preview, finder, tournaments, players..."
+# The harness has no windows of Scid's: each gets its own tags, read from its
+# source, so a colour added there is checked here.
+proc sourceText {rel} {
+    set fd [open [file join $::root {*}$rel] rb]
+    set t [read $fd]; close $fd
+    return $t
+}
+set lists {}
+foreach {rel w class} {
+    {tcl end.tcl} .mergeDialog.f.text text
+    {tcl file finder.tcl} .finder.t.text text
+    {tcl windows tourney.tcl} .tourney.t.text text
+    {tcl windows pfinder.tcl} .plist.t.text text
+    {tcl windows stats.tcl} .statsWin.stats text
+    {tcl tools iccf.tcl} .iccf.nb.yourturn.glist.tree ttk::treeview
+    {tcl tools lss.tcl} .lss.nb.waiting.glist.tree ttk::treeview
+} {
+    set tags {}
+    foreach {- tag colour} [regexp -all -inline -- \
+            {tag configure ([A-Za-z]+) -foreground ([A-Za-z0-9#]+)} [sourceText $rel]] {
+        dict set tags $tag $colour
+    }
+    check "[lindex $rel end] has its coloured tags" [expr {[dict size $tags] >= 2}] $tags
+    set path ""
+    foreach part [lrange [split $w .] 1 end-1] {
+        append path .$part
+        if {![winfo exists $path]} { frame $path }
+    }
+    $class $w
+    lappend lists $w $tags
+}
+proc paintLists {} {
+    foreach {w tags} $::lists {
+        dict for {tag colour} $tags { $w tag configure $tag -foreground $colour }
+    }
+}
+proc listColour {w tag} {
+    if {[winfo class $w] eq "Treeview"} { return [$w tag configure $tag -foreground] }
+    return [$w tag cget $tag -foreground]
+}
+# `want` is "readable" or "scid"
+proc checkLists {label want} {
+    set bad {}
+    foreach {w tags} $::lists {
+        set page [ttk::style lookup Treeview -background]
+        dict for {tag colour} $tags {
+            set shown [listColour $w $tag]
+            if {$want eq "readable"} {
+                set hex [format #%02x%02x%02x {*}[lmap v [winfo rgb . $shown] {expr {$v >> 8}}]]
+                if {[ratio $hex $page] < 4.5} { lappend bad $w $tag $shown }
+            } elseif {[winfo rgb . $shown] ne [winfo rgb . $colour]} {
+                lappend bad $w $tag $shown
+            }
+        }
+    }
+    check $label [expr {$bad eq {}}] $bad
+}
+paintLists
+foreach t {modern-dark modern-light} {
+    ttk::style theme use $t
+    foreach {w -} $lists {
+        if {[winfo class $w] eq "Text"} { $w configure -background [ttk::style lookup Treeview -background] }
+    }
+    .mergeDialog.f.text tag configure sel -foreground #ffffff
+    ::modernLook::fixedColours
+    checkLists "$t: every tag reads at 4.5:1 or better" readable
+    checkEq "$t: the selected text keeps its white" [.mergeDialog.f.text tag cget sel -foreground] #ffffff
+    ::modernLook::fixedColours
+    checkLists "$t: and again when nothing changed" readable
+    paintLists
+    ::modernLook::fixedColours
+    checkLists "$t: and after a refresh that sets Scid's colours again" readable
+}
+checkEq "modern-light: a blue that reads on white is left as it is" \
+    [.mergeDialog.f.text tag cget blue -foreground] Blue
+ttk::style theme use modern-dark
+update
+ttk::style theme use $startTheme
+update
+checkLists "another theme: Scid's colours are back" scid
+proc ::updateMergeGame {w n} { $w.f.text tag configure blue -foreground Blue }
+ttk::style theme use modern-dark
+.mergeDialog.f.text configure -background [ttk::style lookup Treeview -background]
+::modernLook::wrap ::updateMergeGame ::modernLook::fixedColours
+::updateMergeGame .mergeDialog 10
+check "modern-dark: another move limit in Merge Game keeps the readable blue" \
+    [expr {[.mergeDialog.f.text tag cget blue -foreground] ne "Blue"}]
+ttk::style theme use $startTheme
+foreach w {.mergeDialog .finder .tourney .plist .statsWin .iccf .lss} { destroy $w }
+foreach {rel cmd} {
+    {tcl end.tcl} updateMergeGame
+    {tcl file finder.tcl} ::file::finder::Refresh
+    {tcl windows tourney.tcl} ::tourney::refresh
+    {tcl windows pfinder.tcl} ::plist::refresh
+    {tcl windows stats.tcl} ::windows::stats::refresh_wnd
+    {tcl tools iccf.tcl} ::iccf::createWindow
+    {tcl tools lss.tcl} ::lss::createWindow
+} {
+    check "[lindex $rel end] fills its list in $cmd" [regexp -- "proc $cmd " [sourceText $rel]]
+}
+
 puts "\nthe wrapper keeps Scid's proc in its namespace and passes the arguments on"
 namespace eval ::fakeNs { proc cmd {a b} { return "[namespace current] $a $b" } }
 proc ::fakeHook {args} { set ::hookArgs $args }
