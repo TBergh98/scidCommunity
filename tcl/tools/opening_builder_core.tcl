@@ -48,6 +48,8 @@
 ###   line <path> <n>      the FENs of up to n plies of the most played
 ###                        continuation from the node (for the material a
 ###                        style looks at)
+###   forget <path>        nothing more will be asked below the node soon: what
+###                        is held for it can go
 ###   progress <dict>      called before each expansion; returns 0 to cancel
 ###
 ### Nodes live in the array T of the namespace for the duration of one build
@@ -1276,6 +1278,32 @@ proc ::obuilder::finalMove {id} {
         games 0 w 0 d 0 l 0 elo 0 perf 0 source book]
 }
 
+# After node id was expanded: a line that ends here is asked its closing
+# facts now, while the provider still holds its games (finishLines and
+# addModels then get them from its cache), and the positions with nothing
+# left to expand below are given back.
+proc ::obuilder::leave {id} {
+    variable T
+    variable P
+    if {![llength [dict get $T($id) kids]] && $id != 0} {
+        set path [dict get $T($id) path]
+        if {[dict get $T($id) stm] eq [dict get $P color]} {
+            set m [finalMove $id]
+            if {$m ne "" && [dict get $m games] > 0} { lappend path [dict get $m san] }
+        }
+        if {[dict get $P modelGames]} { call model $path }
+        call forget $path
+    }
+    foreach at [list $id [dict get $T($id) parent]] {
+        if {$at in {"" 0}} continue
+        set open 0
+        foreach k [dict get $T($at) kids] {
+            if {![dict get $T($k) expanded] && [dict get $T($k) kind] ni {transpos ref}} { set open 1 }
+        }
+        if {!$open} { call forget [dict get $T($at) path] }
+    }
+}
+
 proc ::obuilder::cancelled {} {
     variable T
     variable queue
@@ -1321,7 +1349,9 @@ proc ::obuilder::build {provider params rootFen {rootGames 0}} {
     set status done
     while {[llength $queue]} {
         if {[cancelled]} { set status cancelled ; break }
-        expand [dequeue]
+        set id [dequeue]
+        expand $id
+        leave $id
     }
     if {$status eq "done"} {
         set steps {finishLines addEvalNags}

@@ -84,7 +84,11 @@ Measured on Lumbra's Gigabase OTB (13.25 M games, laptop) while planning:
 a search from scratch takes 7-14 s per position; restricted to the parent's
 filter, 1.5 s one move down and 0.04 s three to seven moves down; a whole
 survey took 6-75 s (median ~35 s). Node filters hold a byte per game, so at
-most `MAX_FILTERS` are kept and the others are rebuilt from an ancestor.
+most `MAX_FILTERS` are kept and the others are rebuilt from an ancestor. The
+core gives a node back (`forget`) as soon as nothing below it is left to
+expand, and asks for a line's closing move and model game while its games are
+still held: the Tournament file of the Italian takes 399 searches instead of
+1477, and 20 s instead of 31 on 12.6 million games.
 
 ## Styles
 

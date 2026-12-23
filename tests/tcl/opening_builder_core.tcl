@@ -45,6 +45,7 @@ proc prov {op args} {
         moves {
             lassign $args path set
             incr calls(moves)
+            lappend ::asked "moves [join $path { }]"
             set k "$set,[join $path { }]"
             if {![info exists DB($k)] && $set eq "theory"} { set k "all,[join $path { }]" }
             if {![info exists DB($k)]} { return {} }
@@ -92,6 +93,7 @@ proc prov {op args} {
             if {![info exists DB($k)]} { return {} }
             return $DB($k)
         }
+        forget { lappend ::asked "forget [join [lindex $args 0] { }]" ; return }
         prefetch { lappend ::evalLog "prefetch [::obuilder::fenKey [lindex $args 0]]" ; return }
         eval {
             set k [::obuilder::fenKey [lindex $args 0]]
@@ -113,7 +115,7 @@ set keepGoing 1
 set evalDownMode 0
 set evalDepth 40
 set evalLog {}
-proc reset {} { global DB calls ; array unset DB ; array set calls {moves 0} ; set ::evalLog {} }
+proc reset {} { global DB calls ; array unset DB ; array set calls {moves 0} ; set ::evalLog {} ; set ::asked {} }
 proc row {set path rows} { set ::DB($set,$path) $rows }
 
 proc build {over {fen ""}} {
@@ -171,6 +173,10 @@ checkEq "every line ends with my move" [list [kidsSan $r {e4 e5}] [kidsSan $r {e
 checkEq "a line ends where the replies stop" [kidsSan $r {e4 e5 Nf3}] {}
 checkEq "the build ran to the end" [dict get $r status] done
 checkEq "summary" [::obuilder::summary $r] {lines 3 nodes 7 depth 3}
+check "a position is given back once its replies are expanded" {
+    [lsearch $asked "forget e4"] > [lsearch $asked "moves e4 e6"] &&
+    [lsearch $asked "moves e4 e6"] > [lsearch $asked "moves e4 c5"]}
+check "... and a line's end once its closing move is known" {"forget e4 e6 d4" in $asked}
 
 # The cutoff is relative to the root and multiplies down the line.
 reset
