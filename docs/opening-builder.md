@@ -29,7 +29,7 @@ is not reliable, which is what stops rare lines.
 (`extendMain`, on by default). Where no reply passes the cutoff, the line
 goes on with the most played reply, with its own lower `p`, while `p ≥
 extendFloor × pCutoff`, until `maxPly` stops it or the reply has fewer than
-`extendGames` (and `minGames`) games; it never branches there. As each
+`minGames` games; it never branches there. As each
 reply lowers `p`, a line that was rare to begin with reaches the floor
 after a few moves and a main line much later, so the space a line takes
 follows its probability; forced moves cost nothing. Without the floor the
@@ -269,7 +269,6 @@ the level and does not follow it ("Which games count"); nor does
 | Model games | `modelGames` | Ends every line with the strongest game won by my side (a draw if none was won). |
 | Continue lines | `extendMain` | Below the threshold a line goes on with the most played reply instead of stopping. |
 | How far lines continue | `extendFloor` | A line goes on below the threshold while its `p` is at least this share of the threshold; default 0.5. Higher = shorter lines, the rare ones first; 0 = up to the maximum depth. |
-| Games to continue | `extendGames` | A line goes on below the threshold only while the next reply has at least this many games (and `minGames`); default 3. Neither a games threshold nor a book reproduces where ChessBase stops its lines (calibration notes), so it is tuned by eye. |
 | Critical replies | `criticals` | Rare replies that matter get a short marked line, even below the threshold; off by default. |
 
 ### Presets
@@ -281,7 +280,7 @@ the level and does not follow it ("Which games count"); nor does
 | Tournament | 0.006 | 3 | 30 | 60 | 2300 | tuned on hand-enriched repertoire files |
 | Encyclopedic | 0.002 | 3 | 40 | 120 | 2450 | extrapolated (a third of Tournament) |
 
-The names say how big the file is, not who it is for ("Which games count").
+The names say which replies the file takes in, not who it is for ("Which games count").
 Club and Encyclopedic are provisional. `minGamesMine` equals `minGames`.
 
 ## Calibration
@@ -410,9 +409,8 @@ file from 441 to 406 moves and leaves the medians as they are (7, 5 and 5).
   the level): where the opponent has more than one reply in the file, the
   comment after my move lists them, `3. Bc4 {Nf6 53%, Bc5 42% (27984 games)}`:
   the share at the position and the current games there ("Which games
-  count"). The Club file of the Italian has 10 such comments. They are a snapshot and age
-  with the database, so the file's first comment says which years and
-  opponents they come from.
+  count"). The Club file of the Italian has 10 such comments. They are a
+  snapshot of the day in the `Date` tag.
 - **Model game** (`modelGames`, on by default) at the end of every line: the
   strongest game of the line's last node with a result good for my side -
   a win, else a draw, never a loss. Strongest is the highest average Elo,

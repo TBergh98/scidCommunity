@@ -23,7 +23,7 @@ namespace eval ::obuilder::ui {
         pCutoff real minGames int minGamesMine int maxPly int maxLines int
         maxReplies int myAlternatives int altFactor real theoryElo int
         trendYears int modelGames bool
-        extendMain bool extendFloor real extendGames int criticals bool
+        extendMain bool extendFloor real criticals bool
     }
     variable result ""
     variable frac 0.0
@@ -106,7 +106,8 @@ proc ::obuilder::ui::build {} {
     ttk::combobox $l.level -state readonly -width 18 -values $names
     $l.level current [lsearch -exact [::obuilder::levels] $opt(level)]
     bind $l.level <<ComboboxSelected>> [list ::obuilder::ui::levelPicked $l.level]
-    ttk::label $l.custom -textvariable ::obuilder::ui::customText -foreground gray40
+    ttk::label $l.custom -textvariable ::obuilder::ui::customText \
+        -foreground gray40 -wraplength 230 -justify left
     ::utils::tooltip::Set $l.level [tr ObuilderLevelTip]
     ttk::label $l.elol -text [tr ObuilderOppElo]
     ttk::entry $l.elo -width 6 -textvariable ::obuilder::ui::opt(oppElo) \
@@ -297,12 +298,10 @@ proc ::obuilder::ui::destroyed {w} {
     trace remove variable ::obuilder::ui::opt(custom) write ::obuilder::ui::showCustom
 }
 
-# Under the level: how big its file gets, or that a field was changed.
+# Under the level: which moves its file takes in, or that a field was changed.
 proc ::obuilder::ui::showCustom {args} {
     variable opt
-    set p [::obuilder::params $opt(level)]
-    set ::obuilder::ui::customText [expr {$opt(custom) ? [tr ObuilderCustom] :
-        [format [tr ObuilderLevelSize] [dict get $p maxLines] [expr {[dict get $p maxPly] / 2}]]}]
+    set ::obuilder::ui::customText [tr [expr {$opt(custom) ? "ObuilderCustom" : "ObuilderLevelDesc_$opt(level)"}]]
 }
 
 proc ::obuilder::ui::toggleAdvanced {a} {
@@ -406,7 +405,6 @@ proc ::obuilder::ui::run {} {
         subtitle [expr {$moves eq "" ? [tr ObuilderFromStart] : $moves}] \
         labels [dict create games [tr ObuilderGames] book [tr ObuilderBookMove] \
             eval [tr ObuilderEvalMove] critTrap [tr ObuilderCritTrap] \
-            replyBasis [tr ObuilderReplyBasis] replyBasisAll [tr ObuilderReplyBasisAll] \
             critNatural [tr ObuilderCritNatural] critOnly [tr ObuilderCritOnly] \
             critError [tr ObuilderCritError] refMain [tr ObuilderRefMain] refBest [tr ObuilderRefBest] refOtb [tr ObuilderRefOtb] \
             styled [format [tr ObuilderStyled] [tr ObuilderStyle_$opt(style)]]]]
