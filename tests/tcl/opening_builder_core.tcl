@@ -827,34 +827,26 @@ checkEq "a line stops once p is under the floor" [list [lineLen $r c5] [lineLen 
 set r [build [dict merge $over {extendFloor 0}]]
 checkEq "without a floor both run to the maximum depth" [list [lineLen $r c5] [lineLen $r e5]] {12 12}
 
-# ------------------------------------------------------- weaker replies ----
-# A reply whose players beat their rating by weakMargin less than the other
-# replies' players, over weakGames games, gets $143; a book's mark alone
-# does not.
-reset
-row all {} {{e4 1000 400 300 300}}
-row all e4 {{e5 600 200 200 200} {c5 300 100 100 100 "" 2200 2400} {d5 100 40 30 30 "" 2200 2400}}
-set r [build {pCutoff 0.05 minGames 5 minGamesMine 5 maxPly 2 cloudEval 0}]
-checkEq "a reply that underperforms is worse" [dict get [nodeAt $r {e4 c5}] nags] 143
-checkEq "a sound reply is not" [dict get [nodeAt $r {e4 e5}] nags] {}
-row all {} {{e4 1000 400 300 300 "" 2400 2400 e2e4}}
-row all e4 {{e5 600 200 200 200} {c5 300 100 100 100 "" 2200 2400 c7e4}}
-set r [build {pCutoff 0.05 minGames 5 minGamesMine 5 maxPly 2 cloudEval 0}]
-checkEq "a recapture is never worse" [dict get [nodeAt $r {e4 c5}] nags] {}
-row all e4 {{e5 600 200 200 200} {c5 300 100 100 100} {d5 40 40 0 0 "" 3400 2400}}
-set r [build {pCutoff 0.05 minGames 5 minGamesMine 5 maxPly 2 cloudEval 0}]
-checkEq "a rare reply's lucky score stays out of the mean" [dict get [nodeAt $r {e4 e5}] nags] {}
-row all {} {{e4 1000 400 300 300}}
-row all e4 {{e5 600 200 200 200 "" 2300 2400} {c5 300 100 100 100 "" 2300 2400}}
-set r [build {pCutoff 0.05 minGames 5 minGamesMine 5 maxPly 2 cloudEval 0}]
-checkEq "every reply below the rating alike: none is worse" [dict get [nodeAt $r {e4 c5}] nags] {}
-row all e4 {{e5 600 200 200 200} {c5 20 5 5 10 "" 2200 2400}}
-set r [build {pCutoff 0.01 minGames 5 minGamesMine 5 maxPly 2 cloudEval 0}]
-checkEq "too few games say nothing" [dict get [nodeAt $r {e4 c5}] nags] {}
-row all e4 {{e5 600 200 200 200} {c5 300 100 100 100}}
-row book e4 {{e5 0 green 1} {c5 2 "" 1}}
-set r [build {pCutoff 0.05 minGames 5 minGamesMine 5 maxPly 2 cloudEval 0 book x.obr}]
-checkEq "a reply the book marks ? is not marked for that" [dict get [nodeAt $r {e4 c5}] nags] {}
+# -------------------------------------------- replies strong players avoid ----
+# c5 has 30% of all the games. $143 when the strong opponents play it a
+# tenth as often or less; neither a low score nor a book's mark does it.
+proc avoidedNags {strong {c5 {c5 300 100 100 100}} {over {}}} {
+    reset
+    row all {} {{e4 1000 400 300 300}}
+    row all e4 [list {e5 700 250 200 250} $c5]
+    row strong e4 $strong
+    row book e4 {{e5 0 green 1} {c5 2 "" 1}}
+    set r [build [dict merge {pCutoff 0.01 minGames 5 minGamesMine 5 maxPly 2 cloudEval 0} $over]]
+    return [dict get [nodeAt $r {e4 c5}] nags]
+}
+checkEq "a reply strong players avoid is marked" [avoidedNags {{e5 197} {c5 3}}] 143
+checkEq "... also when none of them plays it" [avoidedNags {{e5 200}}] 143
+checkEq "one they play less often is not" [avoidedNags {{e5 190} {c5 10}}] {}
+checkEq "a low score is no reason" [avoidedNags {{e5 140} {c5 60}} {c5 300 200 50 50 "" 2200 2400}] {}
+checkEq "too few strong games say nothing" [avoidedNags {{e5 60}}] {}
+checkEq "no strong games say nothing" [avoidedNags {}] {}
+checkEq "a reply the book marks ? is not marked for that" \
+    [avoidedNags {{e5 140} {c5 60}} {c5 300 100 100 100} {book x.obr}] {}
 
 # ---------------------------------------------------------------- cancel ----
 reset

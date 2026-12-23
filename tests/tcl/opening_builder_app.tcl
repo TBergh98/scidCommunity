@@ -111,6 +111,8 @@ foreach {elo path want} {
     ::obuilder::tree::begin $b [sc_pos fen] $p 2025
     checkEq "the replies of opponents around $elo" \
         [lsort [lmap m [::obuilder::tree::moves $path current] {list [dict get $m san] [dict get $m games]}]] $want
+    checkEq "... beside those of 2400 and more" \
+        [lmap m [::obuilder::tree::moves {} strong] {list [dict get $m san] [dict get $m games]}] {{e4 21} {Nf3 3}}
     ::obuilder::tree::finish
 }
 set p [::obuilder::params tournament {color w theoryElo 2300 trendYears 3}]

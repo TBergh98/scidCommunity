@@ -6471,9 +6471,12 @@ set helpText(OpeningBuilder) {<h1>Opening Builder</h1>
   Where the style chose a move other than the main one, a comment says so
   (<i>Style: Gambits</i>) and one-move variations follow: the main move,
   a move whose players score clearly above their rating, and the engine's
-  best when a deep evaluation puts it well ahead. An opponent's
-  reply whose players score, against their rating, clearly worse than the
-  players of the other replies gets the symbol for a worse move.
+  best when a deep evaluation puts it well ahead.
+  </p>
+  <p>
+  An opponent's reply that players of 2400 and more avoid (they choose it
+  at most a tenth as often as everybody does) gets the symbol for a worse
+  move: look for the way to exploit it.
   </p>
   <p>
   The full description, the formulas and how the levels were tuned are in

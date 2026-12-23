@@ -15,7 +15,7 @@
 ###   S(m,<set>,<path>) the cached answer of `moves`
 ###   S(lru)           the paths whose filters are held, oldest first
 ###   S(g,<path>)      the cached answer of `model`
-###   S(sets)          set name -> global filter (theory, recent, current)
+###   S(sets)          set name -> global filter (theory, recent, current, strong)
 ###   S(book)          obr | bin when a book is open in BOOK_SLOT
 ###   S(b,<path>)      the cached answer of `book`
 ### A node's filter goes when the core forgets the node, and the oldest ones
@@ -80,12 +80,14 @@ proc ::obuilder::tree::begin {base rootFen params {today ""}} {
     # The replies are weighed on what opponents of about oppElo play now;
     # oppElo 0 is every opponent, unrated ones included.
     set crit $dates
+    set opp [expr {$side eq "w" ? "belo" : "welo"}]
     set elo [dict get $params oppElo]
     if {$elo > 0} {
         set span [dict get $params oppSpan]
-        lappend crit -[expr {$side eq "w" ? "belo" : "welo"}] "[expr {max(1, $elo - $span)}] [expr {$elo + $span}]"
+        lappend crit -$opp "[expr {max(1, $elo - $span)}] [expr {$elo + $span}]"
     }
     dict set S(sets) current [headerFilter $crit]
+    dict set S(sets) strong [headerFilter [list -$opp "[dict get $params strongElo] 4000"]]
     if {[dict exists $params book] && [dict get $params book] ne ""} {
         openBook [dict get $params book]
     }
