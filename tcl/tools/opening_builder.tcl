@@ -14,13 +14,14 @@
 ###   S(f,<path>)      the filter of the node at <path> (a SAN list)
 ###   S(m,<set>,<path>) the cached answer of `moves`
 ###   S(lru)           the paths whose filters are held, oldest first
+###   S(g,<path>)      the cached answer of `model`
 ###   S(sets)          set name -> global filter (theory, recent, current,
 ###                    and "band <i>" with params expectedElo)
 ###   S(book)          obr | bin when a book is open in BOOK_SLOT
 ###   S(b,<path>)      the cached answer of `book`
-### Filters are released by ::obuilder::tree::finish, and the oldest node
-### filters already while building, because each one holds a byte per game
-### of the database.
+### A node's filter goes when the core forgets the node, and the oldest ones
+### past MAX_FILTERS, because each holds a byte per game of the database;
+### ::obuilder::tree::finish releases the rest.
 
 namespace eval ::obuilder::tree {
     variable S
@@ -334,13 +335,18 @@ proc ::obuilder::tree::filterFor {path} {
     }
     set S(f,$path) $f
     touch $path
-    while {[llength $S(lru)] > $MAX_FILTERS} {
-        set old [lindex $S(lru) 0]
-        set S(lru) [lrange $S(lru) 1 end]
-        sc_filter release $S(base) $S(f,$old)
-        unset S(f,$old)
-    }
+    while {[llength $S(lru)] > $MAX_FILTERS} { forget [lindex $S(lru) 0] }
     return $f
+}
+
+# Releases the filter of the node at `path`, if it is held.
+proc ::obuilder::tree::forget {path} {
+    variable S
+    if {![llength $path] || ![info exists S(f,$path)]} { return }
+    set i [lsearch -exact $S(lru) $path]
+    set S(lru) [lreplace $S(lru) $i $i]
+    sc_filter release $S(base) $S(f,$path)
+    unset S(f,$path)
 }
 
 proc ::obuilder::tree::touch {path} {
@@ -402,7 +408,11 @@ proc ::obuilder::tree::moves {path set} {
 }
 
 # The FENs of up to n plies of the most played continuation from `path`.
+# The filters it needed on the way are not kept: most candidates are not
+# chosen, and they would push out those of the open lines.
 proc ::obuilder::tree::line {path n} {
+    variable S
+    set held $S(lru)
     set fens {}
     for {set i 0} {$i < $n} {incr i} {
         set best ""
@@ -413,6 +423,7 @@ proc ::obuilder::tree::line {path n} {
         lappend fens [dict get $best fen]
         lappend path [dict get $best san]
     }
+    foreach p $S(lru) { if {$p ni $held} { forget $p } }
     return $fens
 }
 
@@ -421,6 +432,7 @@ proc ::obuilder::tree::line {path n} {
 # recent), as dicts {white welo black belo date result moves}.
 proc ::obuilder::tree::model {path} {
     variable S
+    if {[info exists S(g,$path)]} { return $S(g,$path) }
     set f [filterFor $path]
     set win [expr {[dict get $S(params) color] eq "w" ? "1" : "0"}]
     set out {}
@@ -443,6 +455,7 @@ proc ::obuilder::tree::model {path} {
         sc_filter release $S(base) $tmp
         if {$code} { return -options $opts $err }
     }
+    set S(g,$path) $out
     return $out
 }
 
@@ -454,6 +467,7 @@ proc ::obuilder::tree::provider {op args} {
         line { return [line {*}$args] }
         book { return [book {*}$args] }
         model { return [model {*}$args] }
+        forget { return [forget {*}$args] }
         prefetch { return [prefetch {*}$args] }
         eval { return [evalFen {*}$args] }
         play { return [play {*}$args] }
