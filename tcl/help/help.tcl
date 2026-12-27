@@ -6468,13 +6468,15 @@ set helpText(OpeningBuilder) {<h1>Opening Builder</h1>
   <li>An opponent's reply enters when the share of games from the
   starting position that reaches it (counting only the opponent's
   choices, as your opponents play now) is at least the <b>probability
-  threshold</b>, and it rests on at least the <b>minimum games</b>.</li>
+  threshold</b>, and it was played in at least the <b>minimum games</b>.</li>
   <li>The threshold decides where the file branches: below it a line goes
   on for a while with the most played reply, the shorter the rarer it is
   (<b>Continue lines</b>).</li>
   <li>The most probable positions are grown first, so the <b>maximum
   lines</b> cap cuts the rarest lines.</li>
-  <li>Every line ends with your move.</li>
+  <li>Every line ends with your move and, where there is one, with a
+  <b>model game</b> won by your side: recent, between strong players and not
+  a fast game, as far as the database tells.</li>
   <li>A move order that reaches a position already in the file stops
   with a comment such as <b>-> 7.Bb2 Nc6</b>, the line it joins.</li>
   </ul>
@@ -6484,12 +6486,17 @@ set helpText(OpeningBuilder) {<h1>Opening Builder</h1>
   replies enter, from a few short lines for a Quick prep to an Encyclopedic
   file; it fills in the Advanced fields and does not choose your moves) and the
   <b>style</b> of your moves. The reference database is the one of an
-  open <a Tree>Tree window</a> if there is one.
+  open <a Tree>Tree window</a> if there is one: all the moves and percentages
+  come from its games. A <b>book</b> is optional. ChessBase's .ctg books say which
+  moves are good or bad (<b>Tools: Convert CTG to OBR</b>); without one the
+  games and the cloud evaluation decide, and a Polyglot .bin only says how much
+  it plays each move.
   </p>
   <p>
   <b>Your opponents' average Elo</b> says whom you prepare for: write the average
   you expect, in one event or over your last year. The replies come
-  from the recent games of opponents within 200 points of it. A move that
+  from the recent games of opponents within 200 points of it, or from all the
+  games in a position with fewer than 100 of those. A move that
   only weaker players choose enters the file if you meet them, and stays
   out if you do not. Your own moves come from players of at least that Elo;
   <b>Minimum Elo for my moves</b> (Advanced) sets another. 0 counts every opponent.
@@ -6497,8 +6504,9 @@ set helpText(OpeningBuilder) {<h1>Opening Builder</h1>
   <p>
   <b>Write how often each reply is played</b> adds a comment where the
   opponent has more than one reply in the file, such as
-  <i>Nf6 52%, Bc5 43% (52919 games)</i>. The numbers are those of the day
-  the file is built. Turn it off for a cleaner notation.
+  <i>Nf6 52%, Bc5 43% (52919 games)</i>. Where only your opponents' recent games
+  count, it says <i>recent games, Elo 2000-2400</i>. The numbers are those of
+  the day the file is built. Turn it off for a cleaner notation.
   </p>
   <p>
   Each field in
@@ -6506,8 +6514,8 @@ set helpText(OpeningBuilder) {<h1>Opening Builder</h1>
   shows "Custom".
   </p>
   <p>
-  <b>Build</b> writes the lines at the board position, in the main line or in
-  a variation. It does not look at the moves the game has after it: those
+  <b>Build</b> closes the dialog and writes the lines at the board position, in
+  the main line or in a variation. It does not look at the moves the game has after it: those
   stay, equal moves are not repeated and different ones become variations.
   <b>Edit: Undo</b> takes the whole build back. If you do not like one of the
   moves it chose for you, play yours and build again from there, perhaps in

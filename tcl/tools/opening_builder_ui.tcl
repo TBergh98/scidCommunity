@@ -4,9 +4,9 @@
 ###
 ### Colour, level and style on top; the database, the book (and the cloud
 ### evaluation) beside them; every parameter of the core in a closed
-### Advanced box, each with a line of explanation and a tooltip. The build
-### runs ::obuilder::tree::run on the board position and adds the lines to
-### the open game there, as one change for Undo.
+### Advanced box, each with a line of explanation and a tooltip. Build closes
+### the dialog, runs ::obuilder::tree::run on the board position and adds the
+### lines to the open game there, as one change for Undo.
 
 namespace eval ::obuilder::ui {
     variable W .obuilderWin
@@ -40,7 +40,8 @@ proc ::obuilder::ui::open {} {
         return
     }
     if {$opt(base) eq "" || $opt(base) ni [sc_base list]} { set opt(base) [defaultBase] }
-    loadPreset $opt(level)
+    # The dialog closes at every build: fields changed by hand are kept.
+    if {!$opt(custom)} { loadPreset $opt(level) }
     build
 }
 
@@ -77,6 +78,19 @@ proc ::obuilder::ui::fieldChanged {args} {
     if {!$loading} { set opt(custom) 1 }
 }
 
+# The colour of the explanations: the theme's text drawn towards its
+# background, so that they are secondary and readable on light and dark.
+proc ::obuilder::ui::quiet {} {
+    set fg [ttk::style lookup . -foreground]
+    if {[catch {
+        set out #
+        foreach f [winfo rgb . $fg] b [winfo rgb . [ttk::style lookup TFrame -background]] {
+            append out [format %02x [expr {(7 * $f + 3 * $b) / 10 / 256}]]
+        }
+    }]} { return $fg }
+    return $out
+}
+
 proc ::obuilder::ui::build {} {
     variable W
     variable opt
@@ -88,6 +102,7 @@ proc ::obuilder::ui::build {} {
     # open is ~1000 px); the buttons below stay in view.
     set b [ttk::frame $W.bottom -padding {10 0 10 10}]
     pack $b -side bottom -fill x
+    set quiet [quiet]
     set f [scrollPanel $W.sc $W.scsb vertical]
     $f configure -padding 10
     pack $W.sc -side top -fill both -expand 1
@@ -106,12 +121,12 @@ proc ::obuilder::ui::build {} {
     $l.level current [lsearch -exact [::obuilder::levels] $opt(level)]
     bind $l.level <<ComboboxSelected>> [list ::obuilder::ui::levelPicked $l.level]
     ttk::label $l.custom -textvariable ::obuilder::ui::customText \
-        -foreground gray40 -wraplength 230 -justify left
+        -foreground $quiet -wraplength 230 -justify left
     ::utils::tooltip::Set $l.level [tr ObuilderLevelTip]
     ttk::label $l.elol -text [tr ObuilderOppElo]
     ttk::entry $l.elo -width 6 -textvariable ::obuilder::ui::opt(oppElo) \
         -validate key -validatecommand [list ::obuilder::ui::validNumber %P int]
-    ttk::label $l.eloh -text [tr ObuilderOppEloHelp] -foreground gray40 -wraplength 230 -justify left
+    ttk::label $l.eloh -text [tr ObuilderOppEloHelp] -foreground $quiet -wraplength 230 -justify left
     foreach w [list $l.elol $l.elo $l.eloh] { ::utils::tooltip::Set $w [tr ObuilderOppEloTip] }
     grid $l.w $l.b -sticky w
     grid $l.levl -columnspan 2 -sticky w -pady {8 0}
@@ -130,7 +145,7 @@ proc ::obuilder::ui::build {} {
         ttk::radiobutton $c.r -text [tr ObuilderStyle_$st] \
             -variable ::obuilder::ui::opt(style) -value $st
         ttk::label $c.d -text [tr ObuilderStyleDesc_$st] -wraplength 170 \
-            -justify left -foreground gray30
+            -justify left -foreground $quiet
         grid $c.r -sticky w
         grid $c.d -sticky w -padx {18 0}
         foreach w [list $c $c.r $c.d] {
@@ -149,16 +164,18 @@ proc ::obuilder::ui::build {} {
     fillBases $r.db
     bind $r.db <<ComboboxSelected>> [list ::obuilder::ui::basePicked $r.db]
     ::utils::tooltip::Set $r.db [tr ObuilderDatabaseTip]
+    ttk::label $r.dbh -text [tr ObuilderDatabaseHelp] -wraplength 230 -justify left -foreground $quiet
     grid $r.dbl -sticky w
     grid $r.db -sticky we
+    grid $r.dbh -sticky w
     grid $r -row 1 -column 2 -sticky news -padx {8 0}
-    sourceWidgets $r
+    sourceWidgets $r $quiet
 
     # What goes in the file besides the lines, each with its explanation.
     set row 2
     foreach {k name} {criticals Criticals replyStats ReplyStats} {
         ttk::checkbutton $f.$k -text [tr Obuilder$name] -variable ::obuilder::ui::opt($k)
-        ttk::label $f.h$k -text [tr Obuilder${name}Help] -foreground gray40
+        ttk::label $f.h$k -text [tr Obuilder${name}Help] -foreground $quiet
         foreach w [list $f.$k $f.h$k] { ::utils::tooltip::Set $w [tr Obuilder${name}Tip] }
         grid $f.$k -row $row -column 0 -columnspan 3 -sticky w -pady {8 0}
         grid $f.h$k -row [incr row] -column 0 -columnspan 3 -sticky w -padx {20 0}
@@ -186,7 +203,7 @@ proc ::obuilder::ui::build {} {
             grid $g.$k -row $row -column [expr {$col + 1}] -sticky w -padx {4 16}
         }
         ttk::label $g.h$k -text [tr ObuilderOptHelp_$k] -wraplength 300 -justify left \
-            -foreground gray40
+            -foreground $quiet
         grid $g.h$k -row [expr {$row + 1}] -column $col -columnspan 2 -sticky nw -pady {0 6} -padx {0 16}
         foreach w [list $g.$k $g.h$k] { ::utils::tooltip::Set $w [tr ObuilderOptTip_$k] }
         if {[winfo exists $g.l$k]} { ::utils::tooltip::Set $g.l$k [tr ObuilderOptTip_$k] }
@@ -195,32 +212,28 @@ proc ::obuilder::ui::build {} {
     }
     grid $a -row $row -column 0 -columnspan 3 -sticky we -pady {8 0}
 
-    # Bottom: what the build added to the game.
-    ttk::label $b.summary -textvariable ::obuilder::ui::summaryText
     ttk::button $b.build -text [tr ObuilderBuild] -command ::obuilder::ui::run
     ttk::button $b.help -text [tr Help] -command {helpWindow OpeningBuilder}
     ttk::button $b.close -text [tr Close] -command [list destroy $W]
-    grid $b.summary -row 0 -column 0 -columnspan 4 -sticky w -pady {0 6}
-    grid $b.build x $b.help $b.close -row 1 -padx 2
+    grid $b.build x $b.help $b.close -padx 2
     grid columnconfigure $b 1 -weight 1
     grid columnconfigure $f 1 -weight 1
 
     trace add variable ::obuilder::ui::opt(custom) write ::obuilder::ui::showCustom
     showCustom
-    set ::obuilder::ui::summaryText ""
     bind $W <Destroy> [list ::obuilder::ui::destroyed %W]
     # shortcut: the whole X screen's height, too tall on a short monitor of a taller desktop.
     wm maxsize $W [winfo screenwidth $W] [expr {[winfo screenheight $W] - 80}]
 }
 
-# The book row and the cloud evaluation's switch. OBR books are offered (the Book window's first, then those
-# in the books folder); a Polyglot .bin only through "Other...", because it
-# carries weights and nothing else.
-proc ::obuilder::ui::sourceWidgets {r} {
+# The book row and the cloud evaluation's switch. OBR books are offered (the
+# Book window's first, then those in the books folder); a Polyglot .bin only
+# through "Other...", because it carries weights and nothing else.
+proc ::obuilder::ui::sourceWidgets {r quiet} {
     ttk::label $r.bookl -text [tr ObuilderBook]
     ttk::combobox $r.book -state readonly -width 22
-    ttk::label $r.bookh -textvariable ::obuilder::ui::bookHint -wraplength 200 \
-        -justify left -foreground gray40
+    ttk::label $r.bookh -textvariable ::obuilder::ui::bookHint -wraplength 230 \
+        -justify left -foreground $quiet
     fillBooks $r.book
     bind $r.book <<ComboboxSelected>> [list ::obuilder::ui::bookPicked $r.book]
     ::utils::tooltip::Set $r.book [tr ObuilderBookTip]
@@ -229,8 +242,8 @@ proc ::obuilder::ui::sourceWidgets {r} {
     grid $r.bookh -sticky w
     showBookHint
     ttk::checkbutton $r.eval -text [tr ObuilderCloudEval] -variable ::obuilder::ui::opt(cloudEval)
-    ttk::label $r.evalh -text [tr ObuilderCloudEvalHelp] -wraplength 200 -justify left \
-        -foreground gray40
+    ttk::label $r.evalh -text [tr ObuilderCloudEvalHelp] -wraplength 230 -justify left \
+        -foreground $quiet
     ::utils::tooltip::Set $r.eval [tr ObuilderCloudEvalTip]
     grid $r.eval -sticky w -pady {8 0}
     grid $r.evalh -sticky w
@@ -282,13 +295,15 @@ proc ::obuilder::ui::bookPicked {cb} {
     showBookHint
 }
 
+# Under the book: what a book of that kind is good for, or why have one.
 proc ::obuilder::ui::showBookHint {} {
     variable opt
-    if {[string tolower [file extension $opt(book)]] eq ".bin"} {
-        set ::obuilder::ui::bookHint [tr ObuilderBinLimited]
-    } else {
-        set ::obuilder::ui::bookHint [tr ObuilderCtgHint]
+    switch -- [string tolower [file extension $opt(book)]] {
+        "" { set key ObuilderNoBookHint }
+        .bin { set key ObuilderBinHint }
+        default { set key ObuilderObrHint }
     }
+    set ::obuilder::ui::bookHint [tr $key]
 }
 
 proc ::obuilder::ui::destroyed {w} {
@@ -300,10 +315,17 @@ proc ::obuilder::ui::destroyed {w} {
     trace remove variable ::obuilder::ui::opt(custom) write ::obuilder::ui::showCustom
 }
 
-# Under the level: which moves its file takes in, or that a field was changed.
+# Under the level: which moves its file takes in and how big it gets, or that a
+# field was changed.
 proc ::obuilder::ui::showCustom {args} {
     variable opt
-    set ::obuilder::ui::customText [tr [expr {$opt(custom) ? "ObuilderCustom" : "ObuilderLevelDesc_$opt(level)"}]]
+    if {$opt(custom)} {
+        set ::obuilder::ui::customText [tr ObuilderCustom]
+        return
+    }
+    set p [::obuilder::params $opt(level)]
+    set ::obuilder::ui::customText [format [tr ObuilderLevelDesc_$opt(level)] \
+        [dict get $p maxLines] [expr {[dict get $p maxPly] / 2}]]
 }
 
 proc ::obuilder::ui::toggleAdvanced {a} {
@@ -391,63 +413,68 @@ proc ::obuilder::ui::progress {d} {
     return 1
 }
 
+# The dialog makes room for the board and the notation as soon as the build
+# starts; what came of it is said over them.
 proc ::obuilder::ui::run {} {
     variable W
     variable opt
     variable frac
-    if {$opt(base) ni [sc_base list]} {
-        set opt(base) [defaultBase]
-        fillBases $W.sc.f.src.db
-    }
+    if {$opt(base) ni [sc_base list]} { set opt(base) [defaultBase] }
     set params [params]
     set base $opt(base)
-    set labels [dict create games [tr ObuilderGames] book [tr ObuilderBookMove] \
+    set labels [dict create games [tr ObuilderGames] recentGames [tr ObuilderRecentGames] book [tr ObuilderBookMove] \
         eval [tr ObuilderEvalMove] critTrap [tr ObuilderCritTrap] \
         critNatural [tr ObuilderCritNatural] critOnly [tr ObuilderCritOnly] \
         critError [tr ObuilderCritError] refMain [tr ObuilderRefMain] refBest [tr ObuilderRefBest] refOtb [tr ObuilderRefOtb] \
         styled [format [tr ObuilderStyled] [tr ObuilderStyle_$opt(style)]]]
     set place [list [sc_base current] [sc_game number] [sc_pos fen]]
     set frac 0.0
+    destroy $W
     progressWindow [tr ObuilderTitle] [tr ObuilderSearching] [tr Cancel]
     set code [catch {
         ::obuilder::tree::run $base $params ::obuilder::ui::progress
-    } res opts]
+    } res]
     closeProgressWindow true
     if {$code} {
         if {[info exists ::ERROR::UserCancel] && $::errorCode == $::ERROR::UserCancel} {
-            set ::obuilder::ui::summaryText [tr ObuilderCancelled]
+            say [tr ObuilderCancelled]
             return
         }
-        tk_messageBox -parent $W -icon error -type ok -title [tr ObuilderTitle] -message $res
+        tk_messageBox -icon error -type ok -title [tr ObuilderTitle] -message $res
         return
     }
     if {[dict get $res status] eq "cancelled"} {
-        set ::obuilder::ui::summaryText [tr ObuilderCancelled]
+        say [tr ObuilderCancelled]
         return
     }
     # An online opponent or an autoplay can change the board meanwhile.
     if {$place ne [list [sc_base current] [sc_game number] [sc_pos fen]]} {
-        set ::obuilder::ui::summaryText [tr ObuilderMoved]
+        say [tr ObuilderMoved]
         return
     }
     set s [::obuilder::summary $res]
     if {[dict get $s nodes] && ![addToGame $res $labels]} { return }
     set text [format [tr ObuilderSummary] [dict get $s lines] [dict get $s nodes] [dict get $s depth]]
     foreach note [resultNotes $res] { append text "\n" $note }
-    set ::obuilder::ui::summaryText $text
+    say $text
+}
+
+# Shows the outcome over the window the user is looking at, long enough for
+# three lines.
+proc ::obuilder::ui::say {text} {
+    ::pgn::showNotice $text 6000
 }
 
 # Adds the lines to the open game, as one change for Undo. Returns 0, with
 # the game as it was, if they could not be written.
 proc ::obuilder::ui::addToGame {res labels} {
-    variable W
     undoFeature save
     if {[catch {
         ::obuilder::tree::writeGame $res $labels
         nameGame [dict get $res params]
     } err]} {
         undoFeature undo
-        tk_messageBox -parent $W -icon error -type ok -title [tr ObuilderTitle] -message $err
+        tk_messageBox -icon error -type ok -title [tr ObuilderTitle] -message $err
         return 0
     }
     updateMainGame
@@ -474,7 +501,7 @@ proc ::obuilder::ui::nameGame {params} {
     }
 }
 
-# Lines shown under the summary (a style that fell back, a source that did
+# Lines added to the notice (a style that fell back, a source that did
 # not answer); the core's result carries them as notes.
 proc ::obuilder::ui::resultNotes {res} {
     set out {}

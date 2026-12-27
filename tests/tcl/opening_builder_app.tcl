@@ -111,6 +111,13 @@ set rc [::obuilder::tree::moves {} recent]
 checkEq "the recent set keeps the last trendYears years" \
     [lsort [lmap m $rc {list [dict get $m san] [dict get $m games]}]] {{e4 21}}
 set w [lsearch -inline -index 1 [::obuilder::tree::moves {e4 e5 Nf3 Nc6} all] Bb5]
+set gs [::obuilder::tree::model {e4 e5 Nf3 Nc6 Bb5 a6}]
+checkEq "model games: every win is a candidate" [llength $gs] 10
+checkEq "... with what the choice looks at" [dict remove [lindex $gs 0] white black] \
+    {welo 2500 belo 2400 date 2024.01.09 event T site ? result 1-0 moves 3}
+checkEq "... and every draw, written as in a game's header" \
+    [lsort -unique [lmap g [::obuilder::tree::model {e4 e5 Nf3 Nc6 Bc4 Bc5}] { dict get $g result }]] 1/2-1/2
+checkEq "a game my side lost is no candidate" [::obuilder::tree::model {e4 c5 Nf3 d6 d4 cxd4}] {}
 checkEq "the results come as White, draws, Black" [list [dict get $w w] [dict get $w d] [dict get $w l]] {10 0 0}
 set fens [::obuilder::tree::line {e4 e5} 3]
 checkEq "line follows the most played moves" [llength $fens] 3
@@ -384,6 +391,37 @@ check "... in a message" [string match "*no room*" $::shown] $::shown
 checkEq "... and nothing stays in the game" [body] $before
 rename ::obuilder::ui::nameGame {}
 rename nameGame_real ::obuilder::ui::nameGame
+
+# The whole of Build: the dialog is gone before the search starts, and what
+# came of it is said over the board.
+sc_game new
+sc_move addSan e4
+toplevel $::obuilder::ui::W
+set shown ""
+set during ""
+proc progressWindow {args} { set ::during [winfo exists $::obuilder::ui::W] }
+proc closeProgressWindow {args} {}
+proc changeProgressWindow {args} {}
+proc progressCallBack {args} { return $::goOn }
+namespace eval ::pgn { proc showNotice {msg {ms 0}} { set ::shown $msg } }
+array set ::progressCanvas {cancel 0}
+set goOn 1
+array set ::obuilder::ui::opt [list base $b cloudEval 0 color w]
+::obuilder::ui::loadPreset tournament
+set ::obuilder::ui::opt(minGames) 2
+set ::obuilder::ui::opt(minGamesMine) 2
+::obuilder::ui::run
+checkEq "the dialog closes when the build starts" $during 0
+checkEq "the outcome is shown" $shown ObuilderSummary
+check "... and the lines are in the game" [string match "*2.Nf3*" [body]] [body]
+sc_game undo
+set before [body]
+set ::progressCanvas(cancel) 1
+::obuilder::ui::run
+checkEq "Cancel is said too" $shown ObuilderCancelled
+checkEq "... and adds nothing" [body] $before
+set ::progressCanvas(cancel) 0
+foreach name {progressWindow closeProgressWindow changeProgressWindow progressCallBack} { rename $name {} }
 
 # A search pumps events while it runs, and a window may borrow the game then.
 sc_game new

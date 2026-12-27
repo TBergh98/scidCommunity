@@ -4888,13 +4888,16 @@ set helpText(I,OpeningBuilder) {<h1>Costruttore di aperture</h1>
   <li>Una risposta avversaria entra se la quota di partite dalla
   posizione di partenza che la raggiunge (contando solo le scelte
   dell'avversario, come giocano oggi quelli che incontri) è almeno la <b>soglia
-  di probabilità</b>, e se ha almeno le <b>partite minime</b>.</li>
+  di probabilità</b>, e se è stata giocata in almeno le <b>partite
+  minime</b>.</li>
   <li>La soglia decide dove il file si ramifica: sotto di essa una linea
   prosegue ancora un po' con la risposta più giocata, tanto meno quanto
   più è rara (<b>Prosegui le linee</b>).</li>
   <li>Le posizioni più probabili crescono per prime, così il tetto delle
   <b>linee massime</b> taglia le linee più rare.</li>
-  <li>Ogni linea finisce con una tua mossa.</li>
+  <li>Ogni linea finisce con una tua mossa e, dove c'è, con una <b>partita
+  modello</b> vinta dal tuo colore: recente, tra giocatori forti e non a tempo
+  veloce, per quanto dice il database.</li>
   <li>Un ordine di mosse che arriva a una posizione già nel file si ferma
   con un commento come <b>-> 7.Bb2 Nc6</b>, la linea a cui si unisce.</li>
   </ul>
@@ -4902,13 +4905,19 @@ set helpText(I,OpeningBuilder) {<h1>Costruttore di aperture</h1>
   <p>
   Scegli il colore, la <b>copertura</b> (quante risposte dell'avversario
   entrano, dalle poche linee corte della Preparazione lampo a un file
-  Enciclopedico; riempie i campi Avanzate e non sceglie le tue mosse) e lo <b>stile</b> delle tue mosse. Il database
-  di riferimento è quello di una <a Tree>finestra Albero</a> aperta, se c'è.
+  Enciclopedico; riempie i campi Avanzate e non sceglie le tue mosse) e lo
+  <b>stile</b> delle tue mosse. Il database di riferimento è quello di una
+  <a Tree>finestra Albero</a> aperta, se c'è: tutte le mosse e le percentuali
+  vengono dalle sue partite. Il <b>libro</b> è facoltativo. I libri .ctg di
+  ChessBase dicono quali mosse sono buone o cattive (<b>Strumenti: Converti CTG
+  in OBR</b>); senza, decidono le partite e la cloud eval, mentre un Polyglot
+  .bin dice solo quanto gioca ogni mossa.
   </p>
   <p>
   L'<b>Elo medio dei tuoi avversari</b> dice contro chi ti prepari: scrivi la media
   che ti aspetti, in un torneo o nel tuo ultimo anno. Le risposte
-  vengono dalle partite recenti di avversari entro 200 punti da quell'Elo.
+  vengono dalle partite recenti di avversari entro 200 punti da quell'Elo, o
+  da tutte le partite in una posizione che ne ha meno di 100 così.
   Una mossa scelta solo dai più deboli entra nel file se li incontri, e
   resta fuori se non li incontri. Le tue mosse vengono da chi ha almeno
   quell'Elo; <b>Elo minimo per le mie mosse</b> (Avanzate) ne fissa un altro.
@@ -4917,8 +4926,10 @@ set helpText(I,OpeningBuilder) {<h1>Costruttore di aperture</h1>
   <p>
   <b>Scrivi quanto spesso si gioca ogni risposta</b> aggiunge un commento
   dove l'avversario ha più di una risposta nel file, come
-  <i>Nf6 52%, Bc5 43% (52919 partite)</i>. I numeri sono quelli del giorno
-  in cui costruisci il file. Toglilo per una notazione più pulita.
+  <i>Nf6 52%, Bc5 43% (52919 partite)</i>. Dove contano solo le partite recenti
+  dei tuoi avversari dice <i>partite recenti, Elo 2000-2400</i>. I numeri sono
+  quelli del giorno in cui costruisci il file. Toglilo per una notazione più
+  pulita.
   </p>
   <p>
   Ogni campo delle
@@ -4926,8 +4937,8 @@ set helpText(I,OpeningBuilder) {<h1>Costruttore di aperture</h1>
   uno compare "Personalizzato".
   </p>
   <p>
-  <b>Costruisci</b> scrive le linee dalla posizione sulla scacchiera, nella
-  linea principale o in una variante. Non guarda le mosse che la partita ha
+  <b>Costruisci</b> chiude il dialogo e scrive le linee dalla posizione sulla
+  scacchiera, nella linea principale o in una variante. Non guarda le mosse che la partita ha
   dopo: quelle restano, le mosse uguali non si ripetono e quelle diverse
   diventano varianti. <b>Modifica: Annulla</b> toglie l'intera costruzione. Se
   una mossa scelta per te non ti piace, gioca la tua e costruisci di nuovo da
