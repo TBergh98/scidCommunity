@@ -16,9 +16,8 @@ Code: `tcl/tools/opening_builder_core.tcl` (pure Tcl: expansion, writing),
 The **root** is the board position; its probability is 1.
 
 - An opponent's reply multiplies the probability by its share among the
-  replies: `p(child) = p × share(reply)`. The share is taken among the
-  current games of your opponents where they are enough, else among all the
-  games ("Which games count").
+  replies: `p(child) = p × weight(reply)`, the reply's share among the current
+  games of your opponents, corrected by all the games ("Which games count").
 - My move keeps the probability (`p × 1`): I choose it.
 
 So `p` is the share of games from the root that reach a position, counting
@@ -53,12 +52,18 @@ had fewer than 22 games of players rated 1600-1800, and 477 of players
 rated 1600 and more. So a low `oppElo` changes my moves little: at 1600 in
 18 of 214 positions against a minimum of 2300.
 
-**Which games count.** A reply's share is its share among the games of the
-last `trendYears` years whose opponent is rated within `oppSpan` (200)
-points of `oppElo`, the "Your opponents' average Elo" of the dialog, where
-there are at least `shareGames` (100) of them at the position; elsewhere it is
-its share among all the games, the one the Tree window shows. The comment that
-lists the shares says which of the two it is. A big database is half beginners'
+**Which games count.** The current games are those of the last `trendYears`
+years whose opponent is rated within `oppSpan` (200) points of `oppElo`, the
+"Your opponents' average Elo" of the dialog. A reply weighs its share among
+them, drawn towards its share among all the games as if these were `bayesK`
+(50) more games (`::obuilder::weights`):
+
+    weight = (n + bayesK · share_all) / (N + bayesK)
+
+with `n` of the `N` current games playing the reply. There is no step: with
+thousands of current games they decide alone, so a move of the 1980s goes out
+and one that is catching on comes in; with a few dozen the whole database
+still has its say. A big database is half beginners'
 and old games, and counting them alike lets in replies that these opponents
 do not play (3...h6 after 1.e4 e5 2.Nf3 Nc6 3.Bc4: 2.5 % of all the games
 of a 12.6-million-game base, 0.2 % of the current ones at 2200) or no longer
@@ -67,11 +72,12 @@ the same rule brings them in: 6...Bg4 in the Giuoco Pianissimo reaches `p`
 0.2 % at 2200, 0.6 % at 2000 and 1.5 % at 1800. `minGames` still counts all
 the games.
 
-A few dozen current games are not enough. After 1.e4 e5 2.Nf3 Nc6 3.Bc4 Nf6
-4.c3 the same base has 764 games, 28 of them current at 2200: 20 with 4...Nxe4,
-one with 4...b6. An earlier version drew the current shares towards those of
-all the games by 50 imaginary games: it gave 4...Nxe4 49 % where it is played
-in 37 % of the games, and let in 4...b6, played three times in all.
+The weight decides which replies enter and in what order; the comment that
+lists them gives their shares among all the games, which are the Tree
+window's. After 1.e4 e5 2.Nf3 Nc6 3.Bc4 Nf6 4.c3 the same base has 764 games, 28
+of them current at 2200: 4...Nxe4 weighs 49 %, because 20 of the 28 have it, and
+the comment says 37 %. 4...b6, one of the 28, weighs 1.5 %: `minGames` keeps it
+out, since it was played three times in all.
 
 Who the file is for and how big it is are two questions: `oppElo`
 does not depend on the coverage, which does not choose my moves either.
@@ -186,17 +192,23 @@ These references are not grown and do not count as lines.
 
 ## Book
 
-- The dialog offers only OpenBook Rich (`.obr`) books: those open in the Book
-  window first, then the others of the books folder. A ChessBase CTG book can
-  be converted with **Tools > Convert CTG to OBR** (`sc_book ctg2obr`).
+- The dialog offers the OpenBook Rich (`.obr`) books, those open in the Book
+  window first, then the others of the books folder; then `Elo2400.bin`, which
+  comes with the program, and the folder's other Polyglot books. It starts from
+  the first of them, so there is a book without having one of one's own.
+- An OBR is the best choice: it judges the moves. A ChessBase CTG book can be
+  converted with **Tools > Convert CTG to OBR** (`sc_book ctg2obr`).
 - An OBR move's colour follows `docs/obr_format.md` section 9 (the Book
   window's `::book::obrColour`). A red move, or one with `?`, `??` or `?!`,
   is never chosen by any style. For Sidelines a book that has the position
   decides the quality: green, or `!`, `!!`, `!?`.
-- A Polyglot `.bin` is accepted only through "Other...", with the note
-  "limited information": a weight above 0 means playable, and for Sidelines
-  a book that has the position must give the move some weight. It has no
-  NAGs or evaluations.
+- A Polyglot `.bin` has no symbols or evaluations: its weights are how often
+  its players choose a move, in `Elo2400.bin` those over 2400. It gives closing
+  moves and does not judge the others. `Elo2400.bin` dates from 2008 or before: when a
+  sideline had to be in it, two Club files (Italian, French for Black) lost six
+  sound ones, among them 6.Bg5 after 3...Bc5 4.c3 Nf6 5.d3 d6, 845 games; Stockfish
+  puts all six within 0.32 of the best move. When being in it was enough,
+  sidelines 0.5-0.8 worse came in.
 - Where the database has no games for my closing move, the book gives it
   (green first, then by weight) and the move is commented "book".
 - The builder opens its book in slot 6 (`BOOK_SLOT`), apart from the Book
@@ -419,10 +431,12 @@ F1 of the best threshold on `p`:
 
 - The choice is not delicate: 3 to 10 years and 1600 to 2200 stay within 0.04
   of the 1800+ row.
-- These rows drew the shares towards those of all the games by 50 imaginary
-  games. Taking one group or the other as it is, the current games where there
-  are 100 and all of them elsewhere, scores 0.86, 0.71 and 0.69 at 2200; with
-  20, 50 or 200 games instead of 100 the difference is below 0.02.
+- `bayesK` 50 is the best or level with it at the presets' thresholds (reply
+  F1 0.60, 0.72 and 0.67 for Club, Tournament and Master at 2200, with
+  `minGames`): from 25 to 100 the difference is below 0.03, at 500 Master is
+  down to 0.62. A step (the current games alone where there are 100, all of them
+  elsewhere) scores 0.59, 0.71 and 0.66; drawing the current games first
+  towards those of any opponent in the same years gives no more.
 - One window of 200 points on each side does as well as five Elo bands
   averaged with weights (0.86, 0.72, 0.69 at 2200), at one search per
   position instead of five. "About 2200" was measured on 2000 and more.
@@ -468,12 +482,12 @@ from there, in another style, and the user promotes what they prefer.
   the root (ECO book), `Black` the moves to the root, the `Date` and, if it has
   no other tags, `Annotator "Opening Builder"`.
 - The most probable reply is written first, then the others in order of their
-  share at the position.
+  weight at the position.
 - **Shares of the replies** (`replyStats`, on by default, a checkbox beside
   the level): where the opponent has more than one reply in the file, the
-  comment after my move lists them, `3. Bc4 {Nf6 53%, Bc5 42% (27984 recent
-  games, Elo 2000-2400)}` or, where all the games count, `(764 games)`: the
-  share at the position and the games it rests on ("Which games count"). The
+  comment after my move lists them, `4. c3 {Nxe4 37%, Bc5 30% (764 games)}`, in
+  the order of the lines: their shares among all the games at the position, the
+  Tree window's ("Which games count"). The
   Club file of the Italian has 10 such comments. They are a snapshot of the day
   of the build.
 - **Model game** (`modelGames`, on by default) at the end of every line, from
@@ -492,8 +506,6 @@ wins of my side and the 100 strongest draws at the line's end
 | --- | --- |
 | The player on my side, and the average of the two | half of each |
 | The year | 10 for each year: ten years are worth 100 Elo points |
-| Rapid or blindfold / blitz / bullet, from the event's name | -150 / -250 / -350 |
-| Played on the internet, with no such word in the event's name | -200 |
 | Fewer than 20 moves | -200 |
 | A draw | -600: it is chosen only where no win is worth much |
 
@@ -502,6 +514,6 @@ wins of my side and the 100 strongest draws at the line's end
 - A player without a rating counts as 2000, as in the simultaneous displays of
   a world champion; a game without a year as one of 1980.
 - Never a game my side lost.
-- Databases seldom record the time control (none of 4000 games taken at random
-  from a 12.6-million-game base), hence the event's name. A rapid event whose
-  name does not say so passes for a slow one.
+- The time control does not count: databases seldom record it (none of 4000
+  games taken at random from a 12.6-million-game base), and the event's name is
+  no reliable sign of it.

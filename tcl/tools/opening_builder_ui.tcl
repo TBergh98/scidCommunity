@@ -14,7 +14,7 @@ namespace eval ::obuilder::ui {
     variable opt
     array set opt {
         color w level tournament style main oppElo 2200 criticals 1 replyStats 1
-        base "" custom 0 book "" cloudEval 1
+        base "" custom 0 cloudEval 1
     }
     # The files behind the book combobox's entries, in its order.
     variable bookFiles {}
@@ -40,6 +40,7 @@ proc ::obuilder::ui::open {} {
         return
     }
     if {$opt(base) eq "" || $opt(base) ni [sc_base list]} { set opt(base) [defaultBase] }
+    if {![info exists opt(book)]} { set opt(book) [lindex [books] 0] }
     # The dialog closes at every build: fields changed by hand are kept.
     if {!$opt(custom)} { loadPreset $opt(level) }
     build
@@ -226,9 +227,7 @@ proc ::obuilder::ui::build {} {
     wm maxsize $W [winfo screenwidth $W] [expr {[winfo screenheight $W] - 80}]
 }
 
-# The book row and the cloud evaluation's switch. OBR books are offered (the
-# Book window's first, then those in the books folder); a Polyglot .bin only
-# through "Other...", because it carries weights and nothing else.
+# The book row and the cloud evaluation's switch.
 proc ::obuilder::ui::sourceWidgets {r quiet} {
     ttk::label $r.bookl -text [tr ObuilderBook]
     ttk::combobox $r.book -state readonly -width 22
@@ -249,9 +248,11 @@ proc ::obuilder::ui::sourceWidgets {r quiet} {
     grid $r.evalh -sticky w
 }
 
-# The OBR books to offer: those open in the Book window, then the others
-# of the books folder.
-proc ::obuilder::ui::obrBooks {} {
+# The books to offer, the best to start from first: the OBR ones, which judge
+# the moves (those open in the Book window, then the others of the books
+# folder); the Elo2400.bin that comes with the program, whose shares are the
+# choices of strong players; the folder's other Polyglot books.
+proc ::obuilder::ui::books {} {
     set out {}
     set dir [expr {[info exists ::book::bookPath] && $::book::bookPath ne "" ? $::book::bookPath : $::scidBooksDir}]
     foreach v {currentBook1 currentBook2 currentBook3} {
@@ -259,9 +260,11 @@ proc ::obuilder::ui::obrBooks {} {
         set name [set ::book::$v]
         if {[string tolower [file extension $name]] ne ".obr"} continue
         set f [expr {[file pathtype $name] eq "absolute" ? $name : [file join $dir $name]}]
-        if {$f ni $out} { lappend out $f }
+        if {[file isfile $f] && $f ni $out} { lappend out $f }
     }
-    foreach f [lsort -dictionary [glob -nocomplain -directory $::scidBooksDir *.obr]] {
+    foreach f [concat [lsort -dictionary [glob -nocomplain -directory $::scidBooksDir *.obr]] \
+        [glob -nocomplain -directory [file join $::scidShareDir books] Elo2400.bin] \
+        [lsort -dictionary [glob -nocomplain -directory $::scidBooksDir *.bin]]] {
         if {$f ni $out} { lappend out $f }
     }
     return $out
@@ -270,7 +273,7 @@ proc ::obuilder::ui::obrBooks {} {
 proc ::obuilder::ui::fillBooks {cb} {
     variable opt
     variable bookFiles
-    set bookFiles [concat [list ""] [obrBooks]]
+    set bookFiles [concat [list ""] [books]]
     if {$opt(book) ni $bookFiles} { lappend bookFiles $opt(book) }
     set labels [list [tr ObuilderNoBook]]
     foreach f [lrange $bookFiles 1 end] { lappend labels [file tail $f] }
@@ -422,7 +425,7 @@ proc ::obuilder::ui::run {} {
     if {$opt(base) ni [sc_base list]} { set opt(base) [defaultBase] }
     set params [params]
     set base $opt(base)
-    set labels [dict create games [tr ObuilderGames] recentGames [tr ObuilderRecentGames] book [tr ObuilderBookMove] \
+    set labels [dict create games [tr ObuilderGames] book [tr ObuilderBookMove] \
         eval [tr ObuilderEvalMove] critTrap [tr ObuilderCritTrap] \
         critNatural [tr ObuilderCritNatural] critOnly [tr ObuilderCritOnly] \
         critError [tr ObuilderCritError] refMain [tr ObuilderRefMain] refBest [tr ObuilderRefBest] refOtb [tr ObuilderRefOtb] \

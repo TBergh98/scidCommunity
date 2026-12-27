@@ -517,7 +517,7 @@ translate I ObuilderLevel_encyclopedic {Enciclopedico}
 translate I ObuilderCustom {Personalizzato}
 translate I ObuilderOppElo {Elo medio dei tuoi avversari}
 translate I ObuilderOppEloHelp {Incontrerai anche giocatori più forti? Aumenta la Copertura, non l'Elo.}
-translate I ObuilderOppEloTip {L'Elo medio degli avversari che ti aspetti: per un torneo preciso, quello del torneo; altrimenti quello degli avversari del tuo ultimo anno. Decide entrambi i lati. Le loro risposte sono quelle giocate negli ultimi anni da avversari entro 200 punti da questo Elo (in una posizione con meno di 100 partite così, da tutti). Le tue mosse sono quelle scelte da chi ha almeno questo Elo (da 2400 in su: almeno 2400, oltre le partite sono troppo poche). Il file regge anche contro avversari più forti: ne escono meno spesso di quelli medi. 0 = ogni avversario.}
+translate I ObuilderOppEloTip {L'Elo medio degli avversari che ti aspetti: per un torneo preciso, quello del torneo; altrimenti quello degli avversari del tuo ultimo anno. Decide entrambi i lati. Le loro risposte si pesano sulle partite recenti di avversari entro 200 punti da questo Elo; meno sono, più conta tutto il database. Le tue mosse sono quelle scelte da chi ha almeno questo Elo (da 2400 in su: almeno 2400, oltre le partite sono troppo poche). Il file regge anche contro avversari più forti: ne escono meno spesso di quelli medi. 0 = ogni avversario.}
 translate I ObuilderStyle {Stile delle tue mosse}
 translate I ObuilderStyle_main {Linee principali}
 translate I ObuilderStyleDesc_main {Le mosse più giocate dai giocatori forti}
@@ -543,12 +543,12 @@ translate I ObuilderDatabase {Database di riferimento}
 translate I ObuilderDatabaseTip {Le partite da cui vengono le statistiche. Si sceglie prima il database di una finestra Albero aperta.}
 translate I ObuilderDatabaseHelp {Essenziale: ogni mossa e percentuale viene dalle sue partite. Più è grande e recente, meglio è.}
 translate I ObuilderBook {Libro}
-translate I ObuilderBookTip {Con un libro OpenBook Rich (.obr) le mosse rosse e ? / ?! non vengono mai scelte, quelle verdi e ! / !? contano come solide per Linee secondarie, e il libro chiude una linea dove il database non ha partite.}
+translate I ObuilderBookTip {Un libro OpenBook Rich (.obr) giudica le mosse: quelle rosse e ? / ?! non vengono mai scelte, quelle verdi e ! / !? contano come solide per Linee secondarie. Qualunque libro, anche Polyglot (.bin), dà la tua ultima mossa di una linea dove il database non ha partite.}
 translate I ObuilderNoBook {Nessun libro}
 translate I ObuilderOtherBook {Altro...}
-translate I ObuilderNoBookHint {I libri .ctg di ChessBase dicono anche quali mosse sono buone o cattive, cosa che le partite da sole non fanno: Strumenti: Converti CTG in OBR. Nessun libro? Decidono le partite e la cloud eval.}
+translate I ObuilderNoBookHint {Decidono da sole le partite e la cloud eval. Il meglio è un libro .ctg di ChessBase, che segna le mosse buone e cattive (Strumenti: Converti CTG in OBR); se non ne hai, Elo2400.bin è incluso nel programma.}
 translate I ObuilderObrHint {Le mosse che segna come cattive non vengono mai scelte, quelle che segna come buone contano come linee secondarie solide.}
-translate I ObuilderBinHint {Un libro Polyglot dice solo quanto gioca ogni mossa, non se è buona: al resto pensano le partite e la cloud eval.}
+translate I ObuilderBinHint {Chiude una linea dove il database non ha partite: Elo2400.bin con quello che ha scelto chi supera 2400. Il meglio è un libro .ctg di ChessBase, che segna anche le mosse buone e cattive: Strumenti: Converti CTG in OBR.}
 translate I ObuilderBookMove {libro}
 translate I ObuilderCloudEval {Cloud eval di Lichess}
 translate I ObuilderCloudEvalHelp {Il parere di un motore su Linee secondarie, Gambetti e fine di ogni linea. Le posizioni (FEN) vengono inviate a lichess.org.}
@@ -557,7 +557,7 @@ translate I ObuilderEvalDown {Lichess non ha risposto: il file è stato costruit
 translate I ObuilderEvalMove {cloud eval}
 translate I ObuilderReplyStats {Scrivi quanto spesso si gioca ogni risposta}
 translate I ObuilderReplyStatsHelp {Solo dove l'avversario ha più di una risposta, per esempio: 3.Bc4 {Nf6 52%, Bc5 43% (52919 partite)}}
-translate I ObuilderReplyStatsTip {Un commento prima delle risposte fa vedere a colpo d'occhio quali studiare per prime. Dove i tuoi avversari (vedi il loro Elo) hanno giocato almeno 100 partite recenti i numeri sono i loro, e il commento lo dice; altrove sono quelli di tutto il database, come nella finestra Albero. Sono quelli del giorno in cui costruisci il file (la data della partita). Toglilo per una notazione più pulita, per esempio se il file finirà in una maschera.}
+translate I ObuilderReplyStatsTip {Un commento prima delle risposte fa vedere a colpo d'occhio quanto spesso si gioca ciascuna. I numeri sono quelli di tutto il database il giorno della costruzione, come nella finestra Albero; l'ordine è quello delle linee, prima le risposte oggi più probabili dai tuoi avversari (vedi il loro Elo). Toglilo per una notazione più pulita, per esempio se il file finirà in una maschera.}
 translate I ObuilderAdvanced {Avanzate}
 translate I ObuilderOpt_pCutoff {Soglia di probabilità}
 translate I ObuilderOptHelp_pCutoff {Una risposta avversaria entra solo se la posizione si raggiunge in almeno questa quota di partite dalla posizione di partenza. Più bassa = file più grande.}
@@ -591,7 +591,7 @@ translate I ObuilderOptHelp_trendYears {Quanti anni contano come attuali, per le
 translate I ObuilderOptTip_trendYears {Contati a ritroso dall'anno in corso. Le mode cambiano: una risposta comune vent'anni fa oggi può non capitare quasi mai.}
 translate I ObuilderOpt_modelGames {Partite modello}
 translate I ObuilderOptHelp_modelGames {Chiude ogni linea con una partita da cui imparare, vinta dal tuo colore (una patta se non c'è una vittoria).}
-translate I ObuilderOptTip_modelGames {Si preferiscono giocatori forti, soprattutto dalla tua parte e contro un avversario non molto più debole, anni recenti e tempi di riflessione lunghi (per quanto dice il nome dell'evento). Una partita persa non compare mai.}
+translate I ObuilderOptTip_modelGames {Si preferiscono giocatori forti, soprattutto dalla tua parte e contro un avversario non molto più debole, e anni recenti. Una partita persa non compare mai.}
 translate I ObuilderOpt_extendMain {Prosegui le linee}
 translate I ObuilderOptHelp_extendMain {Sotto la soglia una linea prosegue con la risposta più giocata invece di fermarsi.}
 translate I ObuilderOpt_extendFloor {Fin dove proseguono le linee}
@@ -617,7 +617,6 @@ translate I ObuilderMoved {La scacchiera è cambiata durante la costruzione: all
 translate I ObuilderSummary {Ora nella partita: %s linee, %s mosse, profondità %s semimosse}
 translate I ObuilderFromStart {Dalla posizione iniziale}
 translate I ObuilderGames {%s partite}
-translate I ObuilderRecentGames {%s partite recenti}
 # Woodpecker Method trainer (tcl/tools/woodpecker_ui.tcl)
 translate I WoodpeckerTitle {Metodo del Picchio}
 translate I WoodpeckerColName {Set}

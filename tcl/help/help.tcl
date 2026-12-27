@@ -6475,8 +6475,7 @@ set helpText(OpeningBuilder) {<h1>Opening Builder</h1>
   <li>The most probable positions are grown first, so the <b>maximum
   lines</b> cap cuts the rarest lines.</li>
   <li>Every line ends with your move and, where there is one, with a
-  <b>model game</b> won by your side: recent, between strong players and not
-  a fast game, as far as the database tells.</li>
+  <b>model game</b> won by your side: recent and between strong players.</li>
   <li>A move order that reaches a position already in the file stops
   with a comment such as <b>-> 7.Bb2 Nc6</b>, the line it joins.</li>
   </ul>
@@ -6487,16 +6486,16 @@ set helpText(OpeningBuilder) {<h1>Opening Builder</h1>
   file; it fills in the Advanced fields and does not choose your moves) and the
   <b>style</b> of your moves. The reference database is the one of an
   open <a Tree>Tree window</a> if there is one: all the moves and percentages
-  come from its games. A <b>book</b> is optional. ChessBase's .ctg books say which
-  moves are good or bad (<b>Tools: Convert CTG to OBR</b>); without one the
-  games and the cloud evaluation decide, and a Polyglot .bin only says how much
-  it plays each move.
+  come from its games. The best <b>book</b> is a ChessBase .ctg one, which also
+  says which moves are good or bad (<b>Tools: Convert CTG to OBR</b>). Without
+  one the dialog proposes Elo2400.bin, which comes with the program: where the
+  database has no games, a line ends with what players over 2400 chose.
   </p>
   <p>
   <b>Your opponents' average Elo</b> says whom you prepare for: write the average
   you expect, in one event or over your last year. The replies come
-  from the recent games of opponents within 200 points of it, or from all the
-  games in a position with fewer than 100 of those. A move that
+  from the recent games of opponents within 200 points of it; the fewer these
+  are, the more the whole database counts. A move that
   only weaker players choose enters the file if you meet them, and stays
   out if you do not. Your own moves come from players of at least that Elo;
   <b>Minimum Elo for my moves</b> (Advanced) sets another. 0 counts every opponent.
@@ -6504,9 +6503,9 @@ set helpText(OpeningBuilder) {<h1>Opening Builder</h1>
   <p>
   <b>Write how often each reply is played</b> adds a comment where the
   opponent has more than one reply in the file, such as
-  <i>Nf6 52%, Bc5 43% (52919 games)</i>. Where only your opponents' recent games
-  count, it says <i>recent games, Elo 2000-2400</i>. The numbers are those of
-  the day the file is built. Turn it off for a cleaner notation.
+  <i>Nf6 52%, Bc5 43% (52919 games)</i>. The numbers are those of the
+  <a Tree>Tree window</a> on the day the file is built; the first reply is the
+  one your opponents are most likely to play today. Turn it off for a cleaner notation.
   </p>
   <p>
   Each field in

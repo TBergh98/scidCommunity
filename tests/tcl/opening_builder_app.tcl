@@ -114,7 +114,7 @@ set w [lsearch -inline -index 1 [::obuilder::tree::moves {e4 e5 Nf3 Nc6} all] Bb
 set gs [::obuilder::tree::model {e4 e5 Nf3 Nc6 Bb5 a6}]
 checkEq "model games: every win is a candidate" [llength $gs] 10
 checkEq "... with what the choice looks at" [dict remove [lindex $gs 0] white black] \
-    {welo 2500 belo 2400 date 2024.01.09 event T site ? result 1-0 moves 3}
+    {welo 2500 belo 2400 date 2024.01.09 result 1-0 moves 3}
 checkEq "... and every draw, written as in a game's header" \
     [lsort -unique [lmap g [::obuilder::tree::model {e4 e5 Nf3 Nc6 Bc4 Bc5}] { dict get $g result }]] 1/2-1/2
 checkEq "a game my side lost is no candidate" [::obuilder::tree::model {e4 c5 Nf3 d6 d4 cxd4}] {}
@@ -163,6 +163,25 @@ check "a Polyglot book answers at the root, with a numeric weight" \
 checkEq "... as a .bin book" [dict get $e4 kind] bin
 check "... with the FEN after the move" [string match "*4P3*" [dict get $e4 fen]]
 ::obuilder::tree::finish
+
+# The books the dialog offers; it starts from the first.
+set scidShareDir $root
+set scidBooksDir [file join [pwd] obuilder-books]
+file mkdir $scidBooksDir
+checkEq "without a book of one's own, the one that comes with the program" \
+    [lmap f [::obuilder::ui::books] { file tail $f }] Elo2400.bin
+foreach f {mine.obr a.bin} { close [::open [file join $scidBooksDir $f] w] }
+checkEq "... after an OBR, which judges the moves" \
+    [lmap f [::obuilder::ui::books] { file tail $f }] {mine.obr Elo2400.bin a.bin}
+set ::book::currentBook1 gone.obr
+checkEq "... but not one the Book window had and is no longer there" \
+    [file tail [lindex [::obuilder::ui::books] 0]] mine.obr
+unset ::book::currentBook1
+file delete -force $scidBooksDir
+set scidBooksDir [file join $root books]
+checkEq "... and once, when it is in the books folder too" \
+    [llength [lsearch -all [::obuilder::ui::books] *Elo2400.bin]] 1
+unset scidShareDir scidBooksDir
 
 # An OBR book through the real provider code, with sc_book's answer
 # recorded: 1.e4 green (0x80), 1.d4 !? (blue), 1.f3 red (0x40).
@@ -406,7 +425,7 @@ proc progressCallBack {args} { return $::goOn }
 namespace eval ::pgn { proc showNotice {msg {ms 0}} { set ::shown $msg } }
 array set ::progressCanvas {cancel 0}
 set goOn 1
-array set ::obuilder::ui::opt [list base $b cloudEval 0 color w]
+array set ::obuilder::ui::opt [list base $b cloudEval 0 color w book ""]
 ::obuilder::ui::loadPreset tournament
 set ::obuilder::ui::opt(minGames) 2
 set ::obuilder::ui::opt(minGamesMine) 2

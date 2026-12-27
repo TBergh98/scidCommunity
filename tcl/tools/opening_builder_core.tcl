@@ -14,7 +14,7 @@
 ###   mine      the side the repertoire is for (params color: w | b)
 ###   p         the share of games from the root that reach a node, counting
 ###             only the opponent's choices: my moves keep p, a reply multiplies
-###             it by its share among the replies of the "current" games
+###             it by its weight among the replies (::obuilder::weights)
 ###   path      the SAN moves from the root to a node; the provider's address
 ###   key       the first four FEN fields: positions that transpose share it
 ###
@@ -37,7 +37,7 @@
 ###                        kind obr or bin; {} when the book lacks the
 ###                        position. Asked only when params book is set.
 ###   model <path>         candidate model games of the node, a list of dicts
-###                        {white welo black belo date event site result moves}
+###                        {white welo black belo date result moves}
 ###   prefetch <fen>       start fetching the evaluation of a position
 ###   eval <fen>           the evaluation: {pvs {{uci cp ?pv?} ...} ?depth d?}
 ###                        best first, cp for the side to move, pv the line's
@@ -90,7 +90,7 @@ namespace eval ::obuilder {
         oppElo 2200 oppSpan 200 theoryElo 0 theoryMax 2400
         replyStats 1
         minScore 0.30 styleCands 3 lookPlies 4
-        sideMin 0.02 sideMax 0.15 bayesK 50 shareGames 100
+        sideMin 0.02 sideMax 0.15 bayesK 50
         sharpScore 0.45 gambitScore 0.42 solidScore 0.48
         book "" modelGames 1
         cloudEval 1 evalMargin 30 gambitEval -70 evalNags {0.5 1.5 2.5} evalPart 0.3
@@ -111,7 +111,6 @@ namespace eval ::obuilder {
     # the caller's labels, else this English one.
     variable SAY {
         games {%s games}
-        recentGames {%s recent games}
         critTrap {Tricky: its players score %s Elo above their rating}
         critNatural {Tricky: the natural %s scores %s%%, %s %s%%}
         critOnly {Tricky: only %s holds}
@@ -210,7 +209,7 @@ proc ::obuilder::newNode {parent m p q kind} {
         fen $fen key [fenKey $fen] stm [fenSide $fen] path $path \
         ply [expr {[dict get $pn ply] + 1}] p $p q $q games $games \
         move $m mover [dict get $pn stm] kind $kind kids {} expanded 0 \
-        comment {} nags {} target "" counted 0 recent 0 \
+        comment {} nags {} target "" counted 0 shares {} \
         cont [expr {$kind eq "cont" || ([dict exists $pn cont] && [dict get $pn cont])}]]
     dict lappend T($parent) kids $id
     return $id
@@ -434,8 +433,8 @@ proc ::obuilder::refused {m} {
 # Whether a side line is at least as good as the main move, by the best
 # evidence there is. The cloud evaluation first: within evalMargin of the
 # best line. Then an OBR book that has the position decides: green, or
-# a ! / !! / !? NAG. Otherwise the bayesian score and the performance, and
-# a Polyglot book that has the position must give the move some weight.
+# a ! / !! / !? NAG. Otherwise the bayesian score and the performance. A
+# Polyglot book has no say: a move it lacks may only be newer than the book.
 proc ::obuilder::sideQuality {id m main side prior} {
     variable P
     variable GOOD_NAGS
@@ -445,13 +444,10 @@ proc ::obuilder::sideQuality {id m main side prior} {
         if {$cp ne ""} { return [expr {$cp >= $best - [dict get $P evalMargin]}] }
     }
     set bk [bookAt $id]
-    if {[dict size $bk]} {
+    if {[dict size $bk] && [dict get [lindex [dict values $bk] 0] kind] eq "obr"} {
         set b [dict get $m book]
-        if {[dict get [lindex [dict values $bk] 0] kind] eq "obr"} {
-            if {![llength $b]} { return 0 }
-            return [expr {[dict get $b colour] eq "green" || [dict get $b nag] in $GOOD_NAGS}]
-        }
-        if {![llength $b] || [dict get $b weight] <= 0} { return 0 }
+        if {![llength $b]} { return 0 }
+        return [expr {[dict get $b colour] eq "green" || [dict get $b nag] in $GOOD_NAGS}]
     }
     set k [dict get $P bayesK]
     if {[bayesScore $m $side $prior $k] < [bayesScore $main $side $prior $k]} { return 0 }
@@ -698,11 +694,26 @@ proc ::obuilder::avoided {id m share} {
     return [expr {$expected >= [dict get $P avoidGames] && $g <= [dict get $P avoidRatio] * $expected}]
 }
 
-# The shares of the replies come from the current games when there are at
-# least shareGames of them, else from all the games. Counting every game of a
-# big database alike lets in what these opponents do not play or nobody plays
-# any more; counting a few dozen current ones lets in a move played once
-# (docs/opening-builder.md, "Which games count").
+# How likely each reply is against these opponents today: its share among the
+# current games, drawn towards its share `all` among all of them as if these
+# were bayesK more games. Many current games decide alone: what is no longer
+# played, or not by these opponents, goes out and what is catching on comes in.
+# A few only correct the whole database, so that a move played once does not
+# count for much (docs/opening-builder.md, "Which games count").
+proc ::obuilder::weights {id all} {
+    variable P
+    lassign [sharesIn $id current] now n
+    set k [expr {double([dict get $P bayesK])}]
+    set out [dict create]
+    dict for {san q} $all {
+        set g [expr {[dict exists $now $san] ? $n * [dict get $now $san] : 0}]
+        dict set out $san [expr {($g + $k * $q) / ($n + $k)}]
+    }
+    return $out
+}
+
+# Adds the opponent's replies at node id. The node keeps the share of each in
+# all the games, for the comment: the numbers the Tree window shows.
 proc ::obuilder::expandTheirs {id} {
     variable T
     variable P
@@ -712,14 +723,9 @@ proc ::obuilder::expandTheirs {id} {
     set replies [lsort -integer -decreasing -command ::obuilder::byGames [movesOf $id all]]
     if {![llength $replies]} { return }
     lassign [sharesIn $id all] all counted
-    set shares $all
-    lassign [sharesIn $id current] now recent
-    if {$recent >= [dict get $P shareGames]} {
-        dict for {san q} $all { dict set shares $san [expr {[dict exists $now $san] ? [dict get $now $san] : 0.0}] }
-        dict set T($id) recent 1
-        set counted $recent
-    }
+    set shares [weights $id $all]
     dict set T($id) counted $counted
+    dict set T($id) shares $all
     set replies [lmap r [lsort -real -decreasing -index 1 \
         [lmap m $replies { list $m [dict get $shares [dict get $m san]] }]] { lindex $r 0 }]
     set have {}
@@ -1153,8 +1159,8 @@ proc ::obuilder::pickModel {games color} {
 
 # How good a game is to learn my side's play from, in Elo points: half the Elo
 # of my side's player and half the average of the two, ten points for each
-# year; less for a fast game and one that ends before the middlegame, much
-# less for a draw (docs/opening-builder.md, "Model games"). An opponent much
+# year; less for one that ends before the middlegame, much less for a draw
+# (docs/opening-builder.md, "Model games"). An opponent much
 # weaker than the winner shows little: my side's Elo counts up to 200 points
 # above theirs. A player without a rating, as in simultaneous displays, counts
 # as 2000.
@@ -1167,26 +1173,10 @@ proc ::obuilder::modelScore {g color} {
     set mine [expr {min($mine, $theirs + 200)}]
     set year [string range [dict get $g date] 0 3]
     if {![string is integer -strict $year]} { set year 1980 }
-    set score [expr {0.75 * $mine + 0.25 * $theirs + 10 * ($year - 2000) - [fastGame $g]}]
+    set score [expr {0.75 * $mine + 0.25 * $theirs + 10 * ($year - 2000)}]
     if {[dict get $g result] eq "1/2-1/2"} { set score [expr {$score - 600}] }
     if {[dict get $g moves] < 20} { set score [expr {$score - 200}] }
     return $score
-}
-
-# What a game loses for its time control. Databases seldom record it: the
-# event's name tells, or else a site on the internet, where games are fast.
-proc ::obuilder::fastGame {g} {
-    set event [dict get $g event]
-    foreach {pattern points} {
-        {bullet} 350
-        {blitz|titled tue|speed ?chess} 250
-        {rapid|\mrap\M|active|blindfold} 150
-    } {
-        if {[regexp -nocase $pattern $event]} { return $points }
-    }
-    if {[regexp -nocase {chess\.com|lichess|chess24|playchess|\mICC\M|\mINT$} [dict get $g site]] ||
-        [regexp -nocase {online|internet} $event]} { return 200 }
-    return 0
 }
 
 # "Carlsen 2837 - So 2745, 2025 1-0 (75)": players, Elo when known, year,
@@ -1366,7 +1356,7 @@ proc ::obuilder::build {provider params rootFen {rootGames 0}} {
     set T(0) [dict create id 0 parent "" san "" uci "" fen $rootFen \
         key [fenKey $rootFen] stm [fenSide $rootFen] path {} ply 0 p 1.0 q 1.0 \
         games $rootGames move {} mover "" kind root kids {} expanded 0 \
-        comment {} nags {} target "" cont 0 counted 0 recent 0]
+        comment {} nags {} target "" cont 0 counted 0 shares {}]
     set keys([fenKey $rootFen]) 0
     enqueue 0
     set status done
@@ -1420,7 +1410,7 @@ proc ::obuilder::settle {id seenVar} {
 # it stays (the {say ...} comments, the symbols).
 proc ::obuilder::takeOver {id from} {
     variable T
-    foreach f {kids expanded cont p games counted recent} { dict set T($id) $f [dict get $T($from) $f] }
+    foreach f {kids expanded cont p games counted shares} { dict set T($id) $f [dict get $T($from) $f] }
     set kind [dict get $T($from) kind]
     dict set T($id) kind [expr {$kind eq "critical" ? "normal" : $kind}]
     dict set T($id) target ""
@@ -1505,26 +1495,20 @@ proc ::obuilder::mainLineText {nodes id plies} {
 proc ::obuilder::pct {x} { return [format %.0f [expr {100.0 * $x}]] }
 
 # The replies in the file at an opponent node where they branch, with their
-# shares and the games these rest on: "Nf6 52%, Bc5 43% (52919 games)", or
-# "(52919 recent games, Elo 2000-2400)" when only the current ones count. ""
-# at the other nodes.
+# shares among all the games: "Nf6 52%, Bc5 43% (52919 games)". They are listed
+# as the lines are, the likeliest today first. "" at the other nodes.
 proc ::obuilder::replyText {nodes id params labels} {
     set n [dict get $nodes $id]
     if {[dict get $n stm] eq [dict get $params color]} { return "" }
     set row {}
     foreach k [sortedKids $nodes $id] {
-        set q [dict get [dict get $nodes $k] q]
+        set san [dict get [dict get $nodes $k] san]
+        set q [dict get [dict get $n shares] $san]
         set share [expr {$q < 0.01 ? [format %.1f [expr {100.0 * $q}]] : [pct $q]}]
-        lappend row "[dict get [dict get $nodes $k] san] $share%"
+        lappend row "$san $share%"
     }
     if {[llength $row] < 2} { return "" }
-    set of [said [list say [expr {[dict get $n recent] ? "recentGames" : "games"}] [dict get $n counted]] $labels]
-    set elo [dict get $params oppElo]
-    if {[dict get $n recent] && $elo > 0} {
-        set span [dict get $params oppSpan]
-        append of ", Elo [expr {max(1, $elo - $span)}]-[expr {$elo + $span}]"
-    }
-    return "[join $row {, }] ($of)"
+    return "[join $row {, }] ([said [list say games [dict get $n counted]] $labels])"
 }
 
 # A {say <key> <arg> ...} comment in the words of `labels`, else in English.

@@ -373,21 +373,15 @@ row all {e4 e5} {{Nf3 600 0 0 0}}
 row all {e4 e5 Nf3} {{Nc6 500 0 0 0}}
 set over {pCutoff 0.1 minGames 5 minGamesMine 5 maxPly 4 cloudEval 0}
 set r [build $over]
-set out [written $r {recentGames {%s partite recenti}}]
-check "the shares are written where the replies branch, with the current games" \
-    {[string first "e4 \{e5 78%, c5 20% (200 partite recenti, Elo 2000-2400)\} e5" $out] >= 0}
-set out [written [build [dict merge $over {oppElo 0}]]]
-check "... of every opponent when no Elo is asked for" \
-    {[string first "(200 recent games)" $out] >= 0}
+set out [written $r {games {%s partite}}]
+check "the shares among all the games are written where the replies branch" \
+    {[string first "e4 \{e5 60%, c5 40% (1000 partite)\} e5" $out] >= 0}
 checkEq "... only there" [regexp -all {%} $out] 2
 set out [written [build [dict merge $over {replyStats 0}]]]
 checkEq "without the option the notation is clean" [string first "\{" $out] -1
-unset DB(current,e4)
-check "without current games the shares rest on all of them" \
-    {[string first "e4 \{e5 60%, c5 40% (1000 games)\}" [written [build $over]]] >= 0}
-row current e4 {{e5 79 30 30 19} {c5 20 10 5 5}}
-check "... and so with a few dozen, which would let in a move played once" \
-    {[string first "e4 \{e5 60%, c5 40% (1000 games)\}" [written [build $over]]] >= 0}
+row current e4 {{e5 40 10 10 20} {c5 160 50 50 60}}
+check "today's likeliest reply is the main line, and its share the Tree's" \
+    {[string first "e4 \{c5 40%, e5 60% (1000 games)\} c5" [written [build $over]]] >= 0}
 
 # Two roads into PP: A x B y (p 0.26) and B y A x (p 0.432). The second is
 # more probable, so the build develops PP there, inside a variation; the
@@ -417,9 +411,17 @@ checkEq "the variation only points to it" [list [dict get $t kind] [dict get $t 
     [dict get $t target]] [list transpos {} [dict get [nodeAt $r {e4 A x B y}] id]]
 check "... and has its own p back" {[near [dict get $t p] 0.432]}
 checkEq "the plies follow the new road" [dict get [nodeAt $r {e4 A x B y c m}] ply] 7
+# A third road that pointed to the first place follows the moves to the new one.
+twoRoads
+row all e4 {{A 520 200 160 160} {B 480 180 150 150} {C 400 150 120 130}}
+row all {e4 C} {{q 400 150 120 130 {PP b - - 0 4}}}
+set r [build $over]
+checkEq "every other road points to the main line" \
+    [lmap path {{e4 B y A x} {e4 C q}} { dict get [nodeAt $r $path] target }] \
+    [lrepeat 2 [dict get [nodeAt $r {e4 A x B y}] id]]
 # The position is the end of the line: its model game goes with it.
 twoRoads
-row model {e4 B y A x} {{white W welo 2600 black B belo 2500 date 2020.01.01 event E site S result 1-0 moves 30}}
+row model {e4 B y A x} {{white W welo 2600 black B belo 2500 date 2020.01.01 result 1-0 moves 30}}
 set r [build $over]
 checkEq "the model game is on the main line" [dict get [nodeAt $r {e4 A x B y}] comment] \
     {{W 2600 - B 2500, 2020 1-0 (30)}}
@@ -599,10 +601,8 @@ checkEq "sidelines: an OBR book that has the position decides (b3 not green)" \
     [pickBook sidelines $rows {{e4 0 green 10} {d4 5 blue 5} {b3 0 "" 1}}] d4
 checkEq "sidelines: ... and a green side line wins" \
     [pickBook sidelines $rows {{e4 0 green 10} {d4 0 "" 5} {b3 0 green 1}}] b3
-checkEq "sidelines: a Polyglot book must give the move some weight" \
-    [pickBook sidelines $rows {{e4 0 "" 10} {d4 0 "" 0}} bin] e4
-checkEq "sidelines: ... and then the bayesian score decides" \
-    [pickBook sidelines $rows {{e4 0 "" 10} {d4 0 "" 5} {b3 0 "" 1}} bin] b3
+checkEq "sidelines: a Polyglot book does not judge, the bayesian score decides" \
+    [pickBook sidelines $rows {{e4 0 "" 10} {d4 0 "" 5}} bin] b3
 
 # The book closes a line the database cannot.
 reset
@@ -613,12 +613,18 @@ set r [build {pCutoff 0.1 minGames 5 minGamesMine 5 book x.obr}]
 checkEq "the closing move comes from the book: green, then by weight" [kidsSan $r {e4 e5}] Bc4
 set out [written $r {book "book move"}]
 check "... and says so" {[string first "Bc4 \{book move\}" $out] >= 0}
+set DB(book,e4\ e5) {{Bc4 0 "" 80} {d4 0 blue 99} {Nf3 0 green 50} {Nc3 0 green 40}}
+checkEq "... whatever order the book has them in" \
+    [kidsSan [build {pCutoff 0.1 minGames 5 minGamesMine 5 book x.obr}] {e4 e5}] Nf3
+set DB(book,e4\ e5) {{Qh5 2 red 99}}
+checkEq "a line does not end with a move the book marks as bad" \
+    [kidsSan [build {pCutoff 0.1 minGames 5 minGamesMine 5 book x.obr}] {e4 e5}] {}
 set r [build {pCutoff 0.1 minGames 5 minGamesMine 5}]
 checkEq "without a book the line ends on the reply" [kidsSan $r {e4 e5}] {}
 
 # ------------------------------------------------------------ model game ----
-proc g {w we b be date res moves {event ""} {site ""}} {
-    return [dict create white $w welo $we black $b belo $be date $date event $event site $site \
+proc g {w we b be date res moves} {
+    return [dict create white $w welo $we black $b belo $be date $date \
         result $res moves $moves]
 }
 # The name of White in the game picked for `color` among rows of g's arguments.
@@ -657,26 +663,6 @@ checkEq "an unknown date is an old one" \
     [picked w {A 2600 B 2600 ????.??.?? 1-0 40} {C 2500 D 2500 2020.01.01 1-0 40}] C
 checkEq "a game over in the opening shows nothing" \
     [picked w {A 2600 B 2600 2020.01.01 1-0 12} {C 2500 D 2500 2020.01.01 1-0 40}] C
-set long {C 2600 D 2600 2020.01.01 1-0 40 "Norway Chess 13th" Stavanger}
-foreach {event site} {
-    "Wch Blitz op" Doha
-    "Titled Tuesday intern op 27th Oct" "Chess.com INT"
-    "British Rapidplay" Peterborough
-    "Amber-blindfold 17th" Nice
-    "Beijing Sportaccord rap" Beijing
-    "Hourly Bullet Arena" https://lichess.org/abcdefgh
-    "Live Chess" Chess.com
-    "PRO League Stage" "Playchess.com INT"
-} {
-    checkEq "a long game is preferred to one of $event" \
-        [picked w [list A 2700 B 2700 2020.01.01 1-0 40 $event $site] $long] C
-}
-checkEq "... while a name that only looks like it is no fast game" \
-    [picked w [list A 2610 B 2610 2020.01.01 1-0 40 "Trappes op" Minsk] $long] A
-foreach {faster slower} {Bullet Blitz Blitz Rapid} {
-    checkEq "$slower is preferred to $faster" \
-        [picked w [list A 2650 B 2650 2020.01.01 1-0 40 $faster] [list C 2600 D 2600 2020.01.01 1-0 40 $slower]] C
-}
 checkEq "the model game's text" [::obuilder::modelText [g Carlsen 2837 So 2745 2025.03.01 1-0 75]] \
     "Carlsen 2837 - So 2745, 2025 1-0 (75)"
 checkEq "... without Elo" [::obuilder::modelText [g X 0 Y "" 2025.??.?? 1/2-1/2 0]] "X - Y, 2025 1/2-1/2"
@@ -782,16 +768,20 @@ checkEq "no answer from the service: the build ends, and says so" \
 reset
 row all {} {{e4 1000 400 300 300}}
 row all e4 {{e5 600 200 200 200} {X 300 100 100 100} {Y 100 40 20 40}}
-row current e4 {{e5 100 40 20 40} {Y 98 38 20 40} {X 2 1 0 1}}
+row current e4 {{e5 200 80 40 80} {Y 200 80 40 80}}
 set over {pCutoff 0.15 minGames 5 minGamesMine 5 maxLines 10 cloudEval 0}
 set r [build $over]
 checkEq "the current games decide which replies enter" [kidsSan $r e4] {e5 Y}
-check "... and their p" {[near [dict get [nodeAt $r {e4 Y}] p] 0.49]}
-checkEq "fewer than shareGames do not" [kidsSan [build [dict merge $over {shareGames 201}]] e4] {e5 X}
+check "... and their p, with all the games as 50 more" \
+    {[near [dict get [nodeAt $r {e4 Y}] p] [expr {(200 + 50 * 0.1) / 450}]]}
+row current e4 {{Y 2 1 0 1}}
+checkEq "a couple of them only corrects the whole database" [kidsSan [build $over] e4] {e5 X}
+row current e4 {{Y 10 4 2 4}}
+checkEq "... and a dozen can bring in what is catching on" [kidsSan [build $over] e4] {e5 X Y}
 unset DB(current,e4)
 checkEq "without current games all of them count" [kidsSan [build $over] e4] {e5 X}
 # Below the threshold the line goes on with the reply played most now.
-row current e4 {{Y 60 20 20 20} {e5 40 10 20 10}}
+row current e4 {{Y 600 200 200 200} {e5 400 100 200 100}}
 checkEq "the line goes on with today's main reply" \
     [kidsSan [build [dict merge $over {pCutoff 0.7}]] e4] Y
 
@@ -819,6 +809,11 @@ set r [build $cover]
 checkEq "a trap enters below the threshold" [kidsSan $r e4] {e5 c5 X}
 checkEq "a trap is marked" [critComment $r] {Tricky: its players score 200 Elo above their rating}
 checkEq "the trap's answer is my best scoring move" [kidsSan $r {e4 X}] Nf3
+row all e4 {{e5 600 200 200 200} {c5 300 100 100 100} {X 50 10 10 30 "" 2600} {Y 45 10 10 25 "" 2600} {Z 40 10 10 20 "" 2600}}
+foreach m {Y Z} { set DB(all,e4\ $m) $DB(all,e4\ X) }
+unset DB(current,e4)
+checkEq "at most critPerNode of them at a position, the likeliest" [kidsSan [build $cover] e4] {e5 c5 X Y}
+checkEq "... and maxCriticals in the file" [kidsSan [build [dict merge $cover {maxCriticals 1}]] e4] {e5 c5 X}
 checkEq "a critical line is short" [kidsSan $r {e4 X Nf3}] {}
 set r [build [dict merge $cover {criticals 0}]]
 checkEq "critical replies can be turned off" [kidsSan $r e4] {e5 c5}

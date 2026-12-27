@@ -4896,8 +4896,7 @@ set helpText(I,OpeningBuilder) {<h1>Costruttore di aperture</h1>
   <li>Le posizioni più probabili crescono per prime, così il tetto delle
   <b>linee massime</b> taglia le linee più rare.</li>
   <li>Ogni linea finisce con una tua mossa e, dove c'è, con una <b>partita
-  modello</b> vinta dal tuo colore: recente, tra giocatori forti e non a tempo
-  veloce, per quanto dice il database.</li>
+  modello</b> vinta dal tuo colore: recente e tra giocatori forti.</li>
   <li>Un ordine di mosse che arriva a una posizione già nel file si ferma
   con un commento come <b>-> 7.Bb2 Nc6</b>, la linea a cui si unisce.</li>
   </ul>
@@ -4908,16 +4907,17 @@ set helpText(I,OpeningBuilder) {<h1>Costruttore di aperture</h1>
   Enciclopedico; riempie i campi Avanzate e non sceglie le tue mosse) e lo
   <b>stile</b> delle tue mosse. Il database di riferimento è quello di una
   <a Tree>finestra Albero</a> aperta, se c'è: tutte le mosse e le percentuali
-  vengono dalle sue partite. Il <b>libro</b> è facoltativo. I libri .ctg di
-  ChessBase dicono quali mosse sono buone o cattive (<b>Strumenti: Converti CTG
-  in OBR</b>); senza, decidono le partite e la cloud eval, mentre un Polyglot
-  .bin dice solo quanto gioca ogni mossa.
+  vengono dalle sue partite. Il <b>libro</b> migliore è un .ctg di
+  ChessBase, che dice anche quali mosse sono buone o cattive (<b>Strumenti:
+  Converti CTG in OBR</b>). Se non ne hai, il dialogo propone Elo2400.bin,
+  incluso nel programma: dove il database non ha partite, una linea finisce con
+  quello che ha scelto chi supera 2400.
   </p>
   <p>
   L'<b>Elo medio dei tuoi avversari</b> dice contro chi ti prepari: scrivi la media
   che ti aspetti, in un torneo o nel tuo ultimo anno. Le risposte
-  vengono dalle partite recenti di avversari entro 200 punti da quell'Elo, o
-  da tutte le partite in una posizione che ne ha meno di 100 così.
+  vengono dalle partite recenti di avversari entro 200 punti da quell'Elo;
+  meno sono, più conta tutto il database.
   Una mossa scelta solo dai più deboli entra nel file se li incontri, e
   resta fuori se non li incontri. Le tue mosse vengono da chi ha almeno
   quell'Elo; <b>Elo minimo per le mie mosse</b> (Avanzate) ne fissa un altro.
@@ -4926,9 +4926,9 @@ set helpText(I,OpeningBuilder) {<h1>Costruttore di aperture</h1>
   <p>
   <b>Scrivi quanto spesso si gioca ogni risposta</b> aggiunge un commento
   dove l'avversario ha più di una risposta nel file, come
-  <i>Nf6 52%, Bc5 43% (52919 partite)</i>. Dove contano solo le partite recenti
-  dei tuoi avversari dice <i>partite recenti, Elo 2000-2400</i>. I numeri sono
-  quelli del giorno in cui costruisci il file. Toglilo per una notazione più
+  <i>Nf6 52%, Bc5 43% (52919 partite)</i>. I numeri sono quelli della
+  <a Tree>finestra Albero</a> il giorno in cui costruisci il file; la prima
+  risposta è quella che oggi i tuoi avversari giocano più probabilmente. Toglilo per una notazione più
   pulita.
   </p>
   <p>

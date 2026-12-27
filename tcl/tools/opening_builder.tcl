@@ -429,7 +429,7 @@ proc ::obuilder::tree::line {path n} {
 
 # Candidates for the model game of the node at `path`: the MODEL_GAMES
 # strongest wins of my side and as many draws (highest average Elo, then the
-# most recent), as dicts {white welo black belo date event site result moves}.
+# most recent), as dicts {white welo black belo date result moves}.
 proc ::obuilder::tree::model {path} {
     variable S
     variable MODEL_GAMES
@@ -447,12 +447,12 @@ proc ::obuilder::tree::model {path} {
                 set rows [sc_base gameslist $S(base) 0 $MODEL_GAMES $tmp R-d-]
             }
             foreach {id info deleted} $rows {
-                lassign $info gnum result moves white welo black belo date event round site
+                lassign $info gnum result moves white welo black belo date
                 # The list writes a draw "=-=".
                 if {$result eq "=-="} { set result 1/2-1/2 }
                 lappend out [dict create white $white welo [string trim $welo ()] \
                     black $black belo [string trim $belo ()] date $date \
-                    event $event site $site result $result moves $moves]
+                    result $result moves $moves]
             }
         } err opts]
         sc_filter release $S(base) $tmp
