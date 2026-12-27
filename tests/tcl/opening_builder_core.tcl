@@ -381,7 +381,7 @@ set out [written [build [dict merge $over {replyStats 0}]]]
 checkEq "without the option the notation is clean" [string first "\{" $out] -1
 row current e4 {{e5 40 10 10 20} {c5 160 50 50 60}}
 check "today's likeliest reply is the main line, and its share the Tree's" \
-    {[string first "e4 \{c5 40%, e5 60% (1000 games)\} c5" [written [build $over]]] >= 0}
+    {[string first "e4 \{c5 40% (recently ahead of e5), e5 60% (1000 games)\} c5" [written [build $over]]] >= 0}
 
 # Two roads into PP: A x B y (p 0.26) and B y A x (p 0.432). The second is
 # more probable, so the build develops PP there, inside a variation; the

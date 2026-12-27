@@ -557,7 +557,7 @@ translate I ObuilderEvalDown {Lichess non ha risposto: il file è stato costruit
 translate I ObuilderEvalMove {cloud eval}
 translate I ObuilderReplyStats {Scrivi quanto spesso si gioca ogni risposta}
 translate I ObuilderReplyStatsHelp {Solo dove l'avversario ha più di una risposta, per esempio: 3.Bc4 {Nf6 52%, Bc5 43% (52919 partite)}}
-translate I ObuilderReplyStatsTip {Un commento prima delle risposte fa vedere a colpo d'occhio quanto spesso si gioca ciascuna. I numeri sono quelli di tutto il database il giorno della costruzione, come nella finestra Albero; l'ordine è quello delle linee, prima le risposte oggi più probabili dai tuoi avversari (vedi il loro Elo). Toglilo per una notazione più pulita, per esempio se il file finirà in una maschera.}
+translate I ObuilderReplyStatsTip {Un commento prima delle risposte fa vedere a colpo d'occhio quanto spesso si gioca ciascuna. I numeri sono quelli di tutto il database il giorno della costruzione, come nella finestra Albero; l'ordine è quello delle linee, prima le risposte oggi più probabili dai tuoi avversari (vedi il loro Elo): una che ne ha superata un'altra più giocata in passato dice "di recente davanti a" quella. Toglilo per una notazione più pulita, per esempio se il file finirà in una maschera.}
 translate I ObuilderAdvanced {Avanzate}
 translate I ObuilderOpt_pCutoff {Soglia di probabilità}
 translate I ObuilderOptHelp_pCutoff {Una risposta avversaria entra solo se la posizione si raggiunge in almeno questa quota di partite dalla posizione di partenza. Più bassa = file più grande.}
@@ -617,6 +617,7 @@ translate I ObuilderMoved {La scacchiera è cambiata durante la costruzione: all
 translate I ObuilderSummary {Ora nella partita: %s linee, %s mosse, profondità %s semimosse}
 translate I ObuilderFromStart {Dalla posizione iniziale}
 translate I ObuilderGames {%s partite}
+translate I ObuilderAhead {di recente davanti a %s}
 # Woodpecker Method trainer (tcl/tools/woodpecker_ui.tcl)
 translate I WoodpeckerTitle {Metodo del Picchio}
 translate I WoodpeckerColName {Set}

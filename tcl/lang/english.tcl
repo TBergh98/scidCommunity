@@ -589,7 +589,7 @@ translate E ObuilderEvalDown {Lichess did not answer: the file was built without
 translate E ObuilderEvalMove {cloud evaluation}
 translate E ObuilderReplyStats {Write how often each reply is played}
 translate E ObuilderReplyStatsHelp {Only where the opponent has more than one reply, for example: 3.Bc4 {Nf6 52%, Bc5 43% (52919 games)}}
-translate E ObuilderReplyStatsTip {A comment before the replies tells you at a glance how often each is played. The numbers are those of the whole database on the day of the build, as in the Tree window; the order is that of the lines, first the replies most likely today from your opponents (see their Elo). Turn it off for a cleaner notation, for example if the file will go into a mask.}
+translate E ObuilderReplyStatsTip {A comment before the replies tells you at a glance how often each is played. The numbers are those of the whole database on the day of the build, as in the Tree window; the order is that of the lines, first the replies most likely today from your opponents (see their Elo): one that has overtaken a reply played more in the past says "recently ahead of" it. Turn it off for a cleaner notation, for example if the file will go into a mask.}
 translate E ObuilderAdvanced {Advanced}
 translate E ObuilderOpt_pCutoff {Probability threshold}
 translate E ObuilderOptHelp_pCutoff {An opponent's reply is included only if at least this share of the games from the starting position reaches it. Lower = bigger file.}
@@ -649,6 +649,7 @@ translate E ObuilderMoved {The board changed during the build: nothing was added
 translate E ObuilderSummary {Now in the game: %s lines, %s moves, %s half-moves deep}
 translate E ObuilderFromStart {From the starting position}
 translate E ObuilderGames {%s games}
+translate E ObuilderAhead {recently ahead of %s}
 # Woodpecker Method trainer (tcl/tools/woodpecker_ui.tcl)
 translate E WoodpeckerTitle {Woodpecker Method}
 translate E WoodpeckerColName {Set}

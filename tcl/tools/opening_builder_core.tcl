@@ -111,6 +111,7 @@ namespace eval ::obuilder {
     # the caller's labels, else this English one.
     variable SAY {
         games {%s games}
+        ahead {recently ahead of %s}
         critTrap {Tricky: its players score %s Elo above their rating}
         critNatural {Tricky: the natural %s scores %s%%, %s %s%%}
         critOnly {Tricky: only %s holds}
@@ -1496,18 +1497,28 @@ proc ::obuilder::pct {x} { return [format %.0f [expr {100.0 * $x}]] }
 
 # The replies in the file at an opponent node where they branch, with their
 # shares among all the games: "Nf6 52%, Bc5 43% (52919 games)". They are listed
-# as the lines are, the likeliest today first. "" at the other nodes.
+# as the lines are, the likeliest today first; one listed before a reply with a
+# higher share says so, "c5 40% (recently ahead of e5), e5 60%". "" at the
+# other nodes.
 proc ::obuilder::replyText {nodes id params labels} {
     set n [dict get $nodes $id]
     if {[dict get $n stm] eq [dict get $params color]} { return "" }
-    set row {}
+    set shown {}
     foreach k [sortedKids $nodes $id] {
         set san [dict get [dict get $nodes $k] san]
         set q [dict get [dict get $n shares] $san]
-        set share [expr {$q < 0.01 ? [format %.1f [expr {100.0 * $q}]] : [pct $q]}]
-        lappend row "$san $share%"
+        lappend shown $san [expr {$q < 0.01 ? [format %.1f [expr {100.0 * $q}]] : [pct $q]}]
     }
-    if {[llength $row] < 2} { return "" }
+    if {[llength $shown] < 4} { return "" }
+    set row {}
+    while {[llength $shown]} {
+        set shown [lassign $shown san share]
+        set passed {}
+        foreach {other higher} $shown { if {$higher > $share} { lappend passed $other } }
+        set text "$san $share%"
+        if {[llength $passed]} { append text " ([said [list say ahead [join $passed {, }]] $labels])" }
+        lappend row $text
+    }
     return "[join $row {, }] ([said [list say games [dict get $n counted]] $labels])"
 }
 

@@ -425,7 +425,7 @@ proc ::obuilder::ui::run {} {
     if {$opt(base) ni [sc_base list]} { set opt(base) [defaultBase] }
     set params [params]
     set base $opt(base)
-    set labels [dict create games [tr ObuilderGames] book [tr ObuilderBookMove] \
+    set labels [dict create games [tr ObuilderGames] ahead [tr ObuilderAhead] book [tr ObuilderBookMove] \
         eval [tr ObuilderEvalMove] critTrap [tr ObuilderCritTrap] \
         critNatural [tr ObuilderCritNatural] critOnly [tr ObuilderCritOnly] \
         critError [tr ObuilderCritError] refMain [tr ObuilderRefMain] refBest [tr ObuilderRefBest] refOtb [tr ObuilderRefOtb] \

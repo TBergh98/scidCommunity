@@ -487,7 +487,8 @@ from there, in another style, and the user promotes what they prefer.
   the level): where the opponent has more than one reply in the file, the
   comment after my move lists them, `4. c3 {Nxe4 37%, Bc5 30% (764 games)}`, in
   the order of the lines: their shares among all the games at the position, the
-  Tree window's ("Which games count"). The
+  Tree window's ("Which games count"). A reply listed before one with a higher
+  share says why, `c5 40% (recently ahead of e5), e5 60%`. The
   Club file of the Italian has 10 such comments. They are a snapshot of the day
   of the build.
 - **Model game** (`modelGames`, on by default) at the end of every line, from

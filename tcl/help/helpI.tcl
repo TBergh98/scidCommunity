@@ -4928,7 +4928,9 @@ set helpText(I,OpeningBuilder) {<h1>Costruttore di aperture</h1>
   dove l'avversario ha più di una risposta nel file, come
   <i>Nf6 52%, Bc5 43% (52919 partite)</i>. I numeri sono quelli della
   <a Tree>finestra Albero</a> il giorno in cui costruisci il file; la prima
-  risposta è quella che oggi i tuoi avversari giocano più probabilmente. Toglilo per una notazione più
+  risposta è quella che oggi i tuoi avversari giocano più probabilmente, e una
+  che ne ha superata un'altra più giocata in passato dice <i>di recente davanti
+  a</i> quella. Toglilo per una notazione più
   pulita.
   </p>
   <p>

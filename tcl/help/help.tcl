@@ -6505,7 +6505,8 @@ set helpText(OpeningBuilder) {<h1>Opening Builder</h1>
   opponent has more than one reply in the file, such as
   <i>Nf6 52%, Bc5 43% (52919 games)</i>. The numbers are those of the
   <a Tree>Tree window</a> on the day the file is built; the first reply is the
-  one your opponents are most likely to play today. Turn it off for a cleaner notation.
+  one your opponents are most likely to play today, and one that has overtaken
+  a reply played more in the past says <i>recently ahead of</i> it. Turn it off for a cleaner notation.
   </p>
   <p>
   Each field in
