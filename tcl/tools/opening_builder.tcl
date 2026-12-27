@@ -303,15 +303,15 @@ proc ::obuilder::tree::atPath {path script} {
 }
 
 # Narrows filter f, already holding the parent's games, to the games that
-# reach the position at `path`.
+# reach the position at `path`. The search is given the position and not run
+# inside atPath: its progress bar pumps events.
 proc ::obuilder::tree::searchPosition {f path} {
     variable S
     if {![llength $path]} {
         sc_filter reset $S(base) $f full
     }
-    atPath $path {
-        sc_filter search $S(base) $f board Exact 0 0 -filter AND
-    }
+    set fen [atPath $path { sc_pos fen }]
+    sc_filter search $S(base) $f board Exact 0 0 $fen -filter AND
 }
 
 # The filter of the node at `path`, from the nearest ancestor held.

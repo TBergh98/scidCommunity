@@ -280,6 +280,22 @@ sc_game new
 check "the skeleton imports" [expr {![catch { sc_game import [dict get $res pgn] } err]}] [expr {[info exists err] ? $err : ""}]
 checkEq "its Event tag" [sc_game tags get Event] "White/Main lines/Tournament"
 
+# A search pumps events while it runs, and a window may borrow the game then.
+sc_game new
+sc_move addSan e4
+set borrowed 0
+proc progressCallBack {done args} {
+    if {$done eq "init"} { return 1 }
+    incr ::borrowed
+    sc_game push copyfast
+    sc_game pop
+    return 1
+}
+::obuilder::tree::run $b $p
+rename progressCallBack {}
+check "the searches let events run" [expr {$borrowed > 0}] $borrowed
+checkEq "the game survives a window that borrows it" [sc_game moves] "1.e4"
+
 # Cancel from the progress callback.
 sc_game new
 set res [::obuilder::tree::run $b $p {} {apply {{d} { return 0 }}}]
