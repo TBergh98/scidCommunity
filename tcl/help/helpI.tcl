@@ -4875,10 +4875,11 @@ set helpText(I,Metadata) {<h1>Metadati del centro di Dublino</h1>
 set helpTitle(I,OpeningBuilder) "Costruttore di aperture"
 set helpText(I,OpeningBuilder) {<h1>Costruttore di aperture</h1>
   <p>
-  <b>Strumenti: Costruttore di aperture</b> costruisce dalla posizione
-  sulla scacchiera le linee essenziali di un repertorio, in una partita
-  con varianti, sul modello degli Opening survey di ChessBase. Aprilo
-  sulla posizione in cui la tua apertura comincia a ramificarsi.
+  <b>Strumenti: Costruttore di aperture</b> aggiunge alla partita aperta,
+  dalla posizione sulla scacchiera, le linee essenziali di un repertorio,
+  sul modello degli Opening survey di ChessBase. Usalo sulla posizione in
+  cui la tua apertura comincia a ramificarsi, in una partita nuova o in una
+  che ha già delle mosse.
   </p>
   <h3>Come si scelgono le linee</h3>
   <ul>
@@ -4917,7 +4918,7 @@ set helpText(I,OpeningBuilder) {<h1>Costruttore di aperture</h1>
   <b>Scrivi quanto spesso si gioca ogni risposta</b> aggiunge un commento
   dove l'avversario ha più di una risposta nel file, come
   <i>Nf6 52%, Bc5 43% (52919 partite)</i>. I numeri sono quelli del giorno
-  in cui costruisci il file, cioè la data della partita. Toglilo per una notazione più pulita.
+  in cui costruisci il file. Toglilo per una notazione più pulita.
   </p>
   <p>
   Ogni campo delle
@@ -4925,10 +4926,13 @@ set helpText(I,OpeningBuilder) {<h1>Costruttore di aperture</h1>
   uno compare "Personalizzato".
   </p>
   <p>
-  A file costruito, <b>Apri come nuova partita</b> lo mette nella
-  <a Clipbase>Clipbase</a>, <b>Copia PGN</b> lo copia negli appunti e
-  <b>Salva PGN</b> lo scrive in un file. Dalla Clipbase può riempire una
-  <a TreeMasks>maschera dell'Albero</a>.
+  <b>Costruisci</b> scrive le linee dalla posizione sulla scacchiera, nella
+  linea principale o in una variante. Non guarda le mosse che la partita ha
+  dopo: quelle restano, le mosse uguali non si ripetono e quelle diverse
+  diventano varianti. <b>Modifica: Annulla</b> toglie l'intera costruzione. Se
+  una mossa scelta per te non ti piace, gioca la tua e costruisci di nuovo da
+  lì, magari con un altro stile; poi promuovi la variante che preferisci.
+  Salva la partita come al solito.
   </p>
   <p>
   La <b>cloud eval di Lichess</b> (attiva di default) invia le posizioni

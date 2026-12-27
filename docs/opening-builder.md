@@ -1,11 +1,11 @@
 # Opening Builder
 
 **Tools > Opening Builder** builds, from the board position, the skeleton of a
-repertoire: one PGN game with variations holding the lines worth studying.
+repertoire: the lines worth studying, added to the open game there.
 It is modelled on ChessBase's *opening surveys*, and its presets are tuned on
 real surveys.
 
-Code: `tcl/tools/opening_builder_core.tcl` (pure Tcl: expansion, PGN),
+Code: `tcl/tools/opening_builder_core.tcl` (pure Tcl: expansion, writing),
 `tcl/tools/opening_builder.tcl` (the database provider),
 `tcl/tools/opening_builder_ui.tcl` (the dialog). Tests:
 `tests/tcl/opening_builder_core.tcl` (synthetic positions) and
@@ -426,23 +426,35 @@ file from 441 to 406 moves and leaves the medians as they are (7, 5 and 5).
 
 ## Output
 
-- Tags: `Event "White/Main lines/Tournament"` (colour / style / level),
-  `White` the opening's name at the root (ECO book), `Black` the moves to the
-  root, `Annotator "Opening Builder"`, `Result "*"`. The moves from the start
-  to the root are included; a game that starts from a set-up position gets
-  `SetUp` and `FEN`.
-- The main line is the most probable; variations follow in order of their
+The lines go into the open game at the board position, in its main line or in
+a variation, as if they were entered by hand (`::obuilder::tree::writeGame`).
+So a choice of the builder can be answered with another move and built again
+from there, in another style, and the user promotes what they prefer.
+
+- **The build does not look at the moves after the position.** The same
+  position and options give the same lines in an empty game and in a full
+  one; the game matters only when they are written.
+- A move the game has is followed; at the end of a line the line goes on;
+  anywhere else the move becomes a variation. Nothing is removed, moved or
+  promoted. Comments go after those of the game, unless it has them already;
+  symbols go only on moves without any.
+- The whole build is one change for Undo. A cancelled one writes nothing. The
+  position on the board does not change, and saving the game is the user's.
+- Not `sc_game merge`: where a line transposes into a position the game has
+  elsewhere, it may add the moves there instead of where the user is.
+- A game without `White`, `Black` and `Event` gets `Event "White/Main
+  lines/Tournament"` (colour / style / level), `White` the opening's name at
+  the root (ECO book), `Black` the moves to the root, the `Date` and, if it has
+  no other tags, `Annotator "Opening Builder"`.
+- The most probable reply is written first, then the others in order of their
   share at the position.
 - **Shares of the replies** (`replyStats`, on by default, a checkbox beside
   the level): where the opponent has more than one reply in the file, the
   comment after my move lists them, `3. Bc4 {Nf6 53%, Bc5 42% (27984 games)}`:
   the share at the position and the current games there ("Which games
   count"). The Club file of the Italian has 10 such comments. They are a
-  snapshot of the day in the `Date` tag.
+  snapshot of the day of the build.
 - **Model game** (`modelGames`, on by default) at the end of every line: the
   strongest game of the line's last node with a result good for my side -
   a win, else a draw, never a loss. Strongest is the highest average Elo,
   then the most recent. Written "Carlsen 2837 - So 2745, 2025 1-0 (75)".
-- **Open as new game** (in the Clipbase), **Copy PGN**, **Save PGN**. A
-  game opened in the Clipbase can fill a Tree mask with
-  `::tree::mask::fillWithGame`.

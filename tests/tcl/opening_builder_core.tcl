@@ -2,7 +2,7 @@
 # Copyright (C) 2026 Tommaso Bergamasco
 # SPDX-License-Identifier: GPL-2.0-or-later
 #
-# Opening Builder core: expansion, cutoffs, transpositions, PGN.
+# Opening Builder core: expansion, cutoffs, transpositions, the moves written.
 #
 #   tclsh tests/tcl/opening_builder_core.tcl
 #
@@ -328,33 +328,31 @@ set DB(all,d4\ Nf6\ c4\ e6) {{d5 150 0 0 0} {b6 50 0 0 0}}
 set r [build {color b pCutoff 0.15 minGames 5 minGamesMine 5}]
 checkEq "one road only: b6 (0.12) does not" [kidsSan $r {d4 Nf6 c4 e6}] d5
 
-# ------------------------------------------------------------------- PGN ----
+# --------------------------------------------------------------- writing ----
+# What ::obuilder::write sends to its sink, on one line: the moves, "<" for
+# each step back, {comments} and $nags.
+proc written {result {labels {}}} {
+    set ::sent {}
+    ::obuilder::write $result {apply {{op {arg ""}} {
+        lappend ::sent [switch -- $op {
+            move { set arg }
+            back { string cat < }
+            nag { string cat \$ $arg }
+            comment { string cat \{ $arg \} }
+        }]
+    }}} $labels
+    return [join $::sent " "]
+}
 reset
 row all {} {{e4 900 0 0 0}}
 row all e4 {{e5 600 360 120 120} {c5 400 0 0 0}}
 row all {e4 e5} {{Nf3 500 0 0 0}}
 row all {e4 c5} {{Nf3 300 0 0 0}}
 set r [build {pCutoff 0.1 minGames 5 minGamesMine 5 replyStats 0}]
-set pgn [::obuilder::pgn $r {opening "King's pawn" subtitle "Test" date 2026.12.19}]
-check "the Event tag reads colour/style/level" {[string match {*\[Event "White/Main lines/Tournament"\]*} $pgn]}
-check "the White tag carries the opening" {[string match {*\[White "King's pawn"\]*} $pgn]}
-check "the annotator" {[string match {*\[Annotator "Opening Builder"\]*} $pgn]}
-check "a standard start has no FEN tag" {![string match {*FEN*} $pgn]}
-set body [string trim [lindex [split [string map [list "\n\n" \x01] $pgn] \x01] 1]]
-checkEq "movetext: main line, then the variation" $body \
-    {1. e4 e5 ( 1... c5 2. Nf3 ) 2. Nf3 *}
-
-set pgn [::obuilder::pgn $r {prefix {d3 d6} startFen "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1"}]
-check "a start position gives SetUp and FEN" {[string match {*\[SetUp "1"\]*\[FEN "*} $pgn]}
-
-# A root after moves: the prefix is numbered from the start.
-set fen "R b - - 0 2"
-reset
-set DB(all,) {{e5 100 0 0 0}}
-set r [::obuilder::build prov [::obuilder::params tournament {color b pCutoff 0.1 minGames 5 minGamesMine 5 maxPly 1}] $fen 100]
-set pgn [::obuilder::pgn $r {prefix {e4 c6 d4}}]
-set body [string trim [lindex [split [string map [list "\n\n" \x01] $pgn] \x01] 1]]
-checkEq "the prefix comes first, numbered" $body {1. e4 c6 2. d4 e5 *}
+checkEq "the most probable line is written first, then its sibling" [written $r] \
+    {e4 e5 Nf3 < < c5 Nf3 < < <}
+checkEq "the Event tag reads colour/style/level" \
+    [::obuilder::eventTag [dict get $r params]] {White/Main lines/Tournament}
 
 # Statistic comments.
 reset
@@ -365,15 +363,15 @@ row all {e4 e5} {{Nf3 600 0 0 0}}
 row all {e4 e5 Nf3} {{Nc6 500 0 0 0}}
 set over {pCutoff 0.1 minGames 5 minGamesMine 5 maxPly 4 bayesK 0 cloudEval 0}
 set r [build $over]
-set pgn [string map {"\n" " "} [::obuilder::pgn $r {date 2026.12.23} {games partite}]]
+set out [written $r {games partite}]
 check "the shares are written where the replies branch, with the current games" \
-    {[string first "1. e4 \{e5 78%, c5 20% (200 partite)\} 1... e5" $pgn] >= 0}
-checkEq "... only there" [regexp -all {%} $pgn] 2
-set pgn [::obuilder::pgn [build [dict merge $over {replyStats 0}]] {date 2026.12.23}]
-checkEq "without the option the notation is clean" [string first "\{" $pgn] -1
+    {[string first "e4 \{e5 78%, c5 20% (200 partite)\} e5" $out] >= 0}
+checkEq "... only there" [regexp -all {%} $out] 2
+set out [written [build [dict merge $over {replyStats 0}]]]
+checkEq "without the option the notation is clean" [string first "\{" $out] -1
 unset DB(current,e4)
 check "without current games the shares rest on all of them" \
-    {[string first "(1000 games)" [::obuilder::pgn [build $over] {}]] >= 0}
+    {[string first "(1000 games)" [written [build $over]]] >= 0}
 
 # Two roads into PP: A x B y (p 0.26) and B y A x (p 0.432). The second is
 # more probable, so the build develops PP there, inside a variation; the
@@ -422,9 +420,9 @@ row all {c4 e6} [list [list d4 200 0 0 0 $X]]
 set DB(all,d4\ Nf6\ c4\ e6) {{Nc3 150 0 0 0}}
 set DB(all,d4\ Nf6\ c4\ e6\ Nc3) {{Bb4 100 0 0 0}}
 set r [build {color b pCutoff 0.1 minGames 5 minGamesMine 5}]
-set pgn [::obuilder::pgn $r {}]
+set out [written $r]
 check "the transposition comment shows where the line goes on" \
-    {[string first "d4 \{-> 3.Nc3 Bb4\}" $pgn] >= 0}
+    {[string first "d4 \{-> 3.Nc3 Bb4\}" $out] >= 0}
 
 # ---------------------------------------------------------------- styles ----
 # A real position, so that the material along a line can be counted.
@@ -522,18 +520,18 @@ set r [build {style solid pCutoff 0.01 minGames 5 minGamesMine 5 maxPly 1} $R]
 set nodes [dict get $r nodes]
 proc commentAt {r path} {
     set n [nodeAt $r $path]
-    return [::obuilder::nodeComment [dict get $r nodes] [dict get $n id] [dict get $r params] {}]
+    return [join [::obuilder::nodeComments [dict get $r nodes] [dict get $n id] [dict get $r params] {}] "; "]
 }
 checkEq "the style's pick is commented" [commentAt $r Bxc6] {Style: Solid}
 checkEq "the main move is a reference" [kidsSan $r {} ref] Ba4
 checkEq "... with its score and games" [commentAt $r Ba4] {Main lines: 55%, 800 games}
 checkEq "... and it is not grown" [kidsSan $r Ba4] {}
 checkEq "references are not lines" [dict get [::obuilder::summary $r] lines] 1
-check "the PGN shows the reference as a variation" \
-    {[string first "( 4. Ba4 \{Main lines: 55%, 800 games\} )" [::obuilder::pgn $r {}]] >= 0}
+check "the reference is written after it, as a variation" \
+    {[string first "< Ba4 \{Main lines: 55%, 800 games\} <" [written $r]] >= 0}
 set r [build {style solid pCutoff 0.01 minGames 5 minGamesMine 5 maxPly 1} $R]
 check "a translated label is used" \
-    {[string first "\{Solido\}" [::obuilder::pgn $r {} {styled Solido}]] >= 0}
+    {[string first "\{Solido\}" [written $r {styled Solido}]] >= 0}
 
 # The engine's best, when it is neither the pick nor the main move.
 reset
@@ -597,8 +595,8 @@ row all e4 {{e5 600 0 0 0}}
 set DB(book,e4\ e5) {{Nf3 0 green 50} {Bc4 0 green 80} {Qh5 2 red 99}}
 set r [build {pCutoff 0.1 minGames 5 minGamesMine 5 book x.obr}]
 checkEq "the closing move comes from the book: green, then by weight" [kidsSan $r {e4 e5}] Bc4
-set pgn [::obuilder::pgn $r {} {book "book move"}]
-check "... and says so" {[string first "Bc4 \{book move\}" $pgn] >= 0}
+set out [written $r {book "book move"}]
+check "... and says so" {[string first "Bc4 \{book move\}" $out] >= 0}
 set r [build {pCutoff 0.1 minGames 5 minGamesMine 5}]
 checkEq "without a book the line ends on the reply" [kidsSan $r {e4 e5}] {}
 
@@ -627,10 +625,10 @@ row all e4 {{e5 600 0 0 0}}
 row all {e4 e5} {{Nf3 500 0 0 0}}
 set DB(model,e4\ e5\ Nf3) [list [g Kasparov 2800 Karpov 2750 1990.01.01 1-0 41]]
 set r [build {pCutoff 0.1 minGames 5 minGamesMine 5}]
-set pgn [::obuilder::pgn $r {}]
-check "the model game closes the line" {[string first "Nf3 \{Kasparov 2800 - Karpov 2750, 1990 1-0 (41)\}" $pgn] >= 0}
+set out [written $r]
+check "the model game closes the line" {[string first "Nf3 \{Kasparov 2800 - Karpov 2750, 1990 1-0 (41)\}" $out] >= 0}
 set r [build {pCutoff 0.1 minGames 5 minGamesMine 5 modelGames 0}]
-check "... unless switched off" {[string first Kasparov [::obuilder::pgn $r {}]] < 0}
+check "... unless switched off" {[string first Kasparov [written $r]] < 0}
 
 # ------------------------------------------------------- cloud evaluation ----
 set p [::obuilder::params tournament]
@@ -680,9 +678,9 @@ set ::DB(play,g1f3) [list Nf3 [fenOf {e4 e5 Nf3}]]
 set ::DB(eval,[::obuilder::fenKey [fenOf {e4 e5 Nf3}]]) {{b8c6 -60}}
 set r [build {pCutoff 0.1 minGames 5 minGamesMine 5}]
 checkEq "the closing move comes from the evaluation" [kidsSan $r {e4 e5}] Nf3
-set pgn [::obuilder::pgn $r {} {eval "engine"}]
+set out [written $r {eval "engine"}]
 check "... marked, with the line's evaluation NAG (+0.6 for White: \$14)" \
-    {[string first "Nf3 \$14 \{engine\}" $pgn] >= 0}
+    {[string first "Nf3 \$14 \{engine\}" $out] >= 0}
 check "every leaf was prefetched before the NAGs were read" \
     {[lsearch $::evalLog "prefetch [::obuilder::fenKey [fenOf {e4 e5 Nf3}]]"] >= 0}
 set evalLog {}
@@ -730,8 +728,8 @@ set cover {pCutoff 0.1 minGames 5 minGamesMine 5 maxLines 10 criticals 1 cloudEv
 proc critComment {r} {
     set n [nodeAt $r {e4 X}]
     if {$n eq ""} { return <none> }
-    return [::obuilder::nodeComment [dict get $r nodes] [dict get $n id] [dict get $r params] \
-        {}]
+    return [join [::obuilder::nodeComments [dict get $r nodes] [dict get $n id] [dict get $r params] \
+        {}] "; "]
 }
 
 critBase {X 50 10 10 30 {} 1700 1500}

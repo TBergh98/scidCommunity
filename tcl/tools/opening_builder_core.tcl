@@ -1429,7 +1429,7 @@ proc ::obuilder::takeOver {id from} {
     }
 }
 
-# ------------------------------------------------------------------ PGN ----
+# --------------------------------------------------------------- writing ----
 
 # The kids of a node in the order they are written: the largest share at the
 # node first. Not by p, which in a developed position also holds what the
@@ -1449,13 +1449,6 @@ proc ::obuilder::moveNo {fen} {
     set no [lindex $f 5]
     if {![string is integer -strict $no]} { set no 1 }
     return [list $no [lindex $f 1]]
-}
-
-proc ::obuilder::sanWithNo {fen san needNo} {
-    lassign [moveNo $fen] no side
-    if {$side eq "w"} { return "$no. $san" }
-    if {$needNo} { return "$no... $san" }
-    return $san
 }
 
 # Up to `plies` moves of a node's main line, numbered, for the comment of a
@@ -1510,9 +1503,9 @@ proc ::obuilder::said {c labels} {
     return [format $fmt {*}[lrange $c 2 end]]
 }
 
-# The comment written after a node's move. `labels` translates its words
-# (games, book, eval) and the {say ...} formats.
-proc ::obuilder::nodeComment {nodes id params labels} {
+# The comments written after a node's move, a list. `labels` translates their
+# words (games, book, eval) and the {say ...} formats.
+proc ::obuilder::nodeComments {nodes id params labels} {
     set n [dict get $nodes $id]
     set parts {}
     if {[dict get $n kind] eq "transpos"} {
@@ -1532,35 +1525,30 @@ proc ::obuilder::nodeComment {nodes id params labels} {
         if {[dict exists $labels $c]} { set c [dict get $labels $c] }
         lappend parts $c
     }
-    return [join $parts "; "]
+    return $parts
 }
 
-proc ::obuilder::moveText {nodes id needNo params labels} {
-    set n [dict get $nodes $id]
-    set parentFen [dict get [dict get $nodes [dict get $n parent]] fen]
-    set out [sanWithNo $parentFen [dict get $n san] $needNo]
-    foreach nag [dict get $n nags] { append out " \$$nag" }
-    set c [nodeComment $nodes $id $params $labels]
-    if {$c ne ""} { append out " \{$c\}" }
-    return [list $out [expr {$c ne ""}]]
+# Writes a result of ::obuilder::build into a game, from the position the
+# build started at, as if its moves were entered by hand: the most probable
+# line first, its siblings as variations. `sink` is a command prefix:
+#   move <san>     go to the position after this move, adding what is missing
+#   back           return to the position before the last move still open
+#   nag <n>        annotate the move just reached
+#   comment <text> one comment of that move
+# `labels` translates the comments (see nodeComments).
+proc ::obuilder::write {result sink {labels {}}} {
+    set nodes [dict get $result nodes]
+    writeNode $nodes 0 [dict get $result params] $sink $labels
 }
 
-# The movetext below node `id`: the main kid, its siblings as variations,
-# then the main kid's own continuation.
-proc ::obuilder::lineText {nodes id needNo params labels} {
-    set kids [sortedKids $nodes $id]
-    if {![llength $kids]} { return "" }
-    set main [lindex $kids 0]
-    lassign [moveText $nodes $main $needNo $params $labels] out commented
-    foreach alt [lrange $kids 1 end] {
-        lassign [moveText $nodes $alt 1 $params $labels] t c
-        set rest [lineText $nodes $alt $c $params $labels]
-        append out " ( " [string trim "$t $rest"] " )"
+proc ::obuilder::writeNode {nodes id params sink labels} {
+    foreach nag [dict get [dict get $nodes $id] nags] { {*}$sink nag $nag }
+    foreach c [nodeComments $nodes $id $params $labels] { {*}$sink comment $c }
+    foreach k [sortedKids $nodes $id] {
+        {*}$sink move [dict get [dict get $nodes $k] san]
+        writeNode $nodes $k $params $sink $labels
+        {*}$sink back
     }
-    set needNo [expr {$commented || [llength $kids] > 1}]
-    set rest [lineText $nodes $main $needNo $params $labels]
-    if {$rest ne ""} { append out " " $rest }
-    return $out
 }
 
 proc ::obuilder::eventTag {params} {
@@ -1572,86 +1560,6 @@ proc ::obuilder::eventTag {params} {
     set style [dict get $params style]
     if {[dict exists $STYLE_NAMES $style]} { set style [dict get $STYLE_NAMES $style] }
     return "$color/$style/$level"
-}
-
-proc ::obuilder::tagValue {v} {
-    return [string map {\\ \\\\ \" \\\"} $v]
-}
-
-# The skeleton as one PGN game.
-#   result  what ::obuilder::build returned
-#   info    dict: opening (White tag), subtitle (Black tag), startFen (the
-#           position the prefix starts from, "" for the standard start),
-#           prefix (SAN moves from startFen to the root), date
-#   labels  translations for the comments (see nodeComment)
-proc ::obuilder::pgn {result info {labels {}}} {
-    set nodes [dict get $result nodes]
-    set params [dict get $result params]
-    set get {{key {def ""}} {
-        upvar 1 info info
-        if {[dict exists $info $key]} { return [dict get $info $key] }
-        return $def
-    }}
-    set tags [list \
-        Event [eventTag $params] Site "" Date [apply $get date ????.??.??] \
-        Round "" White [apply $get opening "?"] Black [apply $get subtitle "?"] \
-        Result "*" Annotator "Opening Builder"]
-    set startFen [apply $get startFen]
-    if {$startFen ne ""} { lappend tags SetUp 1 FEN $startFen }
-    set out ""
-    foreach {k v} $tags { append out "\[$k \"[tagValue $v]\"\]\n" }
-    append out "\n"
-    set body {}
-    set prefix [apply $get prefix]
-    set fen [dict get [dict get $nodes 0] fen]
-    set needNo 1
-    if {[llength $prefix]} {
-        # The prefix is numbered from the start position, which the caller
-        # knows; only the root's FEN is known here, so count back from it.
-        lassign [moveNo $fen] no side
-        set plies [llength $prefix]
-        set ply0 [expr {($no - 1) * 2 + ($side eq "b") - $plies}]
-        set i 0
-        foreach san $prefix {
-            set ply [expr {$ply0 + $i}]
-            set n [expr {$ply / 2 + 1}]
-            if {$ply % 2 == 0} {
-                lappend body "$n. $san"
-            } elseif {$i == 0} {
-                lappend body "$n... $san"
-            } else {
-                lappend body $san
-            }
-            incr i
-        }
-        set needNo 0
-    }
-    set rootComment [nodeComment $nodes 0 $params $labels]
-    if {$rootComment ne ""} { lappend body "\{$rootComment\}" ; set needNo 1 }
-    set tree [lineText $nodes 0 $needNo $params $labels]
-    if {$tree ne ""} { lappend body $tree }
-    lappend body "*"
-    append out [wrap [join $body " "] 79] "\n"
-    return $out
-}
-
-# Wraps movetext at spaces, never inside a comment's word.
-proc ::obuilder::wrap {text width} {
-    set out {}
-    set line ""
-    foreach w [split $text " "] {
-        if {$w eq ""} continue
-        if {$line eq ""} {
-            set line $w
-        } elseif {[string length $line] + 1 + [string length $w] > $width} {
-            lappend out $line
-            set line $w
-        } else {
-            append line " " $w
-        }
-    }
-    if {$line ne ""} { lappend out $line }
-    return [join $out "\n"]
 }
 
 # Counts of a result, for the dialog's summary and the comparison scripts:

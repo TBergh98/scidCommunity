@@ -478,33 +478,75 @@ proc ::obuilder::tree::provider {op args} {
 }
 
 # Builds a skeleton from the board position of the current game on
-# database `base`. Returns the core's result with the PGN added (key pgn).
+# database `base` and returns the core's result. Of the game it reads that
+# position alone, not the moves after it, and it does not change it.
 #   params   the core's parameters
-#   info     extra header fields for ::obuilder::pgn (opening, subtitle),
-#            and labels, its translations for the comments
 #   progress command prefix called with the core's progress dict; returns 0
 #            to cancel
-proc ::obuilder::tree::run {base params {info {}} {progress ""}} {
+proc ::obuilder::tree::run {base params {progress ""}} {
     variable progressCmd
     set rootFen [sc_pos fen]
-    set prefix [sc_game moves nonumbers]
-    set startFen ""
-    set uci [sc_game UCI_currentPos]
-    if {[regexp {^position fen (.*?)(?: moves.*)?$} $uci -> sf]} { set startFen $sf }
     set progressCmd $progress
     set code [catch {
         begin $base $rootFen $params
-        set res [::obuilder::build ::obuilder::tree::provider $params $rootFen [count {}]]
-        dict set info prefix $prefix
-        dict set info startFen $startFen
-        if {![dict exists $info date]} {
-            dict set info date [clock format [clock seconds] -format %Y.%m.%d]
-        }
-        set labels [expr {[dict exists $info labels] ? [dict get $info labels] : {}}]
-        dict set res pgn [::obuilder::pgn $res $info $labels]
-        set res
+        ::obuilder::build ::obuilder::tree::provider $params $rootFen [count {}]
     } res opts]
     finish
     set progressCmd ""
     return -options $opts $res
+}
+
+# --------------------------------------------------------- the open game ----
+
+# Adds a result of `run` to the current game, at the position it was built
+# from, which stays the current one. Moves and comments the game has are
+# kept and not repeated; nothing is removed, moved or promoted.
+# Not "sc_game merge": where a line transposes, that may add the moves at
+# another place of the game that has the position.
+proc ::obuilder::tree::writeGame {result {labels {}}} {
+    variable inVar {}
+    ::obuilder::write $result ::obuilder::tree::sink $labels
+}
+
+# The sink of ::obuilder::write. `inVar` holds, for each move still open,
+# whether it is the first of a variation.
+proc ::obuilder::tree::sink {op {arg ""}} {
+    variable inVar
+    switch -- $op {
+        move {
+            set uci [sc_game SANtoUCI $arg]
+            set var 0
+            if {[sc_pos isAt vend]} {
+                sc_move addSan $arg
+            } elseif {[sc_game info nextMoveUCI] eq $uci} {
+                sc_move forward
+            } else {
+                set var 1
+                set i [lsearch -exact [sc_var list UCI] $uci]
+                if {$i >= 0} {
+                    sc_var moveInto $i
+                } else {
+                    sc_var create
+                    sc_move addSan $arg
+                }
+            }
+            lappend inVar $var
+        }
+        back {
+            sc_move back
+            if {[lindex $inVar end]} { sc_var exit }
+            set inVar [lrange $inVar 0 end-1]
+        }
+        nag {
+            # A move with symbols keeps those it has: a second evaluation
+            # would replace the user's.
+            if {[sc_pos getNags] eq "0"} { sc_pos addNag "\$$arg" }
+        }
+        comment {
+            set old [sc_pos getComment]
+            if {[string first $arg $old] >= 0} { return }
+            if {$old ne ""} { set arg "$old; $arg" }
+            sc_pos setComment $arg
+        }
+    }
 }

@@ -3,8 +3,8 @@
 #
 # opening_builder_app.tcl -- the Opening Builder against a real database: a
 # small base generated here, the tree provider's filters and counts, the
-# theory set, a transposition the database really has, and the PGN read back
-# into a game. It needs the sc_* commands, so it runs inside the built
+# theory set, a transposition the database really has, and the lines written
+# into the open game. It needs the sc_* commands, so it runs inside the built
 # application:
 #
 #   xvfb-run -a scidCommunity tests/tcl/opening_builder_app.tcl
@@ -26,8 +26,23 @@ proc checkEq {label got want} {
 
 set root [file normalize [file join [file dirname [info script]] .. ..]]
 foreach f {utils/chessboard.tcl tools/move_labels.tcl tools/lichess_eval.tcl tools/review_cloud.tcl
-           windows/book.tcl tools/opening_builder_core.tcl tools/opening_builder.tcl} {
+           windows/book.tcl tools/opening_builder_core.tcl tools/opening_builder.tcl
+           tools/opening_builder_ui.tcl} {
     source -encoding utf-8 [file join $root tcl $f]
+}
+
+# The movetext of the current game, on one line.
+proc body {} {
+    set pgn [string map {"\n\n" \x01} [sc_game pgn -comments 1 -variations 1 -tags 1 -width 10000]]
+    return [string trim [string map {"\n" " "} [lindex [split $pgn \x01] 1]]]
+}
+# The current game after a result is written into it. The game is put back.
+proc bodyWith {res} {
+    sc_game undoPoint
+    ::obuilder::tree::writeGame $res
+    set text [body]
+    sc_game undo
+    return $text
 }
 
 set tmp [file join [expr {[info exists ::env(TEMP)] ? $::env(TEMP) : "/tmp"}] obuilder_app_[pid]]
@@ -219,8 +234,8 @@ set ::obuilder::tree::evDown 0
 # The build with the evaluation on: the line ends get an evaluation NAG.
 set p [::obuilder::params tournament {color w theoryElo 2300 pCutoff 0.1 minGames 2 minGamesMine 2 maxPly 3}]
 set res [::obuilder::tree::run $b $p]
-set body [string map {"\n" " "} [dict get $res pgn]]
-check "a line ends with the evaluation's NAG (+0.6 for White)" [string match {*2. Nf3 $14 *} $body] $body
+set body [bodyWith $res]
+check "a line ends with the evaluation's NAG (+0.6 for White)" [string match {*2.Nf3 $14 *} $body] $body
 
 # Offline: the build still ends, says so, and stops asking.
 set ::cloudMode offline
@@ -238,24 +253,22 @@ array unset ::obuilder::tree::EV
 puts "build"
 # The rest runs without the cloud evaluation (it was checked above).
 set p [::obuilder::params tournament {color w theoryElo 2300 pCutoff 0.1 minGames 2 minGamesMine 2 cloudEval 0 replyStats 0}]
-set res [::obuilder::tree::run $b $p {opening Test}]
+sc_game new
+set res [::obuilder::tree::run $b $p]
 checkEq "the build ends" [dict get $res status] done
-set pgnOut [dict get $res pgn]
-set body [string map {"\n" " "} [string trim [lindex [split [string map [list "\n\n" \x01] $pgnOut] \x01] 1]]]
-checkEq "the skeleton" $body \
-    {1. e4 e5 ( 1... c5 2. Nf3 d6 3. d4 cxd4 ) 2. Nf3 Nc6 3. Bb5 a6 {W9 2500 - B9 2400, 2024 1-0 (3)} *}
+check "the build leaves the user's game untouched" [expr {[sc_game moves] eq "" && ![sc_game altered]}]
+checkEq "the skeleton" [bodyWith $res] \
+    {1.e4 e5 ( 1...c5 2.Nf3 d6 3.d4 cxd4 ) 2.Nf3 Nc6 3.Bb5 a6 {W9 2500 - B9 2400, 2024 1-0 (3)} *}
 # 1...e6 (2 of 23 games, p 0.087) stays under the cutoff; 1...a6 under
 # minGames. Only the main line has a model game: 3...cxd4 was a Black win.
-check "the user's game is untouched" [expr {[sc_game moves] eq "" && ![sc_game altered]}]
 
 # The transposition: with 1.Nf3 as White's second choice (p 0.5, built
 # before 1.e4 c5 at p 0.26), 1.Nf3 c5 2.e4 reaches the position of 1.e4 c5
 # 2.Nf3. It was built first, but the main move's line develops it.
 set p [::obuilder::params tournament {color w theoryElo 2300 pCutoff 0.1 minGames 2 minGamesMine 2 myAlternatives 1 altFactor 0.5 cloudEval 0 replyStats 0}]
 set res [::obuilder::tree::run $b $p]
-set body [string trim [lindex [split [string map [list "\n\n" \x01] [dict get $res pgn]] \x01] 1]]
-set body [string map {"\n" " "} $body]
-check "the second road is marked as a transposition" [string match {*( 1. Nf3 c5 2. e4 \{-> 2...d6 3.d4 cxd4\} )*1... c5 2. Nf3 d6*} $body] $body
+set body [bodyWith $res]
+check "the second road is marked as a transposition" [string match {*( 1.Nf3 c5 2.e4 \{-> 2...d6 3.d4 cxd4\} )*1...c5 2.Nf3 d6*} $body] $body
 
 # Sharp prefers Bb5 (10 decisive games) to Bc4 (4 draws) anyway; Solid finds
 # no exchange within the look-ahead and says it fell back.
@@ -263,22 +276,114 @@ set p [::obuilder::params tournament {color w theoryElo 2300 pCutoff 0.1 minGame
 set res [::obuilder::tree::run $b $p]
 check "a style that finds nothing leaves a note" [expr {[llength [dict get $res notes]] == 1}] [dict get $res notes]
 
-# A root after moves: the prefix is written and the search starts there.
+# A root after moves: the search starts there and the moves go on from it.
 sc_move addSan e4
 sc_move addSan e5
 set p [::obuilder::params tournament {color w theoryElo 2300 pCutoff 0.1 minGames 2 minGamesMine 2 cloudEval 0 replyStats 0}]
 set res [::obuilder::tree::run $b $p]
-set body [string trim [lindex [split [string map [list "\n\n" \x01] [dict get $res pgn]] \x01] 1]]
-checkEq "the prefix, then the tree from the root" $body {1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 {W9 2500 - B9 2400, 2024 1-0 (3)} *}
+checkEq "the tree goes on from the root" [bodyWith $res] {1.e4 e5 2.Nf3 Nc6 3.Bb5 a6 {W9 2500 - B9 2400, 2024 1-0 (3)} *}
 # The model game: of the ten 1-0 games after 3.Bb5 a6 (all 2500 - 2400, same
 # year), the most recent date wins the tie: W9 played on 2024.01.09.
 set rootP [dict get [dict get [dict get $res nodes] 0] games]
 checkEq "the root counts only the games that reach it" $rootP 14
 
-# The PGN reads back as a game.
+# ----------------------------------------------------------- the open game --
+puts "the open game"
+# The dialog's part that writes, on the real game commands; only what
+# redraws the windows is left out.
+namespace eval ::notify { proc PosChanged {args} {} }
+proc updateMainGame {} {}
+proc tr {key} { return $key }
+proc undoFeature {action} {
+    if {$action eq "save"} { sc_game undoPoint } else { sc_game undo }
+}
+proc place {} { return [list [sc_game moves] [sc_var level] [sc_pos fen]] }
+proc startGame {pgn} {
+    sc_game new
+    sc_game import $pgn
+    sc_move start
+}
+set line {W9 2500 - B9 2400, 2024 1-0 (3)}
+set p [::obuilder::params tournament {color w theoryElo 2300 pCutoff 0.1 minGames 2 minGamesMine 2 cloudEval 0 replyStats 0}]
+
+# In a variation the user played: 2.d4 is the choice, the build goes below it.
+startGame "\[White \"Me\"\]\n\n1.e4 e5 (1...c5 2.Nc3 \$1 {Mine} Nc6) 2.Bc4 Nf6 *"
+sc_move forward 1
+sc_var moveInto 0
+set at [place]
+set before [body]
+set res [::obuilder::tree::run $b $p]
+check "it is written" [::obuilder::ui::addToGame $res {}]
+checkEq "in a variation, its moves become variations of what is there" [body] \
+    {1.e4 e5 ( 1...c5 2.Nc3 $1 {Mine} ( 2.Nf3 d6 3.d4 cxd4 ) 2...Nc6 ) 2.Bc4 Nf6 *}
+checkEq "the current position stays" [place] $at
+checkEq "a game with a header keeps it" [list [sc_game tags get White] [sc_game tags get Event]] {Me {}}
+set after [body]
+::obuilder::ui::addToGame $res {}
+checkEq "a second time adds nothing" [body] $after
+sc_game undo
+sc_game undo
+checkEq "one Undo takes a build back" [body] $before
+sc_game redo
+checkEq "... and Redo gives it back" [body] $after
+
+# The build does not look at the moves after the position.
+startGame "1.e4 e5 (1...a6 2.a3) 2.Bc4 (2.f4 exf4) 2...Nf6 *"
+set full [::obuilder::tree::run $b $p]
 sc_game new
-check "the skeleton imports" [expr {![catch { sc_game import [dict get $res pgn] } err]}] [expr {[info exists err] ? $err : ""}]
-checkEq "its Event tag" [sc_game tags get Event] "White/Main lines/Tournament"
+checkEq "a full game and an empty one give the same build" $full [::obuilder::tree::run $b $p]
+
+# Known moves are followed, also into a variation, and keep their notes.
+startGame "1.d4 (1.e4 \$6 {My note} e5 2.Nf3) 1...d5 *"
+::obuilder::tree::writeGame $full
+checkEq "the moves there are followed, the missing ones added" [body] \
+    "1.d4 ( 1.e4 \$6 {My note} 1...e5 ( 1...c5 2.Nf3 d6 3.d4 cxd4 ) 2.Nf3 Nc6 3.Bb5 a6 {$line} ) 1...d5 *"
+# A comment goes after the user's, a symbol only where there is none.
+startGame "1.e4 {My note} e5 \$2 *"
+sc_move forward 2
+foreach {op arg} {comment Theirs nag 14 comment Theirs} { ::obuilder::tree::sink $op $arg }
+sc_move back
+::obuilder::tree::sink comment Theirs
+::obuilder::tree::sink nag 14
+checkEq "notes and symbols of the user stay" [body] {1.e4 $14 {My note; Theirs} 1...e5 $2 {Theirs} *}
+
+# A line that transposes into the game is still written where it was built.
+startGame "1.e4 (1.Nf3 c5) 1...c5 2.Nf3 d6 *"
+sc_var moveInto 0
+sc_move forward 1
+::obuilder::tree::writeGame [::obuilder::tree::run $b $p]
+checkEq "a line that transposes stays where it was built" [body] \
+    {1.e4 ( 1.Nf3 c5 2.e4 d6 3.d4 cxd4 {W23 2400 - B23 2400, 2022 1-0 (3)} ) 1...c5 2.Nf3 d6 *}
+
+# A game that starts from a set-up position.
+sc_game new
+sc_game startBoard "rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2"
+set res [::obuilder::tree::run $b $p]
+::obuilder::tree::writeGame $res
+checkEq "a set-up position" [body] "2.Nf3 Nc6 3.Bb5 a6 {$line} *"
+
+# A game without a header gets the build's.
+sc_game new
+sc_move addSan e4
+::obuilder::ui::addToGame [::obuilder::tree::run $b $p] {}
+checkEq "a game without a header is named" [list [sc_game tags get Event] [sc_game tags get Black] \
+    [sc_game tags get Extra]] [list "White/Main lines/Tournament" "1.e4" "Annotator \"Opening Builder\"\n"]
+sc_game undo
+checkEq "... and Undo takes that back too" [sc_game tags get Event] ""
+
+# A build that cannot be written leaves the game as it was.
+sc_game new
+sc_move addSan e4
+set res [::obuilder::tree::run $b $p]
+set before [body]
+proc tk_messageBox {args} { set ::shown $args }
+rename ::obuilder::ui::nameGame nameGame_real
+proc ::obuilder::ui::nameGame {params} { error "no room" }
+checkEq "an error is reported" [::obuilder::ui::addToGame $res {}] 0
+check "... in a message" [string match "*no room*" $::shown] $::shown
+checkEq "... and nothing stays in the game" [body] $before
+rename ::obuilder::ui::nameGame {}
+rename nameGame_real ::obuilder::ui::nameGame
 
 # A search pumps events while it runs, and a window may borrow the game then.
 sc_game new
@@ -298,7 +403,7 @@ checkEq "the game survives a window that borrows it" [sc_game moves] "1.e4"
 
 # Cancel from the progress callback.
 sc_game new
-set res [::obuilder::tree::run $b $p {} {apply {{d} { return 0 }}}]
+set res [::obuilder::tree::run $b $p {apply {{d} { return 0 }}}]
 checkEq "cancel" [dict get $res status] cancelled
 check "nothing is left held after cancel" [expr {![::obuilder::tree::isOpen]}]
 

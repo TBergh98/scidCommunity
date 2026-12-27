@@ -134,7 +134,7 @@ jobs:
       #
       # tests/tcl/opening_builder_core.tcl
       #   Opening Builder: the probability cutoff, best-first expansion under the
-      #   line cap, transpositions and the PGN of the skeleton.
+      #   line cap, transpositions and the order the moves are written in.
       #
       # tests/tcl/repetition_alert.tcl
       #   Repetition presentation: off/banner/dialog must not change the count,
@@ -738,7 +738,8 @@ jobs:
       # tests/tcl/opening_builder_app.tcl
       #   Opening Builder's tree provider on a generated base: node filters that
       #   shrink down the line, the theory and recent sets, a transposition the
-      #   base really has, and the user's game left as it was.
+      #   base really has, and the lines added to the open game: what is there
+      #   stays, nothing is repeated, and one Undo takes them back.
       #
       # tests/tcl/game_push_pop.tcl
       #   sc_game push/pop is how a pass writes a game the reader is not looking

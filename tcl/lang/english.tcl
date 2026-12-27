@@ -256,7 +256,7 @@ menuText E ToolsEngineTournament "Engine tournament"  0 {Start a tournament betw
 menuText E ToolsTimeAnalysis "Time Analysis" 0 {Show clock time graph for the current game}
 menuText E ToolsBookTuning "Book tuning" 0 {Book tuning}
 menuText E ToolsCtgConvert "Convert CTG to OBR..." 0 {Convert a ChessBase CTG book to an OpenBook Rich (.obr) book}
-menuText E ToolsOpeningBuilder "Opening Builder..." 0 {Build a repertoire skeleton from the board position: the lines to study, as one game with variations}
+menuText E ToolsOpeningBuilder "Opening Builder..." 0 {Add to the open game, from the board position, the repertoire lines to study}
 menuText E ToolsRapidAnnotate "Annotate from score graph" 0 {Write the engine score graph's evaluations and annotations into the current game (Ctrl+Shift+A)}
 menuText E ToolsDownloadTWIC "Download TWIC Games" 0 {Download the latest The Week In Chess (TWIC) games}
 menuText E ToolsConnectHardware "Connect Hardware..." 8 {How to connect an electronic chess board (e-board)}
@@ -534,7 +534,7 @@ translate E LichessPuzzlesGame {Game}
 translate E LichessPuzzlesNoNew {No new puzzles found for these settings.\n\nTry changing the theme, difficulty, or puzzle color.}
 # Opening Builder (tcl/tools/opening_builder_ui.tcl)
 translate E ObuilderTitle {Opening Builder}
-translate E ObuilderIntro {Builds the essential lines to study from the board position, as one game with variations: your moves are the ones strong players choose, the opponent's replies are the ones you are likely to meet.}
+translate E ObuilderIntro {Adds to the open game, from the board position, the essential lines to study: your moves are the ones strong players choose, the opponent's replies are the ones you are likely to meet. The moves already in the game stay.}
 translate E ObuilderRepertoire {Repertoire}
 translate E ObuilderLevel {Coverage}
 translate E ObuilderLevelTip {How many of the opponent's replies the file covers. It does not choose your moves: Your opponents' average Elo and the style do. Quick prep: a few lines to look over before a game. Club: the replies met most often. Tournament: a file to study and play from. Encyclopedic: the rare replies too. Each choice fills in the Advanced fields.}
@@ -640,13 +640,11 @@ translate E ObuilderRefMain {Main lines: %s%%, %s games}
 translate E ObuilderRefBest {Engine's best: %s, %s ahead of the next move at depth %s}
 translate E ObuilderRefOtb {Best over the board: scores %s%% more than the players' ratings predict, compared with the other moves (%s games)}
 translate E ObuilderBuild {Build}
-translate E ObuilderOpenGame {Open as new game}
-translate E ObuilderCopyPgn {Copy PGN}
-translate E ObuilderSavePgn {Save PGN...}
 translate E ObuilderSearching {Searching the database...}
 translate E ObuilderProgress {Positions: %s, lines: %s}
-translate E ObuilderCancelled {Cancelled}
-translate E ObuilderSummary {%s lines, %s moves, %s half-moves deep}
+translate E ObuilderCancelled {Cancelled: nothing was added to the game}
+translate E ObuilderMoved {The board changed during the build: nothing was added to the game}
+translate E ObuilderSummary {Now in the game: %s lines, %s moves, %s half-moves deep}
 translate E ObuilderFromStart {From the starting position}
 translate E ObuilderGames {games}
 # Woodpecker Method trainer (tcl/tools/woodpecker_ui.tcl)

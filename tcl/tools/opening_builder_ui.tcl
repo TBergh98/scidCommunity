@@ -5,8 +5,8 @@
 ### Colour, level and style on top; the database, the book (and the cloud
 ### evaluation) beside them; every parameter of the core in a closed
 ### Advanced box, each with a line of explanation and a tooltip. The build
-### runs ::obuilder::tree::run on the board position; the result can be
-### opened as a game in the Clipbase, copied or saved as PGN.
+### runs ::obuilder::tree::run on the board position and adds the lines to
+### the open game there, as one change for Undo.
 
 namespace eval ::obuilder::ui {
     variable W .obuilderWin
@@ -25,7 +25,6 @@ namespace eval ::obuilder::ui {
         trendYears int modelGames bool
         extendMain bool extendFloor real
     }
-    variable result ""
     variable frac 0.0
     # Set while a preset writes the fields, so the traces do not take that
     # for a change by hand.
@@ -196,17 +195,14 @@ proc ::obuilder::ui::build {} {
     }
     grid $a -row $row -column 0 -columnspan 3 -sticky we -pady {8 0}
 
-    # Bottom: the result and what to do with it.
+    # Bottom: what the build added to the game.
     ttk::label $b.summary -textvariable ::obuilder::ui::summaryText
     ttk::button $b.build -text [tr ObuilderBuild] -command ::obuilder::ui::run
-    ttk::button $b.open -text [tr ObuilderOpenGame] -command ::obuilder::ui::openGame -state disabled
-    ttk::button $b.copy -text [tr ObuilderCopyPgn] -command ::obuilder::ui::copyPgn -state disabled
-    ttk::button $b.save -text [tr ObuilderSavePgn] -command ::obuilder::ui::savePgn -state disabled
     ttk::button $b.help -text [tr Help] -command {helpWindow OpeningBuilder}
     ttk::button $b.close -text [tr Close] -command [list destroy $W]
-    grid $b.summary -row 0 -column 0 -columnspan 6 -sticky w -pady {0 6}
-    grid $b.build $b.open $b.copy $b.save x $b.help $b.close -row 1 -padx 2
-    grid columnconfigure $b 4 -weight 1
+    grid $b.summary -row 0 -column 0 -columnspan 4 -sticky w -pady {0 6}
+    grid $b.build x $b.help $b.close -row 1 -padx 2
+    grid columnconfigure $b 1 -weight 1
     grid columnconfigure $f 1 -weight 1
 
     trace add variable ::obuilder::ui::opt(custom) write ::obuilder::ui::showCustom
@@ -398,7 +394,6 @@ proc ::obuilder::ui::progress {d} {
 proc ::obuilder::ui::run {} {
     variable W
     variable opt
-    variable result
     variable frac
     if {$opt(base) ni [sc_base list]} {
         set opt(base) [defaultBase]
@@ -406,18 +401,16 @@ proc ::obuilder::ui::run {} {
     }
     set params [params]
     set base $opt(base)
-    set moves [sc_game moves]
-    set info [dict create opening [openingName] \
-        subtitle [expr {$moves eq "" ? [tr ObuilderFromStart] : $moves}] \
-        labels [dict create games [tr ObuilderGames] book [tr ObuilderBookMove] \
-            eval [tr ObuilderEvalMove] critTrap [tr ObuilderCritTrap] \
-            critNatural [tr ObuilderCritNatural] critOnly [tr ObuilderCritOnly] \
-            critError [tr ObuilderCritError] refMain [tr ObuilderRefMain] refBest [tr ObuilderRefBest] refOtb [tr ObuilderRefOtb] \
-            styled [format [tr ObuilderStyled] [tr ObuilderStyle_$opt(style)]]]]
+    set labels [dict create games [tr ObuilderGames] book [tr ObuilderBookMove] \
+        eval [tr ObuilderEvalMove] critTrap [tr ObuilderCritTrap] \
+        critNatural [tr ObuilderCritNatural] critOnly [tr ObuilderCritOnly] \
+        critError [tr ObuilderCritError] refMain [tr ObuilderRefMain] refBest [tr ObuilderRefBest] refOtb [tr ObuilderRefOtb] \
+        styled [format [tr ObuilderStyled] [tr ObuilderStyle_$opt(style)]]]
+    set place [list [sc_base current] [sc_game number] [sc_pos fen]]
     set frac 0.0
     progressWindow [tr ObuilderTitle] [tr ObuilderSearching] [tr Cancel]
     set code [catch {
-        ::obuilder::tree::run $base $params $info ::obuilder::ui::progress
+        ::obuilder::tree::run $base $params ::obuilder::ui::progress
     } res opts]
     closeProgressWindow true
     if {$code} {
@@ -428,14 +421,57 @@ proc ::obuilder::ui::run {} {
         tk_messageBox -parent $W -icon error -type ok -title [tr ObuilderTitle] -message $res
         return
     }
-    set result $res
+    if {[dict get $res status] eq "cancelled"} {
+        set ::obuilder::ui::summaryText [tr ObuilderCancelled]
+        return
+    }
+    # An online opponent or an autoplay can change the board meanwhile.
+    if {$place ne [list [sc_base current] [sc_game number] [sc_pos fen]]} {
+        set ::obuilder::ui::summaryText [tr ObuilderMoved]
+        return
+    }
     set s [::obuilder::summary $res]
+    if {[dict get $s nodes] && ![addToGame $res $labels]} { return }
     set text [format [tr ObuilderSummary] [dict get $s lines] [dict get $s nodes] [dict get $s depth]]
-    if {[dict get $res status] eq "cancelled"} { append text " \u2014 " [tr ObuilderCancelled] }
     foreach note [resultNotes $res] { append text "\n" $note }
     set ::obuilder::ui::summaryText $text
-    set state [expr {[dict get $s nodes] ? "normal" : "disabled"}]
-    foreach b {open copy save} { $W.bottom.$b configure -state $state }
+}
+
+# Adds the lines to the open game, as one change for Undo. Returns 0, with
+# the game as it was, if they could not be written.
+proc ::obuilder::ui::addToGame {res labels} {
+    variable W
+    undoFeature save
+    if {[catch {
+        ::obuilder::tree::writeGame $res $labels
+        nameGame [dict get $res params]
+    } err]} {
+        undoFeature undo
+        tk_messageBox -parent $W -icon error -type ok -title [tr ObuilderTitle] -message $err
+        return 0
+    }
+    updateMainGame
+    ::notify::PosChanged -pgn
+    return 1
+}
+
+# Gives a game without players and event the build's header: what the file is,
+# the opening and the moves to the position.
+proc ::obuilder::ui::nameGame {params} {
+    foreach tag {White Black Event} {
+        if {[sc_game tags get $tag] ni {"" "?"}} { return }
+    }
+    # Not with expr, which takes "1.e4" for a number.
+    set moves [sc_game moves]
+    if {$moves eq ""} { set moves [tr ObuilderFromStart] }
+    set name [openingName]
+    if {$name eq ""} { set name "?" }
+    sc_game tags set -event [::obuilder::eventTag $params] \
+        -white $name -black $moves \
+        -date [clock format [clock seconds] -format %Y.%m.%d]
+    if {[sc_game tags get Extra] eq ""} {
+        sc_game tags set -extra [list {Annotator "Opening Builder"}]
+    }
 }
 
 # Lines shown under the summary (a style that fell back, a source that did
@@ -448,50 +484,4 @@ proc ::obuilder::ui::resultNotes {res} {
         }
     }
     return $out
-}
-
-proc ::obuilder::ui::openGame {} {
-    variable result
-    if {$result eq ""} { return }
-    ::file::SwitchToBase $::clipbase_db
-    if {[::game::Clear] eq "cancel"} { return }
-    if {[catch {
-        sc_game import [dict get $result pgn]
-        sc_game save 0 $::clipbase_db
-        sc_game load [sc_base numGames $::clipbase_db]
-    } err]} {
-        tk_messageBox -icon error -type ok -title [tr ObuilderTitle] -message $err
-        return
-    }
-    ::notify::GameChanged
-    ::notify::DatabaseModified $::clipbase_db
-}
-
-proc ::obuilder::ui::copyPgn {} {
-    variable result
-    if {$result eq ""} { return }
-    ::utils::setClipboardText [dict get $result pgn]
-}
-
-# Writes the PGN to a temporary file next to the target and renames it over
-# the target, so a failed write never leaves half a file there.
-proc ::obuilder::ui::savePgn {} {
-    variable W
-    variable result
-    if {$result eq ""} { return }
-    set file [tk_getSaveFile -parent $W -title [tr ObuilderSavePgn] \
-        -defaultextension .pgn -filetypes {{PGN {.pgn}} {All {*}}}]
-    if {$file eq ""} { return }
-    set tmp "$file.tmp[pid][clock clicks]"
-    if {[catch {
-        set fd [::open $tmp {WRONLY CREAT EXCL}]
-        fconfigure $fd -encoding utf-8
-        puts -nonewline $fd [dict get $result pgn]
-        ::close $fd
-        file rename -force $tmp $file
-    } err]} {
-        catch { ::close $fd }
-        catch { file delete $tmp }
-        tk_messageBox -parent $W -icon error -type ok -title [tr ObuilderTitle] -message $err
-    }
 }

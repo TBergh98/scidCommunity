@@ -221,7 +221,7 @@ menuText I ToolsEngineTournament "Torneo fra motori"  0 {Inizia un torneo fra mo
 menuText I ToolsTimeAnalysis "Analisi del tempo" 0 {Mostra il grafico temporale dell'orologio per il gioco corrente}
 menuText I ToolsBookTuning "Raffina il libro delle aperture" 5 {Raffina il libro delle aperture}
 menuText I ToolsCtgConvert "Converti CTG in OBR..." 0 {Converti un libro ChessBase CTG in un libro OpenBook Rich (.obr).}
-menuText I ToolsOpeningBuilder "Costruttore di aperture..." 0 {Costruisci lo scheletro di un repertorio dalla posizione sulla scacchiera: le linee da studiare, in una partita con varianti}
+menuText I ToolsOpeningBuilder "Costruttore di aperture..." 0 {Aggiunge alla partita aperta, dalla posizione sulla scacchiera, le linee di repertorio da studiare}
 menuText I ToolsRapidAnnotate "Annota dal grafico del punteggio" 0 {Scrivi le valutazioni e le annotazioni del grafico del punteggio del motore nel gioco corrente (Ctrl+Shift+A)}
 menuText I ToolsDownloadTWIC "Scarica partite TWIC" 0 {Scarica le ultime partite The Week In Chess (TWIC)}
 menuText I ToolsConnectHardware "Connetti dispositivo" 0 {Connette un dispositivo esterno}
@@ -502,7 +502,7 @@ translate I LichessPuzzlesGame {Gioco}
 translate I LichessPuzzlesNoNew {Nessun nuovo puzzle trovato per queste impostazioni.\n\nProva a cambiare il tema, la difficoltà o il colore del puzzle.}
 # Opening Builder (tcl/tools/opening_builder_ui.tcl)
 translate I ObuilderTitle {Costruttore di aperture}
-translate I ObuilderIntro {Costruisce dalla posizione sulla scacchiera le linee essenziali da studiare, in una partita con varianti: le tue mosse sono quelle scelte dai giocatori forti, le risposte dell'avversario quelle che è probabile incontrare.}
+translate I ObuilderIntro {Aggiunge alla partita aperta, dalla posizione sulla scacchiera, le linee essenziali da studiare: le tue mosse sono quelle scelte dai giocatori forti, le risposte dell'avversario quelle che è probabile incontrare. Le mosse già nella partita restano.}
 translate I ObuilderRepertoire {Repertorio}
 translate I ObuilderLevel {Copertura}
 translate I ObuilderLevelTip {Quante risposte dell'avversario copre il file. Non sceglie le tue mosse: quello lo fanno l'Elo medio dei tuoi avversari e lo stile. Preparazione lampo: poche linee da ripassare prima della partita. Circolo: le risposte che si incontrano più spesso. Torneo: un file da studiare e giocare. Enciclopedico: anche le risposte rare. Ogni scelta riempie i campi Avanzate.}
@@ -608,13 +608,11 @@ translate I ObuilderRefMain {Linee principali: %s%%, %s partite}
 translate I ObuilderRefBest {Migliore per il motore: %s, %s sopra la seconda mossa a profondità %s}
 translate I ObuilderRefOtb {Migliore alla scacchiera: fa il %s%% di punti in più di quanto prevede l'Elo dei giocatori, rispetto alle altre mosse (%s partite)}
 translate I ObuilderBuild {Costruisci}
-translate I ObuilderOpenGame {Apri come nuova partita}
-translate I ObuilderCopyPgn {Copia PGN}
-translate I ObuilderSavePgn {Salva PGN...}
 translate I ObuilderSearching {Ricerca nel database...}
 translate I ObuilderProgress {Posizioni: %s, linee: %s}
-translate I ObuilderCancelled {Annullato}
-translate I ObuilderSummary {%s linee, %s mosse, profondità %s semimosse}
+translate I ObuilderCancelled {Annullato: alla partita non è stato aggiunto niente}
+translate I ObuilderMoved {La scacchiera è cambiata durante la costruzione: alla partita non è stato aggiunto niente}
+translate I ObuilderSummary {Ora nella partita: %s linee, %s mosse, profondità %s semimosse}
 translate I ObuilderFromStart {Dalla posizione iniziale}
 translate I ObuilderGames {partite}
 # Woodpecker Method trainer (tcl/tools/woodpecker_ui.tcl)

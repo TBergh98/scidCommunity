@@ -6456,10 +6456,10 @@ set helpText(CQL) {<h1>Chess Query Language (CQL)</h1>
 set helpTitle(OpeningBuilder) "Opening Builder"
 set helpText(OpeningBuilder) {<h1>Opening Builder</h1>
   <p>
-  <b>Tools: Opening Builder</b> builds, from the board position, the
-  essential lines of a repertoire as one game with variations, in the
-  spirit of ChessBase's opening surveys. Open it on the position where
-  your opening starts to branch.
+  <b>Tools: Opening Builder</b> adds to the open game, from the board
+  position, the essential lines of a repertoire, in the spirit of
+  ChessBase's opening surveys. Use it on the position where your opening
+  starts to branch, in a new game or in one that has moves already.
   </p>
   <h3>How the lines are chosen</h3>
   <ul>
@@ -6498,7 +6498,7 @@ set helpText(OpeningBuilder) {<h1>Opening Builder</h1>
   <b>Write how often each reply is played</b> adds a comment where the
   opponent has more than one reply in the file, such as
   <i>Nf6 52%, Bc5 43% (52919 games)</i>. The numbers are those of the day
-  the file is built, which is the game's date. Turn it off for a cleaner notation.
+  the file is built. Turn it off for a cleaner notation.
   </p>
   <p>
   Each field in
@@ -6506,10 +6506,13 @@ set helpText(OpeningBuilder) {<h1>Opening Builder</h1>
   shows "Custom".
   </p>
   <p>
-  When the file is built, <b>Open as new game</b> puts it in the
-  <a Clipbase>Clipbase</a>, <b>Copy PGN</b> puts it on the clipboard and
-  <b>Save PGN</b> writes it to a file. From the Clipbase it can fill a
-  <a TreeMasks>Tree mask</a>.
+  <b>Build</b> writes the lines at the board position, in the main line or in
+  a variation. It does not look at the moves the game has after it: those
+  stay, equal moves are not repeated and different ones become variations.
+  <b>Edit: Undo</b> takes the whole build back. If you do not like one of the
+  moves it chose for you, play yours and build again from there, perhaps in
+  another style; then promote the variation you prefer. Save the game as
+  usual.
   </p>
   <p>
   <b>Lichess cloud evaluation</b> (on by default) sends the positions
