@@ -17,19 +17,22 @@ The **root** is the board position; its probability is 1.
 
 - An opponent's reply multiplies the probability by its share among the
   replies: `p(child) = p × share(reply)`. The share is taken among the
-  current games of rated opponents ("Which games count").
+  current games of your opponents where they are enough, else among all the
+  games ("Which games count").
 - My move keeps the probability (`p × 1`): I choose it.
 
 So `p` is the share of games from the root that reach a position, counting
 only the opponent's choices. A reply enters the skeleton when `p(child) ≥
-pCutoff` and it has at least `minGames` games; below that number its share
-is not reliable, which is what stops rare lines.
+pCutoff` and it has at least `minGames` games in the whole database: with
+fewer, a habit cannot be told from chance. The most played reply of a
+position is the exception: it is the line itself, and goes on down to
+`minGamesMine` games.
 
 **The threshold decides where the file branches, not how long a line is**
 (`extendMain`, on by default). Where no reply passes the cutoff, the line
 goes on with the most played reply, with its own lower `p`, while `p ≥
 extendFloor × pCutoff`, until `maxPly` stops it or the reply has fewer than
-`minGames` games; it never branches there. As each
+`minGamesMine` games; it never branches there. As each
 reply lowers `p`, a line that was rare to begin with reaches the floor
 after a few moves and a main line much later, so the space a line takes
 follows its probability; forced moves cost nothing. Without the floor the
@@ -52,20 +55,25 @@ rated 1600 and more. So a low `oppElo` changes my moves little: at 1600 in
 
 **Which games count.** A reply's share is its share among the games of the
 last `trendYears` years whose opponent is rated within `oppSpan` (200)
-points of `oppElo`, the "Your opponents' average Elo" of the dialog, drawn
-towards its share among all the games by `bayesK` imaginary games:
-
-    share = (n + bayesK · share_all) / (N + bayesK)
-
-with `n` of the `N` current games playing the reply. Where current games
-are few, the whole database decides. A big database is half beginners' and
-old games, and counting them alike lets in replies that these opponents
+points of `oppElo`, the "Your opponents' average Elo" of the dialog, where
+there are at least `shareGames` (100) of them at the position; elsewhere it is
+its share among all the games, the one the Tree window shows. The comment that
+lists the shares says which of the two it is. A big database is half beginners'
+and old games, and counting them alike lets in replies that these opponents
 do not play (3...h6 after 1.e4 e5 2.Nf3 Nc6 3.Bc4: 2.5 % of all the games
 of a 12.6-million-game base, 0.2 % of the current ones at 2200) or no longer
 play (4...Qe7 after 3...Bc5 4.c3: 3.0 % and 0.9 %). Against weaker opponents
 the same rule brings them in: 6...Bg4 in the Giuoco Pianissimo reaches `p`
 0.2 % at 2200, 0.6 % at 2000 and 1.5 % at 1800. `minGames` still counts all
-the games. Who the file is for and how big it is are two questions: `oppElo`
+the games.
+
+A few dozen current games are not enough. After 1.e4 e5 2.Nf3 Nc6 3.Bc4 Nf6
+4.c3 the same base has 764 games, 28 of them current at 2200: 20 with 4...Nxe4,
+one with 4...b6. An earlier version drew the current shares towards those of
+all the games by 50 imaginary games: it gave 4...Nxe4 49 % where it is played
+in 37 % of the games, and let in 4...b6, played three times in all.
+
+Who the file is for and how big it is are two questions: `oppElo`
 does not depend on the coverage, which does not choose my moves either.
 
 **Why the average and not the strongest.** Files for 2100, 2400 and 2800 were
@@ -123,13 +131,17 @@ still held: the Tournament file of the Italian takes 399 searches instead of
 
 The bar shows expanded / (expanded + left), where `left` adds up, over the
 open lines, the plies each may still run: 1 + the smallest of ln(games /
-minGames), 4 ln(p / (extendFloor x pCutoff)) and the plies up to maxPly. The
+minGamesMine), 4 ln(p / (extendFloor x pCutoff)) and the plies up to maxPly. The
 progress window works out the expected time from it. On eight builds (three
 openings from move 3-5, 1.e4 and the starting position; Club and Tournament,
 8-53 s) the bar is on average 5 points of 100 away from the time really
 spent; expanded / (expanded + queued), as it was, 24 points: it started near
 40 % and stood at 99 % for the last quarter. From the first moves of a game
 the bar lags at first, since those positions hold millions of games.
+
+With the cloud evaluation the last 30 % of the bar (`evalPart`) is for the
+evaluations of the lines' ends. They are asked for as soon as each line stops,
+while others still grow, so that few are missing when the tree is complete.
 
 ## Styles
 
@@ -201,7 +213,8 @@ says that the positions (FEN) are sent to lichess.org.
 - **Gambits**: refused when the move is worse than `gambitEval` for me.
 - **End of line**: an evaluation NAG for the position the line ends in, on
   the thresholds of the annotation options (`::informant` +=, +/-, +-):
-  `=` `⩲` `±` `+-` and their mirrors.
+  `=` `⩲` `±` `+-` and their mirrors. A line that ends in a transposition has
+  one too: the evaluation belongs to the position, whatever the moves to it.
 - **Closing move** where neither the database nor the book has one: the best
   line's first move, commented "cloud evaluation".
 
@@ -286,8 +299,8 @@ it and does not follow it ("Which games count"); nor does
 | Field | Key | What it does |
 | --- | --- | --- |
 | Probability threshold | `pCutoff` | An opponent's reply is included only if at least this share of the games from the root reaches it. Lower = bigger file. |
-| Minimum games | `minGames` | Below this number of games the percentages are not reliable: the line stops. |
-| Minimum games for my moves | `minGamesMine` | One of my moves is a candidate only if strong players played it at least this many times. |
+| Minimum games | `minGames` | A reply played in fewer games does not enter, unless it is the most played one. |
+| Minimum games for my moves | `minGamesMine` | One of my moves is a candidate only if strong players played it at least this many times. With fewer games a line stops. |
 | Maximum depth | `maxPly` | Half-moves beyond the root. |
 | Maximum lines | `maxLines` | A cap on the number of lines (leaves): the most probable ones stay. |
 | Replies per position | `maxReplies` | How many opponent replies at most for each position. |
@@ -295,21 +308,21 @@ it and does not follow it ("Which games count"); nor does
 | Weight of the alternatives | `altFactor` | See above. |
 | Minimum Elo for my moves | `theoryElo` | My moves are picked from the games of players rated at least this; 0 = `oppElo`, up to 2400. |
 | Recent years | `trendYears` | How many recent years count as current, for the opponent's replies and for the Trending style. |
-| Model games | `modelGames` | Ends every line with the strongest game won by my side (a draw if none was won). |
+| Model games | `modelGames` | Ends every line with a game to learn from, won by my side (a draw if there is no win). |
 | Continue lines | `extendMain` | Below the threshold a line goes on with the most played reply instead of stopping. |
 | How far lines continue | `extendFloor` | A line goes on below the threshold while its `p` is at least this share of the threshold; default 0.5. Higher = shorter lines, the rare ones first; 0 = up to the maximum depth. |
 
 ### Presets
 
-| Coverage | `pCutoff` | `minGames` | `maxPly` | `maxLines` | Basis |
-| --- | --- | --- | --- | --- | --- |
-| Quick prep | 0.1 | 20 | 8 | 3 | tuned on ChessBase Easy surveys |
-| Club | 0.025 | 10 | 16 | 15 | geometric mean of Quick prep and Tournament |
-| Tournament | 0.006 | 3 | 30 | 60 | tuned on hand-enriched repertoire files |
-| Encyclopedic | 0.002 | 3 | 40 | 120 | extrapolated (a third of Tournament) |
+| Coverage | `pCutoff` | `minGames` | `minGamesMine` | `maxPly` | `maxLines` | Basis |
+| --- | --- | --- | --- | --- | --- | --- |
+| Quick prep | 0.1 | 20 | 20 | 8 | 3 | tuned on ChessBase Easy surveys |
+| Club | 0.025 | 10 | 10 | 16 | 15 | geometric mean of Quick prep and Tournament |
+| Tournament | 0.006 | 10 | 3 | 30 | 60 | tuned on hand-enriched repertoire files |
+| Encyclopedic | 0.002 | 3 | 3 | 40 | 120 | extrapolated (a third of Tournament) |
 
 The names say which replies the file takes in, not who it is for ("Which games count").
-Club and Encyclopedic are provisional. `minGamesMine` equals `minGames`.
+Club and Encyclopedic are provisional.
 
 ## Calibration
 
@@ -340,7 +353,7 @@ searched for.
   the Fashion and Side Lines styles): the style matters mostly in the first
   choices.
 - ChessBase goes on with very few games (median 0-40 games at the leaves), so
-  `minGames` stays low.
+  the floor for a line to go on, `minGamesMine`, stays low.
 - The Master survey's root is too small to constrain the threshold.
 
 ### Tuning the presets
@@ -381,7 +394,11 @@ of reach for the enriched files; the reply F1 is what the threshold
 controls, and Tournament's threshold is the one that maximises it there.
 `minGames` is not tuned beyond the values above: the values the dump
 prefers (around 2000 for Quick prep) are counts on a 13-million-game base
-and would stop every line on a smaller one.
+and would stop every line on a smaller one. For Tournament 3 and 10 score alike
+as the floor of the replies that branch off (reply F1 0.69 and 0.69 on the
+enriched files, 0.68 and 0.71 on ChessBase's Tournament surveys, 0.68 and 0.68
+on the ones made for calibration); 10 leaves out, in rare positions, moves
+played a handful of times.
 
 ### Which games count
 
@@ -400,8 +417,12 @@ F1 of the best threshold on `p`:
 | last 5 years, opponent about 2000 | 0.86 | 0.69 | 0.67 |
 | last 5 years, opponent about 1800 | 0.78 | 0.64 | 0.64 |
 
-- The choice is not delicate: 3 to 10 years, 1600 to 2200 and `bayesK` from
-  0 to 100 stay within 0.04 of the 1800+ row.
+- The choice is not delicate: 3 to 10 years and 1600 to 2200 stay within 0.04
+  of the 1800+ row.
+- These rows drew the shares towards those of all the games by 50 imaginary
+  games. Taking one group or the other as it is, the current games where there
+  are 100 and all of them elsewhere, scores 0.86, 0.71 and 0.69 at 2200; with
+  20, 50 or 200 games instead of 100 the difference is below 0.02.
 - One window of 200 points on each side does as well as five Elo bands
   averaged with weights (0.86, 0.72, 0.69 at 2200), at one search per
   position instead of five. "About 2200" was measured on 2000 and more.
@@ -450,11 +471,37 @@ from there, in another style, and the user promotes what they prefer.
   share at the position.
 - **Shares of the replies** (`replyStats`, on by default, a checkbox beside
   the level): where the opponent has more than one reply in the file, the
-  comment after my move lists them, `3. Bc4 {Nf6 53%, Bc5 42% (27984 games)}`:
-  the share at the position and the current games there ("Which games
-  count"). The Club file of the Italian has 10 such comments. They are a
-  snapshot of the day of the build.
-- **Model game** (`modelGames`, on by default) at the end of every line: the
-  strongest game of the line's last node with a result good for my side -
-  a win, else a draw, never a loss. Strongest is the highest average Elo,
-  then the most recent. Written "Carlsen 2837 - So 2745, 2025 1-0 (75)".
+  comment after my move lists them, `3. Bc4 {Nf6 53%, Bc5 42% (27984 recent
+  games, Elo 2000-2400)}` or, where all the games count, `(764 games)`: the
+  share at the position and the games it rests on ("Which games count"). The
+  Club file of the Italian has 10 such comments. They are a snapshot of the day
+  of the build.
+- **Model game** (`modelGames`, on by default) at the end of every line, from
+  the games of the line's last node ("Model games"). Written "Carlsen 2837 - So
+  2745, 2025 1-0 (75)".
+- The comments are plain text, like the user's own: a merge of games keeps
+  them, unlike those of Game Review and its coach.
+
+### Model games
+
+The game to learn from is the one with the most points among the 100 strongest
+wins of my side and the 100 strongest draws at the line's end
+(`::obuilder::modelScore`), then the most recent. The points are Elo points:
+
+| What | Points |
+| --- | --- |
+| The player on my side, and the average of the two | half of each |
+| The year | 10 for each year: ten years are worth 100 Elo points |
+| Rapid or blindfold / blitz / bullet, from the event's name | -150 / -250 / -350 |
+| Played on the internet, with no such word in the event's name | -200 |
+| Fewer than 20 moves | -200 |
+| A draw | -600: it is chosen only where no win is worth much |
+
+- My side's Elo counts up to 200 points above the opponent's: a win against a
+  much weaker player shows little.
+- A player without a rating counts as 2000, as in the simultaneous displays of
+  a world champion; a game without a year as one of 1980.
+- Never a game my side lost.
+- Databases seldom record the time control (none of 4000 games taken at random
+  from a 12.6-million-game base), hence the event's name. A rapid event whose
+  name does not say so passes for a slow one.

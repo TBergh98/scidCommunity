@@ -94,7 +94,10 @@ proc prov {op args} {
             return $DB($k)
         }
         forget { lappend ::asked "forget [join [lindex $args 0] { }]" ; return }
-        prefetch { lappend ::evalLog "prefetch [::obuilder::fenKey [lindex $args 0]]" ; return }
+        prefetch {
+            foreach log {::evalLog ::asked} { lappend $log "prefetch [::obuilder::fenKey [lindex $args 0]]" }
+            return
+        }
         eval {
             set k [::obuilder::fenKey [lindex $args 0]]
             lappend ::evalLog "eval $k"
@@ -181,12 +184,19 @@ checkEq "every line ends with my move" [list [kidsSan $r {e4 e5}] [kidsSan $r {e
 checkEq "a line ends where the replies stop" [kidsSan $r {e4 e5 Nf3}] {}
 checkEq "the build ran to the end" [dict get $r status] done
 checkEq "summary" [::obuilder::summary $r] {lines 3 nodes 7 depth 3}
-check "the share of the work done starts at 0 and ends at 1" {
-    [lindex $shares 0] == 0 && [lindex $shares end] == 1}
+check "the bar starts at 0 and leaves room for the evaluations of the 3 lines" {
+    [lindex $shares 0] == 0 && [near [lindex $shares end-2] 0.7] &&
+    [near [lindex $shares end-1] 0.8] && [near [lindex $shares end] 0.9]}
 check "a position is given back once its replies are expanded" {
     [lsearch $asked "forget e4"] > [lsearch $asked "moves e4 e6"] &&
     [lsearch $asked "moves e4 e6"] > [lsearch $asked "moves e4 c5"]}
 check "... and a line's end once its closing move is known" {"forget e4 e6 d4" in $asked}
+check "... when its evaluation is asked for, while other lines still grow" {
+    [lsearch $asked "prefetch [::obuilder::fenKey [fenOf {e4 e5 Nf3}]]"] < [lsearch $asked "moves e4 c5"]}
+
+set shares {}
+build {pCutoff 0.08 minGames 5 minGamesMine 5 cloudEval 0}
+checkEq "without them the bar ends with the lines" [lindex $shares end] 1.0
 
 # The cutoff is relative to the root and multiplies down the line.
 reset
@@ -361,17 +371,23 @@ row all e4 {{e5 600 360 120 120} {c5 400 0 0 0}}
 row current e4 {{e5 156 50 50 56} {c5 40 10 10 20} {d5 4 1 1 2}}
 row all {e4 e5} {{Nf3 600 0 0 0}}
 row all {e4 e5 Nf3} {{Nc6 500 0 0 0}}
-set over {pCutoff 0.1 minGames 5 minGamesMine 5 maxPly 4 bayesK 0 cloudEval 0}
+set over {pCutoff 0.1 minGames 5 minGamesMine 5 maxPly 4 cloudEval 0}
 set r [build $over]
-set out [written $r {games partite}]
+set out [written $r {recentGames {%s partite recenti}}]
 check "the shares are written where the replies branch, with the current games" \
-    {[string first "e4 \{e5 78%, c5 20% (200 partite)\} e5" $out] >= 0}
+    {[string first "e4 \{e5 78%, c5 20% (200 partite recenti, Elo 2000-2400)\} e5" $out] >= 0}
+set out [written [build [dict merge $over {oppElo 0}]]]
+check "... of every opponent when no Elo is asked for" \
+    {[string first "(200 recent games)" $out] >= 0}
 checkEq "... only there" [regexp -all {%} $out] 2
 set out [written [build [dict merge $over {replyStats 0}]]]
 checkEq "without the option the notation is clean" [string first "\{" $out] -1
 unset DB(current,e4)
 check "without current games the shares rest on all of them" \
-    {[string first "(1000 games)" [written [build $over]]] >= 0}
+    {[string first "e4 \{e5 60%, c5 40% (1000 games)\}" [written [build $over]]] >= 0}
+row current e4 {{e5 79 30 30 19} {c5 20 10 5 5}}
+check "... and so with a few dozen, which would let in a move played once" \
+    {[string first "e4 \{e5 60%, c5 40% (1000 games)\}" [written [build $over]]] >= 0}
 
 # Two roads into PP: A x B y (p 0.26) and B y A x (p 0.432). The second is
 # more probable, so the build develops PP there, inside a variation; the
@@ -403,7 +419,7 @@ check "... and has its own p back" {[near [dict get $t p] 0.432]}
 checkEq "the plies follow the new road" [dict get [nodeAt $r {e4 A x B y c m}] ply] 7
 # The position is the end of the line: its model game goes with it.
 twoRoads
-row model {e4 B y A x} {{white W welo 2600 black B belo 2500 date 2020.01.01 result 1-0 moves 30}}
+row model {e4 B y A x} {{white W welo 2600 black B belo 2500 date 2020.01.01 event E site S result 1-0 moves 30}}
 set r [build $over]
 checkEq "the model game is on the main line" [dict get [nodeAt $r {e4 A x B y}] comment] \
     {{W 2600 - B 2500, 2020 1-0 (30)}}
@@ -601,20 +617,66 @@ set r [build {pCutoff 0.1 minGames 5 minGamesMine 5}]
 checkEq "without a book the line ends on the reply" [kidsSan $r {e4 e5}] {}
 
 # ------------------------------------------------------------ model game ----
-proc g {w we b be date res moves} {
-    return [dict create white $w welo $we black $b belo $be date $date result $res moves $moves]
+proc g {w we b be date res moves {event ""} {site ""}} {
+    return [dict create white $w welo $we black $b belo $be date $date event $event site $site \
+        result $res moves $moves]
 }
-set games [list [g A 2700 B 2700 2020.01.01 1/2-1/2 30] [g C 2500 D 2500 2021.01.01 1-0 40] \
-    [g E 2800 F 2800 2024.01.01 0-1 50]]
-checkEq "a win is preferred to a stronger draw" [dict get [::obuilder::pickModel $games w] white] C
-checkEq "for Black, Black's win" [dict get [::obuilder::pickModel $games b] white] E
-set games [list [g A 2700 B 2700 2020.01.01 1/2-1/2 30] [g E 2800 F 2800 2024.01.01 0-1 50]]
-checkEq "no win: the strongest draw" [dict get [::obuilder::pickModel $games w] white] A
-checkEq "never a loss" [::obuilder::pickModel [list [g E 2800 F 2800 2024.01.01 0-1 50]] w] ""
-set games [list [g A 2600 B 2600 2019.05.01 1-0 30] [g C 2600 D 2600 2023.01.01 1-0 40]]
-checkEq "equal strength: the most recent" [dict get [::obuilder::pickModel $games w] white] C
-set games [list [g A 2600 B 0 2019.05.01 1-0 30] [g C 2500 D 2500 2023.01.01 1-0 40]]
-checkEq "an unknown Elo does not count as 0" [dict get [::obuilder::pickModel $games w] white] A
+# The name of White in the game picked for `color` among rows of g's arguments.
+proc picked {color args} {
+    set m [::obuilder::pickModel [lmap r $args { g {*}$r }] $color]
+    return [expr {$m eq "" ? "" : [dict get $m white]}]
+}
+set draw {A 2700 B 2700 2020.01.01 1/2-1/2 30}
+set won {C 2500 D 2500 2021.01.01 1-0 40}
+set lost {E 2800 F 2800 2024.01.01 0-1 50}
+checkEq "a win is preferred to a stronger draw" [picked w $draw $won $lost] C
+checkEq "for Black, Black's win" [picked b $draw $won $lost] E
+checkEq "... also to a more recent one between much stronger players" \
+    [picked w {A 2750 B 2750 2026.01.01 1/2-1/2 50} {C 2450 D 2450 2015.01.01 1-0 40}] C
+checkEq "no win: the draw" [picked w $draw $lost] A
+checkEq "never a loss" [picked w $lost] ""
+checkEq "a draw of masters is preferred to a beginner's win" \
+    [picked w $draw {G 1500 H 1480 2021.01.01 1-0 40}] A
+checkEq "of two alike the most recent" \
+    [picked w {A 2600 B 2600 2023.05.01 1-0 30} {C 2600 D 2600 2023.06.01 1-0 40}] C
+checkEq "a recent game is preferred to a stronger old one" \
+    [picked w {A 2700 B 2650 1984.01.01 1-0 40} {C 2500 D 2480 2022.01.01 1-0 40}] C
+checkEq "... unless the players are much weaker" \
+    [picked w {A 2700 B 2650 1984.01.01 1-0 40} {C 1900 D 1900 2022.01.01 1-0 40}] A
+checkEq "my side's player counts more than the opponent" \
+    [picked w {A 2500 B 2600 2020.01.01 1-0 40} {C 2600 D 2500 2020.01.01 1-0 40}] C
+checkEq "... for Black too" \
+    [picked b {A 2500 B 2600 2020.01.01 0-1 40} {C 2600 D 2500 2020.01.01 0-1 40}] A
+checkEq "a much stronger player's win shows less than one between equals" \
+    [picked w {A 2800 B 2300 2020.01.01 1-0 40} {C 2600 D 2590 2020.01.01 1-0 40}] C
+checkEq "an opponent without a rating, as in a simultaneous display, is a weak one" \
+    [picked w {A 2851 B 0 2020.01.01 1-0 40} {C 2400 D 2400 2020.01.01 1-0 40}] C
+checkEq "without ratings the date still decides" \
+    [picked w {A 0 B 0 1930.01.01 1-0 40} {C 0 D "" 1960.??.?? 1-0 40} {E 0 F 0 ????.??.?? 0-1 40}] C
+checkEq "an unknown date is an old one" \
+    [picked w {A 2600 B 2600 ????.??.?? 1-0 40} {C 2500 D 2500 2020.01.01 1-0 40}] C
+checkEq "a game over in the opening shows nothing" \
+    [picked w {A 2600 B 2600 2020.01.01 1-0 12} {C 2500 D 2500 2020.01.01 1-0 40}] C
+set long {C 2600 D 2600 2020.01.01 1-0 40 "Norway Chess 13th" Stavanger}
+foreach {event site} {
+    "Wch Blitz op" Doha
+    "Titled Tuesday intern op 27th Oct" "Chess.com INT"
+    "British Rapidplay" Peterborough
+    "Amber-blindfold 17th" Nice
+    "Beijing Sportaccord rap" Beijing
+    "Hourly Bullet Arena" https://lichess.org/abcdefgh
+    "Live Chess" Chess.com
+    "PRO League Stage" "Playchess.com INT"
+} {
+    checkEq "a long game is preferred to one of $event" \
+        [picked w [list A 2700 B 2700 2020.01.01 1-0 40 $event $site] $long] C
+}
+checkEq "... while a name that only looks like it is no fast game" \
+    [picked w [list A 2610 B 2610 2020.01.01 1-0 40 "Trappes op" Minsk] $long] A
+foreach {faster slower} {Bullet Blitz Blitz Rapid} {
+    checkEq "$slower is preferred to $faster" \
+        [picked w [list A 2650 B 2650 2020.01.01 1-0 40 $faster] [list C 2600 D 2600 2020.01.01 1-0 40 $slower]] C
+}
 checkEq "the model game's text" [::obuilder::modelText [g Carlsen 2837 So 2745 2025.03.01 1-0 75]] \
     "Carlsen 2837 - So 2745, 2025 1-0 (75)"
 checkEq "... without Elo" [::obuilder::modelText [g X 0 Y "" 2025.??.?? 1/2-1/2 0]] "X - Y, 2025 1/2-1/2"
@@ -687,6 +749,27 @@ set evalLog {}
 set r [build {pCutoff 0.1 minGames 5 minGamesMine 5 cloudEval 0}]
 checkEq "with the evaluation off nothing is asked" [list [kidsSan $r {e4 e5}] $::evalLog] [list {} {}]
 
+# A line that ends in a transposition: the symbol of the shared position, also
+# when that is developed elsewhere and has no symbol there.
+twoRoads
+row all {e4 B y A x} {{c 260 90 80 90}}
+row all {e4 B y A x c} {{m 260 90 80 90}}
+set ::DB(eval,[::obuilder::fenKey {PP b - - 0 4}]) {{x -160}}
+set r [build {pCutoff 0.2 minGames 5 minGamesMine 5 maxPly 7}]
+checkEq "a line that ends in a transposition has its evaluation" \
+    [list [dict get [nodeAt $r {e4 B y A x}] kind] [dict get [nodeAt $r {e4 B y A x}] nags]] {transpos 16}
+checkEq "... and the line that goes on from there does not" [dict get [nodeAt $r {e4 A x B y}] nags] {}
+set stops 0
+rename prov provGoing
+proc prov {op args} {
+    if {$op eq "progress" && [dict get [lindex $args 0] done] > 0.7 && [incr ::stops]} { return 0 }
+    return [provGoing $op {*}$args]
+}
+checkEq "Cancel works during the last evaluations" \
+    [list [dict get [build {pCutoff 0.2 minGames 5 minGamesMine 5 maxPly 7}] status] $stops] {cancelled 1}
+rename prov {}
+rename provGoing prov
+
 set evalDownMode 1
 set r [build {pCutoff 0.1 minGames 5 minGamesMine 5}]
 set evalDownMode 0
@@ -701,17 +784,16 @@ row all {} {{e4 1000 400 300 300}}
 row all e4 {{e5 600 200 200 200} {X 300 100 100 100} {Y 100 40 20 40}}
 row current e4 {{e5 100 40 20 40} {Y 98 38 20 40} {X 2 1 0 1}}
 set over {pCutoff 0.15 minGames 5 minGamesMine 5 maxLines 10 cloudEval 0}
-set r [build [dict merge $over {bayesK 0}]]
+set r [build $over]
 checkEq "the current games decide which replies enter" [kidsSan $r e4] {e5 Y}
 check "... and their p" {[near [dict get [nodeAt $r {e4 Y}] p] 0.49]}
-set r [build [dict merge $over {bayesK 200}]]
-check "few current games lean on all of them" {[near [dict get [nodeAt $r {e4 Y}] p] [expr {(98 + 200 * 0.1) / 400}]]}
+checkEq "fewer than shareGames do not" [kidsSan [build [dict merge $over {shareGames 201}]] e4] {e5 X}
 unset DB(current,e4)
 checkEq "without current games all of them count" [kidsSan [build $over] e4] {e5 X}
 # Below the threshold the line goes on with the reply played most now.
 row current e4 {{Y 60 20 20 20} {e5 40 10 20 10}}
 checkEq "the line goes on with today's main reply" \
-    [kidsSan [build [dict merge $over {pCutoff 0.7 bayesK 0}]] e4] Y
+    [kidsSan [build [dict merge $over {pCutoff 0.7}]] e4] Y
 
 # ------------------------------------------------------ critical replies ----
 # 1.e4 and then X, a reply below the threshold (5% of all games, 2 of the
@@ -812,7 +894,7 @@ checkEq "a sharp position after the refutation is kept" [lindex [split [critComm
 
 # ---------------------------------------------------- games to continue ----
 # Below the threshold a line goes on only while the next reply has
-# minGames games.
+# minGamesMine games.
 reset
 row all {} {{e4 1000 400 300 300}}
 row all e4 {{e5 1000 300 400 300}}
@@ -822,8 +904,12 @@ row all {e4 e5 Nf3 Nc6} {{Bb5 40 10 20 10}}
 row all {e4 e5 Nf3 Nc6 Bb5} {{a6 12 3 6 3}}
 set over {pCutoff 0.95 minGames 3 minGamesMine 3 maxPly 10 cloudEval 0}
 checkEq "a line runs on while replies have games" [kidsSan [build $over] {e4 e5 Nf3 Nc6 Bb5}] a6
-checkEq "... and stops below minGames" [kidsSan [build [dict merge $over {minGames 20}]] {e4 e5 Nf3 Nc6 Bb5}] {}
-checkEq "... where it still has enough" [kidsSan [build [dict merge $over {minGames 20}]] {e4 e5 Nf3}] Nc6
+checkEq "... and stops below minGamesMine" [kidsSan [build [dict merge $over {minGamesMine 20}]] {e4 e5 Nf3 Nc6 Bb5}] {}
+checkEq "... where it still has enough" [kidsSan [build [dict merge $over {minGamesMine 20}]] {e4 e5 Nf3}] Nc6
+set over [dict merge $over {pCutoff 0.01 minGames 20}]
+checkEq "a second reply needs minGames games, the most played does not" \
+    [list [kidsSan [build $over] {e4 e5 Nf3}] [kidsSan [build $over] {e4 e5 Nf3 Nc6 Bb5}] \
+    [kidsSan [build [dict merge $over {minGames 4}]] {e4 e5 Nf3}]] {Nc6 a6 {Nc6 Nf6}}
 
 # extendFloor: every reply is a coin toss, so p halves at each. From the
 # common c5 (p 0.8) the line runs longer than from the rare e5 (p 0.2).

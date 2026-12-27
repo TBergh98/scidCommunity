@@ -28,6 +28,8 @@ namespace eval ::obuilder::tree {
     # the nearest held ancestor when asked for again.
     variable MAX_FILTERS 48
     variable progressCmd ""
+    # How many wins and how many draws the core chooses a model game from.
+    variable MODEL_GAMES 100
     # The book slot the builder opens its book in, apart from the Book
     # window's and the annotator's (see the list in tcl/windows/book.tcl).
     variable BOOK_SLOT 6
@@ -425,11 +427,12 @@ proc ::obuilder::tree::line {path n} {
     return $fens
 }
 
-# Candidates for the model game of the node at `path`: the strongest win of
-# my side and the strongest draw (highest average Elo, then the most
-# recent), as dicts {white welo black belo date result moves}.
+# Candidates for the model game of the node at `path`: the MODEL_GAMES
+# strongest wins of my side and as many draws (highest average Elo, then the
+# most recent), as dicts {white welo black belo date event site result moves}.
 proc ::obuilder::tree::model {path} {
     variable S
+    variable MODEL_GAMES
     if {[info exists S(g,$path)]} { return $S(g,$path) }
     set f [filterFor $path]
     set win [expr {[dict get $S(params) color] eq "w" ? "1" : "0"}]
@@ -441,13 +444,15 @@ proc ::obuilder::tree::model {path} {
             sc_filter search $S(base) $tmp header -filter AND -result $res
             set rows {}
             if {[sc_filter count $S(base) $tmp]} {
-                set rows [sc_base gameslist $S(base) 0 1 $tmp R-d-]
+                set rows [sc_base gameslist $S(base) 0 $MODEL_GAMES $tmp R-d-]
             }
             foreach {id info deleted} $rows {
-                lassign $info gnum result moves white welo black belo date
+                lassign $info gnum result moves white welo black belo date event round site
+                # The list writes a draw "=-=".
+                if {$result eq "=-="} { set result 1/2-1/2 }
                 lappend out [dict create white $white welo [string trim $welo ()] \
                     black $black belo [string trim $belo ()] date $date \
-                    result $result moves $moves]
+                    event $event site $site result $result moves $moves]
             }
         } err opts]
         sc_filter release $S(base) $tmp
