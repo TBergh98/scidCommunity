@@ -208,7 +208,7 @@ These references are not grown and do not count as lines.
   sideline had to be in it, two Club files (Italian, French for Black) lost six
   sound ones, among them 6.Bg5 after 3...Bc5 4.c3 Nf6 5.d3 d6, 845 games; Stockfish
   puts all six within 0.32 of the best move. When being in it was enough,
-  sidelines 0.5-0.8 worse came in.
+  half of the new sidelines were 0.4-0.8 worse than the best move.
 - Where the database has no games for my closing move, the book gives it
   (green first, then by weight) and the move is commented "book".
 - The builder opens its book in slot 6 (`BOOK_SLOT`), apart from the Book
