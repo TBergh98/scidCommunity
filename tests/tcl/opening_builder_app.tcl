@@ -263,6 +263,16 @@ set res [::obuilder::tree::run $b $p]
 set body [bodyWith $res]
 check "a line ends with the evaluation's NAG (+0.6 for White)" [string match {*2.Nf3 $14 *} $body] $body
 
+# The build is over, by Cancel or not: what is still queued is not asked for.
+set ::cloudAsked {}
+sc_game new
+::obuilder::tree::begin $b [sc_pos fen] $p
+foreach k {c d e} { ::obuilder::tree::prefetch "8/8/8/8/8/8/3$k4/K7 w - - 0 1" }
+::obuilder::tree::finish
+after 1000 { set ::waited 1 }
+vwait ::waited
+checkEq "a build that ended asks Lichess nothing more" [llength $::cloudAsked] 1
+
 # Offline: the build still ends, says so, and stops asking.
 set ::cloudMode offline
 array unset ::obuilder::tree::EV

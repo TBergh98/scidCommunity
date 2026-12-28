@@ -275,6 +275,8 @@ proc ::obuilder::tree::headerFilter {crit} {
 proc ::obuilder::tree::finish {} {
     variable S
     variable BOOK_SLOT
+    # What is still queued is asked for nobody.
+    variable evQueue {}
     if {![info exists S(base)]} { return }
     if {[info exists S(book)]} { catch { sc_book close $BOOK_SLOT } }
     foreach k [array names S f,*] { catch { sc_filter release $S(base) $S($k) } }
