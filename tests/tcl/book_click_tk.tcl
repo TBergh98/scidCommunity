@@ -99,6 +99,12 @@ checkEq "each move has its results bar" [llength $bars] 2
 set ::done {}
 foreach bar [lsort $bars] { event generate $bar <ButtonPress-1> -x 3 -y 3 }
 checkEq "a click on the bar plays the move too" [lsort $::done] {{play Bb5} {play Bc4}}
+# The bar covers a part of the list: the wheel over it scrolls the list.
+$txt configure -height 1
+update
+event generate [lindex [lsort $bars] 0] <Button-5> -x 3 -y 3
+update
+checkEq "the wheel over the bar scrolls the moves" [expr {[lindex [$txt yview] 0] > 0}] 1
 
 checkEq "no background errors" $::bgerrors 0
 puts "\n$checks checks, $fails failures"
