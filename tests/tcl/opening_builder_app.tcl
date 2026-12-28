@@ -267,7 +267,7 @@ check "a line ends with the evaluation's NAG (+0.6 for White)" [string match {*2
 set ::cloudAsked {}
 sc_game new
 ::obuilder::tree::begin $b [sc_pos fen] $p
-foreach k {c d e} { ::obuilder::tree::prefetch "8/8/8/8/8/8/3$k4/K7 w - - 0 1" }
+foreach k {k q r} { ::obuilder::tree::prefetch "8/8/8/8/8/8/3${k}4/K7 w - - 0 1" }
 ::obuilder::tree::finish
 after 1000 { set ::waited 1 }
 vwait ::waited
