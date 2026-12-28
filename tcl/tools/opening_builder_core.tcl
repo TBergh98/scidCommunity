@@ -794,9 +794,12 @@ proc ::obuilder::addRare {id all below} {
         dict set T($k) expanded 1
         set elo [dict get $P oppElo]
         set span [dict get $P oppSpan]
+        # With a decimal, as the Tree window shows them.
+        set nowPct [format %.1f [expr {100.0 * $nowShare}]]
+        set allPct [format %.1f [expr {100.0 * $share}]]
         dict lappend T($k) comment [expr {$elo > 0
-            ? [list say rareLevel [pct $nowShare] [expr {max(1, $elo - $span)}] [expr {$elo + $span}] [pct $share]]
-            : [list say rareNow [pct $nowShare] [pct $share]]}]
+            ? [list say rareLevel $nowPct [expr {max(1, $elo - $span)}] [expr {$elo + $span}] $allPct]
+            : [list say rareNow $nowPct $allPct]}]
         # finishLines adds my answer: asked now, it is in the cache then.
         finalMove $k
         call forget [dict get $T($k) path]
@@ -1532,7 +1535,7 @@ proc ::obuilder::mainLineText {nodes id plies} {
 }
 
 # A share as a percentage, with a decimal below 1 %.
-proc ::obuilder::pct {x} { return [format [expr {$x > 0 && $x < 0.01 ? "%.1f" : "%.0f"}] [expr {100.0 * $x}]] }
+proc ::obuilder::pct {x} { return [format [expr {$x < 0.01 ? "%.1f" : "%.0f"}] [expr {100.0 * $x}]] }
 
 # The replies in the file at an opponent node where they branch, with their
 # shares among all the games: "Nf6 52%, Bc5 43% (52919 games)". They are listed

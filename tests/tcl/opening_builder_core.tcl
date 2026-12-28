@@ -907,13 +907,13 @@ checkEq "... with my most played answer" [kidsSan $r {e4 X}] d4
 checkEq "... and no more" [kidsSan $r {e4 X d4}] {}
 checkEq "... and says why it is left out" \
     [::obuilder::nodeComments [dict get $r nodes] [dict get [nodeAt $r {e4 X}] id] [dict get $r params] {}] \
-    {{Rare at your level: 0.2% of recent games at 2000-2400, 8% of all games}}
+    {{Rare at your level: 0.2% of recent games at 2000-2400, 8.0% of all games}}
 check "... and is not among the replies to prepare" {![string match "*X 8%*" [written $r]] && [string match "*e5 60%, c5 32%*" [written $r]]}
 rareBase 0
-checkEq "... never met is 0 %" [lindex [dict get [nodeAt [build $rare] {e4 X}] comment] 0] {say rareLevel 0 2000 2400 8}
+checkEq "... never met is 0 %" [lindex [dict get [nodeAt [build $rare] {e4 X}] comment] 0] {say rareLevel 0.0 2000 2400 8.0}
 rareBase
 checkEq "with every opponent it is only rare now" \
-    [lindex [dict get [nodeAt [build [dict merge $rare {oppElo 0}]] {e4 X}] comment] 0] {say rareNow 0.2 8}
+    [lindex [dict get [nodeAt [build [dict merge $rare {oppElo 0}]] {e4 X}] comment] 0] {say rareNow 0.2 8.0}
 checkEq "it can be turned off" [kidsSan [build [dict merge $rare {rareShare 0}]] e4] {e5 c5}
 checkEq "a reply uncommon in the whole base is not shown" [kidsSan [build [dict merge $rare {rareShare 0.1}]] e4] {e5 c5}
 checkEq "nor one that would not enter anyway" [kidsSan [build [dict merge $rare {pCutoff 0.1}]] e4] {e5 c5}

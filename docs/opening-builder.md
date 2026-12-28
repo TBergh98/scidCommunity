@@ -284,7 +284,7 @@ A reply can be common in the whole database and hardly met by you: 4...Nxd4 in
 the Scotch is 8 % of all games and 0.4 % of the recent ones at 2000-2400. Left
 out in silence it looks like an oversight, so it is shown with my most played
 answer, no further, and the comment `Rare at your level: 0.4% of recent games at
-2000-2400, 8% of all games` (`Now rare: ...` when `oppElo` is 0). It must
+2000-2400, 8.0% of all games` (`Now rare: ...` when `oppElo` is 0). It must
 
 - be at least `rareShare` (5 %) of all the games at the position (0 = none
   is shown);
