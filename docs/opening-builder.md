@@ -329,9 +329,9 @@ it and does not follow it ("Which games count"); nor does
 | Coverage | `pCutoff` | `minGames` | `minGamesMine` | `maxPly` | `maxLines` | Basis |
 | --- | --- | --- | --- | --- | --- | --- |
 | Quick prep | 0.1 | 20 | 20 | 8 | 3 | tuned on ChessBase Easy surveys |
-| Club | 0.025 | 10 | 10 | 16 | 15 | geometric mean of Quick prep and Tournament |
-| Tournament | 0.006 | 10 | 3 | 30 | 60 | tuned on hand-enriched repertoire files |
-| Encyclopedic | 0.002 | 3 | 3 | 40 | 120 | extrapolated (a third of Tournament) |
+| Club | 0.025 | 10 | 10 | 16 | 15 | about the geometric mean of Quick prep and Tournament |
+| Tournament | 0.008 | 10 | 3 | 30 | 60 | tuned on ChessBase's surveys and on real builds |
+| Encyclopedic | 0.002 | 3 | 3 | 40 | 120 | extrapolated (a quarter of Tournament) |
 
 The names say which replies the file takes in, not who it is for ("Which games count").
 Club and Encyclopedic are provisional.
@@ -403,7 +403,10 @@ games (no threshold on any of them separates the last move of a line from
 the moves that go on), and one reply different from the survey's in a long
 line costs every node below it. So the node Jaccard of 0.7 aimed for is out
 of reach for the enriched files; the reply F1 is what the threshold
-controls, and Tournament's threshold is the one that maximises it there.
+controls. The table was made with Tournament at 0.006.
+At 0.008 the reply F1 is 0.01 higher on the enriched files, on ChessBase's
+Tournament surveys and on those made for calibration, and four real builds
+(Scotch, Trompowsky, Catalan, Benoni) are 18 % shorter (1586 moves for 1932).
 `minGames` is not tuned beyond the values above: the values the dump
 prefers (around 2000 for Quick prep) are counts on a 13-million-game base
 and would stop every line on a smaller one. For Tournament 3 and 10 score alike

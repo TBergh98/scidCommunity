@@ -74,14 +74,14 @@ namespace eval ::obuilder {
 
     # Tuned with the calibration dumps (docs/opening-builder.md,
     # "Calibration"): Quick prep on ChessBase's Easy surveys, Tournament on
-    # repertoire files deeper than ChessBase's Tournament surveys. Club is the
-    # geometric mean of the two, Encyclopedic a third of Tournament; both are
-    # provisional. minGames is the floor for a reply that branches off a line,
-    # minGamesMine for my own candidate moves and for a line to go on.
+    # repertoire files deeper than ChessBase's Tournament surveys. Club is about
+    # the geometric mean of the two, Encyclopedic a quarter of Tournament; both
+    # are provisional. minGames is the floor for a reply that branches off a
+    # line, minGamesMine for my own candidate moves and for a line to go on.
     variable PRESETS {
         quick        {pCutoff 0.1   minGames 20 minGamesMine 20 maxPly 8  maxLines 3}
         club         {pCutoff 0.025 minGames 10 minGamesMine 10 maxPly 16 maxLines 15}
-        tournament   {pCutoff 0.006 minGames 10 minGamesMine 3  maxPly 30 maxLines 60}
+        tournament   {pCutoff 0.008 minGames 10 minGamesMine 3  maxPly 30 maxLines 60}
         encyclopedic {pCutoff 0.002 minGames 3  minGamesMine 3  maxPly 40 maxLines 120}
     }
     variable DEFAULTS {
