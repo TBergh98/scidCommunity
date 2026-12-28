@@ -419,7 +419,9 @@ toplevel $::obuilder::ui::W
 set shown ""
 set during ""
 proc progressWindow {args} { set ::during [winfo exists $::obuilder::ui::W] }
-proc closeProgressWindow {args} {}
+proc closeProgressWindow {args} { set ::focused {} }
+rename focus focusReal
+proc focus {args} { set ::focused $args }
 proc changeProgressWindow {args} {}
 proc progressCallBack {args} { return $::goOn }
 namespace eval ::pgn { proc showNotice {msg {ms 0}} { set ::shown $msg } }
@@ -432,6 +434,8 @@ set ::obuilder::ui::opt(minGamesMine) 2
 ::obuilder::ui::run
 checkEq "the dialog closes when the build starts" $during 0
 checkEq "the outcome is shown" $shown ObuilderSummary
+# At times no window had the keyboard then, and Ctrl+Z did nothing.
+checkEq "the board gets the keyboard" $focused {-force .main.board}
 check "... and the lines are in the game" [string match "*2.Nf3*" [body]] [body]
 sc_game undo
 set before [body]
@@ -440,6 +444,8 @@ set ::progressCanvas(cancel) 1
 checkEq "Cancel is said too" $shown ObuilderCancelled
 checkEq "... and adds nothing" [body] $before
 set ::progressCanvas(cancel) 0
+rename focus {}
+rename focusReal focus
 foreach name {progressWindow closeProgressWindow changeProgressWindow progressCallBack} { rename $name {} }
 
 # A search pumps events while it runs, and a window may borrow the game then.

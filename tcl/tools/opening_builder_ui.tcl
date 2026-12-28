@@ -438,6 +438,9 @@ proc ::obuilder::ui::run {} {
         ::obuilder::tree::run $base $params ::obuilder::ui::progress
     } res]
     closeProgressWindow true
+    # The dialog had the keyboard and is gone, so closeProgressWindow has nobody
+    # to give it back to: at times no window had it, and Ctrl+Z did nothing.
+    focus -force .main.board
     if {$code} {
         if {[info exists ::ERROR::UserCancel] && $::errorCode == $::ERROR::UserCancel} {
             say [tr ObuilderCancelled]
