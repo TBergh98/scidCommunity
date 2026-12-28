@@ -96,6 +96,7 @@ namespace eval ::obuilder {
         cloudEval 1 evalMargin 30 gambitEval -70 evalNags {0.5 1.5 2.5} evalPart 0.3
         extendMain 1 extendFloor 0.5
         criticals 1
+        rareShare 0.05 rareRatio 0.33 rareGames 20
         critFloor 0.25 critCands 3 critPerNode 2 maxCriticals 10
         critGames 20 trapPerf 150 strongElo 2400 avoidRatio 0.1 avoidGames 20 otbGames 50 otbMargin 60
         refDepth 30 refGap 40 naturalScore 0.5 naturalGap 0.15 onlyGap 25
@@ -116,6 +117,8 @@ namespace eval ::obuilder {
         critNatural {Tricky: the natural %s scores %s%%, %s %s%%}
         critOnly {Tricky: only %s holds}
         critError {Mistake: punish it (%s)}
+        rareLevel {Rare at your level: %s%% of recent games at %s-%s, %s%% of all games}
+        rareNow {Now rare: %s%% of recent games, %s%% of all games}
         styled {Style: %s}
         refMain {Main lines: %s%%, %s games}
         refBest {Engine's best: %s, %s ahead of the next move at depth %s}
@@ -764,6 +767,40 @@ proc ::obuilder::expandTheirs {id} {
         }
     }
     if {[dict get $P criticals]} { addCriticals $id $below }
+    if {[dict get $P rareShare] > 0} { addRare $id $all $below }
+}
+
+# Replies left out that a look at the whole database would miss: common there
+# (rareShare), enough to enter by that share, but at most rareRatio times as
+# common among these opponents today, over games enough to tell (rareGames of
+# the reply expected). Each is shown with my answer and the two shares, and
+# not grown (docs/opening-builder.md, "Common, but not among your opponents").
+proc ::obuilder::addRare {id all below} {
+    variable T
+    variable P
+    lassign [sharesIn $id current] now n
+    set have [lmap k [dict get $T($id) kids] { dict get $T($k) san }]
+    if {![llength $have]} { return }
+    set p [dict get $T($id) p]
+    foreach b $below {
+        lassign $b m q
+        set san [dict get $m san]
+        set share [dict get $all $san]
+        set nowShare [expr {[dict exists $now $san] ? [dict get $now $san] : 0.0}]
+        if {$san in $have || $share < [dict get $P rareShare] ||
+            $p * $share < [dict get $P pCutoff] || $n * $share < [dict get $P rareGames] ||
+            $nowShare > [dict get $P rareRatio] * $share} continue
+        set k [newNode $id $m [expr {$p * $q}] $q rare]
+        dict set T($k) expanded 1
+        set elo [dict get $P oppElo]
+        set span [dict get $P oppSpan]
+        dict lappend T($k) comment [expr {$elo > 0
+            ? [list say rareLevel [pct $nowShare] [expr {max(1, $elo - $span)}] [expr {$elo + $span}] [pct $share]]
+            : [list say rareNow [pct $nowShare] [pct $share]]}]
+        # finishLines adds my answer: asked now, it is in the cache then.
+        finalMove $k
+        call forget [dict get $T($k) path]
+    }
 }
 
 # The share of each reply at node id among the games of `set`, and how many
@@ -1208,6 +1245,7 @@ proc ::obuilder::addModels {} {
     foreach id [lsort -integer [array names T]] {
         set n $T($id)
         if {$id == 0 || [llength [dict get $n kids]] || [dict get $n kind] in {transpos ref}} continue
+        if {[dict get $T([dict get $n parent]) kind] eq "rare"} continue
         set at $id
         while {$at != 0 && [dict get $T($at) games] <= 0} { set at [dict get $T($at) parent] }
         if {$at == 0} continue
@@ -1493,7 +1531,8 @@ proc ::obuilder::mainLineText {nodes id plies} {
     return [join $out " "]
 }
 
-proc ::obuilder::pct {x} { return [format %.0f [expr {100.0 * $x}]] }
+# A share as a percentage, with a decimal below 1 %.
+proc ::obuilder::pct {x} { return [format [expr {$x > 0 && $x < 0.01 ? "%.1f" : "%.0f"}] [expr {100.0 * $x}]] }
 
 # The replies in the file at an opponent node where they branch, with their
 # shares among all the games: "Nf6 52%, Bc5 43% (52919 games)". They are listed
@@ -1505,10 +1544,13 @@ proc ::obuilder::replyText {nodes id params labels} {
     if {[dict get $n stm] eq [dict get $params color] || [llength [dict get $n kids]] < 2} { return "" }
     set shown {}
     foreach k [sortedKids $nodes $id] {
+        # A rare one gives its share in its own comment.
+        if {[dict get [dict get $nodes $k] kind] eq "rare"} continue
         set san [dict get [dict get $nodes $k] san]
         set q [dict get [dict get $n shares] $san]
-        lappend shown $san [expr {$q < 0.01 ? [format %.1f [expr {100.0 * $q}]] : [pct $q]}]
+        lappend shown $san [pct $q]
     }
+    if {[llength $shown] < 4} { return "" }
     set row {}
     while {[llength $shown]} {
         set shown [lassign $shown san share]

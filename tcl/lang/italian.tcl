@@ -605,6 +605,8 @@ translate I ObuilderCritTrap {Insidiosa: chi la gioca rende %s Elo sopra il prop
 translate I ObuilderCritNatural {Insidiosa: la naturale %s ottiene il %s%%, %s il %s%%}
 translate I ObuilderCritOnly {Insidiosa: regge solo %s}
 translate I ObuilderCritError {Errore: va punito (%s)}
+translate I ObuilderRareLevel {Rara al tuo livello: %s%% delle partite recenti a %s-%s, %s%% di tutte le partite}
+translate I ObuilderRareNow {Oggi rara: %s%% delle partite recenti, %s%% di tutte le partite}
 translate I ObuilderStyled {Stile: %s}
 translate I ObuilderRefMain {Linee principali: %s%%, %s partite}
 translate I ObuilderRefBest {Migliore per il motore: %s, %s sopra la seconda mossa a profondità %s}

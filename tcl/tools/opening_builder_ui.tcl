@@ -428,7 +428,8 @@ proc ::obuilder::ui::run {} {
     set labels [dict create games [tr ObuilderGames] ahead [tr ObuilderAhead] book [tr ObuilderBookMove] \
         eval [tr ObuilderEvalMove] critTrap [tr ObuilderCritTrap] \
         critNatural [tr ObuilderCritNatural] critOnly [tr ObuilderCritOnly] \
-        critError [tr ObuilderCritError] refMain [tr ObuilderRefMain] refBest [tr ObuilderRefBest] refOtb [tr ObuilderRefOtb] \
+        critError [tr ObuilderCritError] rareLevel [tr ObuilderRareLevel] rareNow [tr ObuilderRareNow] \
+        refMain [tr ObuilderRefMain] refBest [tr ObuilderRefBest] refOtb [tr ObuilderRefOtb] \
         styled [format [tr ObuilderStyled] [tr ObuilderStyle_$opt(style)]]]
     set place [list [sc_base current] [sc_game number] [sc_pos fen]]
     set frac 0.0

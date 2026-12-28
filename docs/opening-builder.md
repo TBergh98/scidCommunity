@@ -278,6 +278,24 @@ that holds names the reply:
 A trivial punishment (a hanging queen taken) stays out. Critical lines are
 not grown further.
 
+## Common, but not among your opponents
+
+A reply can be common in the whole database and hardly met by you: 4...Nxd4 in
+the Scotch is 8 % of all games and 0.4 % of the recent ones at 2000-2400. Left
+out in silence it looks like an oversight, so it is shown with my most played
+answer, no further, and the comment `Rare at your level: 0.4% of recent games at
+2000-2400, 8% of all games` (`Now rare: ...` when `oppElo` is 0). It must
+
+- be at least `rareShare` (5 %) of all the games at the position (0 = none
+  is shown);
+- reach the threshold if all the games counted alike (`p × share ≥ pCutoff`);
+- be played by these opponents today at most `rareRatio` (0.33) times as often;
+- have at least `rareGames` (20) games expected among theirs, or its absence
+  says nothing.
+
+Without the last three, 60 to 115 replies per Tournament file would qualify.
+It has no model game and is not in the comment on the replies.
+
 ## Replies strong players avoid
 
 An opponent's reply above the threshold gets the NAG `$143` (worse move)

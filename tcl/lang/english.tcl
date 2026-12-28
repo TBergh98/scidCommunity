@@ -637,6 +637,8 @@ translate E ObuilderCritTrap {Tricky: its players score %s Elo above their ratin
 translate E ObuilderCritNatural {Tricky: the natural %s scores %s%%, %s %s%%}
 translate E ObuilderCritOnly {Tricky: only %s holds}
 translate E ObuilderCritError {Mistake: punish it (%s)}
+translate E ObuilderRareLevel {Rare at your level: %s%% of recent games at %s-%s, %s%% of all games}
+translate E ObuilderRareNow {Now rare: %s%% of recent games, %s%% of all games}
 translate E ObuilderStyled {Style: %s}
 translate E ObuilderRefMain {Main lines: %s%%, %s games}
 translate E ObuilderRefBest {Engine's best: %s, %s ahead of the next move at depth %s}

@@ -769,7 +769,7 @@ reset
 row all {} {{e4 1000 400 300 300}}
 row all e4 {{e5 600 200 200 200} {X 300 100 100 100} {Y 100 40 20 40}}
 row current e4 {{e5 200 80 40 80} {Y 200 80 40 80}}
-set over {pCutoff 0.15 minGames 5 minGamesMine 5 maxLines 10 cloudEval 0}
+set over {pCutoff 0.15 minGames 5 minGamesMine 5 maxLines 10 cloudEval 0 rareShare 0}
 set r [build $over]
 checkEq "the current games decide which replies enter" [kidsSan $r e4] {e5 Y}
 check "... and their p, with all the games as 50 more" \
@@ -888,6 +888,57 @@ set DB(eval,[::obuilder::fenKey $HFEN]) {{f3h4 900 {f3h4}} {d2d4 850}}
 set DB(play,f3h4) [list Nxh4 "rnb1kbnr/pppppppp/8/8/7N/8/PPPPPPPP/RNBQKB1R b KQkq - 0 1"]
 set r [build [dict merge $cover {pCutoff 0.05}]]
 checkEq "a sharp position after the refutation is kept" [lindex [split [critComment $r] :] 0] Mistake
+
+# ------------------------------------------------- common, but not for you ----
+# X is 8 % of all the games and 1 of 400 of these opponents' recent ones.
+proc rareBase {{x 1}} {
+    reset
+    row all {} {{e4 1000 400 300 300}}
+    row all e4 {{e5 600 200 200 200} {c5 320 110 100 110} {X 80 20 20 40}}
+    row current e4 [list {e5 240 80 80 80} [list c5 [expr {160 - $x}] 50 50 59] [list X $x 0 0 $x]]
+    row all {e4 X} {{d4 50 20 10 20} {Nf3 30 10 10 10}}
+    row all {e4 X d4} {{a6 50 20 10 20}}
+}
+set rare {pCutoff 0.05 minGames 5 minGamesMine 5 criticals 0 cloudEval 0}
+rareBase
+set r [build $rare]
+checkEq "a common reply these opponents do not play is shown" [kidsSan $r e4] {e5 c5 X}
+checkEq "... with my most played answer" [kidsSan $r {e4 X}] d4
+checkEq "... and no more" [kidsSan $r {e4 X d4}] {}
+checkEq "... and says why it is left out" \
+    [::obuilder::nodeComments [dict get $r nodes] [dict get [nodeAt $r {e4 X}] id] [dict get $r params] {}] \
+    {{Rare at your level: 0.2% of recent games at 2000-2400, 8% of all games}}
+check "... and is not among the replies to prepare" {![string match "*X 8%*" [written $r]] && [string match "*e5 60%, c5 32%*" [written $r]]}
+rareBase 0
+checkEq "... never met is 0 %" [lindex [dict get [nodeAt [build $rare] {e4 X}] comment] 0] {say rareLevel 0 2000 2400 8}
+rareBase
+checkEq "with every opponent it is only rare now" \
+    [lindex [dict get [nodeAt [build [dict merge $rare {oppElo 0}]] {e4 X}] comment] 0] {say rareNow 0.2 8}
+checkEq "it can be turned off" [kidsSan [build [dict merge $rare {rareShare 0}]] e4] {e5 c5}
+checkEq "a reply uncommon in the whole base is not shown" [kidsSan [build [dict merge $rare {rareShare 0.1}]] e4] {e5 c5}
+checkEq "nor one that would not enter anyway" [kidsSan [build [dict merge $rare {pCutoff 0.1}]] e4] {e5 c5}
+checkEq "nor one missing from too few recent games" [kidsSan [build [dict merge $rare {rareGames 40}]] e4] {e5 c5}
+rareBase 12
+checkEq "nor one these opponents do play at times" [kidsSan [build $rare] e4] {e5 c5}
+rareBase
+set DB(model,e4\ X\ d4) [list [g A 2500 B 2500 2024.01.01 1-0 30]]
+checkEq "it gets no model game" [dict get [nodeAt [build $rare] {e4 X d4}] comment] {}
+check "its games are given back" {"forget e4 X" in $::asked}
+rareBase
+row all e4 {{e5 600 200 200 200} {c5 320 110 100 110} {X 80 20 20 40 "" 2600}}
+set r [build [dict merge $rare {criticals 1 critFloor 0.1}]]
+checkEq "a tricky one is shown once" [kidsSan $r e4] {e5 c5 X}
+checkEq "... as tricky" [critComment $r] {Tricky: its players score 200 Elo above their rating}
+rareBase
+row all e4 {{e5 920 320 300 300} {X 80 20 20 40}}
+row current e4 {{e5 399 130 130 139} {X 1 0 0 1}}
+set r [build $rare]
+checkEq "beside a single reply too" [kidsSan $r e4] {e5 X}
+check "... which needs no shares" {![string match "*e5 92%*" [written $r]]}
+rareBase
+row all e4 {{X 800 200 200 400} {e5 200 60 60 80}}
+row current e4 {{e5 200 60 60 80} {c5 200 60 60 80}}
+checkEq "a line that ends does not go on with one" [kidsSan [build [dict merge $rare {pCutoff 0.75 extendMain 0}]] e4] {}
 
 # ---------------------------------------------------- games to continue ----
 # Below the threshold a line goes on only while the next reply has
