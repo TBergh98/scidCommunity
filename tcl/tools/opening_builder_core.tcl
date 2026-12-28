@@ -1502,14 +1502,13 @@ proc ::obuilder::pct {x} { return [format %.0f [expr {100.0 * $x}]] }
 # other nodes.
 proc ::obuilder::replyText {nodes id params labels} {
     set n [dict get $nodes $id]
-    if {[dict get $n stm] eq [dict get $params color]} { return "" }
+    if {[dict get $n stm] eq [dict get $params color] || [llength [dict get $n kids]] < 2} { return "" }
     set shown {}
     foreach k [sortedKids $nodes $id] {
         set san [dict get [dict get $nodes $k] san]
         set q [dict get [dict get $n shares] $san]
         lappend shown $san [expr {$q < 0.01 ? [format %.1f [expr {100.0 * $q}]] : [pct $q]}]
     }
-    if {[llength $shown] < 4} { return "" }
     set row {}
     while {[llength $shown]} {
         set shown [lassign $shown san share]

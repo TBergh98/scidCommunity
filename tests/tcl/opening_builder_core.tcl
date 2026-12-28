@@ -868,6 +868,8 @@ checkEq "a non-trivial quick win is kept" [critComment $r] {Mistake: punish it (
 checkEq "... and the mistake is marked as a worse move" [dict get [nodeAt $r {e4 X}] nags] 143
 checkEq "the line runs to the clear advantage" [kidsSan $r {e4 X a3 a6}] b3
 checkEq "and stops there" [kidsSan $r {e4 X a3 a6 b3}] {}
+# Its moves have no shares: the comment on the replies must not look for them.
+check "and can be written" {[string match "*X*a3 a6 b3*" [written $r]]}
 errorBase
 set DB(eval,[::obuilder::fenKey $XFEN]) {{a2a3 300 {a2a3 a7a6 b2b4}} {g1f3 280}}
 set DB(play,b2b4) [list b4 "rnbqkbnr/1ppppppp/p7/8/1P6/P7/2PPPPPP/RNBQKBNR b KQkq - 0 2"]
