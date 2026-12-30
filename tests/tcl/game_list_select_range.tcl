@@ -130,6 +130,19 @@ click 1
 click 100 1
 check "games out of the filter are left out" [selected] [list {*}[numbers 1 49] {*}[numbers 51 100]]
 
+puts "\nDelete on a range"
+click 1
+click 100 1
+set told 0
+trace add execution ::notify::DatabaseModified enter {apply {{args} { incr ::told }}}
+focus -force $list
+event generate $list <KeyPress-Delete>
+settle
+set deleted {}
+foreach i [numbers 1 $total] { if {[sc_base gameflag $base $i get del]} { lappend deleted $i } }
+check "marks its games, and tells the windows once" [list $deleted $told] \
+    [list [list {*}[numbers 1 49] {*}[numbers 51 100]] 1]
+
 puts "\na list that selects one game"
 $list configure -selectmode browse
 click 1

@@ -861,15 +861,7 @@ proc glist.create {{w} {layout} {reset_layout false}} {
     } else {
       set _all_sel [%W selection]
     }
-    set updated 0
-    foreach sel $_all_sel {
-      lassign [split $sel "_"] idx ply
-      if {$idx ne ""} {
-        glist.delflag_ %W $idx
-        set updated 1
-      }
-    }
-    if {$updated} {
+    if {[glist.delflag_ %W $_all_sel]} {
       set ::glistMultiSel(%W) {}
       glist.movesel_ %W next +1 end
     }
@@ -902,15 +894,7 @@ proc glist.create {{w} {layout} {reset_layout false}} {
     } else {
       set _all_sel [%W selection]
     }
-    set updated 0
-    foreach sel $_all_sel {
-      lassign [split $sel "_"] idx ply
-      if {$idx ne ""} {
-        glist.delflag_ %W $idx
-        set updated 1
-      }
-    }
-    if {$updated} {
+    if {[glist.delflag_ %W $_all_sel]} {
       set ::glistMultiSel(%W) {}
       glist.movesel_ %W next +1 end
     }
@@ -922,15 +906,7 @@ proc glist.create {{w} {layout} {reset_layout false}} {
     } else {
       set _all_sel [%W selection]
     }
-    set updated 0
-    foreach sel $_all_sel {
-      lassign [split $sel "_"] idx ply
-      if {$idx ne ""} {
-        glist.delflag_ %W $idx
-        set updated 1
-      }
-    }
-    if {$updated} {
+    if {[glist.delflag_ %W $_all_sel]} {
       set ::glistMultiSel(%W) {}
       glist.movesel_ %W next +1 end
     }
@@ -1369,9 +1345,19 @@ proc glist.movesel_ {{w} {cmd} {scroll} {select}} {
   }
 }
 
-proc glist.delflag_ {{w} {idx}} {
-  sc_base gameflag $::glistBase($w) $idx invert del
-  ::notify::DatabaseModified $::glistBase($w)
+# Delete or undelete the games of <items>, numbers or item ids of the list.
+# The windows are told once, after the last game: each time costs them a refresh.
+# Return the number of games changed.
+proc glist.delflag_ {w items} {
+  set n 0
+  foreach item $items {
+    lassign [split $item "_"] idx
+    if {$idx eq ""} { continue }
+    sc_base gameflag $::glistBase($w) $idx invert del
+    incr n
+  }
+  if {$n} { ::notify::DatabaseModified $::glistBase($w) }
+  return $n
 }
 
 proc glist.doubleclick_ {{w} {x} {y} {layout}} {
@@ -1493,10 +1479,7 @@ proc glist.popupmenu_ {{w} {x} {y} {abs_x} {abs_y} {layout}} {
       # Embed the literal selection list into the command so it operates on ALL pages
       $w.game_menu add command -label $label_base \
         -command [list apply {{w sel_list} {
-            foreach s $sel_list {
-              lassign [split $s "_"] i p
-              if {$i ne ""} { glist.delflag_ $w $i }
-            }
+            glist.delflag_ $w $sel_list
             $w selection set {}
             set ::glistMultiSel($w) {}
           }} $w $sel_literal]
