@@ -700,6 +700,11 @@ jobs:
       #   games in one text (a Lichess study) are all kept, also by the import
       #   window; no temporary file or database is left behind.
       #
+      # tests/tcl/game_list_select_range.tcl
+      #   Shift+click in a game list selects every game from the last one
+      #   clicked, also when it is on another page, in the order of the list;
+      #   Ctrl+Shift+click adds the range to the selection.
+      #
       # tests/tcl/pgn_column_export.tcl
       #   Column-style ("one move per line") PGN export must stay within the
       #   export format: a single blank line after the last tag pair, no tab

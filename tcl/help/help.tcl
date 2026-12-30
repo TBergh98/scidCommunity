@@ -2097,6 +2097,12 @@ set helpText(GameList) {<h1>The Game List window</h1>
   this can be useful for checking a games opening before loading it.
   </p>
   <p>
+  <b>Shift</b>+click selects every game from the last one you clicked to
+  this one, also if you scrolled the list in between. <b>Ctrl</b>+click adds
+  or removes one game, and <b>Ctrl+Shift</b>+click adds a range to the games
+  already selected.
+  </p>
+  <p>
   The right mouse button produces a menu for the selected game, in which
   you can open (load) in the viewer or merge the game (see below), delete (or undelete) the
   game, or exclude it from the filter.

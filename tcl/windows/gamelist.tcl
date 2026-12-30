@@ -1176,6 +1176,7 @@ proc glist.destroy_ {{w}} {
   unset ::glistYScroll($w)
   unset ::glistFindBar($w)
   unset -nocomplain ::glistMultiSel($w)
+  unset -nocomplain ::glistAnchor($w)
   # The accumulator is keyed on the widget path, and layout_apply destroys and
   # recreates $w.glist at that same path: a stale fraction would otherwise
   # carry over and make the recreated list scroll on its first small delta.
@@ -1892,6 +1893,48 @@ proc glist.removecol_ {{w} {layout} {col}} {
   $w configure -displaycolumns $::glist_ColOrder($layout)
 }
 
+# Select the games from the last one clicked without Shift to <item>, in the
+# order of the list, also those on other pages. <add>: keep the other games.
+# Tk cannot do it: its own start of the range is a row, gone after a scroll.
+proc glist.selectRange_ {w item add} {
+  set sel $::glistMultiSel($w)
+  # The keyboard and the searches change the selection without a click.
+  set anchor [lindex $sel end]
+  if {[info exists ::glistAnchor($w)] && $::glistAnchor($w) in $sel} {
+    set anchor $::glistAnchor($w)
+  }
+  set list [list $::glistBase($w) $::glistFilter($w) $::glistSortStr($w)]
+  set to [sc_base gamelocation {*}$list [lindex [split $item "_"] 0]]
+  set from none
+  if {$anchor ne ""} {
+    set from [sc_base gamelocation {*}$list [lindex [split $anchor "_"] 0]]
+  }
+  if {$from eq "none"} {
+    set anchor $item
+    set from $to
+  }
+  set ::glistAnchor($w) $anchor
+
+  lassign $list base filter sort
+  set range {}
+  foreach {id line deleted} [sc_base gameslist $base [expr {min($from, $to)}] \
+                               [expr {abs($to - $from) + 1}] $filter $sort] {
+    lappend range $id
+  }
+  if {$add} {
+    set all {}
+    foreach id [concat $sel $range] { dict set all $id 1 }
+    set range [dict keys $all]
+  }
+  set ::glistMultiSel($w) $range
+  set visible {}
+  foreach row [$w children {}] { dict set visible $row 1 }
+  $w selection set [lmap id $range {
+    if {![dict exists $visible $id]} { continue }
+    set id
+  }]
+}
+
 proc glist.release_ {{w} {x} {y} {event_state} {layout}} {
   if {$::ttk::treeview::State(pressMode) eq "resize"} {
     set col_id [$w column $::ttk::treeview::State(resizeColumn) -id]
@@ -1922,6 +1965,15 @@ proc glist.release_ {{w} {x} {y} {event_state} {layout}} {
   if {[info exists ::glistMultiSel($w)]} {
     set isShift [expr {$event_state & 1}]
     set isCtrl [expr {$event_state & 4}]
+
+    if {[$w identify region $x $y] eq "cell" && [$w cget -selectmode] eq "extended"} {
+      set item [$w identify item $x $y]
+      if {$isShift} {
+        glist.selectRange_ $w $item [expr {$isCtrl != 0}]
+        return
+      }
+      set ::glistAnchor($w) $item
+    }
 
     if {!$isShift && !$isCtrl} {
       # Plain click: reset the store to only the current selection.
