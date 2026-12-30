@@ -252,14 +252,14 @@ proc ::lichstudy::gamePgn {base num} {
 
 # Game numbers from Game List item ids ("123" or "123_45").
 proc ::lichstudy::selectionNumbers {items} {
-    set nums {}
+    set nums [dict create]
     foreach s $items {
         lassign [split [string trim $s] "_"] idx
-        if {[string is integer -strict $idx] && $idx > 0 && $idx ni $nums} {
-            lappend nums $idx
+        if {[string is integer -strict $idx] && $idx > 0} {
+            dict set nums $idx 1
         }
     }
-    return $nums
+    return [dict keys $nums]
 }
 
 proc ::lichstudy::publishGames {base nums} {
